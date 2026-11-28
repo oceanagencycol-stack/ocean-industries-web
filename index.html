@@ -282,6 +282,11 @@
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 18.6V6.8A2.3 2.3 0 0 1 6.8 4.5h10.4a2.3 2.3 0 0 1 2.3 2.3v6.9a2.3 2.3 0 0 1-2.3 2.3H8.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 9.4h7M8.5 12.4h4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="M4.5 12 19.5 4.8 15.6 19.5l-3.4-6.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m12.2 13.4 7.3-8.6" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-s1" viewBox="0 0 24 24"><path d="M3.5 7h17M3.5 12h10M3.5 17h13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="17.5" cy="12" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+      <symbol id="i-s2" viewBox="0 0 24 24"><path d="M4.4 12a7.6 7.6 0 1 1 3.3 6.2l-3.3 1.3 1.1-3.6A7.5 7.5 0 0 1 4.4 12Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 10.4v3.2M12 8.8v6.4M15 10.4v3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+      <symbol id="i-s3" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="18" cy="7" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="17.6" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8.2 7h7.6M7.1 8.9l3.8 6.8M16.9 8.9l-3.8 6.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+      <symbol id="i-s4" viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.4 8.6h17.2M6.2 15.4c2-1.9 3.6-1.9 5.8 0s3.8 1.9 5.8 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+      <symbol id="i-s5" viewBox="0 0 24 24"><rect x="6.8" y="3.4" width="10.4" height="17.2" rx="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.6 9.4v5.2l4.2-2.6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16.5 7.5M9.5 7.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4.5 9.5h3.2L12 5.6v12.8l-4.3-3.9H4.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
@@ -368,6 +373,18 @@
       <span class="alti__label" data-alti-label data-es="Altitud" data-en="Altitude" data-pt="Altitude">Altitud</span>
       <span class="alti__val" data-alti>420 km</span>
       <span class="alti__tape"><span class="alti__ticks"></span></span>
+      <dl class="h7read">
+        <div><dt data-es="Medio" data-en="Medium" data-pt="Meio">Medio</dt><dd data-h7="medio">Órbita</dd></div>
+        <div><dt data-es="Presión" data-en="Pressure" data-pt="Pressão">Presión</dt><dd data-h7="pres">0 atm</dd></div>
+        <div><dt data-es="Casco" data-en="Hull" data-pt="Casco">Casco</dt><dd data-h7="temp">−90 °C</dd></div>
+        <div><dt data-es="Luz ext." data-en="Ext. light" data-pt="Luz ext.">Luz ext.</dt><dd data-h7="luz">100 %</dd></div>
+      </dl>
+    </div>
+    <!-- v7 · el visor de la nave: esquinas, línea de estado y sonar (src/v7/deep.ts) -->
+    <div class="hud7" aria-hidden="true">
+      <i class="hud7__c hud7__c--tl"></i><i class="hud7__c hud7__c--tr"></i><i class="hud7__c hud7__c--bl"></i><i class="hud7__c hud7__c--br"></i>
+      <span class="hud7__status"><i></i><span data-h7="status"></span></span>
+      <span class="hud7__sonar"></span>
     </div>
     <nav class="scrub" data-es-aria="Capítulos de la película" data-en-aria="Film chapters" data-pt-aria="Capítulos do filme" aria-label="Capítulos de la película">
       <span class="scrub__tc" data-tc aria-hidden="true">00:00:00</span>
@@ -595,22 +612,36 @@
 
       <!-- El epílogo: la película termina en el fondo del mar y el contenido sigue sobre esa misma oscuridad, sin corte. -->
       <section class="epi epi--fondo" data-fab-hide data-tramo="maquina" aria-label="Trabajo, agenda y pagos" data-es-aria="Trabajo, agenda y pagos" data-en-aria="Work, booking and payments" data-pt-aria="Trabalho, agenda e pagamentos">
+          <!-- v7 · La forja: las rocas del fondo arman la marca en 3D (src/v7/forja.ts; sin WebGL queda el texto) -->
+          <section class="forja" aria-labelledby="forja-t">
+            <div class="forja__stage">
+              <div class="forja__copy">
+                <p class="sector7" aria-hidden="true"><span class="sector7__n">Sector 00</span><span data-es="La forja" data-en="The forge" data-pt="A forja">La forja</span><span class="sector7__d">−4.120 m</span></p>
+                <h2 class="forja__title" id="forja-t" data-es="Hecho con lo que nadie ve." data-en="Built from what no one sees." data-pt="Feito com o que ninguém vê.">Hecho con lo que nadie ve.</h2>
+                <p class="forja__deck" data-es="Código, datos e IA que se arman pieza por pieza desde el fondo, hasta sostener la marca que tus clientes sí ven." data-en="Code, data and AI assembled piece by piece from the deep, until they hold up the brand your customers do see." data-pt="Código, dados e IA montados peça por peça desde o fundo, até sustentar a marca que seus clientes veem.">Código, datos e IA que se arman pieza por pieza desde el fondo, hasta sostener la marca que tus clientes sí ven.</p>
+              </div>
+              <p class="forja__hint" aria-hidden="true" data-es="Desliza · las rocas forman la marca" data-en="Scroll · the rocks form the brand" data-pt="Role · as rochas formam a marca">Desliza · las rocas forman la marca</p>
+            </div>
+          </section>
+
           <div class="work svcx" id="servicios">
+            <p class="sector7" aria-hidden="true"><span class="sector7__n">Sector 01</span><span data-es="Ingeniería" data-en="Engineering" data-pt="Engenharia">Ingeniería</span><span class="sector7__d">−4.120 m</span></p>
             <header class="work__head">
               <h2 class="work__title" data-es="Software e ingeniería, de punta a punta" data-en="Software and engineering, end to end" data-pt="Software e engenharia, de ponta a ponta">Software e ingeniería, de punta a punta</h2>
               <p data-es="OCEAN es una empresa de software e ingeniería con IA. Diseñamos, construimos y operamos lo que hace crecer a tu empresa: del código a la conversación con tu cliente." data-en="OCEAN is a software and AI engineering company. We design, build and run what makes your company grow: from the code to the conversation with your customer." data-pt="A OCEAN é uma empresa de software e engenharia com IA. Projetamos, construímos e operamos o que faz sua empresa crescer: do código à conversa com seu cliente.">OCEAN es una empresa de software e ingeniería con IA. Diseñamos, construimos y operamos lo que hace crecer a tu empresa: del código a la conversación con tu cliente.</p>
             </header>
             <ul class="svcx__list">
-              <li><a href="/servicios/desarrollo-de-software-a-la-medida" hreflang="es"><span class="svcx__n">01</span><span class="svcx__name" data-es="Software a la medida" data-en="Custom software" data-pt="Software sob medida">Software a la medida</span><span class="svcx__d" data-es="Paneles, CRM, plataformas y SaaS conectados a tus datos." data-en="Dashboards, CRMs, platforms and SaaS connected to your data." data-pt="Painéis, CRM, plataformas e SaaS conectados aos seus dados.">Paneles, CRM, plataformas y SaaS conectados a tus datos.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/servicios/agentes-de-ia" hreflang="es"><span class="svcx__n">02</span><span class="svcx__name" data-es="Agentes de IA" data-en="AI agents" data-pt="Agentes de IA">Agentes de IA</span><span class="svcx__d" data-es="WhatsApp, voz y web, 24/7, con paso a una persona." data-en="WhatsApp, phone and web, 24/7, with hand-off to a person." data-pt="WhatsApp, voz e web, 24/7, com passagem para uma pessoa.">WhatsApp, voz y web, 24/7, con paso a una persona.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/servicios/automatizacion-de-procesos" hreflang="es"><span class="svcx__n">03</span><span class="svcx__name" data-es="Automatización" data-en="Automation" data-pt="Automação">Automatización</span><span class="svcx__d" data-es="CRM, pagos, WhatsApp y calendario en un solo sistema." data-en="CRM, payments, WhatsApp and calendar in one system." data-pt="CRM, pagamentos, WhatsApp e agenda em um só sistema.">CRM, pagos, WhatsApp y calendario en un solo sistema.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/servicios/desarrollo-web" hreflang="es"><span class="svcx__n">04</span><span class="svcx__name" data-es="Webs y tiendas" data-en="Websites and stores" data-pt="Sites e lojas">Webs y tiendas</span><span class="svcx__d" data-es="Rápidas en el celular, con pagos y SEO para buscadores e IA." data-en="Fast on mobile, with payments and SEO for search and AI." data-pt="Rápidos no celular, com pagamentos e SEO para buscadores e IA.">Rápidas en el celular, con pagos y SEO para buscadores e IA.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/servicios/contenido-y-pauta" hreflang="es"><span class="svcx__n">05</span><span class="svcx__name" data-es="Contenido y pauta" data-en="Content and ads" data-pt="Conteúdo e anúncios">Contenido y pauta</span><span class="svcx__d" data-es="UGC y Meta Ads que terminan en conversaciones." data-en="UGC and Meta ads that end in conversations." data-pt="UGC e Meta Ads que terminam em conversas.">UGC y Meta Ads que terminan en conversaciones.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+              <li><a href="/servicios/desarrollo-de-software-a-la-medida" hreflang="es"><span class="svcx__n">01</span><svg class="svcx__ico" aria-hidden="true"><use href="#i-s1" /></svg><span class="svcx__name" data-es="Software a la medida" data-en="Custom software" data-pt="Software sob medida">Software a la medida</span><span class="svcx__d" data-es="Paneles, CRM, plataformas y SaaS conectados a tus datos." data-en="Dashboards, CRMs, platforms and SaaS connected to your data." data-pt="Painéis, CRM, plataformas e SaaS conectados aos seus dados.">Paneles, CRM, plataformas y SaaS conectados a tus datos.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+              <li><a href="/servicios/agentes-de-ia" hreflang="es"><span class="svcx__n">02</span><svg class="svcx__ico" aria-hidden="true"><use href="#i-s2" /></svg><span class="svcx__name" data-es="Agentes de IA" data-en="AI agents" data-pt="Agentes de IA">Agentes de IA</span><span class="svcx__d" data-es="WhatsApp, voz y web, 24/7, con paso a una persona." data-en="WhatsApp, phone and web, 24/7, with hand-off to a person." data-pt="WhatsApp, voz e web, 24/7, com passagem para uma pessoa.">WhatsApp, voz y web, 24/7, con paso a una persona.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+              <li><a href="/servicios/automatizacion-de-procesos" hreflang="es"><span class="svcx__n">03</span><svg class="svcx__ico" aria-hidden="true"><use href="#i-s3" /></svg><span class="svcx__name" data-es="Automatización" data-en="Automation" data-pt="Automação">Automatización</span><span class="svcx__d" data-es="CRM, pagos, WhatsApp y calendario en un solo sistema." data-en="CRM, payments, WhatsApp and calendar in one system." data-pt="CRM, pagamentos, WhatsApp e agenda em um só sistema.">CRM, pagos, WhatsApp y calendario en un solo sistema.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+              <li><a href="/servicios/desarrollo-web" hreflang="es"><span class="svcx__n">04</span><svg class="svcx__ico" aria-hidden="true"><use href="#i-s4" /></svg><span class="svcx__name" data-es="Webs y tiendas" data-en="Websites and stores" data-pt="Sites e lojas">Webs y tiendas</span><span class="svcx__d" data-es="Rápidas en el celular, con pagos y SEO para buscadores e IA." data-en="Fast on mobile, with payments and SEO for search and AI." data-pt="Rápidos no celular, com pagamentos e SEO para buscadores e IA.">Rápidas en el celular, con pagos y SEO para buscadores e IA.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+              <li><a href="/servicios/contenido-y-pauta" hreflang="es"><span class="svcx__n">05</span><svg class="svcx__ico" aria-hidden="true"><use href="#i-s5" /></svg><span class="svcx__name" data-es="Contenido y pauta" data-en="Content and ads" data-pt="Conteúdo e anúncios">Contenido y pauta</span><span class="svcx__d" data-es="UGC y Meta Ads que terminan en conversaciones." data-en="UGC and Meta ads that end in conversations." data-pt="UGC e Meta Ads que terminam em conversas.">UGC y Meta Ads que terminan en conversaciones.</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
             </ul>
             <p class="svcx__more"><a href="/servicios"><span data-es="Ver todos los servicios" data-en="See all services" data-pt="Ver todos os serviços">Ver todos los servicios</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a><a href="/en" hreflang="en" lang="en"><span>Nearshore software &amp; AI engineering for US companies</span><svg class="ico" aria-hidden="true"><use href="#i-arrow" /></svg></a></p>
           </div>
 
           <div class="work" id="work">
+            <p class="sector7" aria-hidden="true"><span class="sector7__n">Sector 02</span><span data-es="Bitácora de misiones" data-en="Mission log" data-pt="Diário de missões">Bitácora de misiones</span><span class="sector7__d">−4.120 m</span></p>
             <header class="work__head">
               <h3 class="work__title" data-es="Lo que ya está funcionando" data-en="What's already running" data-pt="O que já está funcionando">Lo que ya está funcionando</h3>
               <p data-es="Webs, plataformas y agentes que construimos para clientes reales en Miami, Washington y Colombia, y el contenido que producimos para nosotros mismos." data-en="Websites, platforms and agents we built for real clients in Miami, Washington and Colombia, and the content we produce for ourselves." data-pt="Sites, plataformas e agentes que construímos para clientes reais em Miami, Washington e Colômbia, e o conteúdo que produzimos para nós mesmos.">Webs, plataformas y agentes que construimos para clientes reales en Miami, Washington y Colombia, y el contenido que producimos para nosotros mismos.</p>
@@ -758,6 +789,7 @@
             </div>
           </div>
           <div class="work faqx" id="preguntas">
+            <p class="sector7" aria-hidden="true"><span class="sector7__n">Sector 03</span><span data-es="Preguntas" data-en="Questions" data-pt="Perguntas">Preguntas</span><span class="sector7__d">−4.120 m</span></p>
             <header class="work__head">
               <h2 class="work__title" data-es="Preguntas frecuentes" data-en="Frequently asked questions" data-pt="Perguntas frequentes">Preguntas frecuentes</h2>
               <p data-es="Lo que más nos preguntan antes de empezar un proyecto." data-en="What people ask us most before starting a project." data-pt="O que mais nos perguntam antes de começar um projeto.">Lo que más nos preguntan antes de empezar un proyecto.</p>
@@ -773,6 +805,7 @@
           </div>
 
           <div class="book" id="book">
+            <p class="sector7" aria-hidden="true"><span class="sector7__n">Sector 04</span><span data-es="Señal de contacto" data-en="Contact signal" data-pt="Sinal de contato">Señal de contacto</span><span class="sector7__d" data-es="03°27′N · 76°31′O" data-en="03°27′N · 76°31′W" data-pt="03°27′N · 76°31′O">03°27′N · 76°31′O</span></p>
             <header class="snow__head">
               <p class="label label--ink" data-es="Agenda" data-en="Book" data-pt="Agenda">Agenda</p>
               <h3 class="snow__title" data-es="Agenda una llamada" data-en="Book a call" data-pt="Agende uma chamada">Agenda una llamada</h3>

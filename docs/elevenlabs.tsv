@@ -28,3 +28,9 @@ fecha	qué	modelo	parámetros	n	créditos	nota
 2026-11-28	v6 final · Repetición de 5→6, 6→7 y 7→8 (la nave se volvía manta raya)	veo-3.1-generate-001	8 s 1080p; «rigid machine, flat straight wings that never bend»	3	29088	
 2026-11-28	v6 final · Temas B (Juan Diego rechazó los 3 primeros): B1 perreo oscuro con fuerza, B2 reggaetón hipnótico nocturno, B3 trap latino cinematográfico; 2 tomas c/u	eleven_music_v2_5	75 s instrumental	6	6750	
 2026-11-28	v6 final · 7 tomas verticales 9:16 en calidad completa (prompts sin animales, nave rígida)	veo-3.1-generate-001	8 s 1080p 9:16, nodos VTOMA 1→2…7→8	7	67872	
+2026-11-28	v7	gemini-3-pro-image	hoja de diseño nave A1 (canon) x2	4872	elegida AqlaAUh4BTaNbvRcqZN8
+2026-11-28	v7	gemini-3-pro-image	placas P2–P8 arco de atardecer 2K x14	34104	P2a gmtRfaN0rE7264TNpHj7, P8b K5MVSx4z26CRQLoPMXyY
+2026-11-28	v7	gemini-3-pro-image	placas P3–P7 en tres cuartos altos 2K x10	30450	P3a cgut, P4a FFJn, P5a H9Bp, P6b KiFQ, P7a UqaK
+2026-11-28	v7	gemini-3-pro-image	placa P9 losa con la nave canónica 2K x2	6090	
+2026-11-28	v7	eleven_music_v2_5	tema reggaetón oscuro original C1/C2 x4 (75 s)	4500	elegido C2B lr4YbbsCpSJv51nez28r
+2026-11-28	v7	veo-3.1-generate-001	tomas 16:9 1→8 (1080p, 8 s) x7	67872	

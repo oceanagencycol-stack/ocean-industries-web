@@ -14,6 +14,7 @@ import './styles/epilogue.css'
 import './styles/v6-roca.css'
 import './styles/v6.css'
 import './styles/v6-premium.css'
+import './styles/v7-deep.css'
 
 import { initLang } from './ui/i18n'
 import { initWhatsApp } from './ui/wa'
@@ -30,6 +31,7 @@ import { initSound } from './v3/sound-gate'
 import { initReveal } from './v3/reveal'
 import { initFilm } from './v4/film'
 import { initPremium } from './v6/premium'
+import { initDeep, initForja } from './v7/deep'
 
 const html = document.documentElement
 const reduced = html.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -52,3 +54,5 @@ initSound()
 initReveal()
 initPremium(reduced)
 initFilm({ reduced, lite })
+initDeep(reduced)
+initForja(reduced)

@@ -1,0 +1,283 @@
+/* v7 · «deep»: el visor de la nave, el sonar, la nieve marina, los íconos propios y los sectores del fondo.
+   Monocromo: líneas de 1 px en --mist; el blanco pleno solo para lo que está vivo. Nada de cajas sobre la película. */
+
+/* ================================================================ lecturas de la nave (bajo la altitud) */
+.h7read {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(178, 192, 204, 0.28);
+  justify-items: end;
+  min-width: 13ch;
+}
+.h7read div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+.h7read dt {
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--haze);
+}
+.h7read dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 12.5px;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  color: var(--snow);
+  font-variant-numeric: tabular-nums;
+  min-width: 9ch;
+  text-align: right;
+  transition: color 0.5s var(--ease);
+}
+html.h7-hot .h7read div:nth-child(3) dd { color: var(--white); text-shadow: 0 0 12px rgba(255, 255, 255, 0.55); }
+
+/* ================================================================ el visor: esquinas, estado y sonar */
+.hud7 {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+}
+html.h7-on .hud7 { opacity: calc(var(--hud, 1) * var(--hud-out, 1)); }
+html.film-past .hud7,
+html.no-stage .hud7 { visibility: hidden; }
+
+.hud7__c {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid rgba(178, 192, 204, 0.42);
+}
+.hud7__c--tl { top: 84px; left: 18px; border-top-width: 1px; border-left-width: 1px; }
+.hud7__c--tr { top: 84px; right: 18px; border-top-width: 1px; border-right-width: 1px; }
+.hud7__c--bl { bottom: 58px; left: 18px; border-bottom-width: 1px; border-left-width: 1px; }
+.hud7__c--br { bottom: 58px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.hud7__status {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(50% + 250px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--white);
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.5s var(--ease), translate 0.6s var(--ease);
+}
+.hud7__status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  animation: h7-blink 1.1s steps(2, jump-none) infinite;
+}
+.hud7.is-status .hud7__status { opacity: 1; translate: 0 0; }
+@keyframes h7-blink { 50% { opacity: 0.2; } }
+
+/* bajo el agua el visor se enfría: esquinas más tenues */
+html.h7-under .hud7__c { border-color: rgba(178, 192, 204, 0.3); }
+
+/* anillos de sonar (centro en el abismo; puntero en todo lado): crecen en tamaño, nunca con scale (el borde engordaría) */
+.sonar7 {
+  position: fixed;
+  z-index: 60;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(224, 231, 237, 0.75);
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: sonar7 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.sonar7--big {
+  z-index: 28;
+  border-color: rgba(224, 231, 237, 0.34);
+  animation: sonar7-big 3.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes sonar7 {
+  from { width: 4px; height: 4px; opacity: 1; }
+  to { width: 72px; height: 72px; opacity: 0; }
+}
+@keyframes sonar7-big {
+  from { width: 20px; height: 20px; opacity: 0.9; }
+  to { width: 160vmax; height: 160vmax; opacity: 0; }
+}
+
+/* el visor y las lecturas son del computador: en el teléfono queda la altitud y la línea de la película */
+@media (max-width: 1080px) {
+  .h7read, .hud7 { display: none; }
+}
+
+/* ================================================================ nieve marina sobre el fondo */
+.snow7 {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100lvh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+.epi--fondo > :not(.snow7) { position: relative; z-index: 1; }
+
+/* ================================================================ sectores: cada bloque del fondo es una estación */
+.sector7 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.sector7::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.sector7__n { color: var(--white); }
+.sector7__d {
+  margin-left: auto;
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================ íconos propios de los servicios */
+.epi .svcx__list a {
+  grid-template-columns: 3.2em 30px minmax(0, 1fr) minmax(0, 1.1fr) auto;
+}
+.svcx__ico {
+  width: 26px;
+  height: 26px;
+  color: var(--mist);
+  transition: color 0.4s var(--ease);
+}
+.svcx__ico * { stroke-dasharray: 80; stroke-dashoffset: 0; }
+@media (hover: hover) and (pointer: fine) {
+  html:not(.no-motion) .epi .svcx__list a:hover .svcx__ico { color: var(--white); }
+  html:not(.no-motion) .epi .svcx__list a:hover .svcx__ico * { animation: s7-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+}
+@keyframes s7-draw {
+  from { stroke-dashoffset: 80; }
+  to { stroke-dashoffset: 0; }
+}
+@media (max-width: 760px) {
+  .epi .svcx__list a { grid-template-columns: 2.6em minmax(0, 1fr) auto; }
+  .epi .svcx__list .svcx__ico { grid-row: 2; grid-column: 1; width: 22px; height: 22px; align-self: start; margin-top: 2px; }
+  .epi .svcx__list .svcx__name { grid-row: 1; grid-column: 2; }
+  .epi .svcx__list .svcx__d { grid-row: 2; grid-column: 2; }
+  .epi .svcx__list .svcx__n { grid-row: 1; grid-column: 1; }
+}
+
+/* ================================================================ esquinas de visor al enfocar filas y casos */
+@media (hover: hover) and (pointer: fine) {
+  .epi .case,
+  .epi .svcx__list a {
+    background-image:
+      linear-gradient(var(--mist), var(--mist)), linear-gradient(var(--mist), var(--mist)),
+      linear-gradient(var(--mist), var(--mist)), linear-gradient(var(--mist), var(--mist)),
+      linear-gradient(var(--mist), var(--mist)), linear-gradient(var(--mist), var(--mist)),
+      linear-gradient(var(--mist), var(--mist)), linear-gradient(var(--mist), var(--mist));
+    background-repeat: no-repeat;
+    background-size: 0 1px, 1px 0, 0 1px, 1px 0, 0 1px, 1px 0, 0 1px, 1px 0;
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+    transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1), padding 0.4s var(--ease);
+  }
+  .epi .case:hover,
+  .epi .svcx__list a:hover {
+    background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px;
+  }
+}
+
+/* ================================================================ la forja: la marca se arma con rocas (3D) */
+.forja {
+  position: relative;
+  height: 260vh;
+  width: 100vw;
+  max-width: none;
+  margin: 0 0 clamp(40px, 8vw, 120px) calc(50% - 50vw);
+}
+.forja__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.forja__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.forja__copy {
+  position: absolute;
+  left: max(var(--gutter), calc(50vw - 720px + var(--gutter)));
+  bottom: clamp(56px, 9vh, 110px);
+  max-width: 34rem;
+  opacity: clamp(0, calc((var(--fp, 0) - 0.62) * 4), 1);
+  translate: 0 calc((1 - clamp(0, calc((var(--fp, 0) - 0.62) * 4), 1)) * 18px);
+}
+.forja__title {
+  margin: 0 0 14px;
+  font: 600 clamp(30px, 4.2vw, 60px)/1.02 var(--display);
+  letter-spacing: -0.04em;
+  color: var(--white);
+  text-shadow: 0 2px 30px rgba(3, 6, 12, 0.9);
+}
+.forja__deck {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--mist);
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.6;
+  text-shadow: 0 1px 18px rgba(3, 6, 12, 0.95);
+}
+.forja__hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(56px, 9vh, 110px);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--haze);
+  opacity: clamp(0, calc(1 - var(--fp, 0) * 3), 1);
+}
+@media (max-width: 760px) {
+  .forja { height: 220vh; }
+  .forja__copy { bottom: 40px; right: var(--gutter); }
+  .forja__hint { display: none; }
+}
+/* sin WebGL o sin JS: solo el texto, sin escenario alto */
+html:not(.js) .forja,
+html.no-forja .forja { height: auto; margin-bottom: clamp(40px, 8vw, 120px); }
+html:not(.js) .forja__stage,
+html.no-forja .forja__stage { position: static; height: auto; overflow: visible; }
+html:not(.js) .forja__copy,
+html.no-forja .forja__copy { position: static; opacity: 1; translate: none; padding: 0 var(--gutter); }
+html:not(.js) .forja__hint,
+html.no-forja .forja__hint { display: none; }
+/* movimiento reducido: la marca ya armada, en una sola pantalla */
+html.no-motion .forja { height: 100vh; }
+html.no-motion .forja__copy { opacity: 1; translate: none; }
