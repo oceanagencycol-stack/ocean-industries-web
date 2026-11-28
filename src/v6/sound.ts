@@ -16,14 +16,15 @@ type Win = Window & { __oceanU?: number }
 
 const DIR = '/v6/audio/'
 const LEVEL = { music: 0.62, amb: 0.7, sfx: 0.8 }
-const WATER = 3.42 // u en que la nave entra al agua
+const WATER = 4.44 // u en que la cámara entra al agua (v7)
 /** efectos por cruce hacia adelante: [u, pieza, ganancia] */
 const CUES: [number, string, number][] = [
   [0.7, 'sfx-reentrada', 1],
-  [1.7, 'sfx-trueno', 0.8],
+  [2.35, 'sfx-trueno', 0.55],
+  [3.6, 'sfx-agua', 0.75],
   [WATER, 'sfx-agua', 1],
-  [5.6, 'sfx-sonar', 0.7],
-  [6.25, 'sfx-sonar', 0.55],
+  [6.6, 'sfx-sonar', 0.7],
+  [7.25, 'sfx-sonar', 0.55],
   [ROCA.u0 + 0.04, 'sfx-grabado', 1],
 ]
 
@@ -50,7 +51,7 @@ export interface Engine {
 function cutoff(u: number): number {
   if (u < 0) return 9000 // después de la película: el epílogo, apenas velado
   if (u < WATER) return 20000
-  const d = Math.min(1, (u - WATER) / (6.6 - WATER))
+  const d = Math.min(1, (u - WATER) / (7.6 - WATER))
   return 1400 - d * 760 // de 1.400 Hz bajo la superficie a ~640 Hz en el fondo
 }
 

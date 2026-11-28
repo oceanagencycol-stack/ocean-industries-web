@@ -12,29 +12,30 @@
 import { ALT, num } from '../v4/script'
 
 type Lang = 'es' | 'en' | 'pt'
-const WATER = 3.42
+const WATER = 4.44
+const TOUCH = 3.6
 
 const MEDIA: [number, Record<Lang, string>][] = [
   [0, { es: 'Órbita', en: 'Orbit', pt: 'Órbita' }],
   [0.6, { es: 'Reentrada', en: 'Re-entry', pt: 'Reentrada' }],
-  [1.5, { es: 'Atmósfera', en: 'Atmosphere', pt: 'Atmosfera' }],
-  [WATER - 0.02, { es: 'Amerizaje', en: 'Splashdown', pt: 'Amerissagem' }],
-  [3.62, { es: 'Océano', en: 'Ocean', pt: 'Oceano' }],
-  [5.6, { es: 'Abismo', en: 'Abyss', pt: 'Abismo' }],
-  [6.62, { es: 'Fondo', en: 'Seabed', pt: 'Fundo' }],
+  [1.6, { es: 'Atmósfera', en: 'Atmosphere', pt: 'Atmosfera' }],
+  [TOUCH - 0.05, { es: 'Amerizaje', en: 'Splashdown', pt: 'Amerissagem' }],
+  [WATER + 0.05, { es: 'Océano', en: 'Ocean', pt: 'Oceano' }],
+  [6.6, { es: 'Abismo', en: 'Abyss', pt: 'Abismo' }],
+  [7.62, { es: 'Fondo', en: 'Seabed', pt: 'Fundo' }],
 ]
 const STATUS: [number, Record<Lang, string>][] = [
   [0.62, { es: 'Entrando en la atmósfera', en: 'Entering the atmosphere', pt: 'Entrando na atmosfera' }],
-  [1.55, { es: 'Escudo térmico estable', en: 'Heat shield stable', pt: 'Escudo térmico estável' }],
+  [1.6, { es: 'Escudo térmico estable', en: 'Heat shield stable', pt: 'Escudo térmico estável' }],
   [2.95, { es: 'Aproximación final', en: 'Final approach', pt: 'Aproximação final' }],
-  [WATER, { es: 'Contacto con el agua', en: 'Water contact', pt: 'Contato com a água' }],
-  [3.64, { es: 'Inmersión', en: 'Diving', pt: 'Imersão' }],
-  [5.6, { es: 'Sonar activo', en: 'Sonar active', pt: 'Sonar ativo' }],
-  [6.64, { es: 'Fondo alcanzado', en: 'Seabed reached', pt: 'Fundo alcançado' }],
+  [TOUCH, { es: 'Contacto con el agua', en: 'Water contact', pt: 'Contato com a água' }],
+  [WATER + 0.06, { es: 'Inmersión', en: 'Diving', pt: 'Imersão' }],
+  [6.6, { es: 'Sonar activo', en: 'Sonar active', pt: 'Sonar ativo' }],
+  [7.64, { es: 'Fondo alcanzado', en: 'Seabed reached', pt: 'Fundo alcançado' }],
 ]
 /** temperatura del casco (°C) por u: el pico de la reentrada y el frío del fondo */
 const HULL: [number, number][] = [
-  [0, -90], [0.6, -60], [0.95, 1650], [1.3, 1250], [1.8, 220], [2.5, 34], [WATER, 27], [3.7, 24], [5, 12], [6, 4], [7, 2],
+  [0, -90], [0.6, -60], [0.95, 1650], [1.3, 1250], [1.8, 220], [2.5, 34], [TOUCH, 27], [WATER, 25], [5, 22], [6, 12], [7, 4], [8, 2],
 ]
 
 function lerpKeys(k: [number, number][], u: number) {
@@ -116,7 +117,7 @@ export function initDeep(reduced: boolean) {
     const t = lerpKeys(HULL, u)
     set('temp', `${t < 0 ? '−' : ''}${fmt(Math.abs(t), 0, l)} °C`)
     // luz exterior: sol arriba (atardecer al bajar), se apaga bajo el agua
-    const sun = alt >= 0 ? (u < 1.5 ? 100 : 100 - Math.min(1, (u - 1.5) / 1.9) * 38) : 62 * Math.exp(alt / 55)
+    const sun = alt >= 0 ? (u < 1.5 ? 100 : 100 - Math.min(1, (u - 1.5) / 2.9) * 38) : 62 * Math.exp(alt / 55)
     set('luz', sun < 0.5 ? (l === 'en' ? 'Headlights' : l === 'pt' ? 'Faróis' : 'Faros') : `${fmt(sun, 0, l)} %`)
     html.classList.toggle('h7-hot', t > 600)
     html.classList.toggle('h7-under', alt < 0)
@@ -134,8 +135,8 @@ export function initDeep(reduced: boolean) {
     if (statusAt > 0 && Math.abs(u - statusAt) > 0.5) hud.classList.remove('is-status')
 
     // sonar: en el abismo, anillos desde el centro cada pocos segundos (y al cruzar los mismos puntos que el sonido)
-    if (u >= 5.6 && u < 6.95 && sonar) {
-      if (now >= nextPing || (prevU < 6.25 && u >= 6.25)) {
+    if (u >= 6.6 && u < 7.95 && sonar) {
+      if (now >= nextPing || (prevU < 7.25 && u >= 7.25)) {
         ring(innerWidth / 2, innerHeight * 0.48, true)
         nextPing = now + 3800
       }

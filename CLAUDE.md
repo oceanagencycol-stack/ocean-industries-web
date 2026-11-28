@@ -18,6 +18,15 @@ vertical 9:16 propio para el teléfono (`film-v-hd/sd.mp4`, `html.film-vert`: fo
 `ROCA_V`/`WATERLINE_V`). Se arma con `tools/v6-final-film.py <carpeta> [--vertical]` desde `media/v6final/` de
 `assets/v6-nave`; `tools/v6-final-retime.py` mueve los `data-t`. Sonido v6 en `src/v6/sound.ts` (tema original, no
 copia de ninguna canción; ambiente del abismo y efectos por cruce). Plan en `docs/v6/PLAN-FINAL.md`.
+**v7 · Deep (rama `v7-deep`, 28-nov-2026, pedido de Juan Diego: «diseño inmersivo, robusto», música nueva, 3D con la
+marca hecha de rocas; publicada con su autorización)**: película de 8 tomas Veo coherentes (nave canónica, un solo arco de
+atardecer, cámara tres cuartos alta; t34 nueva entre reentrada y amerizaje), `tools/v7-film.py <carpeta>` y
+`tools/v7-retime.py` (u ≤ 2 igual; 2–3 → 2–4; > 3 → u + 1). Agua en u ≈ 4,44 (`WATER` en `script.ts`, `sound.ts`,
+`src/v7/deep.ts`). Tema reggaetón oscuro original (C2B, bucle de 64 tiempos). `src/v7/deep.ts`: visor de cabina
+(medio, presión, casco, luz, estado), sonar, nieve marina; `src/v7/forja.ts`: «La forja», Three.js perezoso donde ~2.000
+rocas arman el símbolo y el logotipo oficiales (geometría de `marca/v3/`, no redibujada). **Teléfono**: mientras las 8
+tomas 9:16 (ya generadas en ElevenLabs) no lleguen al repo, `film.json` no trae `vhd/vsd` y el teléfono usa el máster
+16:9 con `FOCUS`; al traerlas, `v7-film.py <carpeta> --vertical` y medir `ROCA_V`/`WATERLINE_V`.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

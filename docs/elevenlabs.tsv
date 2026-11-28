@@ -34,3 +34,6 @@ fecha	qué	modelo	parámetros	n	créditos	nota
 2026-11-28	v7	gemini-3-pro-image	placa P9 losa con la nave canónica 2K x2	6090	
 2026-11-28	v7	eleven_music_v2_5	tema reggaetón oscuro original C1/C2 x4 (75 s)	4500	elegido C2B lr4YbbsCpSJv51nez28r
 2026-11-28	v7	veo-3.1-generate-001	tomas 16:9 1→8 (1080p, 8 s) x7	67872	
+2026-11-28	v7	gemini-3-pro-image	cuadros clave verticales 9:16 2K x10	24360	
+2026-11-28	v7	veo-3.1-generate-001	toma t89 y repeticiones t23/t56 (1080p, 8 s) x3	29088	
+2026-11-28	v7	veo-3.1-generate-001	tomas verticales 9:16 x8	77568	generadas; pendientes de traer al repo (Chrome desconectado)

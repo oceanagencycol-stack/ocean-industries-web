@@ -2,11 +2,11 @@
  * El guion técnico de la película: todo en «unidades de toma» (u). La toma i va de u = i a u = i + 1; los cortes en
  * segundos los da film.json (sale de tools/v6-film.py). Así se puede volver a montar la película sin tocar el relato.
  *
- * v6 final (28-nov, docs/v6/PLAN-FINAL.md): siete tomas de video reales de punta a punta (tools/v6-final-film.py).
- *   S0 órbita (2 s quietos) → reentrada            S4 bajo el agua → rayos con el cardumen
- *   S1 reentrada → planeo sobre las nubes          S5 rayos → abismo
- *   S2 nubes → aterrizaje en el mar al atardecer   S6 abismo → la roca del fondo; 3,9 s quietos: la marca se graba
- *   S3 se posa en el agua y se hunde (entra al agua en u ≈ 3,42)
+ * v7 (28-nov): ocho tomas reales con una sola nave y un solo atardecer (tools/v7-film.py).
+ *   S0 órbita (2 s quietos) → reentrada         S4 se hunde nivelada (la cámara pasa bajo el agua en u ≈ 4,44)
+ *   S1 reentrada → planeo sobre nubes doradas   S5 bajo el agua: rayos y cardumen
+ *   S2 a través de las nubes → sobre el océano  S6 al abismo
+ *   S3 planeo → roza el agua (u ≈ 3,6)          S7 abismo → la losa; 3,9 s quietos: la marca se graba
  */
 import type { Look } from './stage'
 
@@ -15,14 +15,15 @@ export type Key<T> = [u: number, v: T]
 /** gradación por momento: la noche, el cielo de tormenta, el agua, el abismo; nunca se lava a blanco */
 export const LOOKS: Key<Look>[] = [
   [0.0, { exposure: 1.0, contrast: 1.08, saturation: 0.95, tint: [1, 1, 1.02], vignette: 0.62, grain: 0.045, fade: 0 }],
-  [1.0, { exposure: 0.98, contrast: 1.12, saturation: 0.85, tint: [0.96, 1, 1.05], vignette: 0.55, grain: 0.045, fade: 0 }],
-  [2.0, { exposure: 1.0, contrast: 1.1, saturation: 0.8, tint: [0.95, 1, 1.05], vignette: 0.5, grain: 0.04, fade: 0 }],
-  [3.0, { exposure: 0.98, contrast: 1.1, saturation: 0.9, tint: [0.98, 1, 1.03], vignette: 0.55, grain: 0.045, fade: 0 }],
-  [3.45, { exposure: 1.0, contrast: 1.12, saturation: 0.85, tint: [0.93, 1, 1.07], vignette: 0.55, grain: 0.045, fade: 0 }],
-  [4.6, { exposure: 1.02, contrast: 1.1, saturation: 0.88, tint: [0.93, 1, 1.06], vignette: 0.5, grain: 0.045, fade: 0 }],
-  [5.45, { exposure: 0.9, contrast: 1.18, saturation: 0.85, tint: [0.92, 0.99, 1.08], vignette: 0.72, grain: 0.055, fade: 0 }],
-  [6.4, { exposure: 0.96, contrast: 1.14, saturation: 0.88, tint: [0.94, 1, 1.06], vignette: 0.62, grain: 0.05, fade: 0 }],
-  [7.0, { exposure: 0.93, contrast: 1.14, saturation: 0.88, tint: [0.94, 1, 1.06], vignette: 0.68, grain: 0.05, fade: 0 }],
+  [1.0, { exposure: 0.98, contrast: 1.1, saturation: 0.92, tint: [1.01, 1, 1], vignette: 0.55, grain: 0.045, fade: 0 }],
+  [2.0, { exposure: 1.0, contrast: 1.08, saturation: 0.95, tint: [1.02, 1, 0.98], vignette: 0.5, grain: 0.04, fade: 0 }],
+  [3.0, { exposure: 0.98, contrast: 1.1, saturation: 0.95, tint: [1.02, 1, 0.98], vignette: 0.55, grain: 0.045, fade: 0 }],
+  [4.4, { exposure: 1.0, contrast: 1.1, saturation: 0.92, tint: [1, 1, 1.01], vignette: 0.55, grain: 0.045, fade: 0 }],
+  [4.6, { exposure: 1.0, contrast: 1.1, saturation: 0.88, tint: [0.94, 1, 1.05], vignette: 0.55, grain: 0.045, fade: 0 }],
+  [5.6, { exposure: 1.0, contrast: 1.1, saturation: 0.88, tint: [0.93, 1, 1.06], vignette: 0.52, grain: 0.045, fade: 0 }],
+  [6.6, { exposure: 0.9, contrast: 1.18, saturation: 0.85, tint: [0.92, 0.99, 1.08], vignette: 0.72, grain: 0.055, fade: 0 }],
+  [7.4, { exposure: 0.96, contrast: 1.14, saturation: 0.88, tint: [0.94, 1, 1.06], vignette: 0.62, grain: 0.05, fade: 0 }],
+  [8.0, { exposure: 0.93, contrast: 1.14, saturation: 0.88, tint: [0.94, 1, 1.06], vignette: 0.68, grain: 0.05, fade: 0 }],
 ]
 
 /** el medio que atraviesa la cámara (estrellas, aire, agua, nieve) */
@@ -30,32 +31,30 @@ export const MEDIA: Key<[number, number, number, number]>[] = [
   [0.0, [1, 0, 0, 0]],
   [0.95, [1, 0, 0, 0]],
   [1.3, [0, 0.5, 0, 0]],
-  [3.35, [0, 0.35, 0, 0]],
-  [3.5, [0, 0, 1, 0]],
-  [7.0, [0, 0, 1, 0]],
+  [4.38, [0, 0.35, 0, 0]],
+  [4.5, [0, 0, 1, 0]],
+  [8.0, [0, 0, 1, 0]],
 ]
 
 /** destellos de cruce: [centro u, ancho u, intensidad] */
 export const FLASHES: [number, number, number][] = [
   [0.92, 0.08, 0.12], // el plasma de la reentrada
-  [3.42, 0.04, 0.45], // el impacto en el agua
+  [3.6, 0.05, 0.28], // el vientre toca el agua
+  [4.44, 0.04, 0.4], // la cámara entra al agua
 ]
 
 /** el foco del encuadre (coordenadas del video, 0–1): lo que tiene que quedar en pantalla en el teléfono */
 export const FOCUS: Key<[number, number]>[] = [
-  [0.0, [0.6, 0.48]],
-  [0.95, [0.58, 0.45]],
-  [1.1, [0.52, 0.5]],
-  [2.05, [0.62, 0.46]],
-  [3.05, [0.52, 0.5]],
-  [4.0, [0.58, 0.64]],
-  [4.3, [0.52, 0.6]],
-  [4.7, [0.5, 0.6]],
-  [5.0, [0.5, 0.58]],
-  [5.5, [0.5, 0.5]],
-  [6.25, [0.47, 0.5]],
-  [6.4, [0.5, 0.42]],
-  [7.0, [0.51, 0.4]],
+  [0.0, [0.6, 0.45]],
+  [1.0, [0.55, 0.42]],
+  [2.0, [0.55, 0.45]],
+  [3.0, [0.57, 0.5]],
+  [4.0, [0.52, 0.6]],
+  [5.0, [0.58, 0.62]],
+  [6.0, [0.55, 0.6]],
+  [7.0, [0.6, 0.5]],
+  [7.6, [0.45, 0.45]],
+  [8.0, [0.42, 0.42]],
 ]
 
 /** altitud en metros (negativa: profundidad). No es un dato: es la lectura del instrumento de la película. */
@@ -63,19 +62,20 @@ export const ALT: Key<number>[] = [
   [0.0, 420000],
   [0.6, 400000],
   [1.0, 120000],
-  [1.5, 30000],
-  [2.0, 9000],
-  [2.6, 1500],
-  [3.0, 30],
-  [3.35, 2],
-  [3.42, 0],
-  [3.6, -12],
-  [4.0, -80],
-  [5.0, -300],
-  [5.6, -2400],
-  [6.0, -3600],
-  [6.6, -4100],
-  [7.0, -4120],
+  [1.6, 30000],
+  [2.0, 11000],
+  [2.6, 4500],
+  [3.0, 900],
+  [3.55, 4],
+  [3.6, 0],
+  [4.44, 0],
+  [4.6, -6],
+  [5.0, -20],
+  [6.0, -90],
+  [6.6, -900],
+  [7.0, -2400],
+  [7.6, -3900],
+  [8.0, -4120],
 ]
 
 export interface Callout {
@@ -94,29 +94,32 @@ export interface Callout {
 
 export const CALLOUTS: Callout[] = [
   { id: 'luces', from: 0.06, to: 0.44, path: [[0, [0.26, 0.8]], [0.45, [0.29, 0.78]]], ang: -36, len: 80 },
-  { id: 'sub-a', from: 5.65, to: 5.95, path: [[5.65, [0.37, 0.56]], [5.95, [0.34, 0.6]]], side: 'left', ang: 212, len: 80, wide: true },
-  { id: 'sub-b', from: 5.65, to: 5.95, path: [[5.65, [0.68, 0.5]], [5.95, [0.73, 0.48]]], ang: -24, len: 110 },
+  { id: 'sub-a', from: 6.62, to: 6.92, path: [[6.62, [0.42, 0.5]], [6.92, [0.4, 0.5]]], side: 'left', ang: 212, len: 80, wide: true },
+  { id: 'sub-b', from: 6.62, to: 6.92, path: [[6.62, [0.78, 0.47]], [6.92, [0.8, 0.47]]], ang: -24, len: 110 },
 ]
 
-/** la línea de agua (y del video): la entrada al mar */
+/** la línea de agua (y del video): la entrada al mar (se mide en la toma S4) */
 export const WATERLINE: Key<number>[] = [
-  [3.47, 0.43],
-  [3.63, 0.26],
-  [3.75, 0.33],
-  [4.0, 0.47],
+  [4.41, 0.85],
+  [4.44, 0.6],
+  [4.47, 0.35],
+  [4.5, 0.18],
+  [4.53, 0.12],
+  [4.6, 0.09],
+  [5.0, 0.09],
 ]
 
 /** la línea de agua en el máster vertical (9:16) */
 export const WATERLINE_V: Key<number>[] = [
-  [3.47, 0.345],
-  [4.0, 0.345],
+  [4.47, 0.3],
+  [5.0, 0.22],
 ]
 
 /** la losa de la roca en el último cuadro del máster vertical (9:16) */
-export const ROCA_V = { u0: 6.64, u1: 6.97, x0: 0.18, y0: 0.335, x1: 0.87, y1: 0.51 }
+export const ROCA_V = { u0: 7.64, u1: 7.97, x0: 0.18, y0: 0.2, x1: 0.82, y1: 0.4 }
 
 /** la cara lisa de la roca del fondo en el último cuadro (coordenadas del video) y cuándo se graba la marca */
-export const ROCA = { u0: 6.64, u1: 6.97, x0: 0.435, y0: 0.2, x1: 0.7, y1: 0.465 }
+export const ROCA = { u0: 7.64, u1: 7.97, x0: 0.135, y0: 0.215, x1: 0.49, y1: 0.56 }
 
 // ---------- interpolación (sin asignar memoria en el loop) ----------
 const ease = (x: number) => x * x * (3 - 2 * x)
