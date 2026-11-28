@@ -249,7 +249,8 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
   // ---- el escenario ----
   let sd = opts.lite || W < 900
   // el teléfono en vertical usa el máster 9:16 (sus propias tomas): foco al centro, sin etiquetas, su roca y su línea de agua
-  const vert = W / V < 0.75 && !!timing.src.vhd
+  const SRC = timing.src as { hd: string; sd: string; vhd?: string; vsd?: string }
+  const vert = W / V < 0.75 && !!SRC.vhd
   const ROCA = vert ? ROCA_V : ROCA_H
   const WATERLINE = vert ? WATERLINE_V : WATERLINE_H
   if (vert) html.classList.add('film-vert')
@@ -273,6 +274,20 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
   const fpos: [number, number] = [0.5, 0.5]
 
   /** del video a la pantalla con el encuadre actual (el mismo cálculo del shader) */
+  /** matrix3d que lleva la caja w×h a las cuatro esquinas P (arriba izq., arriba der., abajo der., abajo izq.) */
+  function homography(w: number, h: number, P: [number, number][]): string {
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3
+    const det = dx1 * dy2 - dx2 * dy1 || 1e-9
+    const g = (dx3 * dy2 - dx2 * dy3) / det
+    const k = (dx1 * dy3 - dx3 * dy1) / det
+    const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, c = x0
+    const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3, f = y0
+    const m = [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, c, f, 0, 1]
+    return `matrix3d(${m.map((v) => +v.toFixed(8)).join(',')})`
+  }
+
   function project(vx: number, vy: number, out: [number, number]): [number, number] {
     const vidA = video!.videoWidth ? video!.videoWidth / video!.videoHeight : vert ? 9 / 16 : 1920 / 1068
     const sa = W / V
@@ -303,7 +318,7 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
   })
 
   // ---- el preloader: la película entera en memoria y el borde de la Tierra dibujado ----
-  const src = vert ? (sd ? timing.src.vsd : timing.src.vhd) : sd ? timing.src.sd : timing.src.hd
+  const src = (vert ? (sd ? SRC.vsd : SRC.vhd) : sd ? SRC.sd : SRC.hd) as string
   let quick = false
   try {
     quick = sessionStorage.getItem('ocean-v4-film') === '1'
@@ -761,7 +776,25 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
         roca.classList.toggle('is-on', vis === 1)
         rocaVis = vis
       }
-      if (vis) {
+      const quad = 'q' in ROCA ? (ROCA as { q?: [number, number][] }).q : undefined
+      if (vis && quad) {
+        // la losa en perspectiva: el grabado se calca sobre su plano (homografía caja → cuatro esquinas)
+        const P = quad.map(([qx, qy]) => { project(qx, qy, pos); return [pos[0], pos[1]] as [number, number] })
+        const w = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1])
+        const h = Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1])
+        roca.style.cssText = `left:0;top:0;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;transform-origin:0 0;transform:${homography(w, h, P)}`
+        const sm = (a: number, b: number) => { const t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t) }
+        roca.style.setProperty('--hondo', `${Math.max(1.5, w / 170).toFixed(1)}px`)
+        roca.style.setProperty('--grabado', sm(0, 0.45).toFixed(3))
+        roca.style.setProperty('--luz', (sm(0.15, 0.55) * (1 - sm(0.75, 1) * 0.55)).toFixed(3))
+        roca.style.setProperty('--on', '0')
+        // el haz recorre el grabado de izquierda a derecha y se queda rozando el borde
+        const bx = 0.05 + sm(0.1, 0.75) * 1.0
+        for (const g of rocaGlifos) {
+          g.style.setProperty('--lx', `${(((bx * w - g.offsetLeft) / Math.max(1, g.offsetWidth)) * 100).toFixed(1)}%`)
+          g.style.setProperty('--ly', `${(((h * 0.4 - g.offsetTop) / Math.max(1, g.offsetHeight)) * 100).toFixed(1)}%`)
+        }
+      } else if (vis) {
         project(ROCA.x0, ROCA.y0, pos)
         const x0 = pos[0], y0 = pos[1]
         project(ROCA.x1, ROCA.y1, pos)

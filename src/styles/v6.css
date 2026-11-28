@@ -7,6 +7,8 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  /* v8: el grabado se funde con la piedra del video (oscuro = hendidura que conserva la textura; claro = filo con luz) */
+  mix-blend-mode: hard-light;
 }
 .roca-film {
   position: absolute;

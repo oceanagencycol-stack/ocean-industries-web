@@ -53,8 +53,8 @@ export const FOCUS: Key<[number, number]>[] = [
   [5.0, [0.58, 0.62]],
   [6.0, [0.55, 0.6]],
   [7.0, [0.6, 0.5]],
-  [7.6, [0.45, 0.45]],
-  [8.0, [0.42, 0.42]],
+  [7.6, [0.38, 0.45]],
+  [8.0, [0.315, 0.42]], // la losa al centro (en el teléfono, el grabado entero)
 ]
 
 /** altitud en metros (negativa: profundidad). No es un dato: es la lectura del instrumento de la película. */
@@ -119,7 +119,12 @@ export const WATERLINE_V: Key<number>[] = [
 export const ROCA_V = { u0: 7.64, u1: 7.97, x0: 0.18, y0: 0.2, x1: 0.82, y1: 0.4 }
 
 /** la cara lisa de la roca del fondo en el último cuadro (coordenadas del video) y cuándo se graba la marca */
-export const ROCA = { u0: 7.64, u1: 7.97, x0: 0.135, y0: 0.215, x1: 0.49, y1: 0.56 }
+/** La losa del último cuadro (t89): caja (x0,y0)–(x1,y1) y, para la perspectiva, sus cuatro esquinas medidas
+ *  (arriba izq., arriba der., abajo der., abajo izq.) en coordenadas del video 1920×1068. */
+export const ROCA: { u0: number; u1: number; x0: number; y0: number; x1: number; y1: number; q?: [number, number][] } = {
+  u0: 7.64, u1: 7.97, x0: 0.135, y0: 0.215, x1: 0.49, y1: 0.56,
+  q: [[0.1177, 0.1826], [0.5026, 0.2294], [0.5052, 0.5543], [0.1302, 0.6086]],
+}
 
 // ---------- interpolación (sin asignar memoria en el loop) ----------
 const ease = (x: number) => x * x * (3 - 2 * x)

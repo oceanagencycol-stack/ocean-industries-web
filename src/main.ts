@@ -32,6 +32,8 @@ import { initReveal } from './v3/reveal'
 import { initFilm } from './v4/film'
 import { initPremium } from './v6/premium'
 import { initDeep, initForja } from './v7/deep'
+import { initPulido } from './v8/pulido'
+import './styles/v8-pulido.css'
 
 const html = document.documentElement
 const reduced = html.classList.contains('no-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -54,5 +56,6 @@ initSound()
 initReveal()
 initPremium(reduced)
 initFilm({ reduced, lite })
+initPulido(reduced)
 initDeep(reduced)
 initForja(reduced)

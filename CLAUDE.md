@@ -27,6 +27,15 @@ atardecer, cámara tres cuartos alta; t34 nueva entre reentrada y amerizaje), `t
 rocas arman el símbolo y el logotipo oficiales (geometría de `marca/v3/`, no redibujada). **Teléfono**: mientras las 8
 tomas 9:16 (ya generadas en ElevenLabs) no lleguen al repo, `film.json` no trae `vhd/vsd` y el teléfono usa el máster
 16:9 con `FOCUS`; al traerlas, `v7-film.py <carpeta> --vertical` y medir `ROCA_V`/`WATERLINE_V`.
+**v8 · Pulido (rama `v8-pulido`, 28-nov-2026, pedido de Juan Diego: «ultra premium, muy pulida»; publicada con su
+autorización)**: `src/v8/pulido.ts` + `src/styles/v8-pulido.css`: barra con velo abisal tras la película, que se esconde
+al bajar y vuelve al subir, indicador de luz bajo los enlaces y línea de avance del epílogo; anillo de luz que recorre el
+borde de los botones y flecha que sale y vuelve; casos con inclinación, reflejo, paralaje dentro del marco, esquinas de
+visor y cursor «Visitar»; punto vivo en cada estado; sectores que se decodifican; píldora COP/USD que se desliza; marco
+de cabina sobre Cal.com (ahora oscuro); linterna que sigue al puntero en el epílogo; logo del pie que se inclina. Sin
+emojis en ningún texto (chat, Valeria, mensajes de WhatsApp, agente). **La roca**: el grabado se calca en perspectiva
+sobre la losa (homografía con las 4 esquinas `ROCA.q` de `script.ts`) y `.roca-capa` se funde en `hard-light` con el
+video: la hendidura conserva la textura de la piedra y el filo toma la luz del faro.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
@@ -114,7 +123,7 @@ La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para 
 - **El agente de la web** (`/api/agente`, n8n) no se prueba con mensajes reales: en `vite`/`vite preview` responde un
   simulado.
 - **Analítica**: GA4 solo mide en `oceanindustries.com.co` (ni vistas previas, ni local, ni `?qa`).
-- **Agenda**: Cal.com en claro; en el teléfono (≤ 760 px) se abre en su página; en el computador va incrustado.
+- **Agenda**: Cal.com en oscuro (v8, todo es oscuro) con marco de cabina; en el teléfono (≤ 760 px) se abre en su página; en el computador va incrustado.
 - **Barra**: enlaces desde 1081 px; el menú desde 1080 px hacia abajo. «Habla con OCEAN» solo en el computador.
 - **Sonido v3** (`src/v3/SONIDO.md`): cero audio hasta el primer clic o toque (nunca una tecla, formulario, idioma o «Saltar intro») o el botón de la barra; motor `sound.ts` por import dinámico, ambientes por tramo con paso bajo bajo el agua, efectos en los cruces; se calla con el chat o un reel con sonido; ahorro de datos = apagado. Audio en `public/v3/audio/` (`node tools/audio.mjs`); `node qa/sonido.cjs`.
 - Honestidad: nada de cifras, clientes, logos ni testimonios que no estén aprobados (48 h, 24/7, 11 s y los siete casos:

@@ -60,10 +60,10 @@ export default async function handler(req, res) {
     return res.status(200).json({
       reply:
         l === "en"
-          ? "I had a connection issue. Message us on WhatsApp and we'll help you right away 👉 https://wa.me/message/YQTLLAZYI6QVO1"
+          ? "I had a connection issue. Message us on WhatsApp and we'll help you right away: https://wa.me/message/YQTLLAZYI6QVO1"
           : l === "pt"
-          ? "Tive um problema de conexão. Fale conosco no WhatsApp e ajudamos na hora 👉 https://wa.me/message/YQTLLAZYI6QVO1"
-          : "Tuve un problema de conexión. Escríbenos por WhatsApp y te ayudamos al instante 👉 https://wa.me/message/YQTLLAZYI6QVO1",
+          ? "Tive um problema de conexão. Fale conosco no WhatsApp e ajudamos na hora: https://wa.me/message/YQTLLAZYI6QVO1"
+          : "Tuve un problema de conexión. Escríbenos por WhatsApp y te ayudamos al instante: https://wa.me/message/YQTLLAZYI6QVO1",
     });
   }
 }

@@ -172,3 +172,40 @@
     transition: none;
   }
 }
+
+/* ---- v8 · el grabado calcado en la piedra (película): la capa .roca-capa se funde en hard-light con el video,
+   así la hendidura conserva la textura natural de la losa y los filos toman la luz del faro. ---- */
+.roca-film .roca__glifo { filter: none; }
+.roca-film { gap: 6%; padding-bottom: 3%; box-sizing: border-box; }
+.roca-film .roca__glifo--simbolo { width: 33%; }
+.roca-film .roca__glifo--logo { width: 70%; }
+.roca-film .roca__glifo > i { mix-blend-mode: normal; }
+/* el fondo del corte: más hondo arriba a la izquierda (a la sombra), con el picado del cincel */
+.roca-film .roca__glifo .g-fondo {
+  background: linear-gradient(135deg, rgba(30, 34, 41, 0.92), rgba(72, 80, 90, 0.84) 68%, rgba(96, 104, 114, 0.78));
+  opacity: calc(var(--grabado) * 0.95);
+}
+/* la pared interior que da a la luz: una sombra casi negra y suave */
+.roca-film .roca__glifo .g-sombra {
+  background: rgba(0, 0, 0, 0.92);
+  filter: blur(0.6px);
+  opacity: var(--grabado);
+}
+/* el filo de abajo a la derecha recibe el haz */
+.roca-film .roca__glifo .g-filo {
+  background: rgba(236, 241, 246, 0.95);
+  filter: blur(0.4px);
+  opacity: calc(var(--grabado) * (0.55 + var(--luz) * 0.45));
+}
+/* el faro roza el grabado: el corte se aclara donde pasa la luz */
+.roca-film .roca__glifo .g-luz {
+  background: radial-gradient(45% 120% at var(--lx, -50%) var(--ly, 50%), rgba(200, 210, 220, 0.9), rgba(140, 152, 166, 0.5) 40%, transparent 72%);
+  opacity: calc(var(--luz) * 0.75);
+}
+.roca-film .roca__glifo .g-on { display: none; }
+
+/* teléfono en vertical (máster 16:9 recortado): la losa no cabe entera, el grabado se achica para quedar a la vista */
+@media (max-aspect-ratio: 3/4) {
+  .roca-film .roca__glifo--simbolo { width: 27%; }
+  .roca-film .roca__glifo--logo { width: 57%; }
+}

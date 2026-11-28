@@ -129,7 +129,7 @@ export const SERVICIOS = [
     lead:
       'OCEAN diseña y construye software a la medida para empresas de Colombia, Estados Unidos y Latinoamérica: paneles, CRM, plataformas internas y productos SaaS conectados a tus datos, con inteligencia artificial donde de verdad ahorra trabajo. Equipo de ingeniería en Cali y Bogotá, y el primer prototipo navegable en 24 a 48 horas.',
     serviceType: 'Desarrollo de software a la medida',
-    waText: 'Hola OCEAN 👋 Quiero cotizar un software a la medida para mi empresa.',
+    waText: 'Hola OCEAN. Quiero cotizar un software a la medida para mi empresa.',
     construimos: [
       ['Paneles y tableros de control', 'Tus números en un solo lugar y al día: ventas, operación, inventario o cartera, leídos directo de tus sistemas y no de un Excel que alguien actualiza a mano.'],
       ['CRM y sistemas de gestión', 'Clientes, pedidos, citas, cotizaciones o proyectos con el flujo exacto de tu empresa, en vez de adaptar tu operación a una herramienta genérica.'],
@@ -170,7 +170,7 @@ export const SERVICIOS = [
     lead:
       'OCEAN construye agentes de inteligencia artificial que atienden a tus clientes por WhatsApp, por teléfono y en tu web las 24 horas: responden con la información de tu negocio, agendan en tu calendario, dejan cada conversación registrada y pasan a una persona cuando no saben. La demo queda funcionando en 48 horas.',
     serviceType: 'Agentes de inteligencia artificial para atención y ventas',
-    waText: 'Hola OCEAN 👋 Quiero un agente de IA que atienda a mis clientes.',
+    waText: 'Hola OCEAN. Quiero un agente de IA que atienda a mis clientes.',
     dato: ['11 s', 'respuesta media, medida en la línea de WhatsApp de OCEAN'],
     construimos: [
       ['Agentes de WhatsApp', 'Sobre tu número actual: responden en segundos, de día y de madrugada, con el tono de tu marca y la información de tu negocio.'],
@@ -212,7 +212,7 @@ export const SERVICIOS = [
     lead:
       'OCEAN conecta tus herramientas —CRM, pagos, WhatsApp, calendario, correo y hojas de cálculo— en un solo sistema que trabaja solo: cuando entra un cliente, un pago o un pedido, cada paso siguiente ocurre sin que nadie copie datos ni se acuerde de hacerlo.',
     serviceType: 'Automatización de procesos e integración de sistemas',
-    waText: 'Hola OCEAN 👋 Quiero automatizar procesos y conectar mis herramientas.',
+    waText: 'Hola OCEAN. Quiero automatizar procesos y conectar mis herramientas.',
     construimos: [
       ['Leads que llegan solos', 'Los contactos de Meta, de tu web y de WhatsApp entran a tu CRM en segundos, con su origen, y alguien (o un agente) les responde de inmediato.'],
       ['Pagos que actualizan todo', 'Un pago aprobado marca el pedido, avisa al equipo y al cliente y deja el registro contable, sin revisar la pasarela a mano.'],
@@ -252,7 +252,7 @@ export const SERVICIOS = [
     lead:
       'OCEAN desarrolla webs, tiendas en línea y plataformas que cargan al instante en el celular, con catálogo, pagos, WhatsApp y SEO técnico desde el primer día, también para buscadores con IA. El prototipo navegable está en 48 horas: si te convence, lo lanzamos.',
     serviceType: 'Desarrollo web y comercio electrónico',
-    waText: 'Hola OCEAN 👋 Quiero una web que venda.',
+    waText: 'Hola OCEAN. Quiero una web que venda.',
     construimos: [
       ['Webs de empresa', 'Rápidas en el celular, claras en lo que vendes y con un solo camino a la conversación: WhatsApp, agenda o formulario.'],
       ['Tiendas en línea', 'Catálogo, carrito y pagos con tarjeta, PSE, Nequi o Bancolombia por Wompi, más pedidos por WhatsApp.'],
@@ -292,7 +292,7 @@ export const SERVICIOS = [
     lead:
       'OCEAN produce contenido vertical para TikTok, Reels y Facebook y monta campañas en Meta Ads pensadas para conversaciones, no para clics. La diferencia es lo que pasa después: cada mensaje lo recibe un sistema que responde al instante y lo lleva hasta la venta.',
     serviceType: 'Producción de contenido y pauta digital',
-    waText: 'Hola OCEAN 👋 Quiero contenido y pauta que traigan clientes.',
+    waText: 'Hola OCEAN. Quiero contenido y pauta que traigan clientes.',
     construimos: [
       ['Contenido UGC', 'Videos verticales hechos para retener en los primeros segundos y llevar la conversación a tu WhatsApp.'],
       ['Pauta en Meta', 'Campañas en Facebook e Instagram que buscan conversaciones con gente lista para comprar, no likes.'],
@@ -333,7 +333,7 @@ export const EN = {
   h1: 'Nearshore software and AI engineering, built in Colombia',
   lead:
     'OCEAN is a software and AI engineering company with teams in Cali and Bogotá, Colombia, and a presence in Miami. We build custom software, AI agents for WhatsApp, phone and web, process automation and high-performance websites for companies in the United States and Latin America, in English, Spanish and Portuguese, during US business hours. Your first working prototype ships in 24 to 48 hours.',
-  waText: 'Hi OCEAN 👋 I’d like to talk about a software / AI project.',
+  waText: 'Hi OCEAN. I’d like to talk about a software / AI project.',
   servicios: [
     ['Custom software', 'Dashboards, CRMs, internal platforms and SaaS products connected to your data, with AI where it actually saves work.'],
     ['AI agents', 'Agents that answer WhatsApp, phone calls and web chat 24/7, book appointments, log every conversation and hand off to a person when needed.'],

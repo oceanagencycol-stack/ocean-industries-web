@@ -91,7 +91,7 @@ function bar(lang) {
             : '<a href="#services">Services</a><a href="#work">Work</a><a href="#faq">FAQ</a><a href="/" hreflang="es" lang="es">ES</a>'
         }
       </nav>
-      <a class="btn btn--primary btn--sm sp-bar__cta" href="${esc(wa(es ? 'Hola OCEAN 👋 Quiero hablar de un proyecto.' : EN.waText))}" target="_blank" rel="noopener">${ICO_WA}<span>${es ? 'Escríbenos' : 'Message us'}</span></a>
+      <a class="btn btn--primary btn--sm sp-bar__cta" href="${esc(wa(es ? 'Hola OCEAN. Quiero hablar de un proyecto.' : EN.waText))}" target="_blank" rel="noopener">${ICO_WA}<span>${es ? 'Escríbenos' : 'Message us'}</span></a>
     </header>`
 }
 
@@ -110,7 +110,7 @@ ${SERVICIOS.map((s) => `          <a href="/servicios/${s.slug}"${es ? '' : ' hr
         <div>
           <p class="sp-foot__label">${es ? 'Contacto' : 'Contact'}</p>
           <a href="tel:${US_TEL}">${es ? 'Llamadas y SMS (EE. UU.)' : 'Call or text (US)'} ${US_TEL_TXT}</a>
-          <a href="${esc(wa(es ? 'Hola OCEAN 👋' : 'Hi OCEAN 👋'))}" target="_blank" rel="noopener">WhatsApp +57 313 872 1665</a>
+          <a href="${esc(wa(es ? 'Hola OCEAN' : 'Hi OCEAN'))}" target="_blank" rel="noopener">WhatsApp +57 313 872 1665</a>
           <a href="${CAL}" target="_blank" rel="noopener">${es ? 'Agendar una llamada' : 'Book a call'}</a>
           <a href="https://www.instagram.com/oceanind.co/" target="_blank" rel="noopener">Instagram @oceanind.co</a>
           <a href="${es ? '/en' : '/'}" hreflang="${es ? 'en' : 'es'}">${es ? 'OCEAN in English' : 'OCEAN en español'}</a>
@@ -297,7 +297,7 @@ ${bar('es')}
         <p class="label"><span>Software e ingeniería con IA</span></p>
         <h1>Software e ingeniería con inteligencia artificial, de punta a punta</h1>
         <p class="sp-lead">${esc(ORG.resumen)}</p>
-        ${actions(wa('Hola OCEAN 👋 Quiero hablar de un proyecto.'))}
+        ${actions(wa('Hola OCEAN. Quiero hablar de un proyecto.'))}
       </header>
 
       <section class="sp-sec" id="servicios" aria-labelledby="servicios-t">
@@ -328,7 +328,7 @@ ${faqHtml(FAQ_GENERAL, { id: 'preguntas', text: 'Preguntas frecuentes' })}
       <section class="sp-cta" id="hablemos" aria-labelledby="hablemos-t">
         <h2 id="hablemos-t">Cuéntanos qué quieres construir.</h2>
         <p>En 45 minutos entendemos tu operación y en 24 a 48 horas te mostramos un primer prototipo funcionando.</p>
-        ${actions(wa('Hola OCEAN 👋 Quiero hablar de un proyecto.'))}
+        ${actions(wa('Hola OCEAN. Quiero hablar de un proyecto.'))}
       </section>
     </main>
 ${foot('es')}`

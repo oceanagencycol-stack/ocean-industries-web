@@ -139,14 +139,14 @@ const { chromium } = require('playwright')
     return { on: !!r && r.classList.contains('is-on'), w: r ? r.getBoundingClientRect().width : 0, mask: g || '' }
   })
   ok(roca.on && roca.w > 120 && roca.mask.includes('logo-sin-r'), `al final la marca oficial se graba en la roca (${Math.round(roca.w)} px)`)
-  // la agenda (computador: Cal.com incrustado, en claro); el epílogo va sobre el fondo oscuro
+  // la agenda (computador: Cal.com incrustado, en oscuro (v8)); el epílogo va sobre el fondo oscuro
   await into(p, '#book', 'start')
   await p.waitForTimeout(900)
   const cls = ((await p.getAttribute('html', 'class')) || '').split(/\s+/)
   ok(!cls.includes('nav-light') && cls.includes('film-past'), 'en el epílogo oscuro la barra sigue oscura y la telemetría se apaga')
   ok(await p.evaluate(() => getComputedStyle(document.querySelector('.alti')).visibility === 'hidden'), 'la profundidad no tapa el epílogo')
   const cal = await p.$eval('#calFrame iframe', (f) => f.src).catch(() => '')
-  ok(cal.includes('cal.com/ocean-industries-2e5al7/agenda-demo-gratuita') && cal.includes('theme=light'), 'Cal.com se incrusta en el computador, en claro')
+  ok(cal.includes('cal.com/ocean-industries-2e5al7/agenda-demo-gratuita') && cal.includes('theme=dark'), 'Cal.com se incrusta en el computador, en oscuro')
 
   // pagos (sin pagar)
   await into(p, '#pay', 'start')

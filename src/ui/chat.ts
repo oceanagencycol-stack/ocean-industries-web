@@ -12,9 +12,9 @@ import { track } from './analytics'
 const ENDPOINT = '/api/agente'
 
 const GREETING = {
-  es: 'Hola 👋 Te escribe el asistente de OCEAN. Cuéntame un poco sobre tu negocio y vemos qué podemos automatizar.',
-  en: "Hi 👋 This is OCEAN's assistant. Tell me a bit about your business and let's see what we can automate.",
-  pt: 'Oi 👋 Aqui é o assistente da OCEAN. Conte um pouco sobre seu negócio e vemos o que podemos automatizar.',
+  es: 'Hola. Te escribe el asistente de OCEAN. Cuéntame un poco sobre tu negocio y vemos qué podemos automatizar.',
+  en: "Hi. This is OCEAN's assistant. Tell me a bit about your business and let's see what we can automate.",
+  pt: 'Oi. Aqui é o assistente da OCEAN. Conte um pouco sobre seu negócio e vemos o que podemos automatizar.',
 }
 
 export interface ChatHooks {

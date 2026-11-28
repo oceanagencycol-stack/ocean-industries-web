@@ -10,7 +10,7 @@ export const SCRIPT: Record<Lang, Line[]> = {
     ['cli', '¿Cuánto se demora?'],
     ['bot', 'Tienes la demo funcionando en 48 horas. ¿Te agendo una videollamada para verla?'],
     ['cli', 'Dale, mañana en la mañana'],
-    ['bot', 'Listo: mañana a las 10:00 a. m. Te llega el enlace por aquí. ✅'],
+    ['bot', 'Listo: mañana a las 10:00 a. m. Te llega el enlace por aquí.'],
   ],
   en: [
     ['cli', 'Hi, do you build WhatsApp agents?'],
@@ -18,7 +18,7 @@ export const SCRIPT: Record<Lang, Line[]> = {
     ['cli', 'How long does it take?'],
     ['bot', 'You get a working demo in 48 hours. Want me to book a video call to walk you through it?'],
     ['cli', 'Sure, tomorrow morning'],
-    ['bot', 'Done: tomorrow at 10:00 a.m. You’ll get the link right here. ✅'],
+    ['bot', 'Done: tomorrow at 10:00 a.m. You’ll get the link right here.'],
   ],
   pt: [
     ['cli', 'Oi, vocês fazem agentes para WhatsApp?'],
@@ -26,7 +26,7 @@ export const SCRIPT: Record<Lang, Line[]> = {
     ['cli', 'Quanto tempo leva?'],
     ['bot', 'Você tem a demo funcionando em 48 horas. Quer que eu agende uma videochamada para mostrar?'],
     ['cli', 'Pode ser, amanhã de manhã'],
-    ['bot', 'Pronto: amanhã às 10:00. O link chega por aqui. ✅'],
+    ['bot', 'Pronto: amanhã às 10:00. O link chega por aqui.'],
   ],
 }
 
