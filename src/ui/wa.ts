@@ -43,6 +43,16 @@ const MESSAGES: Record<string, Record<Lang, string>> = {
     en: 'Hi OCEAN. My team copies and pastes data all day. I want custom software with AI.',
     pt: 'Olá OCEAN. Minha equipe copia e cola dados o dia todo. Quero software sob medida com IA.',
   },
+  casos: {
+    es: 'Hola OCEAN. Vi sus casos en la web y quiero algo así para mi negocio.',
+    en: 'Hi OCEAN. I saw your work on the site and I want something like it for my business.',
+    pt: 'Olá OCEAN. Vi os cases no site e quero algo assim para o meu negócio.',
+  },
+  dudas: {
+    es: 'Hola OCEAN. Leí las preguntas de la web y tengo una sobre mi proyecto.',
+    en: 'Hi OCEAN. I read the FAQ on your site and I have a question about my project.',
+    pt: 'Olá OCEAN. Li as perguntas do site e tenho uma sobre o meu projeto.',
+  },
   automation: {
     es: 'Hola OCEAN. Quiero automatizar mi negocio (CRM, pagos, WhatsApp). ¿Por dónde empezamos?',
     en: 'Hi OCEAN. I want to automate my business (CRM, payments, WhatsApp). Where do we start?',

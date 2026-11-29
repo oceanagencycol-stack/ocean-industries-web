@@ -40,7 +40,9 @@ import './styles/v10.css'
 import './styles/v11.css'
 import './styles/v12.css'
 import './styles/v13.css'
+import './styles/v14.css'
 import { initHudYield } from './v12/hud'
+import { initDock } from './v14/dock'
 import './styles/v8-pulido.css'
 
 const html = document.documentElement
@@ -69,4 +71,5 @@ initRed(reduced)
 initFirma(reduced)
 initEpiGate()
 initHudYield()
+initDock()
 initDeep(reduced)

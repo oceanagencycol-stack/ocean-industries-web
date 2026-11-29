@@ -117,7 +117,8 @@ const { chromium } = require('playwright')
     await p.waitForTimeout(400)
     ok(await p.evaluate(() => document.getElementById('valeria-demo').matches(':popover-open')), 'la conversación de Valeria abre')
     ok((await p.textContent('#valeria-demo')).includes('ejemplo'), 'la conversación ampliada de Valeria dice que es de ejemplo')
-    ok((await p.textContent('.live__tag')).includes('Ejemplo'), 'la tarjeta de Valeria dice «Ejemplo»')
+    ok((await p.textContent('.va__tag')).includes('Ejemplo'), 'la tarjeta de Valeria dice «Ejemplo»')
+    ok(/wa\.me\/\d+\?text=/.test(await p.getAttribute('.va__bar', 'href')), 'la barra de Valeria abre WhatsApp con el mensaje escrito')
     await p.evaluate(() => document.getElementById('valeria-demo').hidePopover?.())
   }
 

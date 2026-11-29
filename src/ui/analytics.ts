@@ -62,7 +62,7 @@ export function initAnalytics(): void {
       const a = (ev.target as Element | null)?.closest?.<HTMLElement>('a, button')
       if (!a) return
       const section = a.closest('section[id]')
-      const where = section ? section.id : a.closest('.nav, .menu') ? 'nav' : a.closest('.footer') ? 'footer' : 'floating'
+      const where = a.hasAttribute('data-dock') ? `dock:${a.dataset.ctx || 'general'}` : section ? section.id : a.closest('.nav, .menu') ? 'nav' : a.closest('.footer') ? 'footer' : 'floating'
       const label = (a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)
       const href = a.getAttribute('href') || ''
       if (/wa\.me|api\.whatsapp/.test(href)) return track('contact_interaction', { channel: 'whatsapp', location: where })

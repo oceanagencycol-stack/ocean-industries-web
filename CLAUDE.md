@@ -74,6 +74,18 @@ los casos sin la fila «Contexto» (queda Sistema y Estado), sin la etiqueta «A
 epílogo; el pie dice «La película y las imágenes de esta web se crearon con IA». Auditoría: Lighthouse accesibilidad,
 buenas prácticas y SEO 100; Three.js (≈140 KB comprimido) solo se pide cuando hace falta. `qa/flujos-v5.cjs` espera a que
 el ancla llegue (antes fallaba a veces por tiempo fijo).
+**v14 · Cliente (29-nov, Juan: «navégala como cliente», neuromarketing: que quien se convence nos contacte lo más
+pronto y fácil posible; «el bot de la derecha se ve horrible»; publicada)**: `src/styles/v14.css` + `src/v14/dock.ts`.
+(1) **Valeria como producto** (`.va`): símbolo oficial de avatar con filo de luz que gira, «Agente de IA · en línea»,
+burbujas de la gramática (persona nieve, IA línea), «escribiendo» antes de cada respuesta y la cita agendada como
+resultado blanco que se enciende (`film.ts`: `typing`, `ok`, `items`); alto fijo, empieza arriba y cuando se llena
+(`is-full`) lo nuevo empuja lo viejo; debajo, `.va__bar` abre WhatsApp (`data-wa="agents"`). (2) **El dock** (`.dockbar`:
+`a[data-dock]` + `.fab`): en el epílogo WhatsApp a un toque con «Respuesta media: 11 s» y el mensaje según lo que se ve
+(`#work` → `casos`, `#reels` → `ugc`, `#preguntas` → `dudas`); se retira en `[data-fab-hide]` (ahora solo `#book`, `#pay` y
+el pie), con el menú o el chat abiertos. Analítica: `contact_interaction` con `location: dock:<contexto>`. (3) **Orden del
+epílogo por persuasión**: casos → servicios → red → preguntas → agenda → pago (Sectores 00–04 renumerados).
+Prueba nueva: `node qa/cliente.cjs http://localhost:4175/` recorre la home a 1440×900, 1210×653 y 390×844 y lista las
+paradas sin ninguna forma de contacto a la vista (antes 69; ahora 0, salvo la que coincide con la entrada del dock).
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

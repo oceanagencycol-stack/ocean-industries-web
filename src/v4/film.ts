@@ -197,10 +197,29 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
     node.textContent = text
     return node
   })
-  chatBox?.replaceChildren(...messages)
+  // Valeria escribe antes de cada respuesta, y la conversación termina en el resultado: la cita agendada
+  const typing = document.createElement('p')
+  typing.className = 'msg msg--out msg--typing'
+  typing.setAttribute('aria-hidden', 'true')
+  typing.append(document.createElement('i'), document.createElement('i'), document.createElement('i'))
+  typing.hidden = true
+  const OK: Record<string, [string, string]> = {
+    es: ['Videollamada agendada', 'Mañana · 10:00 a. m.'],
+    en: ['Video call booked', 'Tomorrow · 10:00 a.m.'],
+    pt: ['Videochamada agendada', 'Amanhã · 10:00'],
+  }
+  const ok = document.createElement('p')
+  ok.className = 'va__ok'
+  ok.innerHTML = '<span class="va__okic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path class="va__tick" d="M9 15l2 2 4-4"/></svg></span><span class="va__okt"><b></b><span></span></span>'
+  ok.hidden = true
+  const items: HTMLElement[] = [...messages, ok]
+  chatBox?.replaceChildren(...messages, typing, ok)
   function translateChat() {
     const script = SCRIPT[lang()]
     messages.forEach((node, i) => { node.textContent = script[i][1] })
+    const [t, d] = OK[lang()] ?? OK.es
+    ok.querySelector('b')!.textContent = t
+    ok.querySelector('.va__okt > span')!.textContent = d
   }
   const transcript = document.querySelector('[data-transcript]')
   if (transcript) {
@@ -237,6 +256,7 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
   let reelTop = 0
   let stage: Stage | null = null
   function measure() {
+    lastChat = -1
     V = innerHeight
     W = innerWidth
     sps = Math.round(V * (W < 700 ? 0.5 : 0.62))
@@ -676,12 +696,26 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
 
     // Valeria: la conversación avanza con su tramo
     if (chatBox && agentes) {
-      const lines = messages
+      const S = items.length
       const p = clamp((tS - agentes.t0 - 0.4) / (agentes.t1 - agentes.t0 - 1.6))
-      const n = opts.reduced ? lines.length : Math.max(1, Math.min(lines.length, 1 + Math.floor(p * lines.length)))
-      if (n !== lastChat) {
-        lastChat = n
-        for (let i = 0; i < messages.length; i++) messages[i].hidden = i >= n
+      const f = p * S
+      const n = opts.reduced ? S : Math.max(1, Math.min(S, 1 + Math.floor(f)))
+      // los puntos aparecen en la segunda mitad del paso que antecede a una respuesta de Valeria
+      const typingOn = !opts.reduced && n < messages.length && messages[n].classList.contains('msg--out') && f - Math.floor(f) > 0.42
+      const key = n * 2 + (typingOn ? 1 : 0)
+      if (key !== lastChat) {
+        lastChat = key
+        for (let i = 0; i < S; i++) items[i].hidden = i >= n
+        typing.hidden = !typingOn
+        // arriba mientras cabe; cuando se llena, lo nuevo empuja a lo viejo hacia arriba (como una app)
+        const shown = [...items, typing].filter((x) => !x.hidden)
+        if (shown.length) {
+          const cs = getComputedStyle(chatBox)
+          const first = shown[0].offsetTop
+          const last = Math.max(...shown.map((x) => x.offsetTop + x.offsetHeight))
+          const need = last - first + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+          chatBox.classList.toggle('is-full', need > chatBox.clientHeight + 1)
+        }
       }
     }
 
