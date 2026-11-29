@@ -69,6 +69,12 @@ si se tocan (18 px de aire), pone `html.hud-yield` (el panel se retira); vuelve 
 1024×768 y 390×844 → «la telemetría no toca texto» (antes: 110 choques, sobre todo con las frases gigantes).
 `src/styles/v12.css`: kerning y ligaduras, `text-wrap` balance/pretty, cifras tabulares, selección en la paleta y aire
 entre líneas de la portada para que las tildes («MÁS») no toquen la línea de arriba.
+**v13 · Final (29-nov, Juan: «pulida y optimización final para dejarla como la final»; publicada)**: `src/styles/v13.css`:
+los casos sin la fila «Contexto» (queda Sistema y Estado), sin la etiqueta «Agenda» repetida, más aire entre bloques del
+epílogo; el pie dice «La película y las imágenes de esta web se crearon con IA». Auditoría: Lighthouse accesibilidad,
+buenas prácticas y SEO 100; Three.js (≈140 KB comprimido) solo se pide cuando hace falta. `qa/flujos-v5.cjs` espera a que
+el ancla llegue (antes fallaba a veces por tiempo fijo). **Pendiente de Juan**: decidir si el caso Qora sigue (Qora se
+separó el 25-nov y su web ya no nombra a OCEAN).
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

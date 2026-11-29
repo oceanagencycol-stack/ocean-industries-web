@@ -1,0 +1,16 @@
+/* v13 · Pulida final (29-nov). Menos texto en el epílogo, más aire, nada repetido. */
+
+/* los casos: el «contexto» sobra (el nombre y el lugar ya lo dicen); queda lo que hicimos y en qué estado está */
+.case__rows > div:first-child { display: none; }
+.case__rows { margin-top: 18px; }
+
+/* la etiqueta «Agenda» repetía lo que ya dice el sector de arriba */
+.sector7 + * .label--ink,
+#book .label--ink { display: none; }
+
+/* más aire entre los bloques grandes del epílogo */
+@media (min-width: 761px) {
+  .epi .work + .work,
+  .epi .red9,
+  .epi .faq { margin-top: clamp(40px, 6vw, 96px); }
+}
