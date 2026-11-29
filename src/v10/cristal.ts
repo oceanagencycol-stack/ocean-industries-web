@@ -83,9 +83,10 @@ function backTexture() {
   c.width = c.height = 512
   const x = c.getContext('2d')!
   const g = x.createRadialGradient(256, 256, 0, 256, 256, 256)
-  g.addColorStop(0, 'rgba(26,36,46,1)')
-  g.addColorStop(0.32, 'rgba(10,17,24,1)')
-  g.addColorStop(0.62, 'rgba(4,7,13,1)')
+  g.addColorStop(0, 'rgba(70,86,100,1)')
+  g.addColorStop(0.18, 'rgba(38,52,64,1)')
+  g.addColorStop(0.4, 'rgba(14,22,30,1)')
+  g.addColorStop(0.68, 'rgba(4,7,13,1)')
   g.addColorStop(1, 'rgba(3,6,12,1)')
   x.fillStyle = g
   x.fillRect(0, 0, 512, 512)
@@ -102,11 +103,12 @@ function haloTexture() {
   c.width = c.height = 1024
   const x = c.getContext('2d')!
   const m = 512
-  const core = x.createRadialGradient(m, m, 0, m, m, 90)
-  core.addColorStop(0, 'rgba(255,255,255,0.9)')
+  const core = x.createRadialGradient(m, m, 0, m, m, 54)
+  core.addColorStop(0, 'rgba(255,255,255,0.85)')
+  core.addColorStop(0.4, 'rgba(224,231,237,0.25)')
   core.addColorStop(1, 'rgba(255,255,255,0)')
   x.fillStyle = core
-  x.fillRect(m - 90, m - 90, 180, 180)
+  x.fillRect(m - 54, m - 54, 108, 108)
   for (const [w, h] of [[1024, 2], [2, 760]] as const) {
     const s = x.createRadialGradient(m, m, 0, m, m, Math.max(w, h) / 2)
     s.addColorStop(0, 'rgba(255,255,255,0.95)')
@@ -163,7 +165,7 @@ export function mountCristal(
     clearcoat: 1,
     clearcoatRoughness: 0.02,
     specularIntensity: 1,
-    envMapIntensity: 1.6,
+    envMapIntensity: 2.2,
   })
 
   const sym = new Group()
@@ -190,6 +192,10 @@ export function mountCristal(
   const wall = new Mesh(new PlaneGeometry(400, 400), new MeshBasicMaterial({ color: new Color('#03060c'), depthWrite: false, toneMapped: false }))
   wall.position.z = -2.4
   scene.add(wall)
+  // orden explícito: fondo, disco, líneas (sin escritura de profundidad, el orden de dibujo manda)
+  wall.renderOrder = -3
+  back.renderOrder = -2
+  halo.renderOrder = -1
 
   // el tamaño: el símbolo (2 × ~1,7 unidades) ocupa `fit` del lado menor del lienzo
   const box = new Box3().setFromObject(sym)

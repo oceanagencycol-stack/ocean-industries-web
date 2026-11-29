@@ -42,6 +42,20 @@ autorización)**: sección `.red9` (Sector 02) con un globo de puntos en Three.j
 Bogotá, Miami, Washington D. C.) y arcos con luz que viaja. Arrastrar gira con inercia; la lista trae cada ciudad al frente;
 nombres en HTML proyectado. Sin WebGL queda la lista; con movimiento reducido, un cuadro quieto. Los sectores siguientes
 pasan a 03–05.
+**v10 · Cristal (28-nov, pedido de Juan Diego: quitar la forja, intro «como la de Qora» con cristal 3D, que el cliente
+vea ejemplos de trabajo en el recorrido; publicada con su autorización)**: (1) **sin «La forja»** (`forja.ts` borrado);
+(2) **intro de cristal**: `src/v10/cristal.ts` extruye las dos mitades del símbolo oficial (`simbolo-simetrico.svg`, no
+se redibuja) en `MeshPhysicalMaterial` con transmisión, IOR 1,55, barniz y dispersión mínima, sobre un estudio oscuro
+propio (cajas de luz) que gira; detrás, un disco y líneas OPACOS (Three.js no refracta lo transparente: con lienzo
+transparente rellena con gris y el cristal parece plástico) con `renderOrder` explícito. `preload.ts` lo monta en el
+preloader (`.pre__crystal`, porcentaje `.pre__num`), las mitades llegan girando y se cierran; la firma baja; al abrir, el
+cristal se recoge. Sin WebGL, con ahorro de datos, movimiento reducido o visita rápida: el SVG de siempre. Código
+propio de OCEAN (Qora está separada desde el 25-nov: no se copia su código). (3) **ejemplos reales en el recorrido**:
+`.proof` dentro de #senal (@oceanind.co → #reels), #trabajo (Súper Machi), #agentes (Outstanding) y #maquina (Naidikó),
+miniaturas en `public/v10/proof/`, entran con su tramo y están en `READ`. (4) **la firma de cristal** junto a servicios
+(`.svcx__crystal`, modo `free`: sigue al puntero y se arrastra; `src/v10/firma.ts`). (5) `html.epi-in` apaga telemetría,
+línea de tiempo y sello cuando entra el epílogo; el epílogo abre con un respiro de mar (padding-top ≈ 48vh). Sectores
+00–04 (00 Ingeniería, 01 Red, 02 Bitácora, 03 Preguntas, 04 Contacto).
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

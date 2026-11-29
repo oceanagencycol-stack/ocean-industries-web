@@ -1,0 +1,131 @@
+/* v10 · Ejemplos reales dentro del recorrido (cada tramo lleva su prueba) */
+.proof {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  max-width: 440px;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid rgba(224, 231, 237, 0.2);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(6, 20, 29, 0.72), rgba(3, 6, 12, 0.5));
+  color: var(--snow);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color 0.4s var(--ease), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.proof__img {
+  display: block;
+  width: 132px;
+  height: auto;
+  aspect-ratio: 360 / 190;
+  object-fit: cover;
+  border-radius: 8px;
+  outline: 1px solid rgba(224, 231, 237, 0.12);
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.proof__txt { display: grid; gap: 3px; min-width: 0; }
+.proof__k {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.proof__k::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--white);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+}
+.proof__n { font-size: 16px; font-weight: 500; color: var(--white); letter-spacing: -0.01em; }
+.proof__s { font-size: 12.5px; line-height: 1.4; color: var(--mist); }
+.proof__ico { width: 16px; height: 16px; color: var(--snow); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+/* un barrido de luz cruza la tarjeta al pasar */
+.proof::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(224, 231, 237, 0.12) 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+@media (hover: hover) {
+  .proof:hover { border-color: rgba(224, 231, 237, 0.5); }
+  .proof:hover .proof__img { transform: scale(1.06); }
+  .proof:hover .proof__ico { transform: translate(3px, -3px); }
+  .proof:hover::after { transform: translateX(100%); transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+.proof:active { transform: translateY(1px); }
+.proof:focus-visible { outline: 2px solid var(--snow); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .proof { margin-top: 18px; gap: 12px; padding: 6px 12px 6px 6px; max-width: 100%; }
+  .proof__img { width: 92px; border-radius: 6px; }
+  .proof__n { font-size: 14.5px; }
+  .proof__s { font-size: 11.5px; }
+}
+html.js:not(.no-stage) .is-snug .proof { margin-top: 16px; }
+
+/* v10 · La firma de cristal junto a los servicios */
+.svcx__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+}
+.svcx__crystal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1;
+  justify-self: end;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  /* el lienzo es cuadrado y opaco (el cristal refracta su fondo): el borde se funde con la página */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+}
+.svcx__crystal.is-drag { cursor: grabbing; }
+.svcx__crystal .cristal__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.svcx__crystal.is-gl .cristal__gl { opacity: 1; }
+.svcx__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--haze);
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.8s;
+}
+.svcx__crystal.is-gl .svcx__hint { opacity: 1; }
+@media (max-width: 900px) {
+  .svcx__top { grid-template-columns: minmax(0, 1fr); }
+  .svcx__crystal { order: -1; justify-self: center; max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { .svcx__hint { display: none; } .svcx__crystal { cursor: default; } }
+
+/* v10: sin la forja, el epílogo deja un respiro de mar oscuro después del sello antes de los servicios */
+html.js:not(.no-stage) .epi--fondo { padding-top: clamp(220px, 48vh, 520px); }
+html.epi-in .alti,
+html.epi-in .scrub,
+html.epi-in .hud7,
+html.epi-in .beat--seal { opacity: 0 !important; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+.svcx__top .work__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 38em; }
+.svcx__top .work__head > * { grid-column: 1 / -1; max-width: none; }
+.svcx__top .work__head p { margin: 0; font-size: 18px; line-height: 1.6; color: var(--mist); max-width: 32em; }

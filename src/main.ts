@@ -34,7 +34,9 @@ import { initPremium } from './v6/premium'
 import { initDeep } from './v7/deep'
 import { initPulido } from './v8/pulido'
 import { initRed } from './v9/red'
+import { initEpiGate, initFirma } from './v10/firma'
 import './styles/v9-red.css'
+import './styles/v10.css'
 import './styles/v8-pulido.css'
 
 const html = document.documentElement
@@ -60,4 +62,6 @@ initPremium(reduced)
 initFilm({ reduced, lite })
 initPulido(reduced)
 initRed(reduced)
+initFirma(reduced)
+initEpiGate()
 initDeep(reduced)

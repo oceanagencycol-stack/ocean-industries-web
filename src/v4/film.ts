@@ -102,7 +102,7 @@ function cluster(boxes: Box[], gap: number, max: number): Box[] {
 
 /** lo que se lee en un rótulo: palabras de los titulares, etiquetas, textos, botones, cifras */
 // «Arriba» va en tinta abisal sobre el cielo claro: esa no se oscurece
-const READ = '.w, .kicker > span, .deck, .actions > *, .where, .lt, .figs > div, .stat, .berg__low b, .berg__low span, .valeria-open'
+const READ = '.w, .kicker > span, .deck, .actions > *, .where, .lt, .figs > div, .stat, .berg__low b, .berg__low span, .valeria-open, .proof'
 
 function split(root: ParentNode) {
   root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
@@ -498,7 +498,7 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
     if (!html.classList.contains('no-stage')) fit()
     obstacles.length = 0
     for (const b of beats) {
-      for (const node of b.inner.querySelectorAll('.w,.lt,.figs,.stat,.actions,.phone-ov,.deck,.kicker > span,.where,.berg p,.valeria-open')) {
+      for (const node of b.inner.querySelectorAll('.w,.lt,.figs,.stat,.actions,.phone-ov,.deck,.kicker > span,.where,.berg p,.valeria-open,.proof')) {
         const box = node.getBoundingClientRect()
         if (box.width && box.height) obstacles.push({ t0: b.t0 - .22, t1: b.t1 + .22, box })
       }
@@ -562,7 +562,7 @@ export function initFilm(opts: { reduced: boolean; lite: boolean }): void {
     scheduled = false
     if (failed || document.hidden) return
     const past = scrollY > reelTop + DUR * sps + V
-    const tail = clamp((scrollY - reelTop - DUR * sps) / (V * 0.45))
+    const tail = clamp((scrollY - reelTop - DUR * sps) / (V * 0.3))
     if (Math.abs(tail - lastTail) > 0.001) {
       html.style.setProperty('--hud-out', (1 - tail).toFixed(3))
       html.classList.toggle('film-past', tail >= 1)
