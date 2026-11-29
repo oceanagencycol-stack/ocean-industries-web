@@ -111,12 +111,22 @@ export const WATERLINE: Key<number>[] = [
 
 /** la línea de agua en el máster vertical (9:16) */
 export const WATERLINE_V: Key<number>[] = [
-  [4.47, 0.3],
-  [5.0, 0.22],
+  [4.3, 0.95],
+  [4.35, 0.66],
+  [4.44, 0.41],
+  [4.51, 0.33],
+  [4.61, 0.27],
+  [5.0, 0.27],
+  [5.2, 0.2],
+  [5.5, 0.12],
 ]
 
 /** la losa de la roca en el último cuadro del máster vertical (9:16) */
-export const ROCA_V = { u0: 7.64, u1: 7.97, x0: 0.18, y0: 0.2, x1: 0.82, y1: 0.4 }
+/** La losa del máster vertical (v89 9:16), medida en su último cuadro 1080×1920 */
+export const ROCA_V: { u0: number; u1: number; x0: number; y0: number; x1: number; y1: number; q?: [number, number][] } = {
+  u0: 7.64, u1: 7.97, x0: 0.1, y0: 0.216, x1: 0.9, y1: 0.456,
+  q: [[0.0963, 0.2156], [0.9037, 0.2208], [0.898, 0.453], [0.1056, 0.456]],
+}
 
 /** la cara lisa de la roca del fondo en el último cuadro (coordenadas del video) y cuándo se graba la marca */
 /** La losa del último cuadro (t89): caja (x0,y0)–(x1,y1) y, para la perspectiva, sus cuatro esquinas medidas

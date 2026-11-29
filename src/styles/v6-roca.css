@@ -206,6 +206,6 @@
 
 /* teléfono en vertical (máster 16:9 recortado): la losa no cabe entera, el grabado se achica para quedar a la vista */
 @media (max-aspect-ratio: 3/4) {
-  .roca-film .roca__glifo--simbolo { width: 27%; }
-  .roca-film .roca__glifo--logo { width: 57%; }
+  html:not(.film-vert) .roca-film .roca__glifo--simbolo { width: 27%; }
+  html:not(.film-vert) .roca-film .roca__glifo--logo { width: 57%; }
 }

@@ -292,3 +292,12 @@ html.no-motion .cur__thumb { transition: none; }
   .btn__ring, .live7 { animation: none !important; }
   html.nav-away .nav { transform: none !important; }
 }
+
+/* ================================================================ teléfono: nada se parte a medias */
+.sector7 { white-space: nowrap; }
+.sum dd { white-space: nowrap; }
+@media (max-width: 560px) {
+  .sector7 { gap: 10px; letter-spacing: 0.22em; }
+  .sector7::before { width: 18px; }
+  .sector7__d { display: none; }
+}

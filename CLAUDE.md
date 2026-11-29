@@ -24,9 +24,8 @@ atardecer, cámara tres cuartos alta; t34 nueva entre reentrada y amerizaje), `t
 `tools/v7-retime.py` (u ≤ 2 igual; 2–3 → 2–4; > 3 → u + 1). Agua en u ≈ 4,44 (`WATER` en `script.ts`, `sound.ts`,
 `src/v7/deep.ts`). Tema reggaetón oscuro original (C2B, bucle de 64 tiempos). `src/v7/deep.ts`: visor de cabina
 (medio, presión, casco, luz, estado), sonar, nieve marina; `src/v7/forja.ts`: «La forja», Three.js perezoso donde ~2.000
-rocas arman el símbolo y el logotipo oficiales (geometría de `marca/v3/`, no redibujada). **Teléfono**: mientras las 8
-tomas 9:16 (ya generadas en ElevenLabs) no lleguen al repo, `film.json` no trae `vhd/vsd` y el teléfono usa el máster
-16:9 con `FOCUS`; al traerlas, `v7-film.py <carpeta> --vertical` y medir `ROCA_V`/`WATERLINE_V`.
+rocas arman el símbolo y el logotipo oficiales (geometría de `marca/v3/`, no redibujada). **Teléfono** (v9, 28-nov): máster vertical propio de 8 tomas 9:16 (`media/v7/vertical/` de
+`assets/v6-nave`, partes de 7 MB), `film-v-hd/sd.mp4`, mismos cortes que el 16:9; `ROCA_V.q` y `WATERLINE_V` medidos.
 **v8 · Pulido (rama `v8-pulido`, 28-nov-2026, pedido de Juan Diego: «ultra premium, muy pulida»; publicada con su
 autorización)**: `src/v8/pulido.ts` + `src/styles/v8-pulido.css`: barra con velo abisal tras la película, que se esconde
 al bajar y vuelve al subir, indicador de luz bajo los enlaces y línea de avance del epílogo; anillo de luz que recorre el

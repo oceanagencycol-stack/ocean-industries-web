@@ -1,1 +1,1 @@
-{"fps": 24, "frames": [0, 240, 431, 622, 813, 1004, 1195, 1386, 1671], "src": {"hd": "/v6/film-hd.mp4", "sd": "/v6/film-sd.mp4"}, "_": "frames: el primer cuadro de cada toma S0\u2013S7 y el total (tools/v7-film.py)"}
+{"fps": 24, "frames": [0, 240, 431, 622, 813, 1004, 1195, 1386, 1671], "src": {"hd": "/v6/film-hd.mp4", "sd": "/v6/film-sd.mp4", "vhd": "/v6/film-v-hd.mp4", "vsd": "/v6/film-v-sd.mp4"}, "_": "frames: el primer cuadro de cada toma S0\u2013S7 y el total (tools/v7-film.py)"}
