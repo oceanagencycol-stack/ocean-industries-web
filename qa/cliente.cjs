@@ -32,7 +32,7 @@ const SIZES = [
     const rows = []
     for (let y = 0; y <= H - s.height; y += step) {
       await page.evaluate((y) => window.scrollTo(0, y), y)
-      await page.waitForTimeout(260)
+      await page.waitForTimeout(520) // el dock entra en 450 ms
       rows.push(
         await page.evaluate(() => {
           const sel = '#calFrame, #pay form, a[data-wa], a[data-dock], a[data-book], [data-cal-book], [data-chat-open], .fab, .chat-fab, [href^="tel:"], [href^="mailto:"]'

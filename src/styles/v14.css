@@ -349,6 +349,8 @@
 .dockbar .fab.is-hidden {
   position: absolute;
   right: 0;
+  /* escondido no recibe clics: si no, queda invisible encima del dock y se roba el toque */
+  pointer-events: none;
 }
 .dock {
   display: inline-flex;
@@ -432,4 +434,16 @@
   .dock,
   .dock.is-off { transition: none; }
   .dock:not(.is-off) { animation: none; }
+}
+
+/* Mientras está Valeria, su barra ya es el contacto: el chat flotante se retira para no pisarla (pantallas bajas) */
+@media (min-width: 901px) {
+  html:has(#agentes > .beat__in.is-on) .dockbar .fab {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.3s ease,
+      visibility 0s 0.3s;
+  }
 }

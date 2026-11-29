@@ -85,7 +85,10 @@ resultado blanco que se enciende (`film.ts`: `typing`, `ok`, `items`); alto fijo
 el pie), con el menú o el chat abiertos. Analítica: `contact_interaction` con `location: dock:<contexto>`. (3) **Orden del
 epílogo por persuasión**: casos → servicios → red → preguntas → agenda → pago (Sectores 00–04 renumerados).
 Prueba nueva: `node qa/cliente.cjs http://localhost:4175/` recorre la home a 1440×900, 1210×653 y 390×844 y lista las
-paradas sin ninguna forma de contacto a la vista (antes 69; ahora 0, salvo la que coincide con la entrada del dock).
+paradas sin ninguna forma de contacto a la vista (antes 69; ahora 0 en los tres tamaños). Cuenta solo lo que recibe el
+clic (`elementFromPoint`): así encontró que el `.fab` escondido quedaba invisible encima del dock y se robaba el toque
+(`.dockbar .fab.is-hidden` lleva `pointer-events: none`). Mientras está Valeria (≥ 901 px) el `.fab` se retira: su barra
+ya es el contacto y en pantallas bajas se pisaban.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
