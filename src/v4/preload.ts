@@ -73,6 +73,13 @@ export function preload(src: string, project: Project, opts: { reduced: boolean;
   const brand = root?.querySelector<HTMLElement>('.pre__brand')
   const dock = document.querySelector<SVGSVGElement>('.nav__logo')
   const html = document.documentElement
+  // v10: el porcentaje de carga, como un instrumento
+  const num = root ? document.createElement('span') : null
+  if (root && num) {
+    num.className = 'pre__num'
+    num.textContent = '00'
+    root.querySelector('.pre__lockup')?.append(num)
+  }
 
   let real = 0
   let loaded = 0
@@ -103,6 +110,7 @@ export function preload(src: string, project: Project, opts: { reduced: boolean;
         if (next !== percent) {
           percent = next
           root?.style.setProperty('--loaded', String(next / 100))
+          if (num) num.textContent = String(Math.min(99, next)).padStart(2, '0')
         }
       }
       real = 1
@@ -148,11 +156,39 @@ export function preload(src: string, project: Project, opts: { reduced: boolean;
   }
   // el isotipo se arma y, cuando sus mitades ya giran, el logotipo empieza a escribirse
   const speed = opts.quick ? 3.5 : 1
+  let markDone = false
+  const markAssembled = opts.reduced ? Promise.resolve() : assembleMark(root, speed).then(() => { markDone = true })
   const signature = opts.reduced ? Promise.resolve() : Promise.all([
-    assembleMark(root, speed),
+    markAssembled,
     new Promise(resolve => setTimeout(resolve, 640 / speed)).then(() => writeWord(root, speed)),
   ])
-  Promise.all([opts.decoded, signature]).then(() => {
+
+  // v10: el isotipo en cristal 3D (src/v10/cristal.ts). El SVG se arma igual; si el cristal llega a tiempo, lo releva.
+  let cristal: import('../v10/cristal').Cristal | null = null
+  let crystalBusy: Promise<unknown> = Promise.resolve()
+  const glOK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } })()
+  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  if (!short && glOK && !saveData) {
+    const host = document.createElement('div')
+    host.className = 'pre__crystal'
+    host.setAttribute('aria-hidden', 'true')
+    root.append(host)
+    crystalBusy = import('../v10/cristal')
+      .then((m) => {
+        if (root.classList.contains('is-done')) return
+        cristal = m.mountCristal(host, { mode: 'intro', fit: 0.4, fitTall: 0.62, lift: 0.1 })
+        return cristal.ready.then(() => {
+          if (root.classList.contains('is-done')) return
+          root.classList.add('pre--crystal')
+          // si el SVG ya cerró, el cristal entra cerrado; si no, sus mitades hacen el mismo gesto
+          return markDone ? cristal!.assemble(1) : cristal!.assemble(1350)
+        })
+      })
+      .catch(() => { host.remove() })
+  }
+  const crystalWait = Promise.race([crystalBusy, new Promise((r) => setTimeout(r, 1900))])
+
+  Promise.all([opts.decoded, signature, crystalWait]).then(() => {
     removeEventListener('resize', geometry)
     if (!root.isConnected) { resolveOpened(); return }
     const duration = opts.reduced ? 220 : opts.quick ? 370 : 940
@@ -174,6 +210,8 @@ export function preload(src: string, project: Project, opts: { reduced: boolean;
     mark?.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: opts.reduced ? 'none' : 'scale(.8) rotate(35deg)' }], {
       duration: duration * 0.75, easing: 'cubic-bezier(.45,0,.16,1)', fill: 'forwards',
     })
+    const c = cristal as import('../v10/cristal').Cristal | null
+    if (c) c.exit(duration * 0.85).then(() => c.dispose())
     // On rotation the header moves. Finish the handoff at the live header position.
     const finish = () => {
       root.remove()

@@ -31,7 +31,7 @@ import { initSound } from './v3/sound-gate'
 import { initReveal } from './v3/reveal'
 import { initFilm } from './v4/film'
 import { initPremium } from './v6/premium'
-import { initDeep, initForja } from './v7/deep'
+import { initDeep } from './v7/deep'
 import { initPulido } from './v8/pulido'
 import { initRed } from './v9/red'
 import './styles/v9-red.css'
@@ -61,4 +61,3 @@ initFilm({ reduced, lite })
 initPulido(reduced)
 initRed(reduced)
 initDeep(reduced)
-initForja(reduced)

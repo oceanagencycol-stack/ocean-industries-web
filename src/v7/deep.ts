@@ -238,21 +238,3 @@ function snow(reduced: boolean) {
   }).observe(host)
 }
 
-/** la forja (src/v7/forja.ts, con Three.js) se pide solo cuando su sección se acerca */
-export function initForja(reduced: boolean) {
-  const section = document.querySelector<HTMLElement>('.forja')
-  const stage = section?.querySelector<HTMLElement>('.forja__stage')
-  if (!section || !stage) return
-  const probe = document.createElement('canvas')
-  if (!probe.getContext('webgl2') && !probe.getContext('webgl')) {
-    document.documentElement.classList.add('no-forja')
-    return
-  }
-  let started = false
-  new IntersectionObserver(([en], io) => {
-    if (!en.isIntersecting || started) return
-    started = true
-    io.disconnect()
-    void import('./forja').then((m) => m.mountForja(stage, section, { reduced }))
-  }, { rootMargin: '900px 0px' }).observe(section)
-}
