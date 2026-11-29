@@ -80,8 +80,8 @@ export const CASOS = {
     lugar: 'Washington, D. C. (EE. UU.)',
     url: 'https://www.qoratechnologies.com/',
     texto:
-      'Firma de IA aliada de OCEAN en Estados Unidos, para empresas, gobiernos y campañas. Web corporativa en inglés con un cristal 3D interactivo, sonido, un asistente para conversar, sus productos y la agenda de diagnósticos. Publicada en qoratechnologies.com.',
-    en: 'OCEAN’s partner AI firm in the United States, for companies, governments and campaigns. An English corporate site with an interactive 3D crystal, sound, a conversational assistant, its products and diagnostic booking. Live at qoratechnologies.com.',
+      'Firma de tecnología e ingeniería en Washington, D. C., para empresas, gobiernos y campañas. Web corporativa en inglés con un cristal 3D interactivo, sonido, sus productos y la agenda de diagnósticos. Publicada en qoratechnologies.com.',
+    en: 'A technology and engineering firm in Washington, D.C., for companies, governments and campaigns. An English corporate site with an interactive 3D crystal, sound, its products and diagnostic booking. Live at qoratechnologies.com.',
   },
   sancho: {
     nombre: 'Sancho Restaurant',

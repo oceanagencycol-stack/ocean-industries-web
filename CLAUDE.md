@@ -73,8 +73,7 @@ entre líneas de la portada para que las tildes («MÁS») no toquen la línea d
 los casos sin la fila «Contexto» (queda Sistema y Estado), sin la etiqueta «Agenda» repetida, más aire entre bloques del
 epílogo; el pie dice «La película y las imágenes de esta web se crearon con IA». Auditoría: Lighthouse accesibilidad,
 buenas prácticas y SEO 100; Three.js (≈140 KB comprimido) solo se pide cuando hace falta. `qa/flujos-v5.cjs` espera a que
-el ancla llegue (antes fallaba a veces por tiempo fijo). **Pendiente de Juan**: decidir si el caso Qora sigue (Qora se
-separó el 25-nov y su web ya no nombra a OCEAN).
+el ancla llegue (antes fallaba a veces por tiempo fijo).
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
@@ -95,7 +94,7 @@ La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para 
 ### SEO e IA SEO (rama `v5-seo`, 20-nov-2026)
 - **Posicionamiento**: OCEAN es primero una **empresa de software e ingeniería con IA** (software a la medida, agentes de
   IA, automatización); webs, contenido y pauta completan el sistema. Así en el título, la portada, la barra, los datos
-  estructurados y `llms.txt`. Qora aparece como caso y «firma de IA aliada de OCEAN en Estados Unidos» (pedido de Juan Diego, 20-nov; la web de Qora ya nombra a Ocean Industries como estudio hermano).
+  estructurados y `llms.txt`. Qora aparece como caso, descrito solo como «firma de tecnología e ingeniería en Washington, D. C.»: sin «aliada» ni ningún vínculo con OCEAN (Juan, 29-nov; Qora se separó el 25-nov) y sin el asistente de voz que su web ya no tiene.
 - **Páginas segmentadas**: `/servicios`, `/servicios/<servicio>` (5) y `/en` (nearshore para EE. UU.). Salen de
   `tools/paginas-seo/contenido.mjs` con `node tools/paginas-seo/build.mjs`, que también escribe `public/sitemap.xml`,
   `public/robots.txt` (bots de IA permitidos), `public/llms.txt` y `public/llms-full.txt`. No se editan a mano: se
