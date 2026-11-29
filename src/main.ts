@@ -38,6 +38,8 @@ import { initEpiGate, initFirma } from './v10/firma'
 import './styles/v9-red.css'
 import './styles/v10.css'
 import './styles/v11.css'
+import './styles/v12.css'
+import { initHudYield } from './v12/hud'
 import './styles/v8-pulido.css'
 
 const html = document.documentElement
@@ -65,4 +67,5 @@ initPulido(reduced)
 initRed(reduced)
 initFirma(reduced)
 initEpiGate()
+initHudYield()
 initDeep(reduced)

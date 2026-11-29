@@ -62,6 +62,13 @@ La máquina deja dos cifras (48 h y 24/7), las cuatro lecturas del visor solo co
 retira mientras está el chat de Valeria y el chat va al borde; La máquina deja 160 px a la profundidad. `.proof` usa
 `overflow: clip` (con `hidden` el grid la aplastaba y `fit()` no veía el desborde: salía cortada en pantallas bajas).
 Revisar siempre en 1210 × 653 (portátil con barra de marcadores), además de 1440 × 900 y 390 × 844.
+**v12 · La telemetría cede el paso (29-nov, Juan: «la profundidad de la derecha a veces tapa texto»; publicada)**:
+`src/v12/hud.ts` mide en cada cuadro con scroll (y cada 400 ms) la caja de `.alti` contra los textos del tramo activo y,
+si se tocan (18 px de aire), pone `html.hud-yield` (el panel se retira); vuelve cuando el texto se va. Prueba nueva:
+`node qa/hud-choques.cjs http://localhost:4175/` recorre la película cada 0,5 s en 1210×653, 1440×900, 1920×1080,
+1024×768 y 390×844 → «la telemetría no toca texto» (antes: 110 choques, sobre todo con las frases gigantes).
+`src/styles/v12.css`: kerning y ligaduras, `text-wrap` balance/pretty, cifras tabulares, selección en la paleta y aire
+entre líneas de la portada para que las tildes («MÁS») no toquen la línea de arriba.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

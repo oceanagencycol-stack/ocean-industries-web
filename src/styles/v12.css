@@ -1,0 +1,29 @@
+/* v12 · Telemetría que cede el paso (src/v12/hud.ts) y pasada de calidad tipográfica */
+html.hud-yield .alti {
+  opacity: 0 !important;
+  translate: 16px 0;
+  transition: opacity 0.2s ease, translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.alti { transition: opacity 0.6s var(--ease), translate 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* ---------- tipografía: más fina, más firme ---------- */
+html {
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  hanging-punctuation: first;
+}
+/* titulares: líneas parejas, interletra apretada y sin viudas */
+h1, h2, h3, .title, .mega, .work__head h2, .red9__title { text-wrap: balance; }
+p, dd, li, .deck, .svc__desc, .proof__s { text-wrap: pretty; }
+/* las cifras se alinean como en un instrumento */
+.alti, .figs, .stat, .h7read, .pre__num, .scrub, [data-count] { font-variant-numeric: tabular-nums lining-nums; }
+/* el texto largo sobre oscuro: un poco más de interlineado y un gris que no vibra */
+.epi p, .epi dd { line-height: 1.62; }
+/* las etiquetas en mayúsculas: el espaciado de la marca y un peso que no se empasta */
+.kicker, .sector7, .proof__k, .red9__role, .alti__label { font-weight: 500; letter-spacing: 0.24em; }
+/* selección de texto en la paleta */
+::selection { background: rgba(224, 231, 237, 0.85); color: var(--abyss); }
+
+/* la portada: las tildes de las mayúsculas («MÁS») no tocan la línea de arriba */
+.hero__title .ln + .ln { margin-top: 0.15em; }
