@@ -478,7 +478,7 @@ function llms() {
 >
 > English: ${ORG.summary}
 
-OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA y automatización. Las webs, el contenido y la pauta completan el sistema. El primer contacto es por WhatsApp o una videollamada de 45 minutos por Google Meet, gratis; el primer prototipo o la demo de un agente quedan funcionando en 24 a 48 horas. Cuando un agente no sabe algo, pasa la conversación a una persona. Los paisajes de la web son ilustraciones hechas con IA; los nombres y cifras de las escenas de ejemplo no son clientes reales.
+OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA y automatización. Las webs, el contenido y la pauta completan el sistema. El primer contacto es por WhatsApp o una videollamada de 45 minutos por Google Meet, gratis; el primer prototipo o la demo de un agente quedan funcionando en 24 a 48 horas. Cuando un agente no sabe algo, pasa la conversación a una persona. La película y las imágenes de la web se crearon con IA; los nombres y cifras de las escenas de ejemplo no son clientes reales.
 
 ## Servicios
 ${SERVICIOS.map((s) => `- [${s.h1}](${absUrl(`/servicios/${s.slug}`)}): ${s.description}`).join('\n')}

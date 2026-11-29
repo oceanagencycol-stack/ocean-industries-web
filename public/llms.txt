@@ -4,7 +4,7 @@
 >
 > English: OCEAN (legal name: Ocean Industries) is a software and AI engineering company with teams in Cali and Bogotá, Colombia, and a presence in Miami. It designs and builds custom software, AI agents for WhatsApp, phone and web, process automation and high-performance websites for companies in the United States, Colombia and Latin America, in English, Spanish and Portuguese.
 
-OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA y automatización. Las webs, el contenido y la pauta completan el sistema. El primer contacto es por WhatsApp o una videollamada de 45 minutos por Google Meet, gratis; el primer prototipo o la demo de un agente quedan funcionando en 24 a 48 horas. Cuando un agente no sabe algo, pasa la conversación a una persona. Los paisajes de la web son ilustraciones hechas con IA; los nombres y cifras de las escenas de ejemplo no son clientes reales.
+OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA y automatización. Las webs, el contenido y la pauta completan el sistema. El primer contacto es por WhatsApp o una videollamada de 45 minutos por Google Meet, gratis; el primer prototipo o la demo de un agente quedan funcionando en 24 a 48 horas. Cuando un agente no sabe algo, pasa la conversación a una persona. La película y las imágenes de la web se crearon con IA; los nombres y cifras de las escenas de ejemplo no son clientes reales.
 
 ## Servicios
 - [Desarrollo de software a la medida con inteligencia artificial](https://www.oceanindustries.com.co/servicios/desarrollo-de-software-a-la-medida): OCEAN desarrolla software a la medida con IA: paneles, CRM, plataformas internas y SaaS conectados a tus datos. Equipo en Cali y Bogotá. Prototipo en 48 horas.
