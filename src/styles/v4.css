@@ -1177,3 +1177,4 @@ html.no-stage .beat--seal .seal__line { color: var(--mist); }
 }
 .pre__num::after { content: ' %'; }
 .pre.is-done .pre__num, .pre--quick .pre__num, .pre--still .pre__num { opacity: 0; }
+.pre.is-done .pre__crystal { opacity: 0; transition: opacity .75s .12s ease; }

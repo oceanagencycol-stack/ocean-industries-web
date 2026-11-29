@@ -85,8 +85,8 @@ function backTexture() {
   const g = x.createRadialGradient(256, 256, 0, 256, 256, 256)
   g.addColorStop(0, 'rgba(26,36,46,1)')
   g.addColorStop(0.32, 'rgba(10,17,24,1)')
-  g.addColorStop(0.62, 'rgba(4,8,13,1)')
-  g.addColorStop(1, 'rgba(3,6,12,0)')
+  g.addColorStop(0.62, 'rgba(4,7,13,1)')
+  g.addColorStop(1, 'rgba(3,6,12,1)')
   x.fillStyle = g
   x.fillRect(0, 0, 512, 512)
   const t = new CanvasTexture(c)
@@ -177,15 +177,19 @@ export function mountCristal(
 
   const halo = new Mesh(
     new PlaneGeometry(4.2, 4.2),
-    new MeshBasicMaterial({ map: haloTexture(), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 1 }),
+    // opaco a propósito: Three.js solo refracta lo opaco (lo transparente no entra al pase de transmisión)
+    new MeshBasicMaterial({ map: haloTexture(), transparent: false, depthWrite: false, blending: AdditiveBlending, toneMapped: false }),
   )
   halo.position.z = -0.9
   scene.add(halo)
   // el fondo del cristal: un disco opaco y oscuro que se funde al borde. Sin él, Three.js rellena lo que hay detrás
   // de un lienzo transparente con gris al 50 % y el cristal refracta gris (parece plástico).
-  const back = new Mesh(new PlaneGeometry(12, 12), new MeshBasicMaterial({ map: backTexture(), transparent: true, depthWrite: false, toneMapped: false }))
+  const back = new Mesh(new PlaneGeometry(12, 12), new MeshBasicMaterial({ map: backTexture(), depthWrite: false, toneMapped: false }))
   back.position.z = -2.2
   scene.add(back)
+  const wall = new Mesh(new PlaneGeometry(400, 400), new MeshBasicMaterial({ color: new Color('#03060c'), depthWrite: false, toneMapped: false }))
+  wall.position.z = -2.4
+  scene.add(wall)
 
   // el tamaño: el símbolo (2 × ~1,7 unidades) ocupa `fit` del lado menor del lienzo
   const box = new Box3().setFromObject(sym)
@@ -238,7 +242,7 @@ export function mountCristal(
     sym.rotation.z = e * 0.7
     const sc = (0.86 + 0.14 * a) * (1 - 0.35 * e)
     sym.scale.setScalar(sc)
-    halo.material.opacity = (mode === 'intro' ? 1 : 0.7) * a * (1 - e)
+    halo.material.color.setScalar((mode === 'intro' ? 1 : 0.7) * a * (1 - e))
     halo.scale.setScalar(0.75 + 0.35 * a + Math.sin(t * 1.4) * 0.02)
     // los reflejos recorren las aristas: el estudio gira despacio
     scene.environmentRotation.set(0.25 + Math.sin(t * 0.21) * 0.25, t * 0.32, 0)
