@@ -33,6 +33,8 @@ import { initFilm } from './v4/film'
 import { initPremium } from './v6/premium'
 import { initDeep, initForja } from './v7/deep'
 import { initPulido } from './v8/pulido'
+import { initRed } from './v9/red'
+import './styles/v9-red.css'
 import './styles/v8-pulido.css'
 
 const html = document.documentElement
@@ -57,5 +59,6 @@ initReveal()
 initPremium(reduced)
 initFilm({ reduced, lite })
 initPulido(reduced)
+initRed(reduced)
 initDeep(reduced)
 initForja(reduced)

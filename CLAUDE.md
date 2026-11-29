@@ -35,6 +35,13 @@ de cabina sobre Cal.com (ahora oscuro); linterna que sigue al puntero en el epí
 emojis en ningún texto (chat, Valeria, mensajes de WhatsApp, agente). **La roca**: el grabado se calca en perspectiva
 sobre la losa (homografía con las 4 esquinas `ROCA.q` de `script.ts`) y `.roca-capa` se funde en `hard-light` con el
 video: la hendidura conserva la textura de la piedra y el filo toma la luz del faro.
+**v9 · La red (28-nov, pedido de Juan Diego: «elementos 3D interactivos de alta calidad»; publicada con su
+autorización)**: sección `.red9` (Sector 02) con un globo de puntos en Three.js (`src/v9/globo.ts`, montado perezoso por
+`src/v9/red.ts`; estilos `v9-red.css`): ~7.500 puntos de tierra precalculados (`node tools/globo/puntos.mjs` →
+`public/v9/globo.bin`, world-atlas 110m), núcleo oscuro, borde de luz, retícula de 30°, ciudades que laten (Cali base,
+Bogotá, Miami, Washington D. C.) y arcos con luz que viaja. Arrastrar gira con inercia; la lista trae cada ciudad al frente;
+nombres en HTML proyectado. Sin WebGL queda la lista; con movimiento reducido, un cuadro quieto. Los sectores siguientes
+pasan a 03–05.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
