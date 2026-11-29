@@ -56,6 +56,12 @@ miniaturas en `public/v10/proof/`, entran con su tramo y están en `READ`. (4) *
 (`.svcx__crystal`, modo `free`: sigue al puntero y se arrastra; `src/v10/firma.ts`). (5) `html.epi-in` apaga telemetría,
 línea de tiempo y sello cuando entra el epílogo; el epílogo abre con un respiro de mar (padding-top ≈ 48vh). Sectores
 00–04 (00 Ingeniería, 01 Red, 02 Bitácora, 03 Preguntas, 04 Contacto).
+**v11 · Aire (29-nov, Juan: «que no se vea sobresaturada en texto, más espacio»; publicada)**: `src/styles/v11.css`.
+Una idea por tramo: en la película no va la frase-problema (`.svc__problem`), la descripción solo con ≥ 900 px de alto,
+La máquina deja dos cifras (48 h y 24/7), las cuatro lecturas del visor solo con ≥ 900 px de alto, la telemetría se
+retira mientras está el chat de Valeria y el chat va al borde; La máquina deja 160 px a la profundidad. `.proof` usa
+`overflow: clip` (con `hidden` el grid la aplastaba y `fit()` no veía el desborde: salía cortada en pantallas bajas).
+Revisar siempre en 1210 × 653 (portátil con barra de marcadores), además de 1440 × 900 y 390 × 844.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5

@@ -37,6 +37,7 @@ import { initRed } from './v9/red'
 import { initEpiGate, initFirma } from './v10/firma'
 import './styles/v9-red.css'
 import './styles/v10.css'
+import './styles/v11.css'
 import './styles/v8-pulido.css'
 
 const html = document.documentElement
