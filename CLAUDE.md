@@ -89,6 +89,17 @@ paradas sin ninguna forma de contacto a la vista (antes 69; ahora 0 en los tres 
 clic (`elementFromPoint`): así encontró que el `.fab` escondido quedaba invisible encima del dock y se robaba el toque
 (`.dockbar .fab.is-hidden` lleva `pointer-events: none`). Mientras está Valeria (≥ 901 px) el `.fab` se retira: su barra
 ya es el contacto y en pantallas bajas se pisaban.
+**v15 · El archipiélago (rama `trabajo-archipielago`, 7-dic-2026, pedido de Juan: el trabajo en una sección propia, todo el
+software real en producción en un recorrido súper inmersivo; en vista previa, espera su visto bueno)**: página `/trabajo`
+(`trabajo.html` sale de `tools/trabajo/contenido.mjs` con `node tools/trabajo/build.mjs`; no se edita a mano). Vuelo 3D
+sobre un mar de noche dibujado como carta náutica (`src/trabajo/scene.ts`: terreno con curvas de nivel, sonar, ruta, dos
+pantallas por isla con las capturas reales de `public/trabajo/`), paradas en `src/trabajo/isles.ts` (`STOPS`), arranque,
+visor y carta en `src/trabajo.ts`, estilos `src/styles/trabajo.css`. Islas aprobadas por Juan: Súper Machi, Sancho,
+Outstanding, Naidikó, Álvaro Arroyo, METIQ y Pleamar (Humberto Garcés y Qora salen de la web). `html.arch-3d` lo decide su
+propio script de arranque (hash en `vercel.json`); sin WebGL2, con movimiento reducido, ahorro de datos o `?plano`: las
+islas una tras otra con sus capturas. La home cambia los casos por la puerta al archipiélago (`.portal`, `v15.css`).
+Prueba: `node qa/trabajo.cjs http://localhost:4175/` → «el archipiélago, en verde». Cómo agregar una isla: brain,
+`proyectos/ocean-industries-web.md` → «El archipiélago (/trabajo)».
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
@@ -179,8 +190,9 @@ La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para 
 - **Agenda**: Cal.com en oscuro (v8, todo es oscuro) con marco de cabina; en el teléfono (≤ 760 px) se abre en su página; en el computador va incrustado.
 - **Barra**: enlaces desde 1081 px; el menú desde 1080 px hacia abajo. «Habla con OCEAN» solo en el computador.
 - **Sonido v3** (`src/v3/SONIDO.md`): cero audio hasta el primer clic o toque (nunca una tecla, formulario, idioma o «Saltar intro») o el botón de la barra; motor `sound.ts` por import dinámico, ambientes por tramo con paso bajo bajo el agua, efectos en los cruces; se calla con el chat o un reel con sonido; ahorro de datos = apagado. Audio en `public/v3/audio/` (`node tools/audio.mjs`); `node qa/sonido.cjs`.
-- Honestidad: nada de cifras, clientes, logos ni testimonios que no estén aprobados (48 h, 24/7, 11 s y los siete casos:
-  Súper Machi, Humberto Garcés, Qora, Sancho, Outstanding, Naidikó, Álvaro Arroyo). Súper Machi y Sancho, lanzadas y aprobadas
+- Honestidad: nada de cifras, clientes, logos ni testimonios que no estén aprobados (48 h, 24/7, 11 s y los casos:
+  Súper Machi, Sancho, Outstanding, Naidikó, Álvaro Arroyo, y los productos METIQ y Pleamar; desde la v15 Humberto Garcés y Qora
+  salen de la web). Súper Machi y Sancho, lanzadas y aprobadas
   por el restaurante (20-nov), llevan enlace; las capturas de los casos van en `public/v3/casos/` (1440×756, WebP).
   Los paisajes son ilustraciones con IA y el pie lo dice.
 - Sin secretos en el repo. Commits con identidad `oceanagencycol-stack <oceanagencycol@gmail.com>`.
