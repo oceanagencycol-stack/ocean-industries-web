@@ -47,7 +47,7 @@ const { chromium } = require('playwright')
   ok((await p.textContent('#servicios .work__title')).includes('Software and engineering'), 'EN cambia los textos del epílogo')
   const wa = decodeURIComponent((await p.getAttribute('.nav a[data-wa]', 'href')) || '')
   ok(wa.includes('wa.me/573138721665') && wa.includes('Hi OCEAN'), 'el WhatsApp de la barra sigue el idioma y lleva el mensaje escrito')
-  ok((await p.$eval('#work img[data-es-alt]', (i) => i.alt)).startsWith('The '), 'EN cambia el texto alternativo de las capturas')
+  ok((await p.textContent('#work .portal__title')).startsWith('Everything'), 'EN cambia la puerta del archipiélago')
   await p.click('.nav [data-lang="pt"]')
   await p.waitForTimeout(300)
   await p.reload({ waitUntil: 'load' })
@@ -98,16 +98,10 @@ const { chromium } = require('playwright')
   ok(await p.$eval('#preguntas details', (d) => d.open), 'una pregunta frecuente abre')
   ok(await p.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => s.textContent.includes('"FAQPage"'))), 'la home declara sus preguntas (FAQPage)')
 
-  // los siete casos, cada uno con su enlace y su captura
-  const casos = await p.$$eval('#work .case', (cs) => cs.map((c) => ({ name: c.querySelector('.case__name').textContent, link: !!c.querySelector('.case__link') })))
-  ok(casos.length === 7, `siete casos (${casos.map((c) => c.name).join(', ')})`)
-  ok(casos.every((c) => c.link), `cada caso enlaza su sitio (${casos.filter((c) => !c.link).map((c) => c.name).join(', ') || 'todos'})`)
-  for (const i of [0, 3, 6]) {
-    await into(p, `#work .case:nth-of-type(${(i % 4) + 1})`)
-  }
-  await p.evaluate(() => document.querySelectorAll('#work .case img').forEach((i) => (i.loading = 'eager')))
-  await p.waitForFunction(() => [...document.querySelectorAll('#work .case img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => {})
-  ok(await p.$$eval('#work .case img', (is) => is.every((i) => i.complete && i.naturalWidth === 1440)), 'las siete capturas cargan a 1440 px')
+  // v15: el trabajo vive en /trabajo (El archipiélago); en la home queda la puerta
+  ok((await p.getAttribute('#work .portal', 'href')) === '/trabajo', 'la home lleva al archipiélago (/trabajo)')
+  ok((await p.$$('#work .case')).length === 0, 'los casos ya no están en la home')
+  ok(await p.$$eval('.pmap__isle', (g) => g.length === 7), 'la carta de la puerta tiene siete islas')
 
   // Valeria (de ejemplo)
   const valeria = await p.$('.valeria-open')
@@ -215,7 +209,7 @@ const { chromium } = require('playwright')
   await np.goto(base + '/', { waitUntil: 'load' })
   ok(await np.isVisible('#hero-title'), 'sin JavaScript el titular se ve')
   const sinJs = await np.evaluate(() =>
-    ['#maquina-title', '#servicios .work__title', '#preguntas .work__title', '#work .case__name'].map((s) => {
+    ['#maquina-title', '#servicios .work__title', '#preguntas .work__title', '#work .portal__title'].map((s) => {
       const el = document.querySelector(s)
       let o = 1
       for (let n = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity)

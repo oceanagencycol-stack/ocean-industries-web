@@ -16,6 +16,7 @@ OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA
 - [OCEAN in English: nearshore software and AI engineering from Colombia](https://www.oceanindustries.com.co/en)
 
 ## Trabajo publicado
+- [El archipiélago: el software de OCEAN en producción, isla por isla](https://www.oceanindustries.com.co/trabajo)
 - El Mesón de Súper Machi (Miami, Florida (EE. UU.)): Restaurante español y cubano con show en vivo casi cada viernes y sábado. Web nueva en español e inglés: la cocina en video, los platos con su precio, la cartelera con una página por show, el menú digital con buscador y reservas por WhatsApp. Web y menú digital publicados y en operación en supermachirestaurante.com.
 - Humberto Garcés (Washington, D. C. (EE. UU.)): Empresario y constructor con 25 años en Washington, D. C. Sitio personal bilingüe hecho como un documental: apertura con su firma y sonido, la entrevista en video por capítulos, su historia en una línea de tiempo y agenda directa. Publicado en humbertogarces.com.
 - Qora Technologies and Engineering (Washington, D. C. (EE. UU.)): Firma de tecnología e ingeniería en Washington, D. C., para empresas, gobiernos y campañas. Web corporativa en inglés con un cristal 3D interactivo, sonido, sus productos y la agenda de diagnósticos. Publicada en qoratechnologies.com.

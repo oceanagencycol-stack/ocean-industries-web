@@ -1,0 +1,151 @@
+/* v15 · El trabajo sale a su propia página (/trabajo, El archipiélago). En la home queda la puerta: la carta de las
+   siete islas con su ruta, que se enciende al pasar (o siempre, en pantallas táctiles). */
+.portal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 44px;
+  margin-top: 44px;
+  padding: 28px 36px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: rgba(3, 6, 12, 0.55);
+  color: var(--snow);
+  transition: border-color 0.5s var(--ease), background-color 0.5s var(--ease);
+}
+
+.portal:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
+}
+
+.portal__map {
+  display: block;
+}
+
+.pmap {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pmap__grid {
+  stroke: rgba(178, 192, 204, 0.07);
+  stroke-width: 1;
+}
+
+.pmap__route {
+  fill: none;
+  stroke: rgba(178, 192, 204, 0.34);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.pmap__done {
+  fill: none;
+  stroke: var(--snow);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.6s var(--ease);
+}
+
+.pmap__c {
+  fill: none;
+  stroke: rgba(178, 192, 204, 0.42);
+  stroke-width: 1;
+  transition: stroke 0.6s var(--ease);
+  transition-delay: calc(var(--i) * 0.28s);
+}
+
+.pmap__c0 {
+  stroke: rgba(224, 231, 237, 0.7);
+}
+
+.pmap__c3 {
+  fill: rgba(224, 231, 237, 0.14);
+  transition-property: stroke, fill;
+}
+
+.pmap__n {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  fill: var(--mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.portal__k {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.portal__title {
+  font-size: clamp(28px, 2.8vw, 42px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.portal__list {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--mist);
+}
+
+.portal__cta {
+  margin-top: 8px;
+}
+
+.portal__cta .ico {
+  transition: transform 0.5s var(--ease);
+}
+
+@media (hover: hover) {
+  .portal:hover {
+    border-color: var(--line-2);
+    background: rgba(6, 20, 29, 0.6);
+  }
+  .portal:hover .pmap__done {
+    stroke-dashoffset: 0;
+  }
+  .portal:hover .pmap__c0 {
+    stroke: var(--white);
+  }
+  .portal:hover .pmap__c3 {
+    fill: rgba(255, 255, 255, 0.55);
+  }
+  .portal:hover .portal__cta .ico {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+.portal:focus-visible .pmap__done {
+  stroke-dashoffset: 0;
+}
+
+@media (hover: none) {
+  .pmap__done {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .portal {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px 18px 22px;
+  }
+}

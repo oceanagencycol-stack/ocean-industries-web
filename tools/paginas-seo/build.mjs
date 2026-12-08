@@ -87,7 +87,7 @@ function bar(lang) {
       <nav class="sp-bar__nav" aria-label="${es ? 'Principal' : 'Main'}">
         ${
           es
-            ? '<a href="/servicios">Servicios</a><a href="/#work">Trabajo</a><a href="/#book">Agenda</a><a href="/en" hreflang="en" lang="en">EN</a>'
+            ? '<a href="/servicios">Servicios</a><a href="/trabajo">Trabajo</a><a href="/#book">Agenda</a><a href="/en" hreflang="en" lang="en">EN</a>'
             : '<a href="#services">Services</a><a href="#work">Work</a><a href="#faq">FAQ</a><a href="/" hreflang="es" lang="es">ES</a>'
         }
       </nav>
@@ -433,6 +433,7 @@ function sitemap() {
   const urls = [
     ['/', '1.0', [['es', '/'], ['en', '/en'], ['x-default', '/']]],
     ['/servicios', '0.9'],
+    ['/trabajo', '0.8'],
     ...SERVICIOS.map((s) => [`/servicios/${s.slug}`, '0.9']),
     ['/en', '0.9', [['es', '/'], ['en', '/en'], ['x-default', '/']]],
     ['/privacidad', '0.3'],
@@ -486,6 +487,7 @@ ${SERVICIOS.map((s) => `- [${s.h1}](${absUrl(`/servicios/${s.slug}`)}): ${s.desc
 - [OCEAN in English: nearshore software and AI engineering from Colombia](${absUrl('/en')})
 
 ## Trabajo publicado
+- [El archipiélago: el software de OCEAN en producción, isla por isla](${absUrl('/trabajo')})
 ${Object.values(CASOS).map((c) => `- ${c.nombre} (${c.lugar}): ${c.texto}`).join('\n')}
 
 ## Datos

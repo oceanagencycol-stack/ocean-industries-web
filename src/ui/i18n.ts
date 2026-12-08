@@ -52,7 +52,8 @@ export function setLang(l: Lang, root: ParentNode = document): void {
     if (v !== null) el.placeholder = v
   })
   document.documentElement.lang = l
-  document.title = TITLES[l]
+  // una página con su propio título (p. ej. /trabajo) lo trae en <html data-title-es|en|pt>
+  document.title = document.documentElement.getAttribute(`data-title-${l}`) ?? TITLES[l]
   document.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)))
   store.set(KEY, l)
   listeners.forEach((fn) => fn(l))

@@ -18,6 +18,8 @@ const PAGES = [
   // las páginas de servicios y la de inglés (SEO): salen de tools/paginas-seo/build.mjs
   'servicios',
   'en',
+  // el archipiélago: el trabajo en producción (sale de tools/trabajo/build.mjs)
+  'trabajo',
   ...readdirSync(resolve(ROOT, 'servicios'))
     .filter((f) => f.endsWith('.html'))
     .map((f) => `servicios/${f.slice(0, -5)}`),
