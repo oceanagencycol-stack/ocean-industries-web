@@ -100,6 +100,14 @@ propio script de arranque (hash en `vercel.json`); sin WebGL2, con movimiento re
 islas una tras otra con sus capturas. La home cambia los casos por la puerta al archipiélago (`.portal`, `v15.css`).
 Prueba: `node qa/trabajo.cjs http://localhost:4175/` → «el archipiélago, en verde». Cómo agregar una isla: brain,
 `proyectos/ocean-industries-web.md` → «El archipiélago (/trabajo)».
+**v16 · El archipiélago de luces (rama `trabajo-america`, 7-dic-2026, pedido de Juan: mapa 3D de América con los proyectos
+en su lugar real, de la vista aérea a cada uno; publicada con su visto bueno)**: `/trabajo` ya no usa `src/trabajo/scene.ts` (v15,
+islas inventadas; queda sin importarse) sino `src/trabajo/america.ts`: Three.js `WebGPURenderer` + TSL (WebGPU donde existe,
+WebGL2 donde no), globo con luces nocturnas y relieve de la NASA y costas de Natural Earth (`public/america/`, generados por
+`node tools/america/datos.mjs`, que también escribe `src/trabajo/geo.ts`), nubes, columnas de luz, pantallas con las capturas,
+hilo y arco del cruce, «Tu luz» por zona horaria (`src/trabajo/you.ts`). Cada lugar lleva `geo` y `heading` en `isles.ts`.
+Cargar todas las texturas antes de armar los materiales TSL (si no, se funden en un enlace); `LineLoop` no existe en WebGPU;
+suavizados por `dt`. QA: `node qa/trabajo.cjs` (el mapa tiene 2 focos). Detalle y fase 2 en el brain.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
 
 ### Reglas propias de la v5
