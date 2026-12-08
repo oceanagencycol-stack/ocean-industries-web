@@ -971,3 +971,33 @@ html:not(.arch-3d) .arch-end__hold {
     display: none !important;
   }
 }
+
+/* ---------- v16 · el archipiélago de luces: el minimapa de América y «tu luz» ---------- */
+@media (min-width: 1080px) and (min-height: 760px) {
+  html.arch-live .carta {
+    width: 172px;
+  }
+  html.arch-live .carta[data-side='r'] {
+    transform: translate3d(calc(100vw - 172px - 2 * var(--gutter) - 16px), 0, 0);
+  }
+}
+
+.carta__america {
+  fill: rgba(178, 192, 204, 0.1);
+  stroke: rgba(178, 192, 204, 0.38);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.carta .carta__num {
+  font-size: 13px;
+}
+
+.arch-tag--you {
+  color: var(--mist);
+}
+
+html.arch-live .carta[data-side='off'] {
+  opacity: 0;
+  pointer-events: none;
+}

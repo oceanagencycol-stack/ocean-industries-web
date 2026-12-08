@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 /**
  * Genera trabajo.html (El archipiélago) desde contenido.mjs. No se edita a mano: se cambia el contenido y se corre
  *   node tools/trabajo/build.mjs
@@ -33,7 +34,9 @@ const TITLE = {
   pt: 'Trabalho: software em produção | OCEAN',
 }
 const DESC =
-  'El archipiélago de OCEAN: siete sistemas en producción, isla por isla. METIQ, Pleamar, Súper Machi, Sancho, Outstanding Garage Doors, Naidikó y Álvaro Arroyo.'
+  'El archipiélago de luces de OCEAN: siete sistemas en producción en Colombia y Miami, de la órbita a la calle. METIQ, Naidikó, Álvaro Arroyo, Pleamar, Súper Machi, Sancho y Outstanding.'
+
+const CARTA = JSON.parse(readFileSync(new URL('../../public/america/carta.json', import.meta.url), 'utf8'))
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -159,15 +162,16 @@ const html = `<!doctype html>
       <canvas class="arch-canvas"></canvas>
       <div class="arch-tags">
 ${ISLAS.map((s, i) => `        <span class="arch-tag"><b>${pad(i + 1)}</b>${esc(s.name)}</span>`).join('\n')}
+        <span class="arch-tag arch-tag--you" data-you-tag>${span({ es: 'Tú', en: 'You', pt: 'Você' })}</span>
       </div>
       <div class="arch-veil"></div>
     </div>
 
     <p class="arch-read" aria-hidden="true"><span class="arch-read__n" data-read-n>00 / 07</span><span class="arch-read__t" data-read-t></span><span class="arch-read__c" data-read-c></span></p>
 
-    <nav class="carta" ${triAria({ es: 'Carta del archipiélago', en: 'Chart of the archipelago', pt: 'Carta do arquipélago' })} data-js-only>
-      <p class="carta__k">${span({ es: 'Carta', en: 'Chart', pt: 'Carta' })}<span class="carta__r" data-carta-r></span></p>
-      <svg class="carta__map" viewBox="0 0 240 200" data-carta></svg>
+    <nav class="carta" ${triAria({ es: 'Mapa del archipiélago de luces', en: 'Map of the archipelago of lights', pt: 'Mapa do arquipélago de luzes' })} data-js-only>
+      <p class="carta__k">${span({ es: 'Mapa', en: 'Map', pt: 'Mapa' })}<span class="carta__r" data-carta-r></span></p>
+      <svg class="carta__map" viewBox="0 0 ${CARTA.w} ${CARTA.h}" data-carta data-box="${CARTA.box.join(',')}"><path class="carta__america" d="${CARTA.d}"/></svg>
     </nav>
 
     <main class="arch" id="contenido">

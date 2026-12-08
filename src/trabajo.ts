@@ -1,5 +1,5 @@
 /**
- * /trabajo — El archipiélago. La página es HTML real y se lee entera sin JavaScript (islas una tras otra, con sus
+ * /trabajo — El archipiélago de luces (v16: América de noche, de la órbita a la calle; antes, v15, islas inventadas). La página es HTML real y se lee entera sin JavaScript (islas una tras otra, con sus
  * capturas). Con WebGL2 y movimiento (html.arch-3d, decidido antes de pintar por el script de arranque), el scroll
  * se vuelve un vuelo: cada sección es una parada de la cámara (src/trabajo/isles.ts → STOPS) y el texto de la isla se
  * queda quieto mientras la cámara la rodea.
@@ -13,7 +13,8 @@ import { initWhatsApp } from './ui/wa'
 import { initAnalytics, track } from './ui/analytics'
 import { initReveal } from './v3/reveal'
 import { ISLES, STOPS } from './trabajo/isles'
-import type { Arch } from './trabajo/scene'
+import type { America } from './trabajo/america'
+import { youFromTimezone } from './trabajo/you'
 
 const html = document.documentElement
 const three = html.classList.contains('arch-3d')
@@ -75,43 +76,51 @@ const cartaNav = document.querySelector<HTMLElement>('.carta')
 const names = Array.from(document.querySelectorAll<HTMLElement>('.isle__name')).map((h) => h.textContent ?? '')
 const NS = 'http://www.w3.org/2000/svg'
 
-// el mundo en la carta: x −135…100, z 80…−130
-const MX = (x: number) => 10 + ((x + 135) / 235) * 220
-const MZ = (z: number) => 10 + ((80 - z) / 210) * 180
+// el minimapa: América (land-110m) en equirectangular; la caja viene en data-box
+const box = (carta?.dataset.box ?? '-130,-58,-30,62').split(',').map(Number)
+const vb = carta?.viewBox.baseVal
+const MX = (lon: number) => ((lon - box[0]) / (box[2] - box[0])) * (vb?.width ?? 240)
+const MY = (lat: number) => ((box[3] - lat) / (box[3] - box[1])) * (vb?.height ?? 288)
 let shipDot: SVGCircleElement | null = null
-let shipLine: SVGPathElement | null = null
 const cartaIsles: SVGGElement[] = []
+/** los dos focos: el Pacífico colombiano (islas 0–2) y Miami (3–6) */
+const GROUPS = [
+  { from: 0, to: 2, label: '01–03' },
+  { from: 3, to: 6, label: '04–07' },
+]
 
 function buildCarta(): void {
   if (!carta) return
-  const route = ['M', MX(-128), MZ(72), ...ISLES.flatMap((s) => ['L', MX(s.x), MZ(s.z)]), 'L', MX(88), MZ(-118)].join(' ')
   const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent: Element = carta) => {
     const n = document.createElementNS(NS, tag)
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v))
     parent.appendChild(n)
     return n
   }
-  // la retícula de la carta
-  for (let i = 1; i < 6; i++) el('line', { x1: i * 40, y1: 0, x2: i * 40, y2: 200, class: 'carta__grid' })
-  for (let i = 1; i < 5; i++) el('line', { x1: 0, y1: i * 40, x2: 240, y2: i * 40, class: 'carta__grid' })
-  el('path', { d: route, class: 'carta__route' })
-  shipLine = el('path', { d: route, class: 'carta__done', pathLength: 1000 })
-  ISLES.forEach((s, i) => {
+  const c0 = ISLES[0].geo
+  const c1 = ISLES[3].geo
+  // el arco del cruce
+  const mx = (MX(c0[1]) + MX(c1[1])) / 2 - 10
+  const my = (MY(c0[0]) + MY(c1[0])) / 2
+  el('path', { d: `M${MX(c0[1])} ${MY(c0[0])} Q${mx} ${my} ${MX(c1[1])} ${MY(c1[0])}`, class: 'carta__route' })
+  GROUPS.forEach((gr) => {
+    const s = ISLES[gr.from]
     const a = el('a', { href: `#${s.id}`, class: 'carta__isle' })
-    a.setAttribute('aria-label', names[i])
+    a.setAttribute('aria-label', names.slice(gr.from, gr.to + 1).join(', '))
     const g = el('g', {}, a) as SVGGElement
-    const r = (s.r / 235) * 220
-    el('circle', { cx: MX(s.x), cy: MZ(s.z), r: r * 1.55, class: 'carta__ring' }, g)
-    el('circle', { cx: MX(s.x), cy: MZ(s.z), r: r * 0.9, class: 'carta__land' }, g)
-    const tx = el('text', { x: MX(s.x) + r * 1.55 + 4, y: MZ(s.z) + 3, class: 'carta__num' }, g)
-    tx.textContent = String(i + 1).padStart(2, '0')
+    const x = MX(s.geo[1])
+    const y = MY(s.geo[0])
+    el('circle', { cx: x, cy: y, r: 7, class: 'carta__ring' }, g)
+    el('circle', { cx: x, cy: y, r: 2.6, class: 'carta__land' }, g)
+    const tx = el('text', { x: x + 10, y: y + 3, class: 'carta__num' }, g)
+    tx.textContent = gr.label
     a.addEventListener('click', (e) => {
       e.preventDefault()
       goTo(stops.findIndex((st) => st.id === s.id))
     })
     cartaIsles.push(g)
   })
-  shipDot = el('circle', { cx: 0, cy: 0, r: 3.2, class: 'carta__ship' })
+  shipDot = el('circle', { cx: 0, cy: 0, r: 3, class: 'carta__ship' })
 }
 
 function goTo(k: number): void {
@@ -133,7 +142,7 @@ function readout(u: number): void {
   let tt = ''
   let c = ''
   if (!st) {
-    tt = t({ es: 'Navegando', en: 'Sailing', pt: 'Navegando' })
+    tt = t({ es: 'En vuelo', en: 'In flight', pt: 'Em voo' })
   } else if (st.kind === 'isle') {
     n = `${String(st.i + 1).padStart(2, '0')} / 07`
     tt = names[st.i]
@@ -141,25 +150,26 @@ function readout(u: number): void {
     if (cartaNav) cartaNav.dataset.side = ISLES[st.i].side === 'l' ? 'r' : 'l'
   } else if (st.kind === 'intro') {
     n = '00 / 07'
-    tt = t({ es: 'Carta del archipiélago', en: 'Chart of the archipelago', pt: 'Carta do arquipélago' })
-    if (cartaNav) cartaNav.dataset.side = 'r'
+    tt = t({ es: 'América de noche', en: 'The Americas at night', pt: 'A América à noite' })
+    // en la portada el minimapa se aparta: el titular y el globo ya dicen dónde estamos
+    if (cartaNav) cartaNav.dataset.side = 'off'
   } else if (st.kind === 'cross') {
     tt = t({ es: 'En tránsito · Pacífico → Miami', en: 'In transit · Pacific → Miami', pt: 'Em trânsito · Pacífico → Miami' })
     if (cartaNav) cartaNav.dataset.side = 'l'
   } else {
     n = '07 / 07'
-    tt = t({ es: 'Todo el archipiélago', en: 'The whole archipelago', pt: 'Todo o arquipélago' })
+    tt = t({ es: 'Todas las luces', en: 'All the lights', pt: 'Todas as luzes' })
     if (cartaNav) cartaNav.dataset.side = 'l'
   }
   if (readN) readN.textContent = n
   if (readT) readT.textContent = tt
   if (readC) readC.textContent = c
-  cartaIsles.forEach((g, i) => g.classList.toggle('is-on', !!st && st.kind === 'isle' && st.i === i))
+  cartaIsles.forEach((g, j) => g.classList.toggle('is-on', !!st && st.kind === 'isle' && st.i >= GROUPS[j].from && st.i <= GROUPS[j].to))
   if (cartaR) cartaR.textContent = n
 }
 
 // ---------- el vuelo ----------
-let arch: Arch | null = null
+let arch: America | null = null
 let lenis: import('lenis').default | null = null
 let uNow = 0
 
@@ -168,11 +178,10 @@ function tick(): void {
   uNow = progress(y)
   arch?.setProgress(uNow)
   readout(uNow)
-  if (arch && shipDot && shipLine) {
-    const p = arch.camXZ()
-    shipDot.setAttribute('cx', MX(p.x).toFixed(1))
-    shipDot.setAttribute('cy', MZ(p.z).toFixed(1))
-    shipLine.style.strokeDashoffset = String(1000 - (uNow / last) * 1000)
+  if (arch && shipDot) {
+    const p = arch.camGeo()
+    shipDot.setAttribute('cx', MX(p.lon).toFixed(1))
+    shipDot.setAttribute('cy', MY(p.lat).toFixed(1))
   }
 }
 
@@ -185,20 +194,21 @@ function loop(now: number): void {
 async function start3D(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('.arch-canvas')
   if (!canvas) return
-  const tags = Array.from(document.querySelectorAll<HTMLElement>('.arch-tag'))
+  const tags = Array.from(document.querySelectorAll<HTMLElement>('.arch-tag:not([data-you-tag])'))
   try {
     if (matchMedia('(pointer: fine)').matches) {
       const { default: Lenis } = await import('lenis')
       lenis = new Lenis({ autoRaf: false, lerp: 0.1, smoothWheel: true })
     }
-    const { mountArchipelago } = await import('./trabajo/scene')
+    const { mountAmerica } = await import('./trabajo/america')
     const blocks = Array.from(document.querySelectorAll<HTMLElement>('.tb-bar, .arch-intro__in, .arch-cross__in, .arch-end__in, .isle__panel, .arch-read, .carta'))
     const avoid = () =>
       blocks
         .map((b) => b.getBoundingClientRect())
         .filter((r) => r.bottom > 0 && r.top < window.innerHeight && r.width > 0)
-    arch = mountArchipelago({ canvas, tags, narrow, low, avoid })
-    html.classList.add('arch-live')
+    const you = youFromTimezone()
+    arch = await mountAmerica({ canvas, tags, narrow, low, avoid, you: you ? { ...you, tag: document.querySelector<HTMLElement>('[data-you-tag]') } : null })
+    html.classList.add('arch-live', `arch-${arch.backend}`)
   } catch (err) {
     // sin el mundo, la página sigue siendo la lista de islas
     console.warn('[trabajo] el archipiélago no arrancó', err)

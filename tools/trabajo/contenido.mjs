@@ -10,33 +10,33 @@ export const UPDATED = '2026-12-07'
 
 export const INTRO = {
   label: { es: 'Trabajo · Software en producción', en: 'Work · Software in production', pt: 'Trabalho · Software em produção' },
-  title: { es: 'El archipiélago', en: 'The archipelago', pt: 'O arquipélago' },
+  title: { es: 'El archipiélago de luces', en: 'The archipelago of lights', pt: 'O arquipélago de luzes' },
   lead: {
-    es: 'Cada isla es un sistema que OCEAN diseñó y construyó, y que hoy está en producción. Nada de maquetas: lo que vas a ver está funcionando ahora mismo.',
-    en: 'Each island is a system OCEAN designed and built, and it is in production today. No mockups: what you are about to see is running right now.',
-    pt: 'Cada ilha é um sistema que a OCEAN projetou e construiu, e que hoje está em produção. Nada de maquetes: o que você vai ver está funcionando agora mesmo.',
+    es: 'De noche, América es un archipiélago de luces. Cada luz que vas a visitar es un sistema que OCEAN diseñó y construyó, y que hoy está en producción. Nada de maquetas.',
+    en: 'At night, the Americas are an archipelago of lights. Every light you are about to visit is a system OCEAN designed and built, and it is in production today. No mockups.',
+    pt: 'À noite, a América é um arquipélago de luzes. Cada luz que você vai visitar é um sistema que a OCEAN projetou e construiu, e que hoje está em produção. Nada de maquetes.',
   },
   facts: [
     { n: '07', t: { es: 'sistemas en producción', en: 'systems in production', pt: 'sistemas em produção' } },
-    { n: '02', t: { es: 'costas: el Pacífico colombiano y Miami', en: 'coasts: the Colombian Pacific and Miami', pt: 'costas: o Pacífico colombiano e Miami' } },
+    { n: '02', t: { es: 'países: Colombia y Estados Unidos', en: 'countries: Colombia and the United States', pt: 'países: Colômbia e Estados Unidos' } },
     { n: '0', t: { es: 'maquetas', en: 'mockups', pt: 'maquetes' } },
   ],
-  hint: { es: 'Baja para zarpar', en: 'Scroll to set sail', pt: 'Role para zarpar' },
+  hint: { es: 'Baja para descender', en: 'Scroll to descend', pt: 'Role para descer' },
 }
 
 export const CROSS = {
   label: { es: 'El cruce', en: 'The crossing', pt: 'A travessia' },
   title: { es: 'Del Pacífico a Miami.', en: 'From the Pacific to Miami.', pt: 'Do Pacífico a Miami.' },
   text: {
-    es: 'El mismo equipo y la misma ingeniería, en la otra costa.',
-    en: 'Same team, same engineering, on the other coast.',
-    pt: 'A mesma equipe e a mesma engenharia, na outra costa.',
+    es: 'Más de 2.400 km sobre el Caribe. El mismo equipo y la misma ingeniería, en la otra costa.',
+    en: 'Over 2,400 km across the Caribbean. Same team, same engineering, on the other coast.',
+    pt: 'Mais de 2.400 km sobre o Caribe. A mesma equipe e a mesma engenharia, na outra costa.',
   },
 }
 
 export const END = {
   label: { es: 'Todo el archipiélago', en: 'The whole archipelago', pt: 'Todo o arquipélago' },
-  title: { es: 'Tu sistema puede ser la próxima isla.', en: 'Your system could be the next island.', pt: 'Seu sistema pode ser a próxima ilha.' },
+  title: { es: 'La próxima luz puede ser la tuya.', en: 'The next light could be yours.', pt: 'A próxima luz pode ser a sua.' },
   text: {
     es: 'Cuéntanos qué hace tu equipo a mano. En 48 horas te mostramos un prototipo funcionando.',
     en: "Tell us what your team does by hand. In 48 hours we'll show you a working prototype.",
@@ -48,9 +48,9 @@ export const END = {
 }
 
 export const NOTE = {
-  es: 'Las capturas se tomaron de los sitios en producción el 7 de diciembre de 2026. Las islas son una ilustración.',
-  en: 'The screenshots were taken from the live sites on December 7, 2026. The islands are an illustration.',
-  pt: 'As capturas foram feitas nos sites em produção em 7 de dezembro de 2026. As ilhas são uma ilustração.',
+  es: 'Las capturas se tomaron de los sitios en producción el 7 de diciembre de 2026. El mapa usa datos reales (luces nocturnas y relieve de la NASA, costas de Natural Earth) con el relieve exagerado; las ubicaciones son a nivel de ciudad.',
+  en: 'The screenshots were taken from the live sites on December 7, 2026. The map uses real data (NASA night lights and relief, Natural Earth coastlines) with exaggerated relief; locations are city-level.',
+  pt: 'As capturas foram feitas nos sites em produção em 7 de dezembro de 2026. O mapa usa dados reais (luzes noturnas e relevo da NASA, costas da Natural Earth) com o relevo exagerado; as localizações são no nível da cidade.',
 }
 
 /** En el orden del recorrido (el mismo de src/trabajo/isles.ts). */

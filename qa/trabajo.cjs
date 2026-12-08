@@ -1,4 +1,4 @@
-// El archipiélago (/trabajo): node qa/trabajo.cjs http://localhost:4175/
+// El archipiélago de luces (/trabajo, v16): node qa/trabajo.cjs http://localhost:4175/
 // Con el mundo 3D (SwiftShader) y sin él (?plano), en 1440×900, 1210×653 y 390×844: las siete islas con su texto, su
 // estado y su enlace, ES/EN/PT, el visor y la carta, que cada panel quepa en la pantalla en su parada, que ninguna
 // etiqueta del mundo pise texto, nada se salga de 320 a 1440 px, sin JavaScript todo se lee y la consola limpia.
@@ -30,7 +30,7 @@ const { chromium } = require('playwright')
     await p.goto(url, { waitUntil: 'load' })
     await p.waitForFunction(() => document.documentElement.classList.contains('arch-live'), null, { timeout: 15000 }).catch(() => {})
     console.log(`\n${w}×${h} con el mundo`)
-    ok(await p.evaluate(() => document.documentElement.classList.contains('arch-live')), 'el archipiélago arranca (WebGL2)')
+    ok(await p.evaluate(() => document.documentElement.classList.contains('arch-live')), `el archipiélago arranca (${await p.evaluate(() => (document.documentElement.classList.contains('arch-webgpu') ? 'WebGPU' : 'WebGL2'))})`)
     const ys = await anchors(p)
     ok(ys.length === 10, `diez paradas (${ys.length})`)
     for (let k = 1; k < ys.length - 1; k++) {
@@ -58,10 +58,10 @@ const { chromium } = require('playwright')
     if (!mob && h >= 760) {
       await p.evaluate((y) => window.scrollTo(0, y), ys[1])
       await p.waitForTimeout(800)
-      ok((await p.$$('.carta .carta__isle')).length === 7, 'la carta tiene siete islas')
-      await p.click('.carta__isle[href="#sancho"]', { force: true })
+      ok((await p.$$('.carta .carta__isle')).length === 2, 'el mapa tiene los dos focos (Pacífico colombiano y Miami)')
+      await p.click('.carta__isle[href="#pleamar"]', { force: true })
       await p.waitForTimeout(3200)
-      ok(await p.evaluate(() => document.querySelector('#sancho').classList.contains('is-on')), 'la carta lleva a la isla que se toca (Sancho)')
+      ok(await p.evaluate(() => document.querySelector('#pleamar').classList.contains('is-on')), 'el mapa lleva al foco que se toca (Miami → Pleamar)')
     }
     ok(errs.length === 0, `consola limpia${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`)
     await ctx.close()
