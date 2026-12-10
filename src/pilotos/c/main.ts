@@ -13,6 +13,8 @@ import '../comun/base.css'
 import './c.css'
 import './intro.css'
 import './arch.css'
+import './lab.css'
+import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountContact } from './contacto'
@@ -328,6 +330,7 @@ placeCues()
 runIntro(() => (sheetReady = true))
 mountContact()
 mountArch()
+mountLab()
 
 mountCall(section, (s) => {
   call = s

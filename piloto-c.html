@@ -205,6 +205,124 @@
         </dialog>
       </section>
 
+      <!-- 5 · OCEAN LAB: herramientas vivas, con datos de ejemplo, que se usan sobre la hoja -->
+      <section class="lab" id="lab" aria-labelledby="lab-h">
+        <header class="lab__head">
+          <p class="kick" data-fade>OCEAN LAB</p>
+          <h2 id="lab-h" class="lab__h" data-rise>
+            <span class="ln"><span>Las posibilidades,</span></span>
+            <span class="ln"><span><em>sin límites.</em></span></span>
+          </h2>
+          <p class="lab__lede" data-fade style="--d: 0.3s">Cuatro herramientas de verdad, con datos de ejemplo. No son capturas: úsalas. La primera ya la escuchaste: <a href="#llamada" data-play>la llamada</a>.</p>
+        </header>
+
+        <article class="bench" data-bench="wa" aria-labelledby="b1-h">
+          <div class="bench__txt">
+            <p class="bench__n">01</p>
+            <h3 id="b1-h" class="bench__h">El agente <em>de WhatsApp</em></h3>
+            <p class="bench__p">Responde, entiende lo que le piden, ofrece opciones y agenda. Escríbele o toca una respuesta: es un hotel de ejemplo en Cartagena.</p>
+            <p class="bench__tag"><i></i>Demo con datos de ejemplo · sin conexión a WhatsApp</p>
+            <p class="bench__next"><span>¿Lo quieres con tu negocio?</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo <span aria-hidden="true">→</span></a> <a href="https://wa.me/573138721665?text=Hola%20OCEAN%2C%20quiero%20un%20agente%20de%20WhatsApp." target="_blank" rel="noopener" data-wa data-contact>o escríbenos</a></p>
+          </div>
+          <div class="bench__piece">
+            <div class="chat" data-chat>
+              <div class="chat__top"><span class="chat__av" aria-hidden="true"><!--SIMBOLO:chat__sym--></span><span class="chat__who"><b>Hotel Casa Marea</b><i data-chat-state>Asistente de IA · en línea</i></span><button class="chat__re" type="button" data-chat-reset>Reiniciar</button></div>
+              <ol class="chat__log" data-chat-log aria-live="polite">
+                <li class="msg msg--ai">Hola, soy el asistente del Hotel Casa Marea. ¿En qué te ayudo?</li>
+              </ol>
+              <div class="chat__quick" data-chat-quick></div>
+              <form class="chat__in" data-chat-form><label class="sr" for="chat-txt">Escribe un mensaje</label><input id="chat-txt" data-chat-input autocomplete="off" placeholder="Escribe un mensaje" /><button type="submit" aria-label="Enviar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+            </div>
+          </div>
+        </article>
+
+        <article class="bench bench--alt" data-bench="crm" aria-labelledby="b2-h">
+          <div class="bench__txt">
+            <p class="bench__n">02</p>
+            <h3 id="b2-h" class="bench__h">El tablero <em>de clientes</em></h3>
+            <p class="bench__p">Cada conversación es una tarjeta. Arrástrala de etapa (o usa las flechas del teclado) y mira cómo se mueven los totales y la automatización.</p>
+            <p class="bench__tag"><i></i>Demo con datos de ejemplo · empresas ficticias</p>
+            <p class="bench__next"><span>¿Lo quieres con tus clientes?</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo <span aria-hidden="true">→</span></a> <a href="https://wa.me/573138721665?text=Hola%20OCEAN%2C%20quiero%20un%20CRM%20a%20la%20medida." target="_blank" rel="noopener" data-wa data-contact>o escríbenos</a></p>
+          </div>
+          <div class="bench__piece">
+            <div class="crm" data-crm>
+              <div class="crm__cols" data-crm-cols></div>
+              <p class="crm__log" data-crm-log aria-live="polite">Arrastra una tarjeta a «Ganado».</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="bench" data-bench="quote" aria-labelledby="b3-h">
+          <div class="bench__txt">
+            <p class="bench__n">03</p>
+            <h3 id="b3-h" class="bench__h">El cotizador <em>en vivo</em></h3>
+            <p class="bench__p">Un contratista de Miami cotiza mientras habla con el cliente: cambia el trabajo, el área o el material y el total se recalcula al instante.</p>
+            <p class="bench__tag"><i></i>Demo con datos de ejemplo · tarifas ficticias</p>
+            <p class="bench__next"><span>¿Lo quieres con tus precios?</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo <span aria-hidden="true">→</span></a> <a href="https://wa.me/573138721665?text=Hola%20OCEAN%2C%20quiero%20un%20cotizador." target="_blank" rel="noopener" data-wa data-contact>o escríbenos</a></p>
+          </div>
+          <div class="bench__piece">
+            <form class="quote" data-quote>
+              <fieldset class="quote__f"><legend>Trabajo</legend>
+                <label><input type="radio" name="job" value="techo" checked /><span>Techo</span></label>
+                <label><input type="radio" name="job" value="pintura" /><span>Pintura exterior</span></label>
+                <label><input type="radio" name="job" value="garaje" /><span>Puerta de garaje</span></label>
+              </fieldset>
+              <label class="quote__f quote__area"><span class="quote__l">Área <output data-q-area>1.800</output> pies²</span><input type="range" name="area" min="200" max="4000" step="50" value="1800" /></label>
+              <fieldset class="quote__f"><legend>Material</legend>
+                <label><input type="radio" name="mat" value="0" /><span>Estándar</span></label>
+                <label><input type="radio" name="mat" value="1" checked /><span>Superior</span></label>
+                <label><input type="radio" name="mat" value="2" /><span>Huracán (Miami-Dade)</span></label>
+              </fieldset>
+              <label class="quote__sw"><input type="checkbox" name="rush" /><span>Urgente: empezar esta semana</span></label>
+              <div class="quote__out" aria-live="polite">
+                <p class="quote__tl">Total estimado</p>
+                <p class="quote__total" data-q-total>US$ 0</p>
+                <ul class="quote__rows" data-q-rows></ul>
+                <p class="quote__days" data-q-days></p>
+              </div>
+            </form>
+          </div>
+        </article>
+
+        <article class="bench bench--alt" data-bench="doc" aria-labelledby="b4-h">
+          <div class="bench__txt">
+            <p class="bench__n">04</p>
+            <h3 id="b4-h" class="bench__h">El documento <em>que se arma solo</em></h3>
+            <p class="bench__p">Una propuesta que se escribe campo a campo mientras la llenas, con su número, su alcance y sus fechas. Pruébalo o deja que se arme sola.</p>
+            <p class="bench__tag"><i></i>Demo con datos de ejemplo</p>
+            <p class="bench__next"><span>¿Lo quieres con tus documentos?</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo <span aria-hidden="true">→</span></a> <a href="https://wa.me/573138721665?text=Hola%20OCEAN%2C%20quiero%20automatizar%20documentos." target="_blank" rel="noopener" data-wa data-contact>o escríbenos</a></p>
+          </div>
+          <div class="bench__piece">
+            <div class="docgen" data-doc>
+              <form class="docgen__form" data-doc-form>
+                <label><span>Cliente</span><input name="cliente" placeholder="Ej.: Constructora Pacífico" /></label>
+                <label><span>Proyecto</span><input name="proyecto" placeholder="Ej.: Agente de voz para la recepción" /></label>
+                <label><span>Ciudad</span><input name="ciudad" placeholder="Ej.: Cartagena" /></label>
+                <fieldset><legend>Alcance</legend>
+                  <label><input type="checkbox" name="alc" value="Agente de voz que atiende y agenda" checked /><span>Agente de voz</span></label>
+                  <label><input type="checkbox" name="alc" value="Agente de WhatsApp con respuestas y citas" /><span>WhatsApp</span></label>
+                  <label><input type="checkbox" name="alc" value="Tablero de clientes con automatizaciones" /><span>CRM</span></label>
+                </fieldset>
+                <label><span>Entrega</span><select name="semanas"><option value="2">2 semanas</option><option value="4" selected>4 semanas</option><option value="8">8 semanas</option></select></label>
+                <div class="docgen__act"><button type="button" class="isle__open" data-doc-auto>Armarla sola</button><button type="button" class="docgen__print" data-doc-print>Imprimir o guardar en PDF</button></div>
+              </form>
+              <article class="sheet" data-doc-sheet aria-label="Vista previa de la propuesta">
+                <header class="sheet__head"><span class="sheet__logo" aria-hidden="true"><!--LOGO:sheet__svg--></span><span class="sheet__no" data-doc-no>Propuesta N.º 0142</span></header>
+                <h4 class="sheet__h">Propuesta para <span data-f="cliente" class="f-empty">tu cliente</span></h4>
+                <p class="sheet__meta"><span data-f="ciudad" class="f-empty">Ciudad</span> · <span data-f="fecha"></span></p>
+                <p class="sheet__l">Proyecto</p>
+                <p class="sheet__p f-empty" data-f="proyecto">El nombre del proyecto aparece aquí.</p>
+                <p class="sheet__l">Alcance</p>
+                <ol class="sheet__list" data-f="alc"></ol>
+                <p class="sheet__l">Calendario</p>
+                <p class="sheet__p" data-f="cal"></p>
+                <footer class="sheet__sign"><span></span><span>Firma del cliente</span></footer>
+              </article>
+            </div>
+          </div>
+        </article>
+      </section>
+
       <!-- La acción: todo vuelve a ser el símbolo; cuatro respuestas, la agenda o WhatsApp -->
       <section class="close" id="cierre" data-k="close" aria-labelledby="close-h">
         <h2 id="close-h" class="close__h" data-rise>
