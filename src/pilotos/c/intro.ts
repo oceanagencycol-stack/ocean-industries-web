@@ -8,6 +8,7 @@
  * la página abre en la hoja. Sonido solo si se toca «Con sonido».
  */
 import { lockScroll, reduced, saveData } from '../comun/scroll'
+import { t } from './i18n'
 
 const KEY = 'oc-c-intro'
 /** Las cuatro esquinas de la losa en el último cuadro de cada máster (px del cuadro; en perspectiva) */
@@ -109,7 +110,7 @@ export function runIntro(onSheet: () => void): void {
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn
     soundBtn.setAttribute('aria-pressed', String(soundOn))
-    soundLbl.textContent = soundOn ? 'Sonido' : 'Con sonido'
+    soundLbl.textContent = soundOn ? t('soundOn') : t('soundOff')
     el.classList.toggle('is-sound', soundOn)
     if (soundOn) {
       if (!audio) {

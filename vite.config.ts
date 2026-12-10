@@ -13,7 +13,9 @@ function pilotObras(): Plugin {
   return {
     name: 'ocean-pilot-obras',
     transformIndexHtml(html) {
-      return html.includes('<!--OBRAS-->') ? html.replace('<!--OBRAS-->', obrasHtml(ROOT)) : html
+      if (!html.includes('<!--OBRAS-->')) return html
+      const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
+      return html.replace('<!--OBRAS-->', obrasHtml(ROOT, lang))
     },
   }
 }
@@ -35,6 +37,9 @@ const PAGES = [
   'piloto-a',
   'piloto-b',
   'piloto-c',
+  // v17 fase 2: la misma página en inglés y en chino (salen de tools/v17/idiomas.mjs)
+  'piloto-c/en',
+  'piloto-c/zh',
   ...readdirSync(resolve(ROOT, 'servicios'))
     .filter((f) => f.endsWith('.html'))
     .map((f) => `servicios/${f.slice(0, -5)}`),
@@ -206,13 +211,17 @@ function pilotCall(): Plugin {
     name: 'ocean-pilot-call',
     transformIndexHtml(html) {
       if (!html.includes('<!--LLAMADA-->')) return html
-      const call = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/tiempos/cartagena-hotel.json'), 'utf8')) as {
+      // v17 fase 2: en inglés suena la llamada de Miami (HVAC); en chino, la de Cartagena con subtítulos en chino
+      const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
+      const call = JSON.parse(readFileSync(resolve(ROOT, `content/v17/tiempos/${lang === 'en' ? 'miami-hvac-en' : 'cartagena-hotel'}.json`), 'utf8')) as {
         lines: { who: string; start: number; end: number; text: string }[]
       }
+      const zh: string[] | null = lang === 'zh' ? JSON.parse(readFileSync(resolve(ROOT, 'content/v17/i18n/llamada-zh.json'), 'utf8')).lines : null
+      const who = { es: ['Asistente de IA', 'Huésped'], en: ['AI assistant', 'Customer'], zh: ['AI 助手', '客人'] }[lang]
       const items = call.lines
         .map(
-          (l) =>
-            `<li class="line" data-who="${l.who}"><span class="line__who">${l.who === 'ai' ? 'Asistente de IA' : 'Huésped'}</span><p class="line__txt">${esc(l.text)}</p></li>`,
+          (l, i) =>
+            `<li class="line" data-who="${l.who}"><span class="line__who">${l.who === 'ai' ? who[0] : who[1]}</span><p class="line__txt">${esc(zh ? zh[i] : l.text)}</p></li>`,
         )
         .join('')
       return html.replace('<!--LLAMADA-->', `<ol class="call__lines">${items}</ol>`)
@@ -230,7 +239,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html
         // el piloto C no usa Geist: precarga su propia letra (Syne y Fraunces)
-        const own = /piloto-c\.html$/.test(ctx.filename)
+        const own = /piloto-c(\/(en|zh))?\.html$/.test(ctx.filename)
           ? [/syne-latin-wght-normal-[\w-]+\.woff2$/, /fraunces-latin-opsz-italic-[\w-]+\.woff2$/]
           : wanted
         const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))

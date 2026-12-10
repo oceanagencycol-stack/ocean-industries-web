@@ -4,13 +4,9 @@
  * orden para mostrar el flujo. Todo es de ejemplo: no está conectado a nada.
  */
 import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
+import { MODES as M } from './i18n'
 
-const MODES = [
-  { t: 'Centro de mando', rows: ['Clientes / CRM', 'Tareas', 'Automatizaciones'] },
-  { t: 'Cotización', rows: ['Borrador de la cotización', 'Revisar destinatario', 'Confirmar envío'] },
-  { t: 'Voz', rows: ['Mantén para hablar', 'Procesando la voz', 'Respuesta'] },
-  { t: 'Presencia', rows: ['Esperando credencial', 'Registro de llegada', 'Notificación'] },
-]
+const MODES = M.map(([t, ...rows]) => ({ t, rows }))
 
 export function mountInno(): void {
   const tl = document.querySelector<HTMLElement>('[data-tl]')

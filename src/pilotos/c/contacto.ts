@@ -5,6 +5,8 @@
  *  - El formulario de cuatro respuestas: valida en el navegador, abre la agenda de Cal.com con las respuestas en las
  *    notas y deja el paso 2 (abrir la agenda o mandar el resumen por WhatsApp). Sin JS, el formulario va a Cal.com.
  */
+import { t } from './i18n'
+
 const WA = 'https://wa.me/573138721665'
 
 export function mountContact(): void {
@@ -36,9 +38,9 @@ export function mountContact(): void {
   const val = (n: string) => (new FormData(form).get(n) as string | null)?.trim() || ''
 
   const summary = () =>
-    `Empresa: ${val('empresa')} · Cargo: ${val('cargo')} · Quiere resolver: ${val('problema')} · Cuándo: ${val('horizonte')}`
+    `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}`
   const waText = () =>
-    `Hola OCEAN. Quiero una demostración.\nEmpresa: ${val('empresa')}\nCargo: ${val('cargo')}\nQuiero resolver: ${val('problema')}\nCuándo: ${val('horizonte')}`
+    `${t('waHello')}\n${t('fCompany')}: ${val('empresa')}\n${t('fRole')}: ${val('cargo')}\n${t('fProblem')}: ${val('problema')}\n${t('fWhen')}: ${val('horizonte')}`
 
   // WhatsApp del formulario: lleva lo que ya se haya escrito
   form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) =>
@@ -58,7 +60,7 @@ export function mountContact(): void {
     if (miss.length) {
       const f = miss[0]
       ;(f.matches('input') ? f : f.querySelector('input'))?.focus()
-      return miss.length === 1 && miss[0] === p && val('problema') ? 'Cuéntanos un poco más (al menos 10 caracteres).' : 'Revisa los campos marcados.'
+      return miss.length === 1 && miss[0] === p && val('problema') ? t('errShort') : t('errCheck')
     }
     return ''
   }

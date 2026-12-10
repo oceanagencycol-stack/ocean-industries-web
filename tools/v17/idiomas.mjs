@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+/**
+ * v17 fase 2 · idiomas: genera piloto-c/en.html y piloto-c/zh.html desde piloto-c.html (español, la fuente).
+ *   node tools/v17/idiomas.mjs        (corre solo antes de cada build: ver package.json)
+ * Reemplaza nodos de texto y atributos completos (aria-label, placeholder, alt, content, title, value) con el
+ * diccionario content/v17/i18n/pagina.json, traduce los mensajes de WhatsApp de los enlaces, marca el idioma y el
+ * selector, y en chino deja el hueco de WeChat. Falla si queda texto en español sin traducir.
+ * No se editan a mano los archivos generados.
+ */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const src = readFileSync(resolve(ROOT, 'piloto-c.html'), 'utf8')
+const dict = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/i18n/pagina.json'), 'utf8'))
+const LANGS = { en: { html: 'en', og: 'en_US' }, zh: { html: 'zh-Hans', og: 'zh_CN' } }
+// palabras que se quedan igual en cualquier idioma (nombres propios, marcas, lugares)
+const KEEP = /^(Naidikó|Jordan Aragón|Álvaro Arroyo|Ángel Díaz|Laura Méndez|Bogotá|Medellín|Juan Manuel|Cuero Bravo|ÁD|Juan Diego Valencia|Hotel Bahía Azul|Distribuidora Ceiba|Frío Andino|Posada Los Almendros|Techos del Sur|Grupo Mangle|v0\.0\.\d|OCEAN.*|OG-001)$/
+
+let fail = 0
+for (const [lang, meta] of Object.entries(LANGS)) {
+  const D = dict[lang]
+  let h = src
+  const miss = new Set()
+  // nodos de texto completos
+  h = h.replace(/>([^<>]+)</g, (m, txt) => {
+    const k = txt.trim()
+    if (!k) return m
+    if (D[k] !== undefined) return '>' + txt.replace(k, D[k]) + '<'
+    if (/[áéíóúñ¿¡]/i.test(k) && !KEEP.test(k) && !/^[\s{}()<>=;:.,'"`$\w-]*$/.test(k)) miss.add(k)
+    return m
+  })
+  // atributos completos
+  h = h.replace(/\b(aria-label|placeholder|alt|content|title|value)="([^"]+)"/g, (m, a, v) => (D[v] !== undefined ? `${a}="${D[v]}"` : m))
+  // mensajes de WhatsApp
+  h = h.replace(/(wa\.me\/\d+\?text=)([^"&]+)/g, (m, pre, enc) => {
+    const k = decodeURIComponent(enc)
+    return D[k] ? pre + encodeURIComponent(D[k]) : m
+  })
+  // idioma, canónico y selector
+  h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
+  h = h.replaceAll(' aria-current="true">ES</a>', '>ES</a>')
+  h = h.replaceAll(`data-lang="${lang}">`, `data-lang="${lang}" aria-current="true">`)
+  h = h.replace('<meta name="color-scheme" content="light" />', `<meta name="color-scheme" content="light" />\n    <meta property="og:locale" content="${meta.og}" />`)
+  if (lang === 'zh') {
+    h = h.replace(
+      '<!--CONTACTO_ZH-->',
+      '<!-- WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental) -->\n' +
+        '            <p class="lead__cn" data-wechat>微信咨询：微信号即将公布。<!-- CORREO: pendiente de Juan (dirección pública de OCEAN) --></p>',
+    )
+  }
+  h = '<!-- generado por tools/v17/idiomas.mjs desde piloto-c.html: no editar a mano -->\n' + h
+  if (miss.size) {
+    fail++
+    console.error(`[idiomas] ${lang}: ${miss.size} textos sin traducir:\n  ` + [...miss].join('\n  '))
+  }
+  const out = resolve(ROOT, `piloto-c/${lang}.html`)
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, h)
+  console.log(`[idiomas] piloto-c/${lang}.html`)
+}
+if (fail) process.exit(1)

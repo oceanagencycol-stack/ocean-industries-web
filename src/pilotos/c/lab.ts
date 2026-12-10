@@ -7,6 +7,7 @@
  * Cada pieza se coloca sobre la hoja al entrar en vista (se posa: gira, baja y su sombra se asienta).
  */
 import { reduced } from '../comun/scroll'
+import { LANG, LOCALE, t } from './i18n'
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
@@ -36,20 +37,47 @@ export function mountLab(): void {
 
 // ======================= 1 · el agente de WhatsApp =======================
 type Step = { ai: string[]; quick?: string[]; done?: string }
-const FLOW: Record<string, Step> = {
-  start: { ai: [], quick: ['Quiero reservar', '¿Tienen traslado del aeropuerto?', 'Hablar con una persona'] },
-  reservar: { ai: ['Con gusto. ¿Para qué fechas y cuántas personas?'], quick: ['Del 12 al 14 de enero, 2 personas', 'Este fin de semana, 3 personas'] },
-  fechas: {
-    ai: ['Tengo disponibilidad. Dos opciones para esas fechas:', 'Vista al mar, con desayuno · o · Suite con balcón y bañera. ¿Cuál prefieres?'],
-    quick: ['Vista al mar', 'Suite con balcón'],
+const FLOWS: Record<'es' | 'en' | 'zh', Record<string, Step>> = {
+  es: {
+    start: { ai: [], quick: ['Quiero reservar', '¿Tienen traslado del aeropuerto?', 'Hablar con una persona'] },
+    reservar: { ai: ['Con gusto. ¿Para qué fechas y cuántas personas?'], quick: ['Del 12 al 14 de enero, 2 personas', 'Este fin de semana, 3 personas'] },
+    fechas: { ai: ['Tengo disponibilidad. Dos opciones para esas fechas:', 'Vista al mar, con desayuno · o · Suite con balcón y bañera. ¿Cuál prefieres?'], quick: ['Vista al mar', 'Suite con balcón'] },
+    habitacion: { ai: ['Perfecto. ¿A nombre de quién la aparto?'], quick: ['Laura Méndez', 'Andrés Ruiz'] },
+    nombre: { ai: ['Listo, {n}. La dejé apartada y te envié el enlace para confirmarla. Recepción ya está al tanto.'], done: 'Reserva apartada · {h} · aviso a recepción' },
+    traslado: { ai: ['Sí. Lo agendo con tu vuelo. ¿A qué hora aterrizas en Cartagena?'], quick: ['A las 9:15 p. m.', 'Al mediodía'] },
+    hora: { ai: ['Hecho: el conductor te espera 25 minutos después del aterrizaje, en llegadas nacionales. Te escribo cuando salga hacia el aeropuerto.'], done: 'Traslado agendado · llegadas nacionales' },
+    persona: { ai: ['Te paso con recepción ahora mismo. Ya les dejé el resumen de tu conversación para que no tengas que repetir nada.'], done: 'Conversación entregada a recepción con su resumen' },
+    nose: { ai: ['Puedo ayudarte a reservar, a agendar un traslado o pasarte con recepción. ¿Qué prefieres?'], quick: ['Quiero reservar', '¿Tienen traslado del aeropuerto?', 'Hablar con una persona'] },
   },
-  habitacion: { ai: ['Perfecto. ¿A nombre de quién la aparto?'], quick: ['Laura Méndez', 'Andrés Ruiz'] },
-  nombre: { ai: ['Listo, {n}. La dejé apartada y te envié el enlace para confirmarla. Recepción ya está al tanto.'], done: 'Reserva apartada · {h} · aviso a recepción' },
-  traslado: { ai: ['Sí. Lo agendo con tu vuelo. ¿A qué hora aterrizas en Cartagena?'], quick: ['A las 9:15 p. m.', 'Al mediodía'] },
-  hora: { ai: ['Hecho: el conductor te espera 25 minutos después del aterrizaje, en llegadas nacionales. Te escribo cuando salga hacia el aeropuerto.'], done: 'Traslado agendado · llegadas nacionales' },
-  persona: { ai: ['Te paso con recepción ahora mismo. Ya les dejé el resumen de tu conversación para que no tengas que repetir nada.'], done: 'Conversación entregada a recepción con su resumen' },
-  nose: { ai: ['Puedo ayudarte a reservar, a agendar un traslado o pasarte con recepción. ¿Qué prefieres?'], quick: ['Quiero reservar', '¿Tienen traslado del aeropuerto?', 'Hablar con una persona'] },
+  en: {
+    start: { ai: [], quick: ['I want to book', 'Do you offer airport pickup?', 'Talk to a person'] },
+    reservar: { ai: ['Happy to help. Which dates, and for how many people?'], quick: ['January 12 to 14, 2 people', 'This weekend, 3 people'] },
+    fechas: { ai: ['We have availability. Two options for those dates:', 'Ocean view with breakfast · or · Suite with balcony and tub. Which do you prefer?'], quick: ['Ocean view', 'Suite with balcony'] },
+    habitacion: { ai: ['Perfect. Whose name should I hold it under?'], quick: ['Laura Méndez', 'Andrew Ross'] },
+    nombre: { ai: ['Done, {n}. It’s on hold and I sent you the link to confirm it. The front desk is in the loop.'], done: 'Room on hold · {h} · front desk notified' },
+    traslado: { ai: ['Yes. I’ll schedule it with your flight. What time do you land in Cartagena?'], quick: ['At 9:15 p.m.', 'Around noon'] },
+    hora: { ai: ['Done: the driver will wait for you 25 minutes after landing, at domestic arrivals. I’ll text you when they leave for the airport.'], done: 'Pickup scheduled · domestic arrivals' },
+    persona: { ai: ['I’m passing you to the front desk right now. I left them a summary so you won’t have to repeat anything.'], done: 'Handed to the front desk with a summary' },
+    nose: { ai: ['I can help you book, schedule a pickup or connect you with the front desk. What would you like?'], quick: ['I want to book', 'Do you offer airport pickup?', 'Talk to a person'] },
+  },
+  zh: {
+    start: { ai: [], quick: ['我想预订', '有机场接送吗？', '转人工'] },
+    reservar: { ai: ['好的。请问哪几天入住，几位？'], quick: ['1 月 12 日到 14 日，2 位', '这个周末，3 位'] },
+    fechas: { ai: ['这几天有房。可以选这两种：', '海景房含早餐 · 或 · 带阳台和浴缸的套房。你想要哪一种？'], quick: ['海景房', '阳台套房'] },
+    habitacion: { ai: ['好的。用谁的名字预留？'], quick: ['Laura Méndez', '王先生'] },
+    nombre: { ai: ['好了，{n}。房间已为你预留，确认链接已发给你，前台也已知悉。'], done: '房间已预留 · {h} · 已通知前台' },
+    traslado: { ai: ['有的，我按你的航班来安排。你几点降落卡塔赫纳？'], quick: ['晚上 9:15', '中午左右'] },
+    hora: { ai: ['安排好了：司机会在落地后 25 分钟在国内到达口等你。司机出发去机场时我会发消息给你。'], done: '接机已安排 · 国内到达' },
+    persona: { ai: ['现在就为你转接前台。我已把对话摘要留给他们，你不用再说一遍。'], done: '已带着摘要转给前台' },
+    nose: { ai: ['我可以帮你预订、安排接送，或者转接前台。你想先做哪件事？'], quick: ['我想预订', '有机场接送吗？', '转人工'] },
+  },
 }
+const FLOW = FLOWS[LANG]
+const KW = {
+  es: { dates: /\d|fin de semana|enero|febrero|marzo|personas?/, book: /reserv|habitaci|noche|cuarto|disponib/, ride: /traslad|aeropuerto|vuelo|recoger|aterriz/, human: /persona|humano|recepci|alguien|llamar/, suite: /suite/i, sea: 'Vista al mar', ste: 'Suite con balcón', room: 'habitación' },
+  en: { dates: /\d|weekend|jan|feb|mar|people|guests?/, book: /book|reserv|room|night|availab/, ride: /pick|airport|flight|ride|land/, human: /person|human|front desk|someone|call/, suite: /suite/i, sea: 'Ocean view', ste: 'Suite with balcony', room: 'room' },
+  zh: { dates: /\d|周末|月|位|人/, book: /预订|预定|订房|房间|住/, ride: /接送|接机|机场|航班|落地/, human: /人工|前台|真人|客服|电话/, suite: /套房/, sea: '海景房', ste: '阳台套房', room: '房间' },
+}[LANG]
 
 function chat() {
   const root = document.querySelector<HTMLElement>('[data-chat]')
@@ -85,13 +113,13 @@ function chat() {
   }
   function intent(t: string): string {
     const s = t.toLowerCase()
-    if (at === 'reservar' && /\d|fin de semana|enero|febrero|marzo|personas?/.test(s)) return 'fechas'
+    if (at === 'reservar' && KW.dates.test(s)) return 'fechas'
     if (at === 'fechas') return 'habitacion'
     if (at === 'habitacion') return 'nombre'
     if (at === 'traslado') return 'hora'
-    if (/reserv|habitaci|noche|cuarto|disponib/.test(s)) return 'reservar'
-    if (/traslad|aeropuerto|vuelo|recoger|aterriz/.test(s)) return 'traslado'
-    if (/persona|humano|recepci|alguien|llamar/.test(s)) return 'persona'
+    if (KW.book.test(s)) return 'reservar'
+    if (KW.ride.test(s)) return 'traslado'
+    if (KW.human.test(s)) return 'persona'
     return 'nose'
   }
   async function say(text: string) {
@@ -100,28 +128,28 @@ function chat() {
     chips()
     add('msg--me', text.trim())
     const next = intent(text)
-    if (at === 'fechas') room = /suite/i.test(text) ? 'Suite con balcón' : 'Vista al mar'
+    if (at === 'fechas') room = KW.suite.test(text) ? KW.ste : KW.sea
     if (at === 'habitacion') name = text.trim().split(/\s+/).slice(0, 2).join(' ')
     at = next
     const step = FLOW[next]
     for (const line of step.ai) {
-      state.textContent = 'escribiendo…'
-      const t = add('msg--ai msg--typing', '')
-      t.innerHTML = '<i></i><i></i><i></i>'
+      state.textContent = t('typing')
+      const bub = add('msg--ai msg--typing', '')
+      bub.innerHTML = '<i></i><i></i><i></i>'
       await wait(650 + Math.min(900, line.length * 12))
-      t.classList.remove('msg--typing')
-      t.textContent = line.replace('{n}', name || 'listo')
-      state.textContent = 'Asistente de IA · en línea'
+      bub.classList.remove('msg--typing')
+      bub.textContent = line.replace('{n}', name || '')
+      state.textContent = t('online')
     }
     if (step.done) {
       await wait(350)
-      const d = add('msg--ok', step.done.replace('{h}', room || 'habitación'))
+      const d = add('msg--ok', step.done.replace('{h}', room || KW.room))
       requestAnimationFrame(() => d.classList.add('is-lit'))
       root!.classList.add('is-done')
       await wait(500)
       const go = document.createElement('li')
       go.className = 'msg msg--go'
-      go.innerHTML = nextLink('Quiero un agente así para mi negocio')
+      go.innerHTML = nextLink(t('nextChat'))
       log.append(go)
       log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
     }
@@ -140,23 +168,28 @@ function chat() {
     busy = false
     root.classList.remove('is-done')
     log.replaceChildren()
-    add('msg--ai', 'Hola, soy el asistente del Hotel Casa Marea. ¿En qué te ayudo?')
+    add('msg--ai', t('hello'))
     chips(FLOW.start.quick)
   })
   chips(FLOW.start.quick)
 }
 
 // ======================= 2 · el tablero de clientes =======================
-const STAGES = ['Nuevo', 'Contactado', 'Propuesta', 'Ganado']
+const STAGES = { es: ['Nuevo', 'Contactado', 'Propuesta', 'Ganado'], en: ['New', 'Contacted', 'Proposal', 'Won'], zh: ['新线索', '已联系', '已报价', '成交'] }[LANG]
+const KIND = {
+  es: { hvac: 'HVAC', hotel: 'Hotel', dist: 'Distribución', contr: 'Contratista', build: 'Constructora' },
+  en: { hvac: 'HVAC', hotel: 'Hotel', dist: 'Distribution', contr: 'Contractor', build: 'Builder' },
+  zh: { hvac: '暖通空调', hotel: '酒店', dist: '分销', contr: '承包商', build: '建筑公司' },
+}[LANG]
 const LEADS = [
-  { n: 'Frío Andino', d: 'HVAC · Miami', v: 4800, s: 0 },
-  { n: 'Hotel Bahía Azul', d: 'Hotel · Cartagena', v: 3200, s: 0 },
-  { n: 'Distribuidora Ceiba', d: 'Distribución · Cali', v: 6500, s: 1 },
-  { n: 'Techos del Sur', d: 'Contratista · Miami', v: 5200, s: 1 },
-  { n: 'Posada Los Almendros', d: 'Hotel · Cartagena', v: 2900, s: 2 },
-  { n: 'Grupo Mangle', d: 'Constructora · Cartagena', v: 9100, s: 2 },
+  { n: 'Frío Andino', d: `${KIND.hvac} · Miami`, v: 4800, s: 0 },
+  { n: 'Hotel Bahía Azul', d: `${KIND.hotel} · Cartagena`, v: 3200, s: 0 },
+  { n: 'Distribuidora Ceiba', d: `${KIND.dist} · Cali`, v: 6500, s: 1 },
+  { n: 'Techos del Sur', d: `${KIND.contr} · Miami`, v: 5200, s: 1 },
+  { n: 'Posada Los Almendros', d: `${KIND.hotel} · Cartagena`, v: 2900, s: 2 },
+  { n: 'Grupo Mangle', d: `${KIND.build} · Cartagena`, v: 9100, s: 2 },
 ]
-const usd = (v: number) => `US$ ${v.toLocaleString('es-CO')}`
+const usd = (v: number) => `US$ ${v.toLocaleString(LOCALE)}`
 
 function crm() {
   const root = document.querySelector<HTMLElement>('[data-crm]')
@@ -178,14 +211,14 @@ function crm() {
     li.tabIndex = 0
     li.dataset.id = String(l.id)
     li.innerHTML = `<b>${l.n}</b><span>${l.d}</span><em>${usd(l.v)}</em>`
-    li.setAttribute('aria-roledescription', 'tarjeta movible')
+    li.setAttribute('aria-roledescription', t('movable'))
     li.setAttribute('aria-describedby', 'crm-help')
     return li
   })
   const help = document.createElement('p')
   help.id = 'crm-help'
   help.className = 'sr'
-  help.textContent = 'Usa las flechas izquierda y derecha para cambiar de etapa.'
+  help.textContent = t('keysHelp')
   root.append(help)
 
   function render(moved?: number) {
@@ -202,10 +235,10 @@ function crm() {
       void c.offsetWidth
       c.classList.add('is-moved')
       if (d.s === 3) {
-        logEl.innerHTML = `<b>${d.n}</b> pasó a Ganado → <span class="crm__auto">se creó el proyecto, se envió la factura de anticipo y se avisó al equipo.</span> ${nextLink('Quiero esto con mis clientes')}`
+        logEl.innerHTML = `<b>${d.n}</b> ${t('wonLog')} <span class="crm__auto">${t('wonAuto')}</span> ${nextLink(t('nextCrm'))}`
         logEl.classList.add('is-lit')
       } else {
-        logEl.textContent = `${d.n} → ${STAGES[d.s]}. ${d.s === 2 ? 'Se programó el seguimiento en 3 días.' : d.s === 1 ? 'Se envió el mensaje de bienvenida.' : ''}`
+        logEl.textContent = `${d.n} → ${STAGES[d.s]}. ${d.s === 2 ? t('movedFollow') : d.s === 1 ? t('movedWelcome') : ''}`
         logEl.classList.remove('is-lit')
       }
     }
@@ -275,10 +308,11 @@ function crm() {
 }
 
 // ======================= 3 · el cotizador =======================
+const JOBS = { es: ['Techo', 'Pintura exterior', 'Puerta de garaje'], en: ['Roof', 'Exterior paint', 'Garage door'], zh: ['屋顶', '外墙粉刷', '车库门'] }[LANG]
 const RATES: Record<string, { base: number; per: number; mat: number[]; days: number; label: string }> = {
-  techo: { base: 1800, per: 6.2, mat: [1, 1.22, 1.48], days: 6, label: 'Techo' },
-  pintura: { base: 900, per: 2.4, mat: [1, 1.18, 1.35], days: 4, label: 'Pintura exterior' },
-  garaje: { base: 1400, per: 1.1, mat: [1, 1.3, 1.62], days: 2, label: 'Puerta de garaje' },
+  techo: { base: 1800, per: 6.2, mat: [1, 1.22, 1.48], days: 6, label: JOBS[0] },
+  pintura: { base: 900, per: 2.4, mat: [1, 1.18, 1.35], days: 4, label: JOBS[1] },
+  garaje: { base: 1400, per: 1.1, mat: [1, 1.3, 1.62], days: 2, label: JOBS[2] },
 }
 function quote() {
   const f = document.querySelector<HTMLFormElement>('[data-quote]')
@@ -296,18 +330,18 @@ function quote() {
     const a = +(fd.get('area') as string)
     const m = +(fd.get('mat') as string)
     const rush = fd.get('rush') === 'on'
-    area.textContent = a.toLocaleString('es-CO')
+    area.textContent = a.toLocaleString(LOCALE)
     const sizeA = job === RATES.garaje ? Math.min(a, 600) : a
     const mat = Math.round((job.base * 0.45 + sizeA * job.per * 0.55) * job.mat[m])
     const lab = Math.round((job.base * 0.55 + sizeA * job.per * 0.45) * (rush ? 1.18 : 1))
     const permit = m === 2 ? 650 : 380
     target = mat + lab + permit
     rows.innerHTML =
-      `<li><span>Materiales</span><b>${usd(mat)}</b></li>` +
-      `<li><span>Mano de obra${rush ? ' · urgente' : ''}</span><b>${usd(lab)}</b></li>` +
-      `<li><span>Permiso${m === 2 ? ' · Miami-Dade, huracán' : ''}</span><b>${usd(permit)}</b></li>`
+      `<li><span>${t('materials')}</span><b>${usd(mat)}</b></li>` +
+      `<li><span>${t('labor')}${rush ? ` · ${t('urgent')}` : ''}</span><b>${usd(lab)}</b></li>` +
+      `<li><span>${t('permit')}${m === 2 ? ` · ${t('permitHur')}` : ''}</span><b>${usd(permit)}</b></li>`
     const d = Math.max(1, Math.round(job.days * (0.6 + sizeA / 3000) * (rush ? 0.75 : 1)))
-    days.innerHTML = `${job.label}: ${d} ${d === 1 ? 'día' : 'días'} de obra${rush ? ', empieza esta semana' : ''}. ${nextLink('Quiero un cotizador con mis precios')}`
+    days.innerHTML = `${job.label}: ${d} ${d === 1 ? t('day') : t('days')} ${t('ofWork')}${rush ? t('startsWeek') : ''}. ${nextLink(t('nextQuote'))}`
     cancelAnimationFrame(raf)
     const from = shown, t0 = performance.now()
     const tick = () => {
@@ -333,9 +367,9 @@ function doc() {
   const form = $<HTMLFormElement>('[data-doc-form]', root)
   const sheet = $('[data-doc-sheet]', root)
   const F = (k: string) => $(`[data-f="${k}"]`, sheet)
-  const ph: Record<string, string> = { cliente: 'tu cliente', ciudad: 'Ciudad', proyecto: 'El nombre del proyecto aparece aquí.' }
+  const ph: Record<string, string> = { cliente: t('phClient'), ciudad: t('phCity'), proyecto: t('phProject') }
   const now = new Date()
-  F('fecha').textContent = now.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
+  F('fecha').textContent = now.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
   const flash = (el: HTMLElement) => {
     el.classList.remove('is-flash')
     void el.offsetWidth
@@ -355,7 +389,7 @@ function doc() {
     if (changed === 'alc') flash(F('alc'))
     const w = +(fd.get('semanas') as string)
     const end = new Date(now.getTime() + w * 7 * 864e5)
-    F('cal').textContent = `${w} semanas: arranque esta semana, entrega el ${end.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}. Una demostración funcionando al final de cada semana.`
+    F('cal').textContent = t('calTxt').replace('{w}', String(w)).replace('{d}', end.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }))
     if (changed === 'semanas') flash(F('cal'))
   }
   form.addEventListener('input', (e) => sync((e.target as HTMLInputElement).name))
@@ -367,8 +401,8 @@ function doc() {
     auto = true
     const fill: [string, string][] = [
       ['cliente', 'Hotel Bahía Azul'],
-      ['ciudad', 'Cartagena'],
-      ['proyecto', 'Recepción con IA para reservas y traslados'],
+      ['ciudad', LANG === 'zh' ? '卡塔赫纳' : 'Cartagena'],
+      ['proyecto', { es: 'Recepción con IA para reservas y traslados', en: 'AI front desk for bookings and pickups', zh: '负责预订与接送的 AI 前台' }[LANG]],
     ]
     for (const [k, v] of fill) {
       const inp = $<HTMLInputElement>(`[name="${k}"]`, form)
@@ -394,7 +428,7 @@ function doc() {
     if (!root.querySelector('.lab__go')) {
       const p = document.createElement('p')
       p.className = 'docgen__go'
-      p.innerHTML = nextLink('Quiero mis documentos así')
+      p.innerHTML = nextLink(t('nextDoc'))
       form.append(p)
     }
   })

@@ -332,6 +332,10 @@ function placeCues() {
 placeCues()
 runIntro(() => (sheetReady = true))
 mountContact()
+// el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
+document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
+  a.addEventListener('click', () => (document.cookie = `ocean-lang=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`)),
+)
 mountArch()
 mountLab()
 mountInno()

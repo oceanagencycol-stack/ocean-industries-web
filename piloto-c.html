@@ -9,6 +9,10 @@
     <meta name="theme-color" content="#F4F2EC" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="es" href="https://www.oceanindustries.com.co/piloto-c" />
+    <link rel="alternate" hreflang="en" href="https://www.oceanindustries.com.co/piloto-c/en" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://www.oceanindustries.com.co/piloto-c/zh" />
+    <link rel="alternate" hreflang="x-default" href="https://www.oceanindustries.com.co/piloto-c" />
     <script type="module" src="/src/pilotos/c/main.ts"></script>
   </head>
   <body class="pc">
@@ -78,7 +82,10 @@
 
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN, inicio"><!--LOGO:nav__svg--></a>
-      <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo</a>
+      <div class="nav__end">
+        <nav class="langs" aria-label="Idioma"><a href="/piloto-c" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/piloto-c/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/piloto-c/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+        <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo</a>
+      </div>
     </header>
 
     <!-- el contacto, siempre a un toque: la agenda y WhatsApp -->
@@ -226,7 +233,7 @@
           </div>
           <div class="bench__piece">
             <div class="chat" data-chat>
-              <div class="chat__top"><span class="chat__av" aria-hidden="true"><!--SIMBOLO:chat__sym--></span><span class="chat__who"><b>Hotel Casa Marea</b><i data-chat-state>Asistente de IA · en línea</i></span><button class="chat__re" type="button" data-chat-reset>Reiniciar</button></div>
+              <div class="chat__top"><span class="chat__av" aria-hidden="true"><!--SIMBOLO:chat__sym--></span><span class="chat__who"><b>Hotel Casa Marea · Cartagena</b><i data-chat-state>Asistente de IA · en línea</i></span><button class="chat__re" type="button" data-chat-reset>Reiniciar</button></div>
               <ol class="chat__log" data-chat-log aria-live="polite">
                 <li class="msg msg--ai">Hola, soy el asistente del Hotel Casa Marea. ¿En qué te ayudo?</li>
               </ol>
@@ -451,6 +458,7 @@
               <a class="link" href="https://wa.me/573138721665?text=Hola%20OCEAN%2C%20quiero%20ver%20una%20demostraci%C3%B3n." target="_blank" rel="noopener" data-wa data-lead-wa data-contact>Escríbenos por WhatsApp</a>
             </div>
             <p class="lead__priv">Usamos estas respuestas solo para preparar tu demostración.</p>
+            <!--CONTACTO_ZH-->
           </div>
           <div class="lead__done" data-step="2" hidden>
             <p class="lead__doneh">Listo. <em>Elige el día y la hora.</em></p>
@@ -468,6 +476,8 @@
     <footer class="foot">
       <p>© 2026 Ocean Industries</p>
       <p>Llamada de prueba con un negocio ficticio y voces generadas con IA.</p>
+      <p>La película y las imágenes de esta web se crearon con IA.</p>
+      <nav class="langs langs--foot" aria-label="Idioma"><a href="/piloto-c" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/piloto-c/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/piloto-c/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
     </footer>
   </body>
 </html>

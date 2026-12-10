@@ -85,18 +85,31 @@ export function mockSvg(kind: string, cls = 'mock'): string {
   return `<svg class="${cls}" viewBox="0 0 320 200" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${MOCKS[kind] || MOCKS.web}</g></svg>`
 }
 
-export function loadObras(root: string): Obras {
-  return JSON.parse(readFileSync(resolve(root, 'content/v17/obras.json'), 'utf8'))
+export type Lang = 'es' | 'en' | 'zh'
+type Tr = Partial<Pick<Isla, 'tipo' | 'lugar' | 'linea' | 'ficha' | 'coord' | 'nombre'>>
+const UI_ES = { portada: 'Portada de', visitar: 'Visitar', ficha: 'Ver ficha', ver: 'Ver', casaLugar: 'Cali, Colombia' }
+
+export function loadObras(root: string, lang: Lang = 'es'): Obras & { ui: typeof UI_ES } {
+  const O: Obras = JSON.parse(readFileSync(resolve(root, 'content/v17/obras.json'), 'utf8'))
+  if (lang === 'es') return { ...O, ui: UI_ES }
+  const T = JSON.parse(readFileSync(resolve(root, 'content/v17/i18n/obras.json'), 'utf8'))
+  const L = T[lang] as Record<string, Tr> & { casa: Tr; productos: Record<string, Partial<Producto>> }
+  return {
+    islas: O.islas.map((o) => ({ ...o, ...(L[o.id] || {}) })),
+    casa: { ...O.casa, ...L.casa, productos: O.casa.productos.map((p) => ({ ...p, ...(L.productos[p.id] || {}) })) } as Obras['casa'],
+    ui: { ...UI_ES, ...T.ui[lang] },
+  }
 }
+let UI = UI_ES
 
 /** una isla: la pieza (captura o dibujo), su nombre y su ficha */
 function isla(o: Isla, n: number): string {
   const on = o.aprobado === 'si'
   const piece = o.img
-    ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="Portada de ${esc(o.dominio)}" loading="lazy" decoding="async" />`
+    ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />`
     : `<div class="piece__mock">${mockSvg(o.mock || 'web')}<span>${esc(o.nombre)}</span></div>`
   const visit = o.vivo && o.url
-    ? `<a class="isle__visit" href="${esc(o.url)}" target="_blank" rel="noopener">Visitar ${esc(o.dominio)} <span aria-hidden="true">↗</span></a>`
+    ? `<a class="isle__visit" href="${esc(o.url)}" target="_blank" rel="noopener">${UI.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗</span></a>`
     : ''
   return (
     `<li class="isle" data-isle="${o.id}" data-aprobado="${o.aprobado}"${o.pendiente ? ' data-pendiente' : ''}${on ? '' : ' hidden'}>` +
@@ -105,14 +118,15 @@ function isla(o: Isla, n: number): string {
     `<h3 class="isle__name">${esc(o.nombre)}</h3><p class="isle__kind"><em>${esc(o.tipo)}</em>${o.lugar ? ` · ${esc(o.lugar)}` : ''}</p>` +
     `<p class="isle__line">${esc(o.linea)}</p>` +
     `<p class="isle__coord" aria-hidden="true">${esc(o.coord)}</p>` +
-    `<div class="isle__act"><button class="isle__open" type="button" data-ficha="${o.id}">Ver ficha</button>${visit}</div>` +
+    `<div class="isle__act"><button class="isle__open" type="button" data-ficha="${o.id}">${UI.ficha}</button>${visit}</div>` +
     (o.ficha ? `<template data-ficha-txt>${esc(o.ficha)}</template>` : '') +
     '</div></li>'
   )
 }
 
-export function obrasHtml(root: string): string {
-  const O = loadObras(root)
+export function obrasHtml(root: string, lang: Lang = 'es'): string {
+  const O = loadObras(root, lang)
+  UI = O.ui
   let n = 0
   const items = O.islas.map((o) => isla(o, o.aprobado === 'si' ? ++n : 0)).join('')
   const casa = O.casa
@@ -121,7 +135,7 @@ export function obrasHtml(root: string): string {
       (p, i) =>
         `<li class="prodcard" data-prod="${p.id}" style="--i:${i};--d:${Math.abs(i - 3)}"><button type="button" class="prodcard__in" data-ficha="p-${p.id}" aria-label="${esc(p.nombre)}: ${esc(p.linea)}">` +
         `${mockSvg(p.mock, 'prodcard__mock')}<span class="prodcard__name">${esc(p.nombre)}</span><span class="prodcard__line">${esc(p.linea)}</span></button>` +
-        (p.href ? `<a class="sr" href="${p.href}">Ver ${esc(p.nombre)}</a>` : '') +
+        (p.href ? `<a class="sr" href="${p.href}">${UI.ver} ${esc(p.nombre)}</a>` : '') +
         '</li>',
     )
     .join('')
@@ -129,7 +143,7 @@ export function obrasHtml(root: string): string {
     `<li class="isle isle--home" data-isle="casa" data-aprobado="si">` +
     `<div class="home"><ul class="home__cards">${prods}</ul></div>` +
     `<div class="isle__txt"><p class="isle__n" aria-hidden="true">${String(n + 1).padStart(2, '0')}</p>` +
-    `<h3 class="isle__name">${esc(casa.nombre)}</h3><p class="isle__kind"><em>${esc(casa.tipo)}</em> · Cali, Colombia</p>` +
+    `<h3 class="isle__name">${esc(casa.nombre)}</h3><p class="isle__kind"><em>${esc(casa.tipo)}</em> · ${esc(UI.casaLugar)}</p>` +
     `<p class="isle__line">${esc(casa.linea)}</p><p class="isle__coord" aria-hidden="true">3°27′ N · 76°32′ O</p></div></li>`
   return `<ol class="isles" data-isles>${items}${home}</ol>`
 }

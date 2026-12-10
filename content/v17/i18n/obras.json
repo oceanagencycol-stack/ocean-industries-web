@@ -1,0 +1,47 @@
+{
+  "_": "Traducciones del archipiélago (solo lo aprobado). El chino requiere revisión nativa.",
+  "ui": {
+    "en": { "portada": "Home page of", "visitar": "Visit", "ficha": "View details", "ver": "See", "casaLugar": "Cali, Colombia" },
+    "zh": { "portada": "首页截图：", "visitar": "访问", "ficha": "查看详情", "ver": "查看", "casaLugar": "哥伦比亚 · 卡利" }
+  },
+  "en": {
+    "naidiko": { "tipo": "Online store and brand", "lugar": "Cali, Colombia", "linea": "Pacific açaí pulp: the brand, the catalog and ordering on WhatsApp in a single site.", "ficha": "The site of a brand born in Guapi and sold in Cali. It was built so ordering is a conversation: the catalog, the usual questions and a button that opens WhatsApp with the order already written." },
+    "arroyo": { "tipo": "Personal site and content strategy", "lugar": "Cali, Colombia", "linea": "From the territory to the world: the presence of a Pacific businessman, with his agenda and his columns.", "ficha": "A full redesign of a businessman’s presence: a story that connects the territory with opportunities, his own agenda and a content strategy that feeds it." },
+    "metiq": { "tipo": "Software product (SaaS)", "lugar": "Colombia", "linea": "Precious-metals price intelligence: forecasts with probability ranges, not promises.", "ficha": "A subscription service that forecasts gold, silver and platinum prices with their probability range. Plans, payments and alerts in a single platform." },
+    "fathom": { "tipo": "Membership platform", "lugar": "Colombia", "linea": "An invitation-only club with mystery deliveries: membership, payments and community.", "ficha": "A membership not everyone finds: invitation, subscription with local payments and physical mystery deliveries. Its look comes from the Tatacoa desert." },
+    "ethnos": { "tipo": "Multilingual editorial magazine", "lugar": "Online, in three languages", "coord": "African diaspora", "linea": "Afro-descendant thought in Spanish, English and Portuguese, with its own editorial panel.", "ficha": "A digital magazine on the politics, territory and memory of the African diaspora. Issues, sections and a panel so the editorial team publishes on its own." },
+    "porchlight": { "tipo": "Prototype · home and care concierge", "lugar": "Washington, D.C.", "linea": "A voice and text agent that builds a household’s care plan together with the family.", "ficha": "A prototype for neighborhoods in east Washington: a voice and text agent, in English and Spanish, that listens and builds a plan for food, paperwork, rides and care. No personal data: the plan lives in the browser." },
+    "alma": { "tipo": "Bilingual site and appointment booking", "lugar": "Hialeah, Florida", "linea": "Mental health in Spanish and English: the services, the questions and the appointment one tap away.", "ficha": "The site of a mental health center: services explained without fear, frequently asked questions, two languages and the appointment one tap away on any screen." },
+    "casa332": { "tipo": "Immersive 3D walkthrough", "lugar": "Capitol Hill, Washington, D.C.", "linea": "A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.", "ficha": "A 76-second film that moves with the scroll, without cuts, followed by the house in 3D: walk, take the automatic tour or pick a floor. Three levels and a garden unit." },
+    "casa": { "nombre": "Made in-house", "tipo": "OCEAN’s own products", "linea": "What we use every day, turned into products." },
+    "productos": {
+      "crm": { "linea": "Every conversation becomes a card, a stage and a follow-up." },
+      "workspace": { "linea": "The team’s workspace and the client app: boards, time and automations." },
+      "finanzas": { "linea": "Send a photo of the receipt on WhatsApp and the day’s books keep themselves." },
+      "menu": { "nombre": "Digital menu", "linea": "A restaurant’s interactive menu, ready for any table." },
+      "permit": { "linea": "From order to permit package: wind loads and documents ready to file." },
+      "ui": { "linea": "Our interface library: glass, motion and accessibility, with no dependencies." },
+      "gadget": { "linea": "A physical, conversational interface. Prototype in development." }
+    }
+  },
+  "zh": {
+    "naidiko": { "tipo": "网店与品牌", "lugar": "哥伦比亚 · 卡利", "linea": "来自太平洋沿岸的巴西莓果浆：品牌、商品目录和 WhatsApp 下单，都在一个网站里。", "ficha": "一个诞生于瓜皮、在卡利销售的品牌网站。下单就像聊天：商品目录、常见问题，以及一键打开 WhatsApp、订单已自动写好的按钮。" },
+    "arroyo": { "tipo": "个人网站与内容策略", "lugar": "哥伦比亚 · 卡利", "linea": "从家乡走向世界：一位太平洋沿岸企业家的线上形象，包括他的日程和专栏。", "ficha": "为一位企业家全面重塑线上形象：讲述家乡与机遇之间的联系，配上他自己的日程，以及持续供给内容的策略。" },
+    "metiq": { "tipo": "软件产品（SaaS）", "lugar": "哥伦比亚", "linea": "贵金属价格情报：给出带概率区间的预测，而不是承诺。", "ficha": "一项订阅服务，预测黄金、白银和铂金价格及其概率区间。套餐、支付与提醒集中在一个平台上。" },
+    "fathom": { "tipo": "会员平台", "lugar": "哥伦比亚", "linea": "仅限邀请的俱乐部，附带神秘礼盒：会员、支付与社群。", "ficha": "一个不是谁都能找到的会员制俱乐部：邀请加入、本地支付订阅，以及实体神秘礼盒。视觉灵感来自塔塔科阿沙漠。" },
+    "ethnos": { "tipo": "多语种编辑杂志", "lugar": "线上 · 三种语言", "coord": "非洲侨民", "linea": "以西班牙语、英语和葡萄牙语呈现的非洲裔思想，并配有独立的编辑后台。", "ficha": "一本关于非洲侨民的政治、土地与记忆的数字杂志。期刊、栏目，以及让编辑团队自主发布的后台。" },
+    "porchlight": { "tipo": "原型 · 居家与照护管家", "lugar": "美国 · 华盛顿特区", "linea": "一个语音和文字助手，和家人一起制定家庭照护计划。", "ficha": "为华盛顿东部社区打造的原型：一个支持英语和西班牙语的语音与文字助手，倾听需求并制定餐食、手续、出行与照护计划。不收集个人数据：计划只保存在浏览器里。" },
+    "alma": { "tipo": "双语网站与在线预约", "lugar": "美国 · 佛罗里达州海厄利亚", "linea": "西班牙语和英语的心理健康服务：服务介绍、常见疑问，一键预约。", "ficha": "一家心理健康中心的网站：不带压力地讲清服务，常见问题，两种语言，在任何屏幕上一键预约。" },
+    "casa332": { "tipo": "沉浸式 3D 导览", "lugar": "美国 · 华盛顿特区国会山", "linea": "一栋翻新的维多利亚式住宅：影片随滚动推进，之后可以在 3D 中漫步。", "ficha": "一段 76 秒、随滚动推进且没有剪切的影片，之后是房子的 3D 模型：自由行走、自动导览或选择楼层。三层主屋加一套花园单元。" },
+    "casa": { "nombre": "自家出品", "tipo": "OCEAN 自有产品", "linea": "把我们每天在用的东西，做成产品。" },
+    "productos": {
+      "crm": { "linea": "每段对话都变成一张卡片、一个阶段和一次跟进。" },
+      "workspace": { "linea": "团队工作空间与客户应用：看板、工时与自动化。" },
+      "finanzas": { "linea": "用 WhatsApp 发一张收据照片，当天的账目就自动记好。" },
+      "menu": { "nombre": "数字菜单", "linea": "餐厅的互动菜单，适用于每一张餐桌。" },
+      "permit": { "linea": "从订单到许可文件包：风荷载计算与可直接提交的文件。" },
+      "ui": { "linea": "我们的界面组件库：玻璃质感、动效与无障碍，零依赖。" },
+      "gadget": { "linea": "一个实体、可对话的界面。开发中的原型。" }
+    }
+  }
+}

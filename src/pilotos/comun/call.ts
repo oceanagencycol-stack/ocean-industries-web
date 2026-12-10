@@ -6,7 +6,13 @@
  * la página (cualquier gesto del visitante la pausa). Sin JS o con movimiento reducido, la llamada es una
  * transcripción completa en HTML que se puede escuchar con el mismo botón.
  */
-import data from '../../../content/v17/tiempos/cartagena-hotel.json'
+import cartagena from '../../../content/v17/tiempos/cartagena-hotel.json'
+import miami from '../../../content/v17/tiempos/miami-hvac-en.json'
+
+const LANG = document.documentElement.lang.toLowerCase()
+const data = LANG.startsWith('en') ? miami : cartagena
+const L10N = LANG.startsWith('zh') ? { listen: '收听通话', pause: '暂停通话' } : LANG.startsWith('en') ? { listen: 'Play the call', pause: 'Pause the call' } : { listen: 'Escuchar la llamada', pause: 'Pausar la llamada' }
+const CJK = LANG.startsWith('zh')
 import { clamp, onScroll, onTick, reduced, scrollToY, scrollY, stickyProgress } from './scroll'
 
 export type Who = 'ai' | 'caller' | null
@@ -58,14 +64,14 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   // las palabras de cada línea, para encenderlas al ritmo de la voz
   const words = lines.map((li) => {
     const p = li.querySelector<HTMLElement>('.line__txt')!
-    const parts = p.textContent!.trim().split(/\s+/)
+    const parts = CJK ? Array.from(p.textContent!.trim().replace(/\s+/g, '')) : p.textContent!.trim().split(/\s+/)
     p.textContent = ''
     return parts.map((w, i) => {
       const s = document.createElement('span')
       s.className = 'w'
       s.textContent = w
       p.append(s)
-      if (i < parts.length - 1) p.append(' ')
+      if (i < parts.length - 1 && !CJK) p.append(' ')
       return s
     })
   })
@@ -139,7 +145,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     playing = false
     audio.pause()
     btn?.setAttribute('aria-pressed', 'false')
-    btn?.setAttribute('aria-label', 'Escuchar la llamada')
+    btn?.setAttribute('aria-label', L10N.listen)
     section.classList.remove('is-playing')
   }
   async function play(at = t) {
@@ -153,7 +159,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     }
     playing = true
     btn?.setAttribute('aria-pressed', 'true')
-    btn?.setAttribute('aria-label', 'Pausar la llamada')
+    btn?.setAttribute('aria-label', L10N.pause)
     section.classList.add('is-playing')
   }
   audio.addEventListener('ended', () => {

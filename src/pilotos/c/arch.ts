@@ -6,6 +6,7 @@
  *   - «Ver ficha» abre la hoja del trabajo; cada ficha termina en la agenda o WhatsApp.
  * Sin JS es una lista; con movimiento reducido, la carta queda quieta y las islas se leen una debajo de otra.
  */
+import { t as tr } from './i18n'
 import { clamp, damp, finePointer, onTick, reduced, scrollToY, scrollY, smooth, stickyProgress } from '../comun/scroll'
 
 const NS = 'http://www.w3.org/2000/svg'
@@ -126,7 +127,7 @@ export function mountArch(): void {
     b.className = 'arch__dot'
     const name = isle.querySelector('.isle__name')?.textContent || ''
     b.innerHTML = `<span class="arch__dotn">${String(i + 1).padStart(2, '0')}</span><span class="arch__dotname">${name}</span>`
-    b.setAttribute('aria-label', `Isla ${i + 1}: ${name}`)
+    b.setAttribute('aria-label', `${tr('isle')} ${i + 1}: ${name}`)
     b.addEventListener('click', () => go(i))
     index.append(b)
     return b
@@ -198,7 +199,7 @@ export function mountArch(): void {
     if (id.startsWith('p-')) {
       const card = b.closest('.prodcard')!
       fPic.innerHTML = `<div class="piece__mock piece__mock--big">${card.querySelector('svg')!.outerHTML}</div>`
-      fKind.textContent = 'Producto propio de OCEAN'
+      fKind.textContent = tr('ownProduct')
       fH.textContent = card.querySelector('.prodcard__name')!.textContent
       fP.textContent = card.querySelector('.prodcard__line')!.textContent
       const href = card.querySelector<HTMLAnchorElement>('a.sr')?.getAttribute('href')
@@ -206,7 +207,7 @@ export function mountArch(): void {
       if (href) {
         fVisit.href = href
         fVisit.removeAttribute('target')
-        fVisit.textContent = 'Ver el prototipo'
+        fVisit.textContent = tr('seeProto')
       }
     } else {
       const isle = b.closest<HTMLElement>('.isle')!
@@ -223,7 +224,7 @@ export function mountArch(): void {
       if (v) {
         fVisit.href = v.href
         fVisit.target = '_blank'
-        fVisit.textContent = v.textContent || 'Visitar'
+        fVisit.textContent = v.textContent || tr('visit')
       }
     }
     dlg.showModal()
