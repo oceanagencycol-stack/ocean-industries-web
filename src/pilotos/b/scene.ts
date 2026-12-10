@@ -59,7 +59,7 @@ void main() {
 
   // el mar: de un azul profundo arriba al negro abajo; al bajar en la página, todo se hunde un poco
   float y = uv.y;
-  vec3 col = mix(black, deep * 0.9, smoothstep(-0.1, 1.15, y) * (1.0 - 0.55 * uDepth));
+  vec3 col = mix(black, deep * 0.75, smoothstep(-0.1, 1.2, y) * (1.0 - 0.55 * uDepth));
 
   // haces de luz desde la superficie (kit: abyss)
   vec2 o = vec2(0.5 + sin(uTime * 0.05) * 0.06, 1.45);
@@ -74,7 +74,7 @@ void main() {
   // detrás del cristal: un resplandor que respira con la voz
   vec2 c = (uv - uCenter) * vec2(aspect, 1.0);
   float r = length(c);
-  col += cobalt * exp(-r * r * 5.0) * (0.55 + 0.35 * uVoice);
+  col += cobalt * exp(-r * r * 7.0) * (0.12 + 0.35 * uVoice);
   col += voiceCol * exp(-r * r * 22.0) * (0.06 + 0.5 * uVoice);
 
   // el horizonte: una línea de luz que el cristal parte (más intensa con la voz)
@@ -130,7 +130,7 @@ function halves(): ExtrudeGeometry[] {
     const shapes = data.paths.flatMap((path) => SVGLoader.createShapes(path))
     const g = new ExtrudeGeometry(shapes, { depth: 60, bevelEnabled: true, bevelThickness: 26, bevelSize: 14, bevelSegments: 12, curveSegments: 64 })
     g.translate(-cx, -cy, -30)
-    g.scale(k, -k, k)
+    g.scale(k, -k, -k) // dos ejes negativos: el SVG va con y hacia abajo y así el orden de las caras no se invierte
     g.computeVertexNormals()
     return g
   })
@@ -151,6 +151,10 @@ function studio(): Scene {
   box(9, 0.6, '#ffffff', 7, 0, 5.2, 0.5, 0, Math.PI / 2)
   box(6, 0.3, '#00b4f0', 5, 0, -1.8, -6)
   box(2.2, 2.2, '#cbe9fd', 1.4, 2.5, 2.5, 6, Math.PI)
+  // detrás de la cámara: dos franjas que la cara plana del cristal refleja; al girar, la luz le barre la cara
+  box(1.6, 18, '#ffffff', 2.6, -3.2, 0, 7.5, Math.PI + 0.35, 0)
+  box(0.7, 18, '#9fdcff', 1.8, 3.6, 0, 7, Math.PI - 0.3, 0)
+  box(18, 1.2, '#ffffff', 1.2, 0, 4.5, 7.5, Math.PI, 0.5)
   return s
 }
 
@@ -221,18 +225,21 @@ export function mountScene(canvas: HTMLCanvasElement, read: () => SceneState, op
   const glass = new MeshPhysicalMaterial({
     color: new Color('#ffffff'),
     metalness: 0,
-    roughness: 0.03,
+    roughness: 0.015,
     transmission: 1,
-    thickness: 0.9,
+    thickness: 1.5,
     ior: 1.52,
-    dispersion: 0.38,
-    attenuationColor: new Color('#3d7cff'),
-    attenuationDistance: 1.4,
+    dispersion: 0.55,
+    attenuationColor: new Color('#9cc9ff'),
+    attenuationDistance: 3.2,
     clearcoat: 1,
+    iridescence: 0.35,
+    iridescenceIOR: 1.3,
+    iridescenceThicknessRange: [180, 520],
     clearcoatRoughness: 0.03,
     specularIntensity: 1,
     specularColor: new Color('#e8f6ff'),
-    envMapIntensity: 1.9,
+    envMapIntensity: 2.4,
   })
   const sym = new Group()
   scene.add(sym)

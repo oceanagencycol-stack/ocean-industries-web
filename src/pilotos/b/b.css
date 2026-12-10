@@ -1,0 +1,191 @@
+/* Piloto B · Cristal. Comparte la tipografía y la gramática de la llamada con A (a.css); cambia la materia: en vez
+   de cine, el mar de noche dibujado en tiempo real y el símbolo de OCEAN en cristal. */
+@import '../a/a.css';
+
+html:has(body.pb) {
+  background: #03070d;
+}
+body.pb {
+  background: transparent;
+}
+
+/* ---------- el abismo (fijo, detrás de todo) ---------- */
+.abyss {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #03070d;
+}
+.abyss__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.6s var(--expo);
+}
+html.has-gl .abyss__canvas {
+  opacity: 1;
+}
+.abyss__still {
+  position: absolute;
+  inset: 0;
+  --depth: 0;
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgba(11, 44, 177, calc(0.55 - 0.35 * var(--depth))), transparent 70%),
+    radial-gradient(70% 50% at 60% 50%, rgba(3, 25, 91, 0.5), transparent 75%),
+    linear-gradient(180deg, #061633 0%, #03070d 70%);
+  transition: opacity 1.4s var(--expo);
+}
+html.has-gl .abyss__still {
+  opacity: 0;
+}
+.abyss__rays {
+  position: absolute;
+  inset: -20% -10% 20%;
+  background: repeating-conic-gradient(from 168deg at 50% -10%, rgba(120, 190, 255, 0.07) 0deg 1.2deg, transparent 1.2deg 4.4deg);
+  -webkit-mask-image: radial-gradient(70% 80% at 50% 0%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(70% 80% at 50% 0%, #000 20%, transparent 75%);
+  mask-repeat: no-repeat;
+}
+.abyss__mark {
+  --w: min(54vh, 62vw);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--w) / 2.338);
+  width: var(--w);
+  will-change: transform;
+}
+.abyss__mark .glass {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 28px rgba(0, 150, 240, 0.45)) drop-shadow(0 18px 50px rgba(0, 0, 0, 0.6));
+}
+.glass__half {
+  fill: rgba(140, 200, 255, 0.13);
+  stroke: rgba(214, 238, 255, 0.85);
+  stroke-width: 2.4;
+  paint-order: stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.abyss__halo {
+  --who: 1;
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(closest-side, color-mix(in oklab, #00b4f0 calc(var(--who) * 100%), #e6f4ff) 0%, rgba(11, 44, 177, 0.25) 45%, transparent 75%);
+  opacity: 0.35;
+  mix-blend-mode: screen;
+}
+.abyss__horizon {
+  position: absolute;
+  left: -150vw;
+  right: -150vw;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(160, 220, 255, 0.9) 40%, #fff 50%, rgba(160, 220, 255, 0.9) 60%, transparent);
+  box-shadow: 0 0 18px rgba(0, 180, 240, 0.8);
+  opacity: 0.3;
+}
+.abyss__grain {
+  position: absolute;
+  inset: 0;
+  background: url('/v3/grano.png');
+  mix-blend-mode: soft-light;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* ---------- las secciones son transparentes: el mar está detrás ---------- */
+.pb .hero {
+  background: none;
+  overflow: visible;
+}
+.pb .hero__body {
+  max-width: min(100%, 980px);
+}
+.pb .hero__title {
+  font-size: clamp(48px, min(7.6vw, 14vh), 150px);
+}
+.pb .call__stage {
+  overflow: visible;
+}
+.pb .call__stage::after {
+  display: none;
+}
+.pb .call__script {
+  width: min(48vw, 760px);
+}
+.pb .call__ring {
+  bottom: clamp(150px, 26vh, 260px);
+}
+.pb .call__ringtxt em {
+  background: linear-gradient(96deg, #fff 20%, var(--glass-4) 60%, #79cfff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* los pasos, a la izquierda arriba: la derecha es del cristal */
+.pb .cues {
+  left: var(--gutter);
+  right: auto;
+  top: clamp(90px, 15vh, 140px);
+  width: min(24vw, 320px);
+}
+html.js:not(.rm) .pb .call__stage[data-phase='call'] .call__intro {
+  display: none;
+}
+.pb .prods {
+  padding-top: 24vh;
+}
+.pb .prod {
+  min-height: 96svh;
+}
+.pb .prod--r {
+  align-items: flex-end;
+}
+.pb .close {
+  justify-content: center;
+}
+.pb .foot {
+  position: relative;
+  background: linear-gradient(180deg, transparent, rgba(3, 7, 13, 0.9));
+}
+.pb .prod__word,
+.pb .close__h {
+  text-shadow: 0 10px 60px rgba(0, 10, 30, 0.6);
+}
+
+@media (max-width: 760px) {
+  .pb .hero__title {
+    font-size: clamp(40px, 11.6vw, 72px);
+  }
+  .pb .hero__body {
+    bottom: 40px;
+  }
+  .pb .cues {
+    top: 22px;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+  .pb .call__script {
+    width: auto;
+  }
+  .pb .prod {
+    min-height: 92svh;
+    justify-content: flex-end;
+    padding-bottom: 14vh;
+  }
+  .pb .close {
+    justify-content: flex-end;
+  }
+}
+
+html.rm .pb .call__stage {
+  padding-top: 18vh;
+}
