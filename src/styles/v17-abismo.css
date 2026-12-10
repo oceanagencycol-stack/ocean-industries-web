@@ -1,0 +1,9 @@
+/* OCEAN v17 · el abismo (src/v17/abismo/). Dueño: P5.
+   STUB de P0: el tier 0 (CSS) de la lámina en las secciones de noche: lo que ve quien no tiene WebGL o pide menos
+   movimiento. El lienzo (tier ≥ 1) suma haces y plancton detrás. Lo importa src/v17/main.ts en estático (va en línea). */
+.sec--noche {
+  background:
+    radial-gradient(110% 60% at 72% -12%, rgba(25, 81, 252, 0.2), transparent 62%),
+    radial-gradient(70% 40% at 50% 112%, rgba(0, 180, 240, 0.1), transparent 70%),
+    linear-gradient(#0E1A24, #05080B 72%);
+}

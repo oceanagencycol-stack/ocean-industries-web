@@ -1,0 +1,11 @@
+/* OCEAN v17 · las secciones de la home y del LAB (tools/v17/secciones/, tools/v17/paginas/{home,lab}.mjs). Dueño: P2.
+   STUB de P0: solo el aire mínimo de los stubs (.stub-*) para que las páginas se lean. P2 lo reemplaza.
+   Lo importa src/v17/main.ts en estático (va en línea). */
+.ret > .t-lede, .stub-texto { margin-top: 24px; }
+.stub-acc { margin-top: 28px; }
+.stub-lista { margin: 28px 0 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--tx-2); }
+.stub-lista b { color: var(--tx); font-weight: 600; }
+.stub-faq { margin-top: 32px; }
+.stub-faq details { border-top: 1px solid var(--linea); padding: 14px 0; }
+.stub-faq summary { cursor: pointer; font-weight: 600; }
+.stub-faq p { margin-top: 8px; color: var(--tx-2); max-width: 64ch; }

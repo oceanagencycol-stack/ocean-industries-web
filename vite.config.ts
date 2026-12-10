@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { resolve, sep } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
@@ -10,26 +11,58 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url))
 /** Dominio canónico (producción). Se puede forzar con SITE_URL. */
 const SITE_URL = (process.env.SITE_URL || 'https://www.oceanindustries.com.co').replace(/\/$/, '')
 
-/** Páginas: la web es una sola (index), la privacidad y la 404 que Vercel sirve en cualquier ruta que no existe. */
-const PAGES = [
-  'index',
-  'privacidad',
-  '404',
-  // las páginas de servicios y la de inglés (SEO): salen de tools/paginas-seo/build.mjs
-  'servicios',
-  'en',
-  // el archipiélago: el trabajo en producción (sale de tools/trabajo/build.mjs)
-  'trabajo',
-  ...readdirSync(resolve(ROOT, 'servicios'))
-    .filter((f) => f.endsWith('.html'))
-    .map((f) => `servicios/${f.slice(0, -5)}`),
-]
-
-/** Páginas de desarrollo (noindex, fuera del sitemap): la intro v3 sola, sobre el espacio de M1a. */
-const DEV_PAGES = ['dev-intro', 'dev-world', 'dev-v6-roca'] as const
-
-/** Identificador del build (va en un <meta>: sirve para saber qué versión está viendo alguien). */
+/** Identificador del build (va en un <meta>: sirve para saber qué versión está viendo alguien; src/v17/base/carga.ts). */
 const BUILD_ID = Date.now().toString(36)
+
+/**
+ * v17 · las páginas salen del generador (tools/v17/build.mjs) y se escriben en la raíz del repo (están en .gitignore).
+ * - config(): genera las 12 páginas y las pone como entradas del build (claves sin «/»).
+ * - configureServer(): vigila content/v17 y tools/v17; al cambiar algo regenera (en un proceso aparte: sin caché de
+ *   módulos) y recarga la página.
+ * - generateBundle(): emite sitemap.xml, robots.txt, llms.txt y llms-full.txt (tools/v17/seo.mjs).
+ * La demo en vivo solo se pinta con OCEAN_DEMO_VIVO=1 (variable de Vercel).
+ */
+function v17Paginas(): Plugin {
+  const GENERADOR = resolve(ROOT, 'tools/v17/build.mjs')
+  let archivos: Record<string, string> = {}
+  return {
+    name: 'ocean-v17-paginas',
+    async config() {
+      const { generar } = await import(pathToFileURL(GENERADOR).href)
+      const r: { paginas: { archivo: string }[]; archivos: Record<string, string> } = await generar({
+        vivo: process.env.OCEAN_DEMO_VIVO === '1',
+      })
+      archivos = r.archivos
+      const input = Object.fromEntries(
+        r.paginas.map((p) => [p.archivo.replace(/\.html$/, '').replaceAll('/', '-'), resolve(ROOT, p.archivo)]),
+      )
+      return { build: { rolldownOptions: { input } } }
+    },
+    configureServer(server) {
+      const dirs = [resolve(ROOT, 'content/v17'), resolve(ROOT, 'tools/v17')]
+      server.watcher.add(dirs)
+      let pendiente: ReturnType<typeof setTimeout> | undefined
+      const regenerar = (file: string) => {
+        if (!/\.(mjs|json)$/.test(file) || !dirs.some((d) => file.startsWith(d + sep))) return
+        clearTimeout(pendiente)
+        pendiente = setTimeout(() => {
+          try {
+            execFileSync(process.execPath, [GENERADOR], { cwd: ROOT, stdio: 'pipe', env: process.env })
+            server.ws.send({ type: 'full-reload' })
+          } catch (e) {
+            server.config.logger.error(`[v17] no se pudieron generar las páginas: ${(e as Error).message}`)
+          }
+        }, 80)
+      }
+      server.watcher.on('change', regenerar)
+      server.watcher.on('add', regenerar)
+      server.watcher.on('unlink', regenerar)
+    },
+    generateBundle() {
+      for (const [fileName, source] of Object.entries(archivos)) this.emitFile({ type: 'asset', fileName, source })
+    },
+  }
+}
 
 /**
  * Botón de las escenas (src/ui/demos.ts): pausa, sigue o repite. El JS le pone la etiqueta y el estado; sin JS no se
@@ -143,28 +176,6 @@ function plate(name: string, first: boolean): string {
     '</picture></div></div>'
 }
 
-/**
- * dev-intro.html: el logotipo de la barra sale de marca/v3/logo-sin-r.svg tal cual (en el HTML desde el primer cuadro,
- * para que con movimiento reducido ya esté en su lugar). Solo toca esa página.
- */
-function devIntroPage(): Plugin {
-  return {
-    name: 'ocean-dev-intro',
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        if (!/dev-intro\.html$/.test(ctx.filename)) return html
-        const svg = readFileSync(resolve(ROOT, 'marca/v3/logo-sin-r.svg'), 'utf8')
-          .trim()
-          .replace(/<title>[^<]*<\/title>/, '')
-          .replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
-        // la página no usa la fuente de la v2: sin su precarga (Chrome avisaría que no se usó)
-        return html.replace('<!--LOGO_V3_SIN_R-->', svg).replace(/\s*<link rel="preload"[^>]*as="font"[^>]*>/g, '')
-      },
-    },
-  }
-}
-
 /** Marcadores del HTML: la marca, las placas y los botones de las escenas salen de una sola fuente. */
 function oceanBrand(): Plugin {
   return {
@@ -184,22 +195,6 @@ function oceanBrand(): Plugin {
   }
 }
 
-/** Precarga la fuente de la primera pantalla (Geist variable, latín): sin esto el titular se dibuja con otra y salta. */
-function preloadFonts(): Plugin {
-  const wanted = [/geist-latin-wght-normal-[\w-]+\.woff2$/]
-  return {
-    name: 'ocean-preload-fonts',
-    transformIndexHtml: {
-      order: 'post',
-      handler(html, ctx) {
-        if (!ctx.bundle) return html
-        const files = Object.keys(ctx.bundle).filter((f) => wanted.some((re) => re.test(f)))
-        const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
-        return links ? html.replace('</title>', `</title>\n    ${links}`) : html
-      },
-    },
-  }
-}
 
 /** El CSS va dentro del HTML: la página pinta con el HTML, sin esperar otra hoja. */
 function inlineCSS(): Plugin {
@@ -220,11 +215,34 @@ function inlineCSS(): Plugin {
   }
 }
 
+
 /**
- * El script de arranque (<script data-ocean-boot>) decide antes de pintar si toca la intro. La CSP no admite scripts
- * en línea salvo por su hash: este paso lo calcula en cada build y falla si vercel.json no lo tiene.
+ * Precarga las fuentes de la primera pantalla: Geist variable (latín) e Instrument Serif itálica (latín, va en el H1).
+ * Sin esto el titular se dibuja con otra fuente y salta.
+ */
+function preloadFonts(): Plugin {
+  const wanted = [/geist-latin-wght-normal-[\w-]+\.woff2$/, /instrument-serif-latin-400-italic-[\w-]+\.woff2$/]
+  return {
+    name: 'ocean-preload-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html
+        const files = Object.keys(ctx.bundle).filter((f) => wanted.some((re) => re.test(f)))
+        const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
+        return links ? html.replace('</title>', `</title>\n    ${links}`) : html
+      },
+    },
+  }
+}
+
+/**
+ * El script de arranque (<script data-ocean-boot>, tools/v17/layout.mjs) pone .js y .no-motion antes del primer cuadro.
+ * La CSP no admite scripts en línea salvo por su hash: este paso comprueba que TODAS las páginas traen el mismo script
+ * y que su hash está en script-src de vercel.json; si no, el build falla y dice el hash.
  */
 function bootScriptCSP(): Plugin {
+  let visto: string | null = null
   return {
     name: 'ocean-boot-csp',
     transformIndexHtml: {
@@ -232,13 +250,17 @@ function bootScriptCSP(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html
         const m = html.match(/<script data-ocean-boot>([\s\S]*?)<\/script>/)
-        if (!m) return html
+        if (!m) throw new Error(`[ocean-boot-csp] ${ctx.filename} no trae el script de arranque`)
+        if (visto !== null && visto !== m[1]) {
+          throw new Error(`[ocean-boot-csp] el script de arranque de ${ctx.filename} es distinto al de las otras páginas`)
+        }
+        visto = m[1]
         const hash = `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`
         const vercel = readFileSync(resolve(ROOT, 'vercel.json'), 'utf8')
         const csp = vercel.match(/"Content-Security-Policy",\s*"value":\s*"([^"]+)"/)?.[1] ?? ''
         const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? ''
         if (!scriptSrc.includes(hash)) {
-          throw new Error(`[ocean-boot-csp] el script de arranque de index.html cambió: pon ${hash} en script-src de vercel.json`)
+          throw new Error(`[ocean-boot-csp] el script de arranque cambió: pon ${hash} en script-src de vercel.json`)
         }
         return html
       },
@@ -248,34 +270,36 @@ function bootScriptCSP(): Plugin {
 
 /**
  * Solo en `vite` (desarrollo y QA): las funciones de api/ simuladas, para probar la interfaz sin tocar los servicios
- * reales (el agente de n8n, la firma de Wompi). Nunca llega al build: Vercel sirve las funciones de verdad.
+ * reales (el agente de n8n, la firma de Wompi, el CRM, ElevenLabs). Nunca llega al build: Vercel sirve las de verdad.
  */
 function devApiMocks(): Plugin {
-  type Mw = { use: (path: string, fn: (req: NodeJS.ReadableStream, res: { setHeader: (k: string, v: string) => void; end: (b: string) => void }) => void) => void }
+  type Res = { statusCode: number; setHeader: (k: string, v: string) => void; end: (b: string) => void }
+  type Mw = { use: (path: string, fn: (req: NodeJS.ReadableStream, res: Res) => void) => void }
+  const json = (res: Res, status: number, body: unknown) => {
+    res.statusCode = status
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify(body))
+  }
   const mount = (m: Mw) => {
-      m.use('/api/agente', (req, res) => {
-        let body = ''
-        req.on('data', (c) => (body += c))
-        req.on('end', () => {
-          const msg = (() => {
-            try {
-              return String(JSON.parse(body).message || '')
-            } catch {
-              return ''
-            }
-          })()
-          res.setHeader('Content-Type', 'application/json')
-          setTimeout(() => res.end(JSON.stringify({ reply: `(simulado) Recibí: «${msg.slice(0, 80)}». Te escribimos por WhatsApp: https://wa.me/573138721665` })), 700)
-        })
+    m.use('/api/agente', (req, res) => {
+      let body = ''
+      req.on('data', (c) => (body += c))
+      req.on('end', () => {
+        const msg = (() => {
+          try {
+            return String(JSON.parse(body).message || '')
+          } catch {
+            return ''
+          }
+        })()
+        setTimeout(() => json(res, 200, { reply: `(simulado) Recibí: «${msg.slice(0, 80)}».` }), 700)
       })
-      m.use('/api/pago-wompi', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify({ signature: 'firma-simulada-solo-en-desarrollo' }))
-      })
-      m.use('/api/reels', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify({ source: 'fallback', reels: [] }))
-      })
+    })
+    m.use('/api/pago-wompi', (_req, res) => json(res, 200, { signature: 'firma-simulada-solo-en-desarrollo' }))
+    m.use('/api/reels', (_req, res) => json(res, 200, { source: 'fallback', reels: [] }))
+    // v17: el CRM y el token de voz, simulados (sin llaves)
+    m.use('/api/lead', (_req, res) => json(res, 202, { ok: true, guardado: false }))
+    m.use('/api/voz-token', (_req, res) => json(res, 503, { error: 'sin-llave' }))
   }
   return {
     name: 'ocean-dev-api',
@@ -288,8 +312,16 @@ function devApiMocks(): Plugin {
   }
 }
 
+/** Nombre legible para los trozos perezosos de la v17 (qa/v17/peso.cjs separa el del lienzo por nombre). */
+function nombreDeTrozo(chunk: { name: string; facadeModuleId?: string | null }): string {
+  const id = (chunk.facadeModuleId ?? '').split(sep).join('/')
+  const m = id.match(/\/src\/v17\/(?:(\w+)\/index|(\w+))\.ts$/)
+  if (m) return `assets/v17-${m[1] ?? m[2]}-[hash].js`
+  return 'assets/[name]-[hash].js'
+}
+
 export default defineConfig({
-  plugins: [devApiMocks(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
+  plugins: [v17Paginas(), devApiMocks(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP()],
   server: { port: 5175 },
   build: {
     target: 'es2022',
@@ -297,10 +329,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 900,
     rolldownOptions: {
-      // Páginas de desarrollo (noindex) solo en las vistas previas; nunca en producción
-      input: Object.fromEntries(
-        [...PAGES, ...(process.env.VERCEL_ENV === 'production' ? [] : DEV_PAGES)].map((p) => [p === 'index' ? 'main' : p.replace('/', '-'), resolve(ROOT, `${p}.html`)]),
-      ),
+      // las entradas (las 12 páginas) las pone v17Paginas() en config()
+      output: { chunkFileNames: nombreDeTrozo },
     },
   },
 })

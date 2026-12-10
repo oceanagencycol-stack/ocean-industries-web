@@ -1,0 +1,5 @@
+/* OCEAN v17 · captación: el formulario y el paso 2 (tools/v17/form.mjs, src/v17/lead/). Dueño: P4.
+   STUB de P0: solo el aire mínimo del stub. P4 lo reemplaza. Lo importa src/v17/main.ts en estático (va en línea). */
+.lead { margin-top: 40px; }
+.lead__t { font-size: 22px; letter-spacing: -0.02em; }
+.lead__acc { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }

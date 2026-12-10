@@ -1,0 +1,31 @@
+{
+  "_doc": "Presupuestos del kit por tipo de página y tier (tools/audit.mjs falla con código ≠ 0 si uno no se cumple). KB = kibibytes; el texto (JS, CSS, HTML, JSON, SVG, WASM) cuenta comprimido con gzip, lo binario (fuentes, imágenes, video) tal cual. 'tiers' sobrescribe los valores base para ese tier. Medidos en vivo el 9-dic-2026: Continuance 21,7 MB y 39 draws; Premotio 2,3 MB, 2–5 draws, LCP 1,0 s; Why Zero 6,4 MB, 39 draws, 11 pasadas, 450 instancias; Shopify 3,4 MB arriba del pliegue, 38 draws, 22 pasadas, LCP 8,8 s (anti-ejemplo).",
+  "canvas-first": {
+    "jsInitialGzipKB": 350,
+    "firstStageKB": 6144,
+    "experienceKB": 12288,
+    "drawsPerFrame": 60,
+    "passesPerFrame": 12,
+    "lcpMs": 2500,
+    "cls": 0.05,
+    "consoleErrors": 0,
+    "tiers": {
+      "0": { "jsInitialGzipKB": 40, "firstStageKB": 400, "experienceKB": 400, "drawsPerFrame": 0, "passesPerFrame": 0 },
+      "1": { "drawsPerFrame": 40, "passesPerFrame": 10 }
+    }
+  },
+  "content-first": {
+    "jsInitialGzipKB": 300,
+    "firstStageKB": 4096,
+    "experienceKB": 10240,
+    "drawsPerFrame": 60,
+    "passesPerFrame": 24,
+    "lcpMs": 2500,
+    "cls": 0.05,
+    "consoleErrors": 0,
+    "tiers": {
+      "0": { "jsInitialGzipKB": 40, "firstStageKB": 400, "experienceKB": 400, "drawsPerFrame": 0, "passesPerFrame": 0 },
+      "1": { "drawsPerFrame": 40, "passesPerFrame": 16 }
+    }
+  }
+}
