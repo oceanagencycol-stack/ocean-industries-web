@@ -43,7 +43,7 @@ onScroll(() => {
   if (reduced) return
   const p = clamp(scrollY() / innerHeight)
   heroBody.style.transform = `translate3d(0, ${(-p * 14).toFixed(2)}vh, 0)`
-  heroBody.style.opacity = clamp(1 - p * 1.5).toFixed(3)
+  heroBody.style.opacity = clamp(1 - p * 2.2).toFixed(3)
 })
 
 // ---------------- las piezas y sus estados ----------------
@@ -78,7 +78,7 @@ function states() {
       end: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
       prodA: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.47, hDraw: 1 }),
       prodB: base({ bx: cx, by: H * 0.25, bw: W - g * 2, bh: H * 0.27, br: 14, bLine: 1, bCard: 1, rows: 1, sx: g + W * 0.1, sy: H * 0.15, sh: H * 0.03, hy: H * 0.43, hDraw: 1 }),
-      close: base({ sx: cx, sy: H * 0.25, sh: H * 0.2, bx: cx, by: H * 0.25, bw: H * 0.08, bh: H * 0.08, hy: H * 0.4, hx0: W * 0.2, hx1: W * 0.8, hDraw: 1 }),
+      close: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75, hDraw: 0 }),
       g,
     }
   }
@@ -94,7 +94,7 @@ function states() {
     end: base({ ...p2, sx: p2.bx, sy: p2.by, sh: H * 0.052, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
     prodA: base({ ...pa, sx: cx, sy: pa.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     prodB: base({ bx: cx, by: H * 0.45, bw: sw, bh: sw * 0.66, br: 16, bLine: 1, bCard: 1, rows: 1, sx: cx - sw * 0.5 + sw * 0.1, sy: H * 0.45 - sw * 0.33 + sw * 0.09, sh: sw * 0.07, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
-    close: base({ sx: W * 0.72, sy: H * 0.3, sh: H * 0.36, bx: W * 0.72, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.56, hx0: W * 0.52, hx1: W - g, hDraw: 1 }),
+    close: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g, hDraw: 1 }),
     g,
   }
 }
@@ -151,7 +151,9 @@ function aim(y: number) {
     a = b = s
   }
   const A = ST[a[2]], B = ST[b[2]]
-  for (const k of KEYS) cur[k] = A[k] + (B[k] - A[k]) * f
+  // la tinta cambia rápido en el centro del tramo (nunca se queda en un gris a medias); la geometría, despacio
+  const fi = smooth(0.3, 0.62, f)
+  for (const k of KEYS) cur[k] = A[k] + (B[k] - A[k]) * (k === 'bFill' || k === 'sWhite' ? fi : f)
 }
 
 // ---------------- el dibujo ----------------
@@ -238,7 +240,7 @@ onTick((time, dt) => {
   // el horizonte y la voz
   hBase.setAttribute('d', `M${cur.hx0.toFixed(1)} ${cur.hy.toFixed(1)}H${cur.hx1.toFixed(1)}`)
   hBase.style.strokeDashoffset = (1 - cur.hDraw).toFixed(4)
-  const A = innerHeight * (innerWidth < 761 ? 0.07 : 0.1) * cur.amp * cur.hDraw
+  const A = innerHeight * (innerWidth < 761 ? 0.06 : 0.075) * cur.amp * cur.hDraw
   if (A > 0.5 && ct > 0) {
     const D = CALL.duration
     const span = cur.hx1 - cur.hx0
@@ -265,6 +267,40 @@ onTick((time, dt) => {
   svg.style.setProperty('--voice', voice.toFixed(3))
 })
 
+// ---------------- el dibujo cede el paso: si un texto cruza las piezas, las piezas se aclaran ----------------
+// los renglones (no las cajas enteras): un titular de bloque ocupa todo el ancho aunque su texto no llegue
+const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__lede, .hero__row .btn')
+const stageEl = $('[data-stage]')
+let fade = 1
+let fadeShown = -1
+onTick((_t, dt) => {
+  const pad = 16
+  const bw = Math.max(cur.bw * (cur.bCard > 0.05 ? 1 : 0), cur.sh * ASPECT)
+  const bh = Math.max(cur.bh * (cur.bCard > 0.05 ? 1 : 0), cur.sh)
+  const ox0 = Math.min(cur.bx - bw / 2, cur.sx - (cur.sh * ASPECT) / 2) - pad
+  const ox1 = Math.max(cur.bx + bw / 2, cur.sx + (cur.sh * ASPECT) / 2) + pad
+  const oy0 = Math.min(cur.by - bh / 2, cur.sy - cur.sh / 2) - pad
+  const oy1 = Math.max(cur.by + bh / 2, cur.sy + cur.sh / 2) + pad
+  let hit = false
+  for (const el of readers) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom < 0 || r.top > innerHeight) continue
+    if (el.closest('.call__end') && stageEl.dataset.phase !== 'end') continue
+    // solo cuenta el texto de verdad (la caja del renglón, no el bloque entero)
+    if (r.right > ox0 && r.left < ox1 && r.bottom > oy0 && r.top < oy1) {
+      if (el.closest('.hero') && scrollY() < innerHeight * 0.05) continue
+      hit = true
+      break
+    }
+  }
+  fade = damp(fade, hit ? 0.1 : 1, hit ? 9 : 4, dt)
+  const f = Math.round(fade * 100) / 100
+  if (f !== fadeShown) {
+    fadeShown = f
+    svg.style.opacity = String(f)
+  }
+})
+
 // ---------------- la llamada ----------------
 const section = $('.call')
 const cueEls = $$('[data-cue]', section)
@@ -275,9 +311,6 @@ function placeCues() {
     const t = CALL.cues[i]?.t ?? 0
     li.style.setProperty('--x', `${(c.hx0 + (t / D) * (c.hx1 - c.hx0)).toFixed(1)}px`)
   })
-  // el último paso no se sale por la derecha
-  const last = cueEls[cueEls.length - 1]
-  if (last) last.style.translate = `-${Math.max(0, last.offsetWidth - (innerWidth - (parseFloat(last.style.getPropertyValue('--x')) || 0)) + ST.g)}px 0`
 }
 placeCues()
 mountCall(section, (s) => {

@@ -353,7 +353,7 @@ html.js:not(.rm) .pc .call__stage[data-phase='intro'] .call__deck {
   position: absolute;
   left: var(--gutter);
   width: min(50vw, 760px);
-  bottom: calc(26vh + 34px);
+  bottom: calc(26vh + 7.5vh + 40px);
 }
 html.js:not(.rm) .pc .call__lines {
   display: grid;
@@ -416,7 +416,7 @@ html.js:not(.rm) .pc .line.is-past {
   position: absolute;
   left: var(--x, 0);
   top: 0;
-  width: min(18vw, 230px);
+  width: min(15vw, 200px);
   transform: translateX(-12px);
   opacity: 0.32;
   transition: opacity 0.8s var(--calm);
@@ -433,7 +433,19 @@ html.js:not(.rm) .pc .line.is-past {
   border: 1.2px solid var(--ink);
   transition: background 0.5s, border-color 0.5s, transform 0.6s var(--calm);
 }
+.pc .cues li:last-child {
+  transform: translateX(calc(-100% + 12px));
+  text-align: right;
+}
+.pc .cues li:last-child::before {
+  left: auto;
+  right: 9px;
+}
 .pc .cues li.is-done {
+  opacity: 1;
+}
+/* solo el paso que acaba de pasar dice su detalle: la línea de tiempo no se llena de texto */
+.pc .cues li.is-on .cue__d {
   opacity: 1;
 }
 .pc .cues li.is-done::before {
@@ -453,6 +465,8 @@ html.js:not(.rm) .pc .line.is-past {
 .pc .cue__d {
   display: block;
   margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.6s var(--calm);
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink-2);
@@ -465,7 +479,7 @@ html.js:not(.rm) .pc .call__stage[data-phase='end'] .cues {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: calc(26vh + 34px);
+  bottom: calc(26vh + 40px);
 }
 .pc .call__endh {
   margin: 0;
@@ -655,7 +669,7 @@ html.js:not(.rm) .pc .call__stage[data-phase='end'] .call__end .ln:nth-child(2) 
 
 /* ================= 4 · cierre ================= */
 .pc .close {
-  min-height: 100svh;
+  min-height: 110svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -664,7 +678,7 @@ html.js:not(.rm) .pc .call__stage[data-phase='end'] .call__end .ln:nth-child(2) 
 .pc .close__h {
   margin: 0;
   font-weight: 580;
-  font-size: clamp(54px, min(9.4vw, 17vh), 172px);
+  font-size: clamp(50px, min(8vw, 15vh), 150px);
   line-height: 0.92;
   letter-spacing: -0.06em;
 }
@@ -748,6 +762,13 @@ html.js:not(.rm) .pc [data-fade].is-in {
   }
   .pc .cue__d {
     display: none;
+  }
+  .pc .cues li .cue__v {
+    opacity: 0;
+    transition: opacity 0.6s var(--calm);
+  }
+  .pc .cues li.is-on .cue__v {
+    opacity: 1;
   }
   .pc .call__legend {
     display: none;
