@@ -293,6 +293,7 @@ function dockYield(dock: HTMLElement): void {
   let raf = 0
   const check = () => {
     raf = 0
+    if (document.documentElement.classList.contains('intro-on')) return
     if (dock.classList.contains('is-away')) return
     const compact = dock.classList.contains('is-compact')
     const r = dock.getBoundingClientRect()

@@ -251,7 +251,14 @@ function preloadFonts(): Plugin {
           ? [/syne-latin-wght-normal-[\w-]+\.woff2$/, /fraunces-latin-opsz-italic-[\w-]+\.woff2$/]
           : wanted
         const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))
-        const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
+        // con intro, el póster de la película es lo primero que se ve y el LCP: se pide antes que las letras
+        const intro = /(?:^|\/)(index|en|zh)\.html$/.test(ctx.filename) && html.includes('data-intro-poster')
+          ? [
+              `<link rel="preload" as="image" href="/v17/intro/intro-v-poster.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">`,
+              `<link rel="preload" as="image" href="/v17/intro/intro-1280-poster.webp" media="(min-aspect-ratio: 4001/5000)" fetchpriority="high">`,
+            ]
+          : []
+        const links = [...intro, ...files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`)].join('\n    ')
         return links ? html.replace('</title>', `</title>\n    ${links}`) : html
       },
     },

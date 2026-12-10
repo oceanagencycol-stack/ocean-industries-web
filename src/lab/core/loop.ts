@@ -52,6 +52,20 @@ class Loop {
   private holds = new Set<string>()
   /** Duerme aunque haya suscriptores cuando nadie lo despierta ni lo retiene. */
   idleSleep = false
+  private paused = false
+
+  /** Suspende el bucle entero (la intro a pantalla completa tapa la página: nada que medir ni pintar detrás). */
+  pause(on: boolean): void {
+    this.paused = on
+    if (on && this.raf) {
+      cancelAnimationFrame(this.raf)
+      this.raf = 0
+    }
+    if (!on) {
+      this.last = -1
+      this.request()
+    }
+  }
 
   constructor() {
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility)
@@ -99,7 +113,7 @@ class Loop {
   }
 
   private request(): void {
-    if (this.raf || this.hidden) return
+    if (this.raf || this.hidden || this.paused) return
     this.raf = requestAnimationFrame(this.tick)
   }
 

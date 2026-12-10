@@ -7,7 +7,7 @@
  * Una vez por sesión (`?intro=1` la fuerza, `?nointro=1` la quita). Con movimiento reducido, ahorro de datos o sin JS,
  * la página abre en la hoja. Sonido solo si se toca «Con sonido».
  */
-import { lockScroll, reduced, saveData } from '../comun/scroll'
+import { lockScroll, loop, reduced, saveData } from '../comun/scroll'
 import { t } from './i18n'
 
 const KEY = 'oc-c-intro'
@@ -52,6 +52,8 @@ export function runIntro(onSheet: () => void): void {
   root.classList.add('intro-on')
   scrollTo(0, 0)
   lockScroll(true)
+  // la página queda tapada: el bucle de la página duerme hasta que la hoja se abre (menos trabajo en el arranque)
+  loop.pause(true)
 
   const video = el.querySelector<HTMLVideoElement>('[data-intro-video]')!
   const sheet = el.querySelector<HTMLElement>('[data-intro-sheet]')!
@@ -60,8 +62,6 @@ export function runIntro(onSheet: () => void): void {
   const soundBtn = el.querySelector<HTMLButtonElement>('[data-intro-sound]')!
   const soundLbl = el.querySelector<HTMLElement>('[data-sound-lbl]')!
   const vert = matchMedia('(max-aspect-ratio: 4/5)').matches
-  video.src = vert ? '/v17/intro/intro-v.mp4' : '/v17/intro/intro-1280.mp4'
-  video.preload = 'auto'
 
   let done = false
   let raf = 0
@@ -178,6 +178,7 @@ export function runIntro(onSheet: () => void): void {
     })
     anim.finished.then(() => {
       el.classList.add('is-paper')
+      loop.pause(false)
       lockScroll(false)
       root.classList.remove('intro-on')
       onSheet()
@@ -210,12 +211,28 @@ export function runIntro(onSheet: () => void): void {
     raf = requestAnimationFrame(tick)
   }
   video.addEventListener('playing', start, { once: true })
-  video.play().catch(() => {
-    // si el navegador no deja reproducir (sin autoplay), la intro no detiene a nadie
-    open(true)
-  })
-  // red lenta: si en 3,5 s no arrancó, se abre la hoja
-  setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
+  // la película se pide después del primer pintado (el póster es lo primero que se ve y el LCP), o antes si la
+  // persona toca la pantalla: así no compite con la página por la red ni por el hilo principal
+  let filmAsked = false
+  const startFilm = () => {
+    if (filmAsked || done) return
+    filmAsked = true
+    video.src = vert ? '/v17/intro/intro-v.mp4' : '/v17/intro/intro-1280.mp4'
+    video.preload = 'auto'
+    video.play().catch(() => {
+      // si el navegador no deja reproducir (sin autoplay), la intro no detiene a nadie
+      open(true)
+    })
+    // red lenta: si en 3,5 s no arrancó, se abre la hoja
+    setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
+  }
+  const afterPaint = () => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(startFilm, 0)))
+  if (document.readyState === 'complete') afterPaint()
+  else {
+    addEventListener('load', afterPaint, { once: true })
+    setTimeout(startFilm, 2500) // si la carga se alarga, la película no espera más
+  }
+  addEventListener('pointerdown', startFilm, { once: true, passive: true })
   addEventListener('resize', () => {
     placeLogo()
     if (!done) placeSheet()

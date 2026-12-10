@@ -31,6 +31,10 @@ if (reduced) root.classList.add('rm')
 initScroll()
 reveals()
 
+/** cede el hilo entre bloques del arranque: varias tareas cortas en vez de una larga (TBT) */
+const breathe = () => new Promise<void>((r) => setTimeout(r, 0))
+await breathe()
+
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
 
@@ -111,6 +115,7 @@ function states() {
     g,
   }
 }
+await breathe()
 let ST = states()
 
 // los tramos del scroll en que cada estado se sostiene; entre uno y otro, la transformación
@@ -192,6 +197,7 @@ function aim(y: number) {
 }
 
 // ---------------- el dibujo ----------------
+await breathe()
 const NS = 'http://www.w3.org/2000/svg'
 const svg = $<SVGSVGElement>('[data-draw]')
 const sym = $<SVGSVGElement>('svg.sym', svg)
@@ -379,7 +385,28 @@ function placeCues() {
   cueEls.forEach((li, i) => li.style.setProperty('--x', `${(xs[i] - Math.max(0, over) * (i / Math.max(1, xs.length - 1))).toFixed(1)}px`))
 }
 placeCues()
-runIntro(() => (sheetReady = true))
+// lo que vive más abajo (archipiélago, LAB, innovación) se arma en respiros, una pieza por tarea; con la intro
+// delante, al abrirse la hoja (nadie lo ve antes, y el arranque queda libre). Quien llega con # lo necesita ya.
+let belowAsked = false
+function mountBelow() {
+  if (belowAsked) return
+  belowAsked = true
+  const parts = [mountArch, mountLab, mountInno]
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+  if (location.hash.length > 1 || !w.requestIdleCallback) return parts.forEach((f) => f())
+  const next = () => {
+    const f = parts.shift()
+    if (!f) return
+    f()
+    w.requestIdleCallback!(next, { timeout: 800 })
+  }
+  w.requestIdleCallback(next, { timeout: 1200 })
+}
+runIntro(() => {
+  sheetReady = true
+  mountBelow()
+})
+if (!root.classList.contains('intro-on')) mountBelow()
 mountContact()
 // el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
 // y quien cambia de idioma a mitad de camino sigue en la misma sección (no vuelve a la portada)
@@ -396,9 +423,6 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
     a.href = u.toString()
   }),
 )
-mountArch()
-mountLab()
-mountInno()
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

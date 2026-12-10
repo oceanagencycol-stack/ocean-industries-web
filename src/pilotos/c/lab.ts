@@ -189,7 +189,10 @@ const LEADS = [
   { n: 'Posada Los Almendros', d: `${KIND.hotel} · Cartagena`, v: 2900, s: 2 },
   { n: 'Grupo Mangle', d: `${KIND.build} · Cartagena`, v: 9100, s: 2 },
 ]
-const usd = (v: number) => `US$ ${v.toLocaleString(LOCALE)}`
+let nf: Intl.NumberFormat | null = null
+/** un solo formateador (crear uno por cifra cuesta decenas de ms en un teléfono) */
+const num = (v: number) => (nf ??= new Intl.NumberFormat(LOCALE)).format(v)
+const usd = (v: number) => `US$ ${num(v)}`
 
 function crm() {
   const root = document.querySelector<HTMLElement>('[data-crm]')
@@ -330,7 +333,7 @@ function quote() {
     const a = +(fd.get('area') as string)
     const m = +(fd.get('mat') as string)
     const rush = fd.get('rush') === 'on'
-    area.textContent = a.toLocaleString(LOCALE)
+    area.textContent = num(a)
     const sizeA = job === RATES.garaje ? Math.min(a, 600) : a
     const mat = Math.round((job.base * 0.45 + sizeA * job.per * 0.55) * job.mat[m])
     const lab = Math.round((job.base * 0.55 + sizeA * job.per * 0.45) * (rush ? 1.18 : 1))

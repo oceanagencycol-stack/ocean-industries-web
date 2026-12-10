@@ -32,6 +32,16 @@ const isla = (id, lang) => {
 }
 const WA = (txt) => `${E.whatsappHref}?text=${encodeURIComponent(txt)}`
 
+/** la miniatura de cada demo dice qué es: la voz (llamada), el tablero (Business OS) o el total (cotizador) */
+function demoFig(kind) {
+  const B = '#1951fc'
+  if (kind === 'board')
+    return `<svg viewBox="0 0 320 200">${[0, 1, 2].map((c) => `<rect x="${30 + c * 90}" y="40" width="80" height="124" rx="8" fill="none" stroke="currentColor" stroke-width="1" opacity=".25"/>` + [0, 1, 2 - c].filter((r) => r >= 0 && r < 3 - (c === 2 ? 2 : 0)).map((r) => `<rect x="${38 + c * 90}" y="${52 + r * 36}" width="64" height="26" rx="5" fill="${c === 2 ? B : 'currentColor'}" opacity="${c === 2 ? 1 : 0.14}"/>`).join('')).join('')}<path d="M206 98c10-14 22-14 32 0" fill="none" stroke="${B}" stroke-width="1.4" stroke-dasharray="3 4"/></svg>`
+  if (kind === 'quote')
+    return `<svg viewBox="0 0 320 200">${[0, 1, 2].map((r) => `<path d="M40 ${62 + r * 26}H170" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".12"/><path d="M230 ${62 + r * 26}H280" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".3"/>`).join('')}<path d="M40 136H280" stroke="currentColor" stroke-width="1" opacity=".35"/><path d="M196 160H280" stroke="${B}" stroke-width="10" stroke-linecap="round"/><path d="M40 160H120" stroke="currentColor" stroke-width="2" opacity=".35"/><circle cx="92" cy="160" r="6" fill="${B}"/></svg>`
+  return `<svg viewBox="0 0 320 200"><path d="M24 120H296" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M40 120c8-30 14 22 22 0s12-38 20 0 10 26 18 0 14-44 22 0 10 18 18 0" fill="none" stroke="${B}" stroke-width="1.6" stroke-linecap="round"/><path d="M150 120c8-20 12 16 20 0s12-30 20 0 10 20 18 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="276" cy="120" r="4" fill="${B}"/></svg>`
+}
+
 // ---------------------------------------------------------------- las regiones
 const REG = [
   {
@@ -41,7 +51,7 @@ const REG = [
     description: 'AI-native software and engineering for Miami and South Florida businesses: custom software, AI receptionists, automation. Call or text +1 (202) 828-5095.',
     kick: 'Miami · South Florida · AI-native software and engineering company',
     h1: 'Custom software and AI agents for <em>Miami businesses.</em>',
-    lede: 'OCEAN is a software and engineering company. We build the system behind a busy Miami business: Business OS keeps quotes, jobs and clients in one place; Faro, our AI receptionist, answers every call, even after hours; and automations connect the tools you already use. Web and marketing complete the system. We are based in Cali, Colombia, work on Eastern time or one hour behind it, in English and Spanish.',
+    lede: 'OCEAN is a software and engineering company. We build the system behind a busy Miami business: Business OS keeps quotes, jobs and clients in one place; Faro, our AI receptionist, answers every call, even after hours; and automations connect the tools you already use. Web and marketing complete the system. We are based in Cali, Colombia, keep Eastern-time hours (or one hour behind) and work in English and Spanish.',
     primary: ['tel', 'Call or text +1 (202) 828-5095'],
     secondary: ['cal', 'Book a call'],
     servicesH: 'What we build for <em>South Florida.</em>',
@@ -51,10 +61,10 @@ const REG = [
       ['Quoting and automation', 'A live quoter with your prices and materials, including Miami-Dade hurricane options, and automations that connect your CRM, payments, calendar and messages.'],
       ['Web and systematic marketing', 'Supporting the system: a fast bilingual website, content and paid social wired to the CRM, so every lead is answered and measured.'],
     ],
-    worksH: 'Software you can try, <em>and work in Florida.</em>',
+    worksH: 'Try the software. <em>See the work in Florida.</em>',
     works: [
       { demo: true, name: 'Faro test call: an HVAC company in Miami', kind: 'Demo · fictitious business, AI voices', line: 'A customer calls at night because the AC stopped. Faro answers, sorts the priority, books the technician and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
-      { demo: true, name: 'The live quoter', kind: 'Demo · sample rates', line: 'A Miami contractor changes the job, the area or the material and the total recalculates instantly.', href: '/en#lab', cta: 'Try it', img: null },
+      { demo: true, fig: 'quote', name: 'The live quoter', kind: 'Demo · sample rates', line: 'A Miami contractor changes the job, the area or the material and the total recalculates instantly.', href: '/en#lab', cta: 'Try it', img: null },
       { id: 'alma' },
     ],
     faq: [
@@ -62,7 +72,7 @@ const REG = [
       ['Do you work with Miami businesses if you are based in Colombia?', 'Yes. OCEAN is based in Cali, Colombia, and works remotely with businesses in Miami and South Florida, in English and Spanish, on Eastern time or one hour behind it. Call or text us at +1 (202) 828-5095.'],
       ['What does Faro do on a call?', 'Faro answers, understands what the caller needs, books the appointment and leaves the follow-up ready for your team. When it does not know something, it hands the conversation to a person.'],
       ['Can it speak Spanish with my customers?', 'Yes. Faro and the systems we build work in English and Spanish, which matters in Miami.'],
-      ['How do we start?', 'Book a call or call or text +1 (202) 828-5095. We show you the system working on an example like yours before anything is built for you.'],
+      ['How do we start?', 'Book a call, or call or text +1 (202) 828-5095. We show you the system working on an example like yours before anything is built for you.'],
     ],
   },
   {
@@ -72,7 +82,7 @@ const REG = [
     description: 'OCEAN, an AI-native software and engineering company: custom software, AI agents and automation for businesses in Washington, D.C., Maryland and Virginia.',
     kick: 'Washington, D.C. · Maryland · Virginia · AI-native software and engineering company',
     h1: 'Software engineering and AI for the <em>Washington, D.C. area.</em>',
-    lede: 'OCEAN is a software and engineering company: custom software, AI agents, automations and integrations. From Capitol Hill to Maryland and Virginia we have also built the websites that front those systems: a business leader, a technology firm, a home you can walk through in 3D and a jewelry store. We are based in Cali, Colombia, and work in English and Spanish.',
+    lede: 'OCEAN is a software and engineering company: custom software, AI agents, automations and integrations. Across Capitol Hill, Maryland and Virginia we have also built the websites in front of those systems: for a business leader, a technology firm, a Victorian home you can walk through in 3D and a jewelry store. We are based in Cali, Colombia, and work in English and Spanish.',
     primary: ['tel', 'Call or text +1 (202) 828-5095'],
     secondary: ['cal', 'Book a call'],
     servicesH: 'What we build <em>in the D.C. area.</em>',
@@ -82,9 +92,9 @@ const REG = [
       ['Automation and integrations', 'Your CRM, payments, calendar, email and spreadsheets connected into one system that runs on its own.'],
       ['Immersive websites and marketing', 'Supporting the system: sites with film, 3D and sound that still load fast and rank, plus content and paid media wired to the CRM.'],
     ],
-    worksH: 'Software you can try, <em>and work in the D.C. area.</em>',
+    worksH: 'Try the software. <em>See the work in the D.C. area.</em>',
     works: [
-      { demo: true, name: 'The client board (Business OS)', kind: 'Demo · fictitious companies', line: 'Every conversation becomes a card. Drag it to “Won” and the project, the deposit invoice and the team notice are created automatically.', href: '/en#lab', cta: 'Try it', img: null },
+      { demo: true, fig: 'board', name: 'The client board (Business OS)', kind: 'Demo · fictitious companies', line: 'Every conversation becomes a card. Drag it to “Won” and the project, the deposit invoice and the team notice are created automatically.', href: '/en#lab', cta: 'Try it', img: null },
       { demo: true, name: 'Faro test call', kind: 'Demo · fictitious business, AI voices', line: 'A full call, start to finish: Faro answers, understands, books and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
       { id: 'humberto' },
       { id: 'qora' },
@@ -96,7 +106,7 @@ const REG = [
       ['Have you worked with businesses in Washington, D.C.?', 'Yes. Humberto Garcés’s personal site, the site of Qora (a technology and engineering firm in Washington, D.C.), the 332 4th Street SE walkthrough on Capitol Hill and the Wangara jewelry store are OCEAN developments in production.'],
       ['Do you serve Maryland and Virginia too?', 'Yes. We work with businesses across the D.C. metro area, remotely, in English and Spanish.'],
       ['Can an immersive website still rank on Google and AI search?', 'Yes. We build content-first: real HTML, one H1, structured data and fast loading, with the film and 3D on top.'],
-      ['How do we start?', 'Book a call or call or text +1 (202) 828-5095. We show you a working example before anything is built for you.'],
+      ['How do we start?', 'Book a call, or call or text +1 (202) 828-5095. We show you a working example before anything is built for you.'],
     ],
   },
   {
@@ -116,7 +126,7 @@ const REG = [
       ['Automatización e integraciones', 'Conectamos CRM, pagos, WhatsApp, agenda, correo y hojas de cálculo en un sistema que trabaja solo.'],
       ['Web y marketing sistemático', 'Completan el sistema: web rápida en varios idiomas, contenido y pauta conectados al CRM, cada conversación medida hasta la venta.'],
     ],
-    worksH: 'Software que puedes probar <em>y trabajo en Colombia.</em>',
+    worksH: 'Prueba el software. <em>Mira el trabajo en Colombia.</em>',
     works: [
       { demo: true, name: 'La llamada de prueba: un hotel en Cartagena', kind: 'Demo · negocio ficticio, voces con IA', line: 'Una huésped llama de noche: su vuelo llega tarde. Faro encuentra la reserva, agenda el traslado y le confirma por WhatsApp.', href: '/#llamada', cta: 'Escuchar la llamada', img: null },
       { id: 'metiq' },
@@ -224,7 +234,7 @@ function regionPage(r) {
         <ul class="ln-works">${works
           .map(
             (w) =>
-              `<li class="ln-work">${w.demo ? `<figure class="ln-fig--demo" aria-hidden="true"><svg viewBox="0 0 320 200"><path d="M24 120H296" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M40 120c8-30 14 22 22 0s12-38 20 0 10 26 18 0 14-44 22 0 10 18 18 0" fill="none" stroke="#1951fc" stroke-width="1.6" stroke-linecap="round"/><path d="M150 120c8-20 12 16 20 0s12-30 20 0 10 20 18 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="276" cy="120" r="4" fill="#1951fc"/></svg><span>${r.lang === 'en' ? 'Live demo' : 'Demo en vivo'}</span></figure>` : ''}${w.img ? `<figure><img src="/v17/trabajo/${w.img}-640.webp" srcset="/v17/trabajo/${w.img}-640.webp 640w, /v17/trabajo/${w.img}.webp 1200w" sizes="(max-width: 760px) 92vw, 30vw" width="1200" height="750" alt="${esc((r.lang === 'en' ? 'Home page of ' : 'Portada de ') + w.name)}" loading="lazy" decoding="async" /></figure>` : ''}` +
+              `<li class="ln-work">${w.demo ? `<figure class="ln-fig--demo" aria-hidden="true">${demoFig(w.fig)}<span>${r.lang === 'en' ? 'Live demo' : 'Demo en vivo'}</span></figure>` : ''}${w.img ? `<figure><img src="/v17/trabajo/${w.img}-640.webp" srcset="/v17/trabajo/${w.img}-640.webp 640w, /v17/trabajo/${w.img}.webp 1200w" sizes="(max-width: 760px) 92vw, 30vw" width="1200" height="750" alt="${esc((r.lang === 'en' ? 'Home page of ' : 'Portada de ') + w.name)}" loading="lazy" decoding="async" /></figure>` : ''}` +
               `<h3>${esc(w.name)}</h3><p class="k">${esc(w.kind)}</p><p>${esc(w.line)}</p><a href="${esc(w.href)}"${w.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(w.cta)}</a></li>`,
           )
           .join('')}</ul>
