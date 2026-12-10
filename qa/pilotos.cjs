@@ -94,6 +94,19 @@ const distFile = (url) => {
       if (m.lcp > BUDGET.lcp) bad(`${tag}: LCP ${Math.round(m.lcp)} ms`)
       if (m.cls > BUDGET.cls) bad(`${tag}: CLS ${m.cls.toFixed(3)}`)
 
+      // la intro de C: «Saltar» abre la hoja y no atrapa a nadie; al volver (misma sesión) ya no aparece
+      if (await page.$('[data-intro]')) {
+        await page.screenshot({ path: path.join(out, `${id}-${W}-intro.jpg`), type: 'jpeg', quality: 70 })
+        await page.click('[data-intro-skip]')
+        await page.waitForTimeout(2500)
+        if (await page.$('[data-intro]')) bad(`${tag}: «Saltar» no cerró la intro`)
+        const locked = await page.evaluate(() => document.documentElement.style.overflow === 'hidden')
+        if (locked) bad(`${tag}: el scroll sigue retenido después de la intro`)
+        await page.reload({ waitUntil: 'load' })
+        await page.waitForTimeout(1200)
+        if (await page.$('[data-intro]')) bad(`${tag}: la intro vuelve a salir en la misma sesión`)
+      } else if (id === 'c') bad(`${tag}: la intro no apareció en la primera visita`)
+
       // una captura por sección (bajando de verdad, para que el scroll suave y las piezas lleguen)
       const secs = await page.evaluate(() =>
         [...document.querySelectorAll('main > section, main > div > section, .prod')].map((s) => {

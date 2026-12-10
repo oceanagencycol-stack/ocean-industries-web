@@ -11,6 +11,8 @@
  */
 import '../comun/base.css'
 import './c.css'
+import './intro.css'
+import { runIntro } from './intro'
 import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
@@ -185,10 +187,11 @@ const INK = [17, 19, 22], PAPER = [244, 242, 236]
 let call: CallState | null = null
 let voice = 0
 let t0 = -1
+let sheetReady = false
 let lastKey = ''
 onTick((time, dt) => {
-  if (t0 < 0) t0 = time
-  const since = time - t0
+  if (t0 < 0 && sheetReady) t0 = time
+  const since = t0 < 0 ? 0 : time - t0
   aim(scrollY())
   // la entrada: las líneas se dibujan y después se llena la tinta
   const drawIn = reduced ? 1 : smooth(0.15, 2.3, since)
@@ -315,6 +318,8 @@ function placeCues() {
   })
 }
 placeCues()
+runIntro(() => (sheetReady = true))
+
 mountCall(section, (s) => {
   call = s
   inCall = s.p > 0.02 && s.p < 0.995

@@ -14,6 +14,32 @@
   <body class="pc">
     <a class="skip" href="#llamada">Ir a la llamada de prueba</a>
 
+    <!-- 0 · La intro: del espacio al fondo del mar; la losa del fondo se enciende y se vuelve la hoja -->
+    <div class="intro" data-intro role="region" aria-label="Introducción: del espacio al fondo del mar">
+      <div class="intro__film">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="/v17/intro/intro-v-poster.webp" />
+          <img class="intro__poster" data-intro-poster src="/v17/intro/intro-1280-poster.webp" alt="" fetchpriority="high" />
+        </picture>
+        <video class="intro__video" data-intro-video muted playsinline preload="none" aria-hidden="true"></video>
+      </div>
+      <div class="intro__veil" aria-hidden="true"></div>
+      <div class="intro__nav"><span class="intro__logo" aria-hidden="true"><!--LOGO:intro__svg--></span>
+        <a class="intro__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Agenda una demo</a></div>
+      <p class="intro__cap intro__cap--a" data-cap="a"><span class="ln"><span>De lo más alto</span></span></p>
+      <p class="intro__cap intro__cap--b" data-cap="b"><span class="ln"><span><em>a lo más profundo.</em></span></span></p>
+      <div class="intro__deck">
+        <button class="intro__btn" type="button" data-intro-sound aria-pressed="false">
+          <span class="intro__eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound-lbl>Con sonido</span>
+        </button>
+        <button class="intro__btn intro__btn--skip" type="button" data-intro-skip>Saltar <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="intro__bar" aria-hidden="true"><i data-intro-bar></i></div>
+      <p class="intro__note">Película creada con IA</p>
+      <div class="intro__sheet" data-intro-sheet aria-hidden="true"></div>
+    </div>
+    <noscript><style>.intro{display:none!important}</style></noscript>
+
     <!-- el dibujo: pocas piezas sobre el papel que se agregan y se transforman con el scroll -->
     <div class="draw" aria-hidden="true">
       <svg class="draw__svg" data-draw xmlns="http://www.w3.org/2000/svg">

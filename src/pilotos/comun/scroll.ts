@@ -39,6 +39,12 @@ export function initScroll(): void {
   ss.lenis!.on('scroll', emit)
 }
 
+/** Detiene o suelta el scroll (la intro a pantalla completa lo retiene). */
+export function lockScroll(on: boolean): void {
+  document.documentElement.style.overflow = on ? 'hidden' : ''
+  if (ss?.lenis) on ? ss.lenis.stop() : ss.lenis.start()
+}
+
 export function scrollToY(y: number, immediate = false): void {
   if (ss?.lenis) ss.lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.8, force: true })
   else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' })
