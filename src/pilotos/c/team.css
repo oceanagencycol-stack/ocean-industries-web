@@ -1,0 +1,185 @@
+/* El equipo y Juan Cuero: la foto como una copia sobre la hoja; el resto, retratos tipográficos. */
+.team {
+  position: relative;
+  padding-bottom: 8vh;
+}
+.team__head {
+  padding: 24vh var(--gutter) 6vh;
+}
+.team__h {
+  margin: 0;
+  font-weight: 580;
+  font-size: clamp(48px, min(7.4vw, 13vh), 132px);
+  line-height: 0.93;
+  letter-spacing: -0.06em;
+}
+.team__h em {
+  font-size: 1.1em;
+}
+.founder {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 110px);
+  padding: 4vh var(--gutter) 10vh;
+}
+.founder__pic {
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 460px);
+  padding: 14px 14px 46px;
+  background: #fbfaf7;
+  border-radius: 4px;
+  transform: rotate(-1.6deg);
+  box-shadow:
+    0 1px 1px rgba(42, 36, 24, 0.1),
+    0 18px 36px -16px rgba(42, 36, 24, 0.3),
+    0 60px 100px -50px rgba(42, 36, 24, 0.4);
+}
+.founder__pic img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+}
+html.js:not(.rm) .founder__pic {
+  opacity: 0;
+  transform: translate3d(0, 50px, 0) rotate(3deg) scale(0.97);
+  transition: opacity 0.9s var(--calm), transform 1.5s var(--expo);
+}
+html.js:not(.rm) .founder__pic.is-placed {
+  opacity: 1;
+  transform: rotate(-1.6deg);
+}
+.founder__h {
+  margin: 0;
+  font-weight: 580;
+  font-size: clamp(40px, min(5vw, 9vh), 86px);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.founder__h em {
+  display: block;
+  font-size: 1.06em;
+}
+.founder__where {
+  margin: 12px 0 0;
+  font: 560 14px/1 var(--sans);
+  color: var(--ink-2);
+}
+.letter {
+  max-width: 46ch;
+  margin: 30px 0 0;
+  padding: 0;
+}
+.letter p {
+  margin: 0 0 14px;
+  font: 340 clamp(17px, 1.35vw, 20px) / 1.55 var(--serif);
+  font-variation-settings: 'opsz' 24;
+}
+.letter footer {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-top: 10px;
+}
+.letter__sign {
+  font: 300 italic 44px/1 var(--serif);
+  font-variation-settings: 'opsz' 144;
+}
+.letter__draft {
+  font: 340 italic 13px/1 var(--serif);
+  color: var(--accent);
+}
+
+/* retratos tipográficos: las iniciales dentro de un trazo que se dibuja */
+.crew {
+  padding: 4vh var(--gutter) 6vh;
+}
+.crew__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mate {
+  display: grid;
+  gap: 4px;
+}
+.mate__pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 150px);
+  aspect-ratio: 1;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #fbfaf7;
+  box-shadow: 0 16px 34px -18px rgba(42, 36, 24, 0.35);
+}
+.mate__pic svg {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  transform: rotate(-90deg);
+}
+.mate__pic circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0.25;
+}
+html.js:not(.rm) .mate__pic circle {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--calm) calc(var(--k) * 0.12s);
+}
+html.js:not(.rm) .crew.is-in .mate__pic circle {
+  stroke-dashoffset: 0.25;
+}
+.mate__pic span {
+  font: 560 clamp(30px, 3vw, 44px)/1 var(--display);
+  letter-spacing: -0.05em;
+}
+.mate__n {
+  margin: 0;
+  font: 600 18px/1.15 var(--display);
+  letter-spacing: -0.03em;
+}
+.mate__r {
+  margin: 0;
+  font: 340 italic 16px/1.3 var(--serif);
+  color: var(--ink-2);
+}
+@media (max-width: 900px) {
+  .founder {
+    grid-template-columns: 1fr;
+  }
+  .crew__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .team__head {
+    padding-top: 16vh;
+  }
+  .founder__pic {
+    width: 78vw;
+    padding: 10px 10px 34px;
+  }
+  .crew__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mate__pic {
+    width: 112px;
+  }
+}
+.mate[hidden],
+[data-aprobado='no'][hidden] {
+  display: none !important;
+}

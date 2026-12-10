@@ -15,6 +15,7 @@ import './intro.css'
 import './arch.css'
 import './lab.css'
 import './inno.css'
+import './team.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
@@ -334,6 +335,20 @@ mountContact()
 mountArch()
 mountLab()
 mountInno()
+
+// el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
+{
+  const io = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (!e.isIntersecting) return
+        e.target.classList.add(e.target.matches('.crew') ? 'is-in' : 'is-placed')
+        io.unobserve(e.target)
+      }),
+    { rootMargin: '0px 0px -15% 0px' },
+  )
+  document.querySelectorAll('.founder__pic, .crew').forEach((el) => io.observe(el))
+}
 
 mountCall(section, (s) => {
   call = s
