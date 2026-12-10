@@ -14,6 +14,8 @@ import './c.css'
 import './intro.css'
 import './arch.css'
 import './lab.css'
+import './inno.css'
+import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
@@ -331,6 +333,7 @@ runIntro(() => (sheetReady = true))
 mountContact()
 mountArch()
 mountLab()
+mountInno()
 
 mountCall(section, (s) => {
   call = s
