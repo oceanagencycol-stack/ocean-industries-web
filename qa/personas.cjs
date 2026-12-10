@@ -1,7 +1,7 @@
 /**
  * Las tres personas de la v17 (fase 3), de punta a punta, en 1440×900 y 390×844:
  *   ES dueña de hotel en Cartagena · EN contratista en Miami · ZH inversionista en Shanghái (sin WhatsApp/Cal/Google).
- *   node qa/personas.cjs [base=http://localhost:4175] [raiz=/piloto-c] [carpeta=/tmp/personas]
+ *   node qa/personas.cjs [base=http://localhost:4175] [raiz=] [carpeta=/tmp/personas]
  * Revisa: intro y portada, errores del formulario, envío a /api/lead y paso 2, canales del dock por idioma (principal y
  * orden), el pie (razón social, privacidad, idioma), cambio de idioma a mitad de camino (misma sección, cookie), segunda
  * visita sin intro y la 404. Termina en «personas en verde» o lista los problemas (código 1).

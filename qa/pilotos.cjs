@@ -89,7 +89,7 @@ const distFile = (url) => {
       const fid = id.replace('/', '-')
       report.push(`${tag}: LCP ${Math.round(m.lcp)} ms · CLS ${m.cls.toFixed(3)} · JS ${(js / 1024).toFixed(1)} KB gzip · primera etapa ${(stage / 1024 / 1024).toFixed(2)} MB · ${errs.length} errores`)
       if (m.h1 !== 1) bad(`${tag}: ${m.h1} h1`)
-      if (!/noindex/.test(m.robots)) bad(`${tag}: sin noindex`)
+      if (id === 'c' ? /noindex/.test(m.robots) : !/noindex/.test(m.robots)) bad(`${tag}: robots ${m.robots || '(ninguno)'} (la home se indexa; los pilotos no)`)
       if (js > BUDGET.jsGzip) bad(`${tag}: JS ${(js / 1024).toFixed(0)} KB > 300`)
       if (stage > BUDGET.stage) bad(`${tag}: primera etapa ${(stage / 1048576).toFixed(2)} MB > 4`)
       if (m.lcp > BUDGET.lcp) bad(`${tag}: LCP ${Math.round(m.lcp)} ms`)
