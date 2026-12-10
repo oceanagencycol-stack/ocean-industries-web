@@ -291,6 +291,15 @@ html.js:not(.rm) .pc .call__stage:not([data-phase='end']) .call__end {
   opacity: 0;
   transform: translateY(18px);
   pointer-events: none;
+  /* el que se va, se va rápido y primero: nunca coinciden dos rótulos en el mismo lugar */
+  transition: opacity 0.32s var(--calm), transform 0.5s var(--calm);
+}
+/* el que llega espera a que el otro se haya ido */
+html.js:not(.rm) .pc .call__stage[data-phase='intro'] .call__intro,
+html.js:not(.rm) .pc .call__stage[data-phase='ring'] .call__ring,
+html.js:not(.rm) .pc .call__stage[data-phase='call'] .call__script,
+html.js:not(.rm) .pc .call__stage[data-phase='end'] .call__end {
+  transition: opacity 0.8s var(--calm) 0.34s, transform 1.1s var(--calm) 0.3s;
 }
 html.js:not(.rm) .pc .call__stage[data-phase='intro'] .cues,
 html.js:not(.rm) .pc .call__stage[data-phase='intro'] .call__deck {
