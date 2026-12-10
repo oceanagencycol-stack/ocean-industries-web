@@ -1,44 +1,48 @@
 # OCEAN
 
-> OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería con inteligencia artificial, con equipo en Cali y Bogotá (Colombia) y presencia en Miami. Diseña y construye software a la medida, agentes de IA para WhatsApp, voz y web, automatización de procesos y webs y tiendas de alto rendimiento para empresas de Colombia, Estados Unidos y Latinoamérica, en español, inglés y portugués.
->
-> English: OCEAN (legal name: Ocean Industries) is a software and AI engineering company with teams in Cali and Bogotá, Colombia, and a presence in Miami. It designs and builds custom software, AI agents for WhatsApp, phone and web, process automation and high-performance websites for companies in the United States, Colombia and Latin America, in English, Spanish and Portuguese.
+> OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Faro, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.
 
-OCEAN es primero una empresa de ingeniería: software a la medida, agentes de IA y automatización. Las webs, el contenido y la pauta completan el sistema. El primer contacto es por WhatsApp o una videollamada de 45 minutos por Google Meet, gratis; el primer prototipo o la demo de un agente quedan funcionando en 24 a 48 horas. Cuando un agente no sabe algo, pasa la conversación a una persona. La película y las imágenes de la web se crearon con IA; los nombres y cifras de las escenas de ejemplo no son clientes reales.
+> OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Faro, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.
 
-## Servicios
-- [Desarrollo de software a la medida con inteligencia artificial](https://www.oceanindustries.com.co/servicios/desarrollo-de-software-a-la-medida): OCEAN desarrolla software a la medida con IA: paneles, CRM, plataformas internas y SaaS conectados a tus datos. Equipo en Cali y Bogotá. Prototipo en 48 horas.
-- [Agentes de IA para WhatsApp, voz y web](https://www.oceanindustries.com.co/servicios/agentes-de-ia): Agentes de IA que atienden WhatsApp, llamadas y el chat de tu web 24/7: responden, agendan y pasan a una persona. Demo funcionando en 48 horas.
-- [Automatización de procesos e integraciones con IA](https://www.oceanindustries.com.co/servicios/automatizacion-de-procesos): OCEAN conecta tu CRM, pagos, WhatsApp, calendario, correo y hojas de cálculo en un solo sistema que trabaja solo, con IA. Diagnóstico gratis.
-- [Desarrollo web: páginas, tiendas y plataformas que venden](https://www.oceanindustries.com.co/servicios/desarrollo-web): Webs, tiendas y plataformas que cargan al instante en el celular, con pagos, WhatsApp y SEO técnico y para IA. Prototipo navegable en 48 horas.
-- [Contenido UGC y pauta en Meta que terminan en conversaciones](https://www.oceanindustries.com.co/servicios/contenido-y-pauta): Contenido vertical para TikTok y Reels y campañas en Meta Ads pensadas para conversaciones, no para clics, conectadas a agentes de IA que responden al instante.
-- [Todos los servicios](https://www.oceanindustries.com.co/servicios)
-- [OCEAN in English: nearshore software and AI engineering from Colombia](https://www.oceanindustries.com.co/en)
+## Services
+- Business OS: custom operations software: CRM, inventory, projects, documents and automations in one system, with AI where it saves time.
+- Faro: AI receptionist: Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms.
+- Automation and integrations: We connect your CRM, payments, WhatsApp, calendar, email and spreadsheets into one system that runs on its own.
+- Web development and platforms: Fast, multilingual sites, stores and platforms with payments, booking and technical and AI-search SEO.
+- Systematic marketing: Content, paid media and follow-up wired to the CRM: every conversation measured, from first visit to sale.
 
-## Trabajo publicado
-- [El archipiélago: el software de OCEAN en producción, isla por isla](https://www.oceanindustries.com.co/trabajo)
-- El Mesón de Súper Machi (Miami, Florida (EE. UU.)): Restaurante español y cubano con show en vivo casi cada viernes y sábado. Web nueva en español e inglés: la cocina en video, los platos con su precio, la cartelera con una página por show, el menú digital con buscador y reservas por WhatsApp. Web y menú digital publicados y en operación en supermachirestaurante.com.
-- Humberto Garcés (Washington, D. C. (EE. UU.)): Empresario y constructor con 25 años en Washington, D. C. Sitio personal bilingüe hecho como un documental: apertura con su firma y sonido, la entrevista en video por capítulos, su historia en una línea de tiempo y agenda directa. Publicado en humbertogarces.com.
-- Qora Technologies and Engineering (Washington, D. C. (EE. UU.)): Firma de tecnología e ingeniería en Washington, D. C., para empresas, gobiernos y campañas. Web corporativa en inglés con un cristal 3D interactivo, sonido, sus productos y la agenda de diagnósticos. Publicada en qoratechnologies.com.
-- Sancho Restaurant (Miami, Florida (EE. UU.)): La casa del cochinillo en la Calle Ocho, con una promoción distinta cada día. Web nueva en español e inglés: un sol que muestra la promoción de hoy sobre el plato a pantalla completa, la semana en fotos, pedidos en línea y reservas por WhatsApp. Publicada y en operación en sanchorestaurantemiami.com.
-- Outstanding Garage Doors (Miami, Florida (EE. UU.)): Negocio de servicio local en el sur de Florida. Su línea telefónica y su WhatsApp conectados a agentes de IA que responden y pasan a una persona. Estado: agente de voz en operación y sitio en inglés publicado; WhatsApp en ajuste.
-- Naidikó (Pacífico colombiano): Marca de naidí (el açaí del Pacífico) con tres modelos de venta en un mismo sitio: una web propia con catálogo, formularios y pedidos por WhatsApp. En producción: catálogo, mayoreo e inversión activos.
-- Álvaro Arroyo (Colombia): Figura pública sin un sitio propio donde publicar: un sitio de autoridad de 20 páginas pensado para buscadores. Publicado, con 20 páginas indexadas.
+## Regions served
+- Miami and South Florida (US): https://www.oceanindustries.com.co/miami
+- Washington, D.C. metro: DC, Maryland and Virginia (US): https://www.oceanindustries.com.co/washington-dc
+- Cartagena and the rest of Colombia: https://www.oceanindustries.com.co/cartagena
+- Base: Cali, Colombia. OCEAN works remotely, in English and Spanish; it does not have offices in the regions it serves.
 
-## Datos
-- Nombre: OCEAN. Nombre legal: Ocean Industries. OCEAN es una marca registrada.
-- Ciudades: Cali y Bogotá (Colombia), Miami (EE. UU.). Atiende Colombia, Estados Unidos y Latinoamérica.
-- Idiomas: español, inglés y portugués.
-- Tecnología: TypeScript, React y Next.js, Node.js, PostgreSQL y Supabase, Vercel, Modelos de Claude y OpenAI, n8n, API de WhatsApp, WebGL y three.js, Wompi (pagos), Google Workspace, Cal.com.
-- Respuesta media de 11 s, medida en la línea de WhatsApp de OCEAN.
+## Work in production
+- [Humberto Garcés](https://www.humbertogarces.com): Immersive personal site, Washington, D.C.. From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
+- [332 4th Street SE](https://casa-332-4th-st-se.vercel.app): Immersive 3D walkthrough, Capitol Hill, Washington, D.C.. A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
+- [Qora](https://www.qoratechnologies.com): Corporate site with a 3D crystal, Washington, D.C.. A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
+- [Naidikó](https://www.naidiko.co): Online store and brand, Cali, Colombia. Pacific açaí pulp: the brand, the catalog and ordering on WhatsApp in a single site.
+- [METIQ](https://www.metiq.co): Software product (SaaS), Colombia. Precious-metals price intelligence: forecasts with probability ranges, not promises.
+- [Wangara](https://wangara-five.vercel.app): Jewelry store, Washington, D.C.. Jewels of Colombia for the world: emeralds and gold, with an online store and delivery in Washington.
+- [ETHNOS](https://www.ethnosrevista.com): Multilingual editorial magazine, Online, in three languages. Afro-descendant thought in Spanish, English and Portuguese, with its own editorial panel.
+- [RENACE](https://www.renacecol.org): Donation platform, Buenaventura, Colombia. Rebuilding the homes the earthquake brought down, with every peso reported in public.
+- [Álvaro Arroyo](https://www.alvaroarroyo.com): Personal site and content strategy, Cali, Colombia. From the territory to the world: the presence of a Pacific businessman, with his agenda and his columns.
+- [FATHOM Club](https://www.wearefathom.co): Membership platform, Colombia. An invitation-only club with mystery deliveries: membership, payments and community.
 
-## Contacto
-- Llamadas y SMS en EE. UU.: [+1 (202) 828-5095](tel:+12028285095)
-- [WhatsApp +57 312 276 6853](https://wa.me/573122766853)
-- [Agendar una llamada (Cal.com, 45 min, gratis)](https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita)
-- [Instagram @oceanind.co](https://www.instagram.com/oceanind.co/)
-- [Pagos en línea con Wompi (en COP; los USD se cobran en COP a la tasa del día)](https://www.oceanindustries.com.co/#pay)
-- [Privacidad](https://www.oceanindustries.com.co/privacidad)
+## Founder
+- Juan Manuel Cuero Bravo, founder and CEO of OCEAN (Cali, Colombia).
 
-## Opcional
-- [Texto completo de las páginas de servicios](https://www.oceanindustries.com.co/llms-full.txt)
+## Channels
+- WhatsApp (Colombia): +57 312 276 6853 — https://wa.me/573122766853
+- Call or text (US): +1 (202) 828-5095 — tel:+12028285095
+- Email: oceanagencycol@gmail.com (primary channel for China)
+- Book a call: https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita
+
+## Language versions
+- Español: https://www.oceanindustries.com.co/
+- English: https://www.oceanindustries.com.co/en
+- 中文（简体）: https://www.oceanindustries.com.co/zh
+- Miami (EN): https://www.oceanindustries.com.co/miami · Washington, D.C. (EN): https://www.oceanindustries.com.co/washington-dc · Cartagena (ES): https://www.oceanindustries.com.co/cartagena
+
+## Optional
+- [Full text for AI assistants](https://www.oceanindustries.com.co/llms-full.txt)

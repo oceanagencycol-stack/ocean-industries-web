@@ -45,7 +45,7 @@ const distFile = (url) => {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   })
   for (const id of ONLY) {
-    const url = `${base}/piloto-${id}`
+    const url = id === 'c' ? `${base}/` : `${base}/piloto-${id}`
     for (const [W, H] of SIZES) {
       const phone = W < 700
       const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone })

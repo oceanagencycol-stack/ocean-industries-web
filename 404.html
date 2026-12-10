@@ -3,41 +3,36 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Página no encontrada — OCEAN</title>
+    <title>Página no encontrada · Page not found · 页面不存在 | OCEAN</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#03060C" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#F4F2EC" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <style>
-      html { background: #03060c; color: #e0e7ed; }
-      body { margin: 0; }
-    </style>
+    <script type="module" src="/src/v17/lite.ts"></script>
   </head>
-  <body class="lite lite--lost">
-    <div class="plate plate--lost" aria-hidden="true">
-      <picture>
-        <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/v3/pagina/m3b-v.avif" />
-        <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="/v3/pagina/m3b-v.webp" />
-        <source type="image/avif" srcset="/v3/pagina/m3b-960.avif 960w, /v3/pagina/m3b-1600.avif 1600w, /v3/pagina/m3b-2400.avif 2400w" sizes="(min-aspect-ratio: 16/9) 100vw, 179vh" />
-        <img src="/v3/pagina/m3b-1600.webp" alt="" width="1600" height="893" decoding="async" fetchpriority="high" />
-      </picture>
-    </div>
-    <div class="grain" aria-hidden="true"></div>
-    <header class="lite__bar">
-      <a class="lite__brand" href="/" aria-label="OCEAN, al inicio"><!--LOGO:lite__logo--></a>
+  <body>
+    <header class="ln-nav">
+      <a class="ln-nav__logo" href="/" aria-label="OCEAN"><!--LOGO:ln-nav__svg--></a>
+      <nav class="ln-langs" aria-label="Idioma · Language · 语言"><a href="/" hreflang="es" lang="es" data-lang="es">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
     </header>
-    <main class="lite__main">
-      <p class="label"><span class="label__n">404</span><span>Fuera del mapa</span></p>
-      <h1 class="lite__title">Esta página se perdió en&nbsp;lo&nbsp;profundo.</h1>
-      <p class="lite__text">La página que buscas no existe o cambió de lugar. <span lang="en">This page doesn't exist or has moved.</span> <span lang="pt">Esta página não existe ou mudou de lugar.</span></p>
-      <p class="actions">
-        <a class="btn btn--primary" href="/">Volver a la superficie</a>
-        <a class="btn btn--line" href="/servicios">Ver los servicios</a>
-        <a class="btn btn--line" href="https://wa.me/573122766853" rel="noopener">Escríbenos por WhatsApp</a>
-      </p>
+    <main id="main" class="nf">
+      <div class="ln-hero">
+        <p class="ln-kick">404</p>
+        <h1>Esta página <em>no existe.</em></h1>
+        <p class="ln-lede" lang="en">This page doesn’t exist. <a href="/en">Go to OCEAN in English →</a></p>
+        <p class="ln-lede" lang="zh-Hans">此页面不存在。<a href="/zh">前往 OCEAN 中文版 →</a></p>
+        <div class="ln-act">
+          <a class="btn" href="/">Volver al inicio <i aria-hidden="true">→</i></a>
+          <a class="link" href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20llegu%C3%A9%20a%20una%20p%C3%A1gina%20que%20no%20existe." target="_blank" rel="noopener">WhatsApp +57 312 276 6853</a>
+          <a class="link" href="tel:+12028285095">+1 (202) 828-5095</a>
+          <a class="link" href="mailto:oceanagencycol@gmail.com">oceanagencycol@gmail.com</a>
+        </div>
+      </div>
     </main>
-    <script type="module" src="/src/lite.ts"></script>
+    <footer class="ln-foot">
+      <p class="ln-sea" aria-hidden="true">De lo más alto <em>a lo más profundo.</em></p>
+      <p>© 2026 Ocean Industries</p>
+      <p><a href="/privacidad">Privacidad</a></p>
+    </footer>
   </body>
 </html>

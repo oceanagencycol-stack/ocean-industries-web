@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { obrasHtml } from './src/pilotos/c/build/obras'
+import { E, grafo, ldScript } from './tools/v17/entidad.mjs'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
@@ -20,33 +21,40 @@ function pilotObras(): Plugin {
   }
 }
 
+/** v17 · la entidad OCEAN (JSON-LD) en la home de cada idioma: <!--ENTIDAD--> */
+function entidad(): Plugin {
+  return {
+    name: 'ocean-entidad',
+    transformIndexHtml(html) {
+      if (!html.includes('<!--ENTIDAD-->')) return html
+      const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'OCEAN'
+      const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ''
+      return html.replace('<!--ENTIDAD-->', ldScript(grafo({ lang, path: lang === 'es' ? '/' : `/${lang}`, title, description })))
+    },
+  }
+}
+void E
+
 /** Dominio canónico (producción). Se puede forzar con SITE_URL. */
 const SITE_URL = (process.env.SITE_URL || 'https://www.oceanindustries.com.co').replace(/\/$/, '')
 
 /** Páginas: la web es una sola (index), la privacidad y la 404 que Vercel sirve en cualquier ruta que no existe. */
 const PAGES = [
+  // v17 (fase 3): la web en tres idiomas (en.html y zh.html salen de tools/v17/idiomas.mjs desde index.html)
   'index',
+  'en',
+  'zh',
+  // las regiones (salen de tools/v17/seo.mjs)
+  'miami',
+  'washington-dc',
+  'cartagena',
   'privacidad',
   '404',
-  // las páginas de servicios y la de inglés (SEO): salen de tools/paginas-seo/build.mjs
-  'servicios',
-  'en',
-  // el archipiélago: el trabajo en producción (sale de tools/trabajo/build.mjs)
-  'trabajo',
-  // v17 · pilotos de dirección (noindex): cine y cristal
-  'piloto-a',
-  'piloto-b',
-  'piloto-c',
-  // v17 fase 2: la misma página en inglés y en chino (salen de tools/v17/idiomas.mjs)
-  'piloto-c/en',
-  'piloto-c/zh',
-  ...readdirSync(resolve(ROOT, 'servicios'))
-    .filter((f) => f.endsWith('.html'))
-    .map((f) => `servicios/${f.slice(0, -5)}`),
 ]
 
 /** Páginas de desarrollo (noindex, fuera del sitemap): la intro v3 sola, sobre el espacio de M1a. */
-const DEV_PAGES = ['dev-intro', 'dev-world', 'dev-v6-roca'] as const
+const DEV_PAGES = ['dev-intro', 'dev-world', 'dev-v6-roca', 'piloto-a', 'piloto-b'] as const
 
 /** Identificador del build (va en un <meta>: sirve para saber qué versión está viendo alguien). */
 const BUILD_ID = Date.now().toString(36)
@@ -239,7 +247,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html
         // el piloto C no usa Geist: precarga su propia letra (Syne y Fraunces)
-        const own = /piloto-c(\/(en|zh))?\.html$/.test(ctx.filename)
+        const own = /(?:^|\/)(index|en|zh|miami|washington-dc|cartagena|404)\.html$/.test(ctx.filename)
           ? [/syne-latin-wght-normal-[\w-]+\.woff2$/, /fraunces-latin-opsz-italic-[\w-]+\.woff2$/]
           : wanted
         const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))
@@ -355,7 +363,7 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devApiMocks(), pilotCall(), pilotObras(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
+  plugins: [devApiMocks(), pilotCall(), pilotObras(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
   server: { port: 5175 },
   build: {
     target: 'es2022',

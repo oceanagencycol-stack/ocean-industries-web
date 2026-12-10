@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * v17 fase 2 · idiomas: genera piloto-c/en.html y piloto-c/zh.html desde piloto-c.html (español, la fuente).
+ * v17 · idiomas: genera en.html (/en) y zh.html (/zh) desde index.html (español, la fuente; / en producción).
  *   node tools/v17/idiomas.mjs        (corre solo antes de cada build: ver package.json)
  * Reemplaza nodos de texto y atributos completos (aria-label, placeholder, alt, content, title, value) con el
  * diccionario content/v17/i18n/pagina.json, traduce los mensajes de WhatsApp de los enlaces, marca el idioma y el
@@ -12,7 +12,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const src = readFileSync(resolve(ROOT, 'piloto-c.html'), 'utf8')
+const src = readFileSync(resolve(ROOT, 'index.html'), 'utf8')
 const dict = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/i18n/pagina.json'), 'utf8'))
 const LANGS = { en: { html: 'en', og: 'en_US' }, zh: { html: 'zh-Hans', og: 'zh_CN' } }
 // palabras que se quedan igual en cualquier idioma (nombres propios, marcas, lugares)
@@ -47,6 +47,9 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   })
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
+  // canónico y og:url de cada idioma
+  h = h.replace('<link rel="canonical" href="__SITE_URL__/" />', `<link rel="canonical" href="__SITE_URL__/${lang}" />`)
+  h = h.replace('<meta property="og:url" content="__SITE_URL__/" />', `<meta property="og:url" content="__SITE_URL__/${lang}" />`)
   h = h.replaceAll(' aria-current="true">ES</a>', '>ES</a>')
   h = h.replaceAll(`data-lang="${lang}">`, `data-lang="${lang}" aria-current="true">`)
   h = h.replace('<meta name="color-scheme" content="light" />', `<meta name="color-scheme" content="light" />\n    <meta property="og:locale" content="${meta.og}" />`)
@@ -57,14 +60,14 @@ for (const [lang, meta] of Object.entries(LANGS)) {
         '            <p class="lead__cn" data-wechat>邮箱（首选）：<a href="mailto:oceanagencycol@gmail.com?subject=OCEAN" data-contact>oceanagencycol@gmail.com</a>　·　微信：微信号即将公布</p>',
     )
   }
-  h = '<!-- generado por tools/v17/idiomas.mjs desde piloto-c.html: no editar a mano -->\n' + h
+  h = '<!-- generado por tools/v17/idiomas.mjs desde index.html: no editar a mano -->\n' + h
   if (miss.size) {
     fail++
     console.error(`[idiomas] ${lang}: ${miss.size} textos sin traducir:\n  ` + [...miss].join('\n  '))
   }
-  const out = resolve(ROOT, `piloto-c/${lang}.html`)
+  const out = resolve(ROOT, `${lang}.html`)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, h)
-  console.log(`[idiomas] piloto-c/${lang}.html`)
+  console.log(`[idiomas] ${lang}.html`)
 }
 if (fail) process.exit(1)

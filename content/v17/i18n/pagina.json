@@ -1,8 +1,6 @@
 {
  "_": "Diccionario ES → EN / ZH de /piloto-c (tools/v17/idiomas.mjs). Se reemplazan nodos de texto y atributos completos. El chino requiere revisión nativa: docs/v17/zh-revision.md.",
  "en": {
-  "OCEAN · Piloto C · Blanco": "OCEAN · Software and AI that prove themselves",
-  "Piloto de dirección v17: la llamada de prueba de OCEAN, construida pieza por pieza sobre una superficie blanca.": "OCEAN builds AI voice agents, custom operating software and automations. Hear a real test call, try four live tools and see the work in production.",
   "Introducción: del espacio al fondo del mar": "Intro: from space to the bottom of the sea",
   "Ir a la llamada de prueba": "Skip to the test call",
   "OCEAN, inicio": "OCEAN, home",
@@ -228,11 +226,14 @@
   "Privacidad": "Privacy",
   "Llamada o SMS (EE. UU.) +1 (202) 828-5095": "Call or text (US) +1 (202) 828-5095",
   "Escríbenos por correo": "Email us",
-  "o escríbenos por correo": "or email us"
+  "o escríbenos por correo": "or email us",
+  "OCEAN | Software e ingeniería con IA en Cartagena y Colombia": "OCEAN | AI-native software engineering · Miami & D.C.",
+  "Empresa de software e ingeniería nativa en IA: software a la medida, agentes de IA, automatización e integraciones. Web y marketing completan el sistema.": "AI-native software and engineering company: custom software, AI agents, automation and integrations for businesses in Miami, Florida and Washington, D.C.",
+  "Empresa de software e ingeniería nativa en IA · Cartagena · Miami · Washington, D. C.": "AI-native software and engineering company · Miami · Washington, D.C. · Cartagena",
+  "OCEAN en": "OCEAN in",
+  "Washington, D. C.": "Washington, D.C."
  },
  "zh": {
-  "OCEAN · Piloto C · Blanco": "OCEAN · 看得见效果的软件与 AI",
-  "Piloto de dirección v17: la llamada de prueba de OCEAN, construida pieza por pieza sobre una superficie blanca.": "OCEAN 打造 AI 语音助手、定制运营软件与自动化。收听一通测试电话，试用四个可操作的工具，看看已上线的作品。",
   "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
   "Ir a la llamada de prueba": "跳到测试通话",
   "OCEAN, inicio": "OCEAN 首页",
@@ -458,6 +459,11 @@
   "Privacidad": "隐私",
   "Llamada o SMS (EE. UU.) +1 (202) 828-5095": "电话或短信（美国）+1 (202) 828-5095",
   "Escríbenos por correo": "发邮件联系",
-  "o escríbenos por correo": "或发邮件给我们"
+  "o escríbenos por correo": "或发邮件给我们",
+  "OCEAN | Software e ingeniería con IA en Cartagena y Colombia": "OCEAN｜AI 原生软件与工程公司 · 迈阿密 · 华盛顿 · 卡塔赫纳",
+  "Empresa de software e ingeniería nativa en IA: software a la medida, agentes de IA, automatización e integraciones. Web y marketing completan el sistema.": "AI 原生的软件与工程公司：定制软件、AI 智能体、自动化与系统集成，服务迈阿密、华盛顿特区与哥伦比亚卡塔赫纳的企业。网站与营销作为配套。",
+  "Empresa de software e ingeniería nativa en IA · Cartagena · Miami · Washington, D. C.": "AI 原生软件与工程公司 · 迈阿密 · 华盛顿特区 · 卡塔赫纳",
+  "OCEAN en": "OCEAN 服务地区：",
+  "Washington, D. C.": "华盛顿特区"
  }
 }

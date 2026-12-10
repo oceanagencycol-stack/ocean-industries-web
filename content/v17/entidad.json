@@ -1,0 +1,150 @@
+{
+ "_": "La entidad OCEAN en una sola fuente (v17 fase 3): la usan el JSON-LD de cada página, las páginas por región, llms.txt y llms-full.txt. NAP idéntico en todas partes. Sin direcciones ni oficinas inventadas: OCEAN tiene base en Cali y atiende las regiones de areaServed.",
+ "site": "https://www.oceanindustries.com.co",
+ "updated": "2026-12-10",
+ "name": "OCEAN",
+ "legalName": "Ocean Industries",
+ "founder": "Juan Manuel Cuero Bravo",
+ "base": {
+  "city": "Cali",
+  "region": "Valle del Cauca",
+  "country": "CO"
+ },
+ "phoneUS": "+1-202-828-5095",
+ "phoneUSText": "+1 (202) 828-5095",
+ "phoneUSHref": "+12028285095",
+ "whatsapp": "+57-312-276-6853",
+ "whatsappText": "+57 312 276 6853",
+ "whatsappHref": "https://wa.me/573122766853",
+ "email": "oceanagencycol@gmail.com",
+ "booking": "https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita",
+ "sameAs": [
+  "https://www.instagram.com/oceanind.co/",
+  "https://share.google/Vqaeb84X8b2NTu0QD"
+ ],
+ "areaServed": [
+  {
+   "@type": "City",
+   "name": "Miami",
+   "containedInPlace": {
+    "@type": "State",
+    "name": "Florida"
+   }
+  },
+  {
+   "@type": "State",
+   "name": "Florida"
+  },
+  {
+   "@type": "City",
+   "name": "Washington, D.C."
+  },
+  {
+   "@type": "State",
+   "name": "Maryland"
+  },
+  {
+   "@type": "State",
+   "name": "Virginia"
+  },
+  {
+   "@type": "City",
+   "name": "Cartagena",
+   "containedInPlace": {
+    "@type": "Country",
+    "name": "Colombia"
+   }
+  },
+  {
+   "@type": "Country",
+   "name": "Colombia"
+  }
+ ],
+ "knowsAbout": [
+  "Custom business software",
+  "Software engineering",
+  "AI agents",
+  "AI receptionists and voice agents",
+  "WhatsApp AI agents",
+  "Process automation",
+  "Systems integration",
+  "CRM development",
+  "Web development",
+  "Immersive websites",
+  "Systematic marketing",
+  "SEO and AI search optimization"
+ ],
+ "def": {
+  "es": "OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Faro, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.",
+  "en": "OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Faro, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.",
+  "zh": "OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公司：为企业打造定制软件、AI 智能体、自动化与系统集成。主要产品是 Faro（灯塔）AI 前台——接听、理解并预约每一通电话——以及定制运营软件 Business OS（CRM、库存、项目、文件与自动化）。网站、平台与系统化营销作为配套，完善整个系统。总部位于哥伦比亚卡利，服务美国迈阿密与南佛罗里达、华盛顿特区都会区（含马里兰州与弗吉尼亚州）以及哥伦比亚卡塔赫纳的企业。创始人兼 CEO：Juan Manuel Cuero Bravo。"
+ },
+ "services": {
+  "es": [
+   [
+    "Business OS: software operativo a la medida",
+    "CRM, inventario, proyectos, documentos y automatizaciones en un solo sistema, con IA donde ahorra tiempo."
+   ],
+   [
+    "Faro: recepción con IA",
+    "Atiende las llamadas y los mensajes, entiende qué necesita quien llama, agenda y deja el seguimiento listo. Tu equipo solo confirma."
+   ],
+   [
+    "Automatización e integraciones",
+    "Conectamos CRM, pagos, WhatsApp, agenda, correo y hojas de cálculo en un sistema que trabaja solo."
+   ],
+   [
+    "Desarrollo web y plataformas",
+    "Sitios, tiendas y plataformas rápidas, en varios idiomas, con pagos, agenda y SEO técnico y para buscadores de IA."
+   ],
+   [
+    "Marketing sistemático",
+    "Contenido, pauta y seguimiento conectados al CRM: cada conversación medida, de la primera visita a la venta."
+   ]
+  ],
+  "en": [
+   [
+    "Business OS: custom operations software",
+    "CRM, inventory, projects, documents and automations in one system, with AI where it saves time."
+   ],
+   [
+    "Faro: AI receptionist",
+    "Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms."
+   ],
+   [
+    "Automation and integrations",
+    "We connect your CRM, payments, WhatsApp, calendar, email and spreadsheets into one system that runs on its own."
+   ],
+   [
+    "Web development and platforms",
+    "Fast, multilingual sites, stores and platforms with payments, booking and technical and AI-search SEO."
+   ],
+   [
+    "Systematic marketing",
+    "Content, paid media and follow-up wired to the CRM: every conversation measured, from first visit to sale."
+   ]
+  ],
+  "zh": [
+   [
+    "Business OS 定制运营软件",
+    "CRM、库存、项目、文件与自动化集于一个系统，在节省时间的地方用上 AI。"
+   ],
+   [
+    "Faro（灯塔）AI 前台",
+    "接听电话与消息，理解来电需求，完成预约并准备好后续跟进。你的团队只需确认。"
+   ],
+   [
+    "自动化与系统集成",
+    "把 CRM、支付、WhatsApp、日历、邮件和表格连接成一个自动运转的系统。"
+   ],
+   [
+    "网站与平台开发",
+    "快速、多语言的网站、商店与平台，含支付、预约，以及技术 SEO 与 AI 搜索优化。"
+   ],
+   [
+    "系统化营销",
+    "内容、投放与跟进连接到 CRM：从第一次访问到成交，每一次对话都可衡量。"
+   ]
+  ]
+ }
+}

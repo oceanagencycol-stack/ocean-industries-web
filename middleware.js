@@ -5,14 +5,12 @@
  * se respeta para siempre). Nunca redirige a bots: los buscadores ven cada URL tal cual (hreflang hace el resto).
  * Orden: Accept-Language → país (`x-vercel-ip-country`) → español. Redirección 307.
  *
- * Árboles: la vista previa de la v17 vive en /piloto-c (es), /piloto-c/en y /piloto-c/zh. Cuando la v17 sea la
- * portada, se agrega la raíz '/' → '/en' y '/zh' (ver ROOTS) — PENDIENTE: decisión de lanzamiento, no activar antes.
+ * Árbol (v17 fase 3, lanzamiento): / (es), /en y /zh. /piloto-c redirige a / (vercel.json).
  */
-export const config = { matcher: ['/piloto-c'] }
+export const config = { matcher: ['/'] }
 
 const ROOTS = {
-  '/piloto-c': { es: null, en: '/piloto-c/en', zh: '/piloto-c/zh' },
-  // '/': { es: null, en: '/en', zh: '/zh' },
+  '/': { es: null, en: '/en', zh: '/zh' },
 }
 const ZH = new Set(['CN', 'TW', 'HK', 'SG', 'MO'])
 const ES = new Set(['CO', 'MX', 'ES', 'AR', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR', 'GQ'])

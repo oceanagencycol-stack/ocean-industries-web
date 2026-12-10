@@ -5,6 +5,7 @@
  *
  *   node tools/indexnow.mjs            # todas las URL de public/sitemap.xml
  *   node tools/indexnow.mjs --dry      # solo muestra qué mandaría
+ *   node tools/indexnow.mjs --moved    # además las URL viejas que ahora redirigen (vercel.json), para que se recorran
  *
  * La llave de IndexNow es pública por diseño: vive en public/<llave>.txt y el buscador la lee para comprobar que el
  * aviso viene del dueño del dominio. No es un secreto.
@@ -22,7 +23,14 @@ const key = readFileSync(resolve(ROOT, 'public', keyFile), 'utf8').trim()
 if (key !== keyFile.slice(0, -4)) throw new Error('El contenido de la llave no coincide con su nombre de archivo')
 
 const sitemap = readFileSync(resolve(ROOT, 'public/sitemap.xml'), 'utf8')
-const urlList = [...new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))]
+const moved = process.argv.includes('--moved')
+  ? JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8'))
+      .redirects.map((r) => r.source)
+      .filter((s) => !s.includes(':') && !/piloto|index\.html/.test(s))
+      .concat(['agentes-de-ia', 'desarrollo-de-software-a-la-medida', 'automatizacion-de-procesos', 'desarrollo-web', 'contenido-y-pauta'].map((s) => `/servicios/${s}`))
+      .map((p) => `https://${HOST}${p}`)
+  : []
+const urlList = [...new Set([...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ...moved])]
 if (!urlList.length) throw new Error('El sitemap no tiene URL')
 
 const body = { host: HOST, key, keyLocation: `https://${HOST}/${keyFile}`, urlList }

@@ -9,7 +9,7 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright')
 const fs = require('fs')
 const BASE = (process.argv[2] || 'http://localhost:4175').replace(/\/$/, '')
-const ROOT = process.argv[3] ?? '/piloto-c'
+const ROOT = process.argv[3] ?? ''
 const out = process.argv[4] || '/tmp/personas'
 const bad = []
 const MAIN = { es: 'wa', en: 'cal', zh: 'mail' }; fs.mkdirSync(out, { recursive: true })
