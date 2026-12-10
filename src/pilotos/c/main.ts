@@ -248,8 +248,10 @@ onTick((time, dt) => {
     let dc = '', da = '', prev: string | null = null
     for (let px = cur.hx0; px <= xt; px += 3) {
       const tt = ((px - cur.hx0) / span) * D
-      const who = whoAt(tt) === 'ai' ? 'a' : 'c'
-      const yy = cur.hy - Math.pow(envAt(tt), 0.8) * A
+      const w = whoAt(tt)
+      const who = w === 'ai' ? 'a' : 'c'
+      // el timbre no es voz: el horizonte queda plano hasta que alguien habla
+      const yy = cur.hy - (w ? Math.pow(envAt(tt), 0.8) * A : 0)
       const seg = `${px.toFixed(1)} ${yy.toFixed(1)}`
       if (who !== prev) {
         if (who === 'a') da += `M${seg}`
