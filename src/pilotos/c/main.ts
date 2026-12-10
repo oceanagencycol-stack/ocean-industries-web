@@ -13,6 +13,7 @@ import '../comun/base.css'
 import './c.css'
 import './intro.css'
 import { runIntro } from './intro'
+import { mountContact } from './contacto'
 import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
@@ -319,6 +320,7 @@ function placeCues() {
 }
 placeCues()
 runIntro(() => (sheetReady = true))
+mountContact()
 
 mountCall(section, (s) => {
   call = s

@@ -1,0 +1,92 @@
+/**
+ * El contacto en C: siempre a un toque.
+ *  - El dock (abajo a la derecha): la agenda y WhatsApp. Se retira solo donde el contacto ya está a la vista (el
+ *    formulario del cierre) y mientras corre la intro (que lleva su propio «Agenda una demo»).
+ *  - El formulario de cuatro respuestas: valida en el navegador, abre la agenda de Cal.com con las respuestas en las
+ *    notas y deja el paso 2 (abrir la agenda o mandar el resumen por WhatsApp). Sin JS, el formulario va a Cal.com.
+ */
+const WA = 'https://wa.me/573138721665'
+
+export function mountContact(): void {
+  const dock = document.querySelector<HTMLElement>('[data-dock-bar]')
+  const form = document.querySelector<HTMLFormElement>('[data-lead]')
+  const close = document.querySelector<HTMLElement>('#cierre')
+  if (dock && form) {
+    // el dock se va cuando el formulario ocupa la pantalla (ya hay tres formas de contacto a la vista)
+    const act = form.querySelector('.lead__act')!
+    // se retira con un respiro: primero termina de entrar el formulario, después se va el dock
+    let t = 0
+    const io = new IntersectionObserver(
+      ([e]) => {
+        clearTimeout(t)
+        if (e.intersectionRatio > 0.98) t = window.setTimeout(() => dock.classList.add('is-away'), 1300)
+        else dock.classList.remove('is-away')
+      },
+      { threshold: [0, 0.98, 1] },
+    )
+    io.observe(act)
+  }
+  void close
+  if (!form) return
+
+  const err = form.querySelector<HTMLElement>('[data-lead-err]')!
+  const notes = form.querySelector<HTMLInputElement>('[data-notes]')!
+  const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!
+  const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!
+  const val = (n: string) => (new FormData(form).get(n) as string | null)?.trim() || ''
+
+  const summary = () =>
+    `Empresa: ${val('empresa')} · Cargo: ${val('cargo')} · Quiere resolver: ${val('problema')} · Cuándo: ${val('horizonte')}`
+  const waText = () =>
+    `Hola OCEAN. Quiero una demostración.\nEmpresa: ${val('empresa')}\nCargo: ${val('cargo')}\nQuiero resolver: ${val('problema')}\nCuándo: ${val('horizonte')}`
+
+  // WhatsApp del formulario: lleva lo que ya se haya escrito
+  form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) =>
+    a.addEventListener('click', () => {
+      if (val('empresa') || val('problema')) a.href = `${WA}?text=${encodeURIComponent(waText())}`
+    }),
+  )
+
+  function check(): string {
+    form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
+    const miss: HTMLElement[] = []
+    for (const n of ['empresa', 'cargo']) if (!val(n)) miss.push(form!.querySelector(`[name="${n}"]`)!)
+    const p = form!.querySelector<HTMLInputElement>('[name="problema"]')!
+    if (val('problema').length < 10) miss.push(p)
+    if (!val('horizonte')) miss.push(form!.querySelector('.lead__when')!)
+    miss.forEach((m) => m.closest('.lead__f')?.classList.add('is-bad'))
+    if (miss.length) {
+      const f = miss[0]
+      ;(f.matches('input') ? f : f.querySelector('input'))?.focus()
+      return miss.length === 1 && miss[0] === p && val('problema') ? 'Cuéntanos un poco más (al menos 10 caracteres).' : 'Revisa los campos marcados.'
+    }
+    return ''
+  }
+
+  form.addEventListener('submit', (e) => {
+    const m = check()
+    if (m) {
+      e.preventDefault()
+      err.textContent = m
+      return
+    }
+    err.textContent = ''
+    notes.value = summary()
+    // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
+    const url = new URL(form.action)
+    url.searchParams.set('notes', summary())
+    form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!.href = url.toString()
+    form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) => (a.href = `${WA}?text=${encodeURIComponent(waText())}`))
+    // el envío nativo (GET a Cal.com) sigue su curso; el paso 2 aparece al siguiente cuadro
+    requestAnimationFrame(() => {
+      step1.hidden = true
+      step2.hidden = false
+      step2.querySelector<HTMLElement>('[data-lead-cal]')?.focus()
+    })
+  })
+  form.querySelector('[data-lead-edit]')?.addEventListener('click', () => {
+    step2.hidden = true
+    step1.hidden = false
+    form.querySelector<HTMLInputElement>('[name="empresa"]')?.focus()
+  })
+}

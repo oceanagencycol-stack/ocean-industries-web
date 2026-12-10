@@ -137,6 +137,51 @@ const distFile = (url) => {
       failed.forEach((f) => bad(`${tag}: red: ${f.slice(0, 200)}`))
       await ctx.close()
     }
+    // el cliente: en cada parada del scroll (cada media pantalla) hay una forma de contacto que recibe el clic
+    if (id === 'c') {
+      for (const [W, H] of SIZES) {
+        const phone = W < 700
+        const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone })
+        const page = await ctx.newPage()
+        await page.goto(url, { waitUntil: 'load' })
+        await page.waitForTimeout(1500)
+        const reach = () =>
+          page.evaluate(() => {
+            const vis = []
+            for (const el of document.querySelectorAll('[data-contact]')) {
+              const r = el.getBoundingClientRect()
+              if (r.width < 8 || r.height < 8 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue
+              if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+              let o = 1
+              for (let n = el; n && n !== document.documentElement; n = n.parentElement) o *= +getComputedStyle(n).opacity
+              if (o < 0.6) continue
+              const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+              if (top && !el.contains(top) && !top.contains(el)) continue
+              vis.push(el.className.split(' ')[0] || el.tagName.toLowerCase())
+            }
+            return vis
+          })
+        const stops = []
+        stops.push({ y: 'intro', vis: await reach() })
+        if (await page.$('[data-intro-skip]')) {
+          await page.click('[data-intro-skip]')
+          await page.waitForTimeout(2400)
+        }
+        const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+        for (let y = 0; y <= total; y += Math.round(H * 0.5)) {
+          await page.evaluate((yy) => {
+            window.scrollTo(0, yy)
+            window.dispatchEvent(new Event('scroll'))
+          }, y)
+          await page.waitForTimeout(700)
+          stops.push({ y, vis: await reach() })
+        }
+        const none = stops.filter((s) => !s.vis.length)
+        report.push(`c ${W}×${H}: cliente: ${none.length}/${stops.length} paradas sin contacto a un toque`)
+        none.forEach((s) => bad(`c ${W}×${H}: sin contacto a la vista en y=${s.y}`))
+        await ctx.close()
+      }
+    }
     // movimiento reducido
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
