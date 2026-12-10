@@ -14,6 +14,7 @@
     <script type="module" src="/src/pilotos/a/main.ts"></script>
   </head>
   <body class="pa">
+    <a class="skip" href="#llamada">Ir a la llamada de prueba</a>
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN, inicio"><!--LOGO:nav__svg--></a>
       <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener">Agenda una demo</a>
@@ -27,116 +28,134 @@
             <source media="(max-aspect-ratio: 4/5)" srcset="/v17/pilotos/p1-poster-v.webp" />
             <img class="hero__img" src="/v17/pilotos/p1-poster.webp" alt="" width="1920" height="1080" fetchpriority="high" />
           </picture>
-          <video class="hero__vid" data-video data-src="/v17/pilotos/p1.mp4" data-src-v="/v17/pilotos/p1-v.mp4" muted playsinline preload="none" aria-hidden="true"></video>
+          <video class="hero__vid" data-video="p1" muted playsinline loop preload="none" aria-hidden="true"></video>
         </div>
         <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__veil" data-hero-veil aria-hidden="true"></div>
+        <div class="letterbox" aria-hidden="true"><i></i><i></i></div>
         <div class="hero__body" data-hero-body>
           <h1 id="h1" class="hero__title">
-            <span class="ln"><span>Demo,</span></span>
-            <span class="ln"><span><em>no promesas.</em></span></span>
+            <span class="ln"><span>Software e IA</span></span>
+            <span class="ln"><span>que se demuestran,</span></span>
+            <span class="ln"><span><em>no se prometen.</em></span></span>
           </h1>
           <div class="hero__row">
-            <p class="hero__lede">Una llamada de prueba a un hotel de Cartagena, atendida de principio a fin por nuestra IA.</p>
-            <div class="hero__act">
-              <a class="btn" href="#llamada" data-play>
-                Escuchar la llamada
-                <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.6v10.8L12 7z" fill="currentColor" /></svg></span>
-              </a>
-            </div>
+            <p class="hero__lede">Asistentes de voz que atienden, clasifican y agendan, y software operativo a la medida. Escucha una llamada de prueba, de principio a fin.</p>
+            <a class="btn" href="#llamada" data-play>
+              <span class="btn__lbl">Escuchar la llamada</span>
+              <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M4 2.2v9.6L11.4 7z" fill="currentColor" /></svg></span>
+            </a>
           </div>
         </div>
-        <p class="hero__note" aria-hidden="true">Imagen ilustrativa</p>
+        <p class="hero__place" aria-hidden="true">Cartagena · 21:14</p>
+        <p class="hero__note">Imagen ilustrativa · creada con IA</p>
+        <div class="hero__cue" aria-hidden="true"><i></i></div>
       </section>
 
       <!-- 2 · La llamada: el scroll es la línea de tiempo -->
       <section class="call" id="llamada" aria-labelledby="call-h">
         <div class="call__stage" data-stage data-phase="intro">
-          <div class="call__media" aria-hidden="true">
-            <img class="call__img" src="/v17/pilotos/p2-poster.webp" alt="" width="1920" height="1080" loading="lazy" />
-            <video class="call__vid" data-video data-once data-src="/v17/pilotos/p2.mp4" data-src-v="/v17/pilotos/p2-v.mp4" muted playsinline preload="none"></video>
-            <div class="call__glow" data-glow></div>
+          <div class="call__window" data-window>
+            <div class="call__media" aria-hidden="true">
+              <picture>
+                <source media="(max-aspect-ratio: 4/5)" srcset="/v17/pilotos/p2-poster-v.webp" />
+                <img class="call__img" src="/v17/pilotos/p2-poster.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+              </picture>
+              <video class="call__vid" data-video="p2" data-manual muted playsinline preload="none"></video>
+              <div class="call__glow" data-glow></div>
+            </div>
+            <div class="call__shade" aria-hidden="true"></div>
           </div>
-          <div class="call__shade" aria-hidden="true"></div>
 
           <div class="call__intro">
-            <p class="call__clock" aria-hidden="true">21:14</p>
+            <p class="call__clock" aria-hidden="true"><span>21</span><i>:</i><span>14</span></p>
             <h2 id="call-h" class="call__h">Cartagena, de noche. <em>Suena el teléfono del hotel.</em></h2>
           </div>
 
           <div class="call__ring" aria-hidden="true">
             <span class="ring"><i></i><i></i><i></i></span>
-            <span class="call__ringtxt">Llamada entrante · Hotel Casa Marea</span>
+            <span class="call__ringtxt">Llamada entrante <em>Hotel Casa Marea</em></span>
           </div>
 
           <div class="call__script">
             <!--LLAMADA-->
           </div>
 
-          <ul class="cues" aria-label="Lo que el sistema hizo">
-            <li data-cue><span class="cue__v">Entendió</span><span class="cue__d">Reserva existente · traslado desde el aeropuerto</span></li>
-            <li data-cue><span class="cue__v">Registró</span><span class="cue__d">Laura Méndez · reserva 4471 · aterriza 9:15 p. m.</span></li>
-            <li data-cue><span class="cue__v">Agendó</span><span class="cue__d">Traslado · mañana 9:40 p. m. · llegadas nacionales</span></li>
-            <li data-cue><span class="cue__v">Confirmó</span><span class="cue__d">WhatsApp a la huésped · aviso a recepción</span></li>
-          </ul>
+          <ol class="cues" aria-label="Lo que hizo el asistente">
+            <li data-cue><span class="cue__v">Entendió</span><span class="cue__d">Reserva existente, traslado desde el aeropuerto</span></li>
+            <li data-cue><span class="cue__v">Registró</span><span class="cue__d">Laura Méndez, aterriza a las 9:15 p. m.</span></li>
+            <li data-cue><span class="cue__v">Agendó</span><span class="cue__d">Traslado mañana, 9:40 p. m., llegadas nacionales</span></li>
+            <li data-cue><span class="cue__v">Confirmó</span><span class="cue__d">WhatsApp a la huésped y aviso a recepción</span></li>
+          </ol>
 
           <div class="call__end">
-            <p class="call__endh">Nadie del hotel <em>levantó el teléfono.</em></p>
-            <a class="link" href="#productos">Así funciona por dentro</a>
+            <p class="call__endh"><span class="ln"><span>Nadie del hotel</span></span><span class="ln"><span><em>levantó el teléfono.</em></span></span></p>
           </div>
 
           <div class="call__deck">
             <button class="play" type="button" data-call-play aria-pressed="false" aria-label="Escuchar la llamada">
-              <svg class="play__i play__i--on" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.6v10.8L12 7z" fill="currentColor" /></svg>
-              <svg class="play__i play__i--off" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor" /><rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor" /></svg>
+              <svg class="play__i play__i--on" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.2v9.6L11.4 7z" fill="currentColor" /></svg>
+              <svg class="play__i play__i--off" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2.4" width="2.6" height="9.2" rx="1.1" fill="currentColor" /><rect x="8.4" y="2.4" width="2.6" height="9.2" rx="1.1" fill="currentColor" /></svg>
             </button>
             <canvas class="wave" data-wave aria-hidden="true"></canvas>
             <span class="call__time" data-time>0:00 / 0:45</span>
           </div>
-          <p class="call__note">Llamada de prueba · negocio ficticio · voces generadas con IA</p>
+          <p class="call__note">Llamada de prueba · negocio ficticio · voces generadas con IA · imagen creada con IA</p>
         </div>
       </section>
 
-      <!-- 3 · Las dos soluciones, sobre el agua -->
-      <section class="prods" id="productos" aria-label="Las dos soluciones">
-        <div class="prods__bg" aria-hidden="true">
-          <div class="prods__sticky">
-            <img class="prods__img" src="/v17/pilotos/p3-poster.webp" alt="" width="1280" height="720" loading="lazy" />
-            <video class="prods__vid" data-video data-src="/v17/pilotos/p3.mp4" data-src-v="/v17/pilotos/p3-v.mp4" muted playsinline loop preload="none"></video>
+      <!-- 3 y 4 · Las dos soluciones y el cierre, sobre el agua de noche -->
+      <div class="sea" data-sea>
+        <div class="sea__bg" aria-hidden="true">
+          <div class="sea__sticky" data-sea-sticky>
+            <picture>
+              <source media="(max-aspect-ratio: 4/5)" srcset="/v17/pilotos/p3-poster-v.webp" />
+              <img class="sea__img" src="/v17/pilotos/p3-poster.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            </picture>
+            <video class="sea__vid" data-video="p3" muted playsinline loop preload="none"></video>
+            <div class="sea__shade"></div>
           </div>
         </div>
-        <article class="prod" data-prod>
-          <p class="prod__name" data-fade>AI FrontDesk</p>
-          <h2 class="prod__word" data-rise><span class="ln"><span>Atiende.</span></span></h2>
-          <p class="prod__txt" data-fade style="--d: 0.35s">Contesta cada llamada, entiende qué necesita quien llama, la registra en tu CRM y agenda. En español y en inglés.</p>
-          <a class="link" href="/recepcionista-ia" data-fade style="--d: 0.5s">Ver AI FrontDesk</a>
-        </article>
-        <article class="prod prod--r" data-prod>
-          <p class="prod__name" data-fade>Business OS</p>
-          <h2 class="prod__word" data-rise><span class="ln"><span>Opera.</span></span></h2>
-          <p class="prod__txt" data-fade style="--d: 0.35s">Inventario, proyectos, CRM y automatizaciones en un solo sistema, hecho a la medida de tu empresa.</p>
-          <a class="link" href="/software-a-la-medida" data-fade style="--d: 0.5s">Ver Business OS</a>
-        </article>
-      </section>
 
-      <!-- 4 · La acción -->
-      <section class="close" aria-labelledby="close-h">
-        <h2 id="close-h" class="close__h" data-rise>
-          <span class="ln"><span>Mira el sistema</span></span>
-          <span class="ln"><span><em>funcionar.</em></span></span>
-        </h2>
-        <div class="close__act" data-fade style="--d: 0.4s">
-          <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener">
-            Agenda la demostración
-            <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 11 11 3M5 3h6v6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
-          </a>
-          <a class="link" href="https://wa.me/573138721665" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
-        </div>
-      </section>
+        <section class="prods" id="productos" aria-labelledby="prods-h">
+          <h2 id="prods-h" class="prods__h" data-rise>
+            <span class="ln"><span>Hoy vendemos dos cosas.</span></span>
+            <span class="ln"><span><em>Las dos se pueden ver funcionar.</em></span></span>
+          </h2>
+          <article class="prod" data-prod>
+            <p class="prod__name" data-fade>AI FrontDesk</p>
+            <h3 class="prod__word" data-rise><span class="ln"><span>Atiende<i>.</i></span></span></h3>
+            <p class="prod__txt" data-fade style="--d: 0.3s">Asistentes de voz y recepción inteligente: atienden la llamada, clasifican la solicitud, agendan y hacen el seguimiento.</p>
+            <p class="prod__for" data-fade style="--d: 0.45s"><span>Miami</span> Servicios de propiedades, HVAC y contratistas. <span>Cartagena</span> Hoteles y operadores turísticos.</p>
+          </article>
+          <article class="prod prod--r" data-prod>
+            <p class="prod__name" data-fade>Business OS</p>
+            <h3 class="prod__word" data-rise><span class="ln"><span>Opera<i>.</i></span></span></h3>
+            <p class="prod__txt" data-fade style="--d: 0.3s">Software operativo a la medida: inventario, proyectos, CRM, documentación, automatizaciones e IA empresarial.</p>
+            <p class="prod__for" data-fade style="--d: 0.45s"><span>Miami</span> Construcción, distribución y servicios con varias sedes. <span>Cartagena</span> Distribuidoras y constructoras.</p>
+          </article>
+        </section>
+
+        <section class="close" id="cierre" aria-labelledby="close-h">
+          <h2 id="close-h" class="close__h" data-rise>
+            <span class="ln"><span>Mira el sistema</span></span>
+            <span class="ln"><span><em>funcionar.</em></span></span>
+          </h2>
+          <p class="close__lede" data-fade style="--d: 0.3s">Cuatro respuestas y eliges un horario. Si prefieres, escríbenos por WhatsApp.</p>
+          <div class="close__act" data-fade style="--d: 0.45s">
+            <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener">
+              <span class="btn__lbl">Agenda la demostración</span>
+              <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            </a>
+            <a class="link" href="https://wa.me/573138721665" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+          </div>
+        </section>
+
+        <footer class="foot">
+          <p>© 2026 Ocean Industries</p>
+          <p>Imágenes ilustrativas creadas con IA. Llamada de prueba con un negocio ficticio y voces generadas con IA.</p>
+        </footer>
+      </div>
     </main>
-
-    <footer class="foot">
-      <p>© 2026 Ocean Industries</p>
-      <p>Imágenes ilustrativas creadas con IA. Llamada de prueba con un negocio ficticio y voces generadas con IA.</p>
-    </footer>
   </body>
 </html>

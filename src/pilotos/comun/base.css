@@ -372,3 +372,22 @@ html.rm .call__lines {
     animation-duration: 0.01ms !important;
   }
 }
+
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.4s var(--expo);
+}
+.skip:focus-visible {
+  transform: none;
+}

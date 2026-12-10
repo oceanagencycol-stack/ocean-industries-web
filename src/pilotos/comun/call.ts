@@ -117,7 +117,10 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     }
     let cue = -1
     CALL.cues.forEach((c, i) => t >= c.t && (cue = i))
-    cues.forEach((c, i) => c.classList.toggle('is-on', i === cue))
+    cues.forEach((c, i) => {
+      c.classList.toggle('is-on', i === cue)
+      c.classList.toggle('is-done', i <= cue)
+    })
     if (timeEl) timeEl.textContent = `${fmt(t)} / ${fmt(D)}`
     if (bar) bar.style.transform = `scaleX(${(t / D).toFixed(4)})`
     onState?.({ p, t, env, who, phase, playing })
