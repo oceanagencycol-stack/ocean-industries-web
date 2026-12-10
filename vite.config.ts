@@ -23,6 +23,7 @@ const PAGES = [
   // v17 · pilotos de dirección (noindex): cine y cristal
   'piloto-a',
   'piloto-b',
+  'piloto-c',
   ...readdirSync(resolve(ROOT, 'servicios'))
     .filter((f) => f.endsWith('.html'))
     .map((f) => `servicios/${f.slice(0, -5)}`),
@@ -217,7 +218,11 @@ function preloadFonts(): Plugin {
       order: 'post',
       handler(html, ctx) {
         if (!ctx.bundle) return html
-        const files = Object.keys(ctx.bundle).filter((f) => wanted.some((re) => re.test(f)))
+        // el piloto C no usa Geist: precarga su propia letra (Syne y Fraunces)
+        const own = /piloto-c\.html$/.test(ctx.filename)
+          ? [/syne-latin-wght-normal-[\w-]+\.woff2$/, /fraunces-latin-opsz-italic-[\w-]+\.woff2$/]
+          : wanted
+        const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))
         const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
         return links ? html.replace('</title>', `</title>\n    ${links}`) : html
       },

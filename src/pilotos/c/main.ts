@@ -1,0 +1,287 @@
+/**
+ * Piloto C · Blanco. Una superficie de papel y pocas piezas que se colocan y se transforman con el scroll:
+ *   portada  → las líneas se dibujan y se vuelven el símbolo de OCEAN (marca/v3, sin redibujar);
+ *   llamada  → el símbolo se recoge y una pieza se vuelve el teléfono (el símbolo queda en su pantalla); suena y se
+ *              entinta; la voz se dibuja como un horizonte que sube con cada palabra (azul la IA, tinta la persona);
+ *   final    → la onda se aplana: queda el horizonte;
+ *   Atiende  → el teléfono, quieto, sobre el horizonte;
+ *   Opera    → el teléfono se despliega en una hoja de software con sus filas;
+ *   cierre   → todo se recoge y vuelve a ser el símbolo.
+ * Todo es una función del scroll (Lenis movido por el bucle único): bajar construye, subir desarma.
+ */
+import '../comun/base.css'
+import './c.css'
+import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
+import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
+
+const root = document.documentElement
+root.classList.add('js')
+if (reduced) root.classList.add('rm')
+
+initScroll()
+reveals()
+
+const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!
+const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
+
+// ---------------- la barra: se va al bajar, vuelve al subir, nunca estorba a la llamada ----------------
+const nav = $('[data-nav]')
+let inCall = false
+let navHidden = false
+let lastY = 0
+onScroll(() => {
+  const y = scrollY()
+  if (Math.abs(y - lastY) < 6) return
+  navHidden = y > innerHeight * 0.6 && y > lastY
+  lastY = y
+  nav.classList.toggle('is-away', inCall || navHidden)
+})
+
+// ---------------- la portada se va despacio ----------------
+const heroBody = $('[data-hero-body]')
+onScroll(() => {
+  if (reduced) return
+  const p = clamp(scrollY() / innerHeight)
+  heroBody.style.transform = `translate3d(0, ${(-p * 14).toFixed(2)}vh, 0)`
+  heroBody.style.opacity = clamp(1 - p * 1.5).toFixed(3)
+})
+
+// ---------------- las piezas y sus estados ----------------
+interface S {
+  sx: number; sy: number; sh: number; sDraw: number; sFill: number; sWhite: number
+  bx: number; by: number; bw: number; bh: number; br: number; bLine: number; bFill: number; bCard: number; rows: number
+  hy: number; hx0: number; hx1: number; hDraw: number; amp: number; ring: number
+}
+const KEYS = ['sx', 'sy', 'sh', 'sDraw', 'sFill', 'sWhite', 'bx', 'by', 'bw', 'bh', 'br', 'bLine', 'bFill', 'bCard', 'rows', 'hy', 'hx0', 'hx1', 'hDraw', 'amp', 'ring'] as const
+const ASPECT = 679 / 580.8
+
+function states() {
+  const W = innerWidth, H = innerHeight
+  const ph = W < 761
+  const g = Math.max(20, Math.min(64, W * 0.042))
+  const cx = ph ? W * 0.5 : W * 0.74
+  const base = (o: Partial<S>): S => ({
+    sx: cx, sy: H * 0.4, sh: H * 0.3, sDraw: 1, sFill: 1, sWhite: 0,
+    bx: cx, by: H * 0.4, bw: H * 0.14, bh: H * 0.14, br: 18, bLine: 0, bFill: 0, bCard: 0, rows: 0,
+    hy: ph ? H * 0.56 : H * 0.74, hx0: g, hx1: W - g, hDraw: 0, amp: 0, ring: 0,
+    ...o,
+  })
+  const phone = (x: number, y: number, h: number) => ({ bx: x, by: y, bw: h * 0.48, bh: h, br: h * 0.085 })
+  if (ph) {
+    const p1 = phone(cx, H * 0.27, H * 0.3)
+    const p2 = phone(cx, H * 0.21, H * 0.23)
+    return {
+      hero: base({ sx: cx, sy: H * 0.29, sh: H * 0.24, ...phone(cx, H * 0.29, H * 0.2) }),
+      intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1 }),
+      ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
+      call: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
+      end: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
+      prodA: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.47, hDraw: 1 }),
+      prodB: base({ bx: cx, by: H * 0.25, bw: W - g * 2, bh: H * 0.27, br: 14, bLine: 1, bCard: 1, rows: 1, sx: g + W * 0.1, sy: H * 0.15, sh: H * 0.03, hy: H * 0.43, hDraw: 1 }),
+      close: base({ sx: cx, sy: H * 0.25, sh: H * 0.2, bx: cx, by: H * 0.25, bw: H * 0.08, bh: H * 0.08, hy: H * 0.4, hx0: W * 0.2, hx1: W * 0.8, hDraw: 1 }),
+      g,
+    }
+  }
+  const p1 = phone(cx, H * 0.45, H * 0.42)
+  const p2 = phone(W * 0.79, H * 0.35, H * 0.32)
+  const pa = phone(cx, H * 0.45, H * 0.44)
+  const sw = Math.min(W * 0.38, H * 0.72)
+  return {
+    hero: base({ sx: W * 0.73, sy: H * 0.31, sh: H * 0.36, ...phone(W * 0.72, H * 0.33, H * 0.3) }),
+    intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.07, bLine: 1, bCard: 1 }),
+    ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
+    call: base({ ...p2, sx: p2.bx, sy: p2.by, sh: H * 0.052, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
+    end: base({ ...p2, sx: p2.bx, sy: p2.by, sh: H * 0.052, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
+    prodA: base({ ...pa, sx: cx, sy: pa.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
+    prodB: base({ bx: cx, by: H * 0.45, bw: sw, bh: sw * 0.66, br: 16, bLine: 1, bCard: 1, rows: 1, sx: cx - sw * 0.5 + sw * 0.1, sy: H * 0.45 - sw * 0.33 + sw * 0.09, sh: sw * 0.07, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
+    close: base({ sx: W * 0.72, sy: H * 0.3, sh: H * 0.36, bx: W * 0.72, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.56, hx0: W * 0.52, hx1: W - g, hDraw: 1 }),
+    g,
+  }
+}
+let ST = states()
+
+// los tramos del scroll en que cada estado se sostiene; entre uno y otro, la transformación
+const callEl = $('.call')
+const prodA = $('[data-k="prod-a"]')
+const prodB = $('[data-k="prod-b"]')
+const closeEl = $('[data-k="close"]')
+const top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY()
+type Key = Exclude<keyof typeof ST, 'g'>
+function stops(): [number, number, Key][] {
+  const H = innerHeight
+  const T = top(callEl)
+  const Sp = callEl.offsetHeight - H
+  const mid = (el: HTMLElement) => top(el) + el.offsetHeight / 2 - H / 2
+  return [
+    [0, H * 0.1, 'hero'],
+    [T, T + 0.05 * Sp, 'intro'],
+    [T + 0.08 * Sp, T + 0.095 * Sp, 'ring'],
+    [T + 0.115 * Sp, T + 0.89 * Sp, 'call'],
+    [T + 0.925 * Sp, T + Sp, 'end'],
+    [mid(prodA) - H * 0.14, mid(prodA) + H * 0.14, 'prodA'],
+    [mid(prodB) - H * 0.14, mid(prodB) + H * 0.14, 'prodB'],
+    [top(closeEl) - H * 0.05, 1e9, 'close'],
+  ]
+}
+let STOPS = stops()
+addEventListener('resize', () => {
+  ST = states()
+  STOPS = stops()
+  placeCues()
+})
+document.fonts?.ready.then(() => (STOPS = stops()))
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const cur = {} as S
+function aim(y: number) {
+  let a = STOPS[0], b = STOPS[0], f = 0
+  for (let i = 0; i < STOPS.length; i++) {
+    const s = STOPS[i]
+    if (y < s[0]) {
+      a = STOPS[Math.max(0, i - 1)]
+      b = s
+      f = i === 0 ? 1 : ease(clamp((y - a[1]) / Math.max(1, s[0] - a[1])))
+      break
+    }
+    if (y <= s[1]) {
+      a = b = s
+      f = 1
+      break
+    }
+    a = b = s
+  }
+  const A = ST[a[2]], B = ST[b[2]]
+  for (const k of KEYS) cur[k] = A[k] + (B[k] - A[k]) * f
+}
+
+// ---------------- el dibujo ----------------
+const NS = 'http://www.w3.org/2000/svg'
+const svg = $<SVGSVGElement>('[data-draw]')
+const sym = $<SVGSVGElement>('svg.sym', svg)
+const halves = $$<SVGPathElement>('.sym__half', sym)
+halves.forEach((p) => {
+  p.setAttribute('pathLength', '1')
+  p.setAttribute('vector-effect', 'non-scaling-stroke')
+})
+const slabCard = $<SVGRectElement>('[data-slab]', svg)
+const slabLine = $<SVGRectElement>('[data-slab-line]', svg)
+const rows = $$<SVGLineElement>('[data-rows] line', svg)
+const hBase = $<SVGPathElement>('[data-h-base]', svg)
+const hWave = $<SVGPathElement>('[data-h-wave]', svg)
+const hAi = $<SVGPathElement>('[data-h-ai]', svg)
+hBase.setAttribute('pathLength', '1')
+hBase.style.strokeDasharray = '1 1'
+const rings = $$<SVGCircleElement>('[data-ring]', svg)
+void NS
+
+const attrs = (el: Element, o: Record<string, number | string>) => {
+  for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? (o[k] as number).toFixed(2) : (o[k] as string))
+}
+const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`
+const INK = [17, 19, 22], PAPER = [244, 242, 236]
+
+let call: CallState | null = null
+let voice = 0
+let t0 = -1
+let lastKey = ''
+onTick((time, dt) => {
+  if (t0 < 0) t0 = time
+  const since = time - t0
+  aim(scrollY())
+  // la entrada: las líneas se dibujan y después se llena la tinta
+  const drawIn = reduced ? 1 : smooth(0.15, 2.3, since)
+  const fillIn = reduced ? 1 : smooth(1.9, 3.1, since)
+  const sDraw = cur.sDraw * drawIn
+  const sFill = cur.sFill * fillIn
+  const ct = call ? call.t : 0
+  const env = call && call.who ? envAt(ct) : 0
+  voice = damp(voice, env, env > voice ? 22 : 7, dt)
+  const ringT = (time * 0.55) % 1
+  const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}`
+  if (key === lastKey) return
+  lastKey = key
+
+  // el símbolo
+  const h = cur.sh, w = h * ASPECT
+  attrs(sym, { x: cur.sx - w / 2, y: cur.sy - h / 2, width: w, height: h })
+  sym.style.color = mix(INK, PAPER, cur.sWhite)
+  halves.forEach((p) => {
+    p.style.strokeDashoffset = (1 - sDraw).toFixed(4)
+    p.style.fillOpacity = sFill.toFixed(3)
+    p.style.strokeOpacity = sDraw > 0.001 ? '1' : '0'
+  })
+
+  // la pieza: teléfono, hoja de software o nada
+  const x = cur.bx - cur.bw / 2, y = cur.by - cur.bh / 2
+  for (const r of [slabCard, slabLine]) attrs(r, { x, y, width: Math.max(0, cur.bw), height: Math.max(0, cur.bh), rx: cur.br })
+  slabCard.style.opacity = cur.bCard.toFixed(3)
+  slabLine.style.strokeDashoffset = (1 - cur.bLine).toFixed(4)
+  slabLine.style.strokeOpacity = cur.bLine > 0.001 ? '1' : '0'
+  slabLine.style.fillOpacity = cur.bFill.toFixed(3)
+  rows.forEach((l, i) => {
+    const d = clamp(cur.rows * 1.7 - i * 0.22)
+    const lx = x + cur.bw * 0.1
+    const ly = y + cur.bh * (0.36 + i * 0.15)
+    const len = cur.bw * (i === 0 ? 0.42 : 0.8 - i * 0.1)
+    attrs(l, { x1: lx, y1: ly, x2: lx + len, y2: ly })
+    l.style.strokeDashoffset = (1 - d).toFixed(4)
+    l.style.opacity = d > 0.001 ? '1' : '0'
+  })
+
+  // los anillos: la llamada entrando
+  rings.forEach((c, i) => {
+    const k = (ringT + i / 3) % 1
+    attrs(c, { cx: cur.bx, cy: cur.by, r: cur.bh * 0.55 + k * innerHeight * 0.22 })
+    c.style.opacity = ((1 - k) * (1 - k) * cur.ring).toFixed(3)
+  })
+
+  // el horizonte y la voz
+  hBase.setAttribute('d', `M${cur.hx0.toFixed(1)} ${cur.hy.toFixed(1)}H${cur.hx1.toFixed(1)}`)
+  hBase.style.strokeDashoffset = (1 - cur.hDraw).toFixed(4)
+  const A = innerHeight * (innerWidth < 761 ? 0.07 : 0.1) * cur.amp * cur.hDraw
+  if (A > 0.5 && ct > 0) {
+    const D = CALL.duration
+    const span = cur.hx1 - cur.hx0
+    const xt = cur.hx0 + (ct / D) * span
+    let dc = '', da = '', prev: string | null = null
+    for (let px = cur.hx0; px <= xt; px += 3) {
+      const tt = ((px - cur.hx0) / span) * D
+      const who = whoAt(tt) === 'ai' ? 'a' : 'c'
+      const yy = cur.hy - Math.pow(envAt(tt), 0.8) * A
+      const seg = `${px.toFixed(1)} ${yy.toFixed(1)}`
+      if (who !== prev) {
+        if (who === 'a') da += `M${seg}`
+        else dc += `M${seg}`
+        prev = who
+      } else if (who === 'a') da += `L${seg}`
+      else dc += `L${seg}`
+    }
+    hWave.setAttribute('d', dc)
+    hAi.setAttribute('d', da)
+  } else {
+    hWave.setAttribute('d', '')
+    hAi.setAttribute('d', '')
+  }
+  svg.style.setProperty('--voice', voice.toFixed(3))
+})
+
+// ---------------- la llamada ----------------
+const section = $('.call')
+const cueEls = $$('[data-cue]', section)
+function placeCues() {
+  const c = ST.call
+  const D = CALL.duration
+  cueEls.forEach((li, i) => {
+    const t = CALL.cues[i]?.t ?? 0
+    li.style.setProperty('--x', `${(c.hx0 + (t / D) * (c.hx1 - c.hx0)).toFixed(1)}px`)
+  })
+  // el último paso no se sale por la derecha
+  const last = cueEls[cueEls.length - 1]
+  if (last) last.style.translate = `-${Math.max(0, last.offsetWidth - (innerWidth - (parseFloat(last.style.getPropertyValue('--x')) || 0)) + ST.g)}px 0`
+}
+placeCues()
+mountCall(section, (s) => {
+  call = s
+  inCall = s.p > 0.02 && s.p < 0.995
+  nav.classList.toggle('is-away', inCall || navHidden)
+})
