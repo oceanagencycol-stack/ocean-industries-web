@@ -38,3 +38,4 @@ fecha	qué	modelo	parámetros	n	créditos	nota
 2026-11-28	v7	veo-3.1-generate-001	toma t89 y repeticiones t23/t56 (1080p, 8 s) x3	29088	
 2026-11-28	v7	veo-3.1-generate-001	tomas verticales 9:16 x8	77568	generadas; pendientes de traer al repo (Chrome desconectado)
 2026-11-28	v9	transferencia	tomas verticales v12–v89 traídas al repo (sin gasto nuevo)	0	
+2026-12-09	v17 · llamadas de prueba: 27 líneas (hotel Cartagena ES, HVAC Miami EN y ES), una toma por línea	eleven_v4	voces Kate 1 EYBbN7OENxAX5QX56IiW, Jimena pvTUiWW4gCKcJFKW5cEd, Kate – Warm Gr7yzR5veVdzPGl3jUYI, Chris iP95p4xoKVk53GoZ742B, Lee u77VsNIzh8JFOgLAgED4; flujo «OCEAN web v17 · llamadas de prueba · 2026-12-09» (XoCnuVOulvhQ6Fu4PTTe)	27	2053	≈ US$0,34; verificadas con faster-whisper; montaje con tools/v17/llamada.py

@@ -1,0 +1,105 @@
+{
+ "name": "miami-hvac-es",
+ "lang": "es",
+ "head": 1.9,
+ "tail": 1,
+ "ring": "us",
+ "lines": [
+  {
+   "id": "i1",
+   "who": "ai",
+   "file": "i1.mp3",
+   "text": "Bayline Air, buenas tardes, le habla la asistente virtual. ¿En qué le ayudo?",
+   "gap": 0,
+   "cues": []
+  },
+  {
+   "id": "p1",
+   "who": "caller",
+   "file": "p1.mp3",
+   "text": "Hola, habla Rafael. El aire acondicionado dejó de enfriar y aquí adentro hace un calor tremendo.",
+   "gap": 0.35,
+   "cues": []
+  },
+  {
+   "id": "i2",
+   "who": "ai",
+   "file": "i2.mp3",
+   "text": "Lo siento, Rafael. ¿Hay en la casa alguna persona mayor, un bebé o alguien con una condición médica?",
+   "gap": 0.4,
+   "cues": []
+  },
+  {
+   "id": "p2",
+   "who": "caller",
+   "file": "p2.mp3",
+   "text": "Sí, mi mamá. Tiene ochenta años.",
+   "gap": 0.3,
+   "cues": []
+  },
+  {
+   "id": "i3",
+   "who": "ai",
+   "file": "i3.mp3",
+   "text": "Entendido, lo marco como prioridad alta. ¿Me da su código postal?",
+   "gap": 0.45,
+   "cues": [
+    {
+     "id": "clasificacion",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "who": "caller",
+   "file": "p3.mp3",
+   "text": "Tres, tres, cero, uno, dos. Estamos en Hialeah.",
+   "gap": 0.35,
+   "cues": [
+    {
+     "id": "registro",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "i4",
+   "who": "ai",
+   "file": "i4.mp3",
+   "text": "Perfecto. El técnico más cercano puede ir mañana entre ocho y diez de la mañana. ¿Le sirve?",
+   "gap": 0.45,
+   "cues": []
+  },
+  {
+   "id": "p4",
+   "who": "caller",
+   "file": "p4.mp3",
+   "text": "Sí, perfecto.",
+   "gap": 0.3,
+   "cues": [
+    {
+     "id": "agenda",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "i5",
+   "who": "ai",
+   "file": "i5.mp3",
+   "text": "Listo, quedó agendado. Le mando la confirmación por mensaje de texto, y el técnico lo llama antes de llegar.",
+   "gap": 0.35,
+   "cues": [
+    {
+     "id": "seguimiento",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  }
+ ]
+}

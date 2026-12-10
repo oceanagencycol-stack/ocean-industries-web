@@ -1,0 +1,105 @@
+{
+ "name": "cartagena-hotel",
+ "lang": "es",
+ "head": 1.9,
+ "tail": 1,
+ "ring": "co",
+ "lines": [
+  {
+   "id": "i1",
+   "who": "ai",
+   "file": "i1.mp3",
+   "text": "Hotel Casa Marea, buenas noches, le habla la asistente virtual. ¿En qué le ayudo?",
+   "gap": 0,
+   "cues": []
+  },
+  {
+   "id": "p1",
+   "who": "caller",
+   "file": "p1.mp3",
+   "text": "Hola, buenas noches. Tengo una reserva para mañana, pero mi vuelo llega tarde. ¿Me pueden recoger en el aeropuerto?",
+   "gap": 0.35,
+   "cues": [
+    {
+     "id": "clasificacion",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "who": "ai",
+   "file": "i2.mp3",
+   "text": "Claro que sí. ¿Me confirma su nombre?",
+   "gap": 0.4,
+   "cues": []
+  },
+  {
+   "id": "p2",
+   "who": "caller",
+   "file": "p2.mp3",
+   "text": "Laura Méndez.",
+   "gap": 0.3,
+   "cues": []
+  },
+  {
+   "id": "i3",
+   "who": "ai",
+   "file": "i3.mp3",
+   "text": "Gracias, Laura. Ya encontré su reserva: habitación doble, dos noches, desde mañana. ¿A qué hora aterriza?",
+   "gap": 0.45,
+   "cues": [
+    {
+     "id": "registro",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "who": "caller",
+   "file": "p3.mp3",
+   "text": "A las nueve y cuarto de la noche, desde Bogotá.",
+   "gap": 0.35,
+   "cues": []
+  },
+  {
+   "id": "i4",
+   "who": "ai",
+   "file": "i4.mp3",
+   "text": "Perfecto. Le agendo el traslado a las nueve y cuarenta, en llegadas nacionales. El conductor la espera con su nombre.",
+   "gap": 0.45,
+   "cues": [
+    {
+     "id": "agenda",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "who": "caller",
+   "file": "p4.mp3",
+   "text": "¡Excelente, muchas gracias!",
+   "gap": 0.3,
+   "cues": []
+  },
+  {
+   "id": "i5",
+   "who": "ai",
+   "file": "i5.mp3",
+   "text": "Con gusto. Le envío la confirmación por WhatsApp y dejo avisada a la recepción. Feliz viaje, Laura.",
+   "gap": 0.35,
+   "cues": [
+    {
+     "id": "seguimiento",
+     "at": "end",
+     "offset": 0.15
+    }
+   ]
+  }
+ ]
+}
