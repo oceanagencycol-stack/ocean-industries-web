@@ -126,8 +126,8 @@ export function mountArch(): void {
     b.type = 'button'
     b.className = 'arch__dot'
     const name = isle.querySelector('.isle__name')?.textContent || ''
-    b.innerHTML = `<span class="arch__dotn">${String(i + 1).padStart(2, '0')}</span><span class="arch__dotname">${name}</span>`
-    b.setAttribute('aria-label', `${tr('isle')} ${i + 1}: ${name}`)
+    // el nombre accesible empieza por lo que se ve (WCAG 2.5.3): «01 Nombre», con «Isla» solo para el lector
+    b.innerHTML = `<span class="arch__dotn"><span class="sr">${tr('isle')} </span>${String(i + 1).padStart(2, '0')}</span><span class="arch__dotname">${name}</span>`
     b.addEventListener('click', () => go(i))
     index.append(b)
     return b

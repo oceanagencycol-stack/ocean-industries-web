@@ -55,13 +55,17 @@
   display: grid;
   gap: 4px;
   padding-top: 22px;
-  opacity: 0.18;
+  /* lo que falta se lee (contraste AA) pero apagado; al llegar, toma la tinta y sube */
+  color: var(--ink-3);
   transform: translateY(10px);
-  transition: opacity 0.8s var(--calm), transform 1s var(--expo);
+  transition: color 0.8s var(--calm), transform 1s var(--expo);
 }
 .tl__v.is-on {
-  opacity: 1;
+  color: var(--ink);
   transform: none;
+}
+.tl__v:not(.is-on) span:not(.tl__dot) {
+  color: var(--ink-3);
 }
 .tl__dot {
   position: absolute;

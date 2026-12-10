@@ -39,7 +39,7 @@ export function mountInno(): void {
   io.observe(dev)
   const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
-  const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-mode]')]
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
   const rails = [...dev.querySelectorAll<SVGRectElement>('.dev__rail rect')]
   let step = 0
   let timer = 0
