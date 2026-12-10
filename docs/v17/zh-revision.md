@@ -331,3 +331,24 @@ Pendiente de Juan: el hueco de WeChat (`<!-- WECHAT -->` en el formulario) y un 
 - 我想预订
 - 有机场接送吗？
 - 转人工
+
+## Pulido 2 (10-dic-2026) — cambios para revisión nativa
+
+Cambiados en `content/v17/i18n/pagina.json` (buscar pulir el tono, más natural y menos literal):
+
+| Español | Antes | Ahora |
+|---|---|---|
+| Cartagena, de noche. | 卡塔赫纳，夜里。 | 卡塔赫纳，深夜。 |
+| Hoy vendemos dos cosas. | 我们目前提供两样东西。 | 目前，我们专注两款产品。 |
+| Las dos se pueden ver funcionar. | 两样都能亲眼看到运行。 | 两款都能亲眼看到运行。 |
+| ¿Lo quieres con tu negocio? | 想用在你的生意上？ | 想用在你的业务上？ |
+| ¿Lo quieres con tus clientes? | 想用在你的客户上？ | 想用来管理你的客户？ |
+| ¿Lo quieres con tus precios? | 想用你自己的价格？ | 想换成你自己的价格？ |
+| Entendió / Registró / Agendó / Confirmó | 理解 / 登记 / 安排 / 确认 | 理解需求 / 记录信息 / 完成预约 / 发送确认 |
+| Bitácora de trabajo | 作品航海日志 | 作品日志 |
+| Islas del archipiélago | 群岛中的岛屿 | 作品群岛 |
+| Presencia (pantalla del Gadget) | 到岗 | 考勤 |
+| Hablemos | 聊聊 | 聊一聊 |
+
+Siguen pendientes de un hablante nativo, por prioridad: el lema de la portada (软件与 AI，靠演示说话，不靠承诺。), el
+lema del pie (从最高处 / 到最深处。), «可能性，没有边界。», los subtítulos de la llamada (`llamada-zh.json`) y el trato 你/您.
