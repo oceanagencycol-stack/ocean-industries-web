@@ -12,7 +12,7 @@ El formulario del plan (empresa, cargo, problema y horizonte) lleva **de inmedia
 de EE. UU. como alternativas. Cada solicitud llega al CRM por `/api/lead`, sin datos personales en GA4. Funciona sin JS.
 
 ## Archivos que son tuyos
-- `tools/v17/form.mjs`: `formulario(ctx, {producto: 'general'|'frontdesk'|'businessos'|'lab'})`.
+- `tools/v17/form.mjs`: `formulario(ctx, {producto: 'general'|'faro'|'businessos'|'lab'})`.
 - `content/v17/form.mjs`, `content/v17/privacidad.mjs`.
 - `src/v17/lead/*`, `src/styles/v17-form.css`.
 - `api/lead.js`.

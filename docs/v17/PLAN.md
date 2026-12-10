@@ -45,7 +45,7 @@ La itálica del acento de cada titular es la voz humana de la frase, y nunca hay
 | Peso de la home en el teléfono | ≈ 48 MB | ≤ 1,0 MB antes de cualquier clic (máximo 1,5) |
 | Altura de la home | ≈ 52 pantallas | ≈ 9 |
 | H1 | vacío para quien lee el texto | real |
-| Qué vende | servicios de agencia | dos productos, AI FrontDesk y Business OS, con su estado |
+| Qué vende | servicios de agencia | dos productos, Faro y Business OS, con su estado |
 | Demo | no había | la llamada suena en la portada; la demo de 15 min es la llamada a la acción |
 | Casos | de clientes que salen de la web por decisión de Juan (9-dic) | evidencia propia y estados honestos |
 | Juan Cuero | no aparecía | abre la conversación |
@@ -95,7 +95,7 @@ La itálica del acento de cada titular es la voz humana de la frase, y nunca hay
      otra paleta.
    - No se genera una foto del taller.
 10. **Cifras: solo con fuente y fecha a la vista.** La única que entra es la de Invoca (julio de 2026: el 52 % de las
-    llamadas a servicios del hogar las atendió una persona), en las páginas de AI FrontDesk. Su dato de HVAC (34 %) solo
+    llamadas a servicios del hogar las atendió una persona), en las páginas de Faro. Su dato de HVAC (34 %) solo
     está en un gráfico: no se usa hasta verificarlo.
 
 ## 3. Mapa de páginas y redirecciones
@@ -103,7 +103,7 @@ La itálica del acento de cada titular es la voz humana de la frase, y nunca hay
 | Página | ES | EN | Contenido | Señal (escenarios) |
 |---|---|---|---|---|
 | Home | `/` | `/en` | 8 secciones (§4) | ES: `cartagena-hotel`, `miami-hvac-es` · EN: `miami-hvac-en` |
-| AI FrontDesk | `/recepcionista-ia` | `/en/ai-receptionist` | portada + señal, qué hace, dato con fuente (Invoca), foto, qué no hace, se conecta, para quién, proceso, preguntas, formulario | igual que la home |
+| Faro | `/recepcionista-ia` | `/en/ai-receptionist` | portada + señal, qué hace, dato con fuente (Invoca), foto, qué no hace, se conecta, para quién, proceso, preguntas, formulario | igual que la home |
 | Business OS | `/software-a-la-medida` | `/en/custom-software` | portada + escena, qué construimos, foto, cómo se vende, para quién, proceso, preguntas, formulario | `bos-cartagena` · `bos-miami` |
 | OCEAN LAB | `/lab` | `/en/lab` | 10 → 2, cómo funciona, quién, qué no es, preguntas, formulario (`producto=lab`) | — |
 | Pagos | `/pagos` | `/en/payments` | Wompi (`src/ui/pay.ts`) | — |
@@ -141,7 +141,7 @@ sección tiene un solo héroe. Las secciones de papel no van seguidas.
 | # | id | Sección | Tipo | Superficie | Héroe | Recursos (≤ 3) |
 |---|---|---|---|---|---|---|
 | 1 | `inicio` | Portada + la señal | A* portada-demo | noche + abismo | la llamada (onda, transcripción, registro) | titular, señal, botón |
-| 2 | `soluciones` | Hoy vendemos dos cosas | H mitad y mitad ×2 | papel | la cita en serif de la llamada (AI FrontDesk) y la escena en un bloque negro (Business OS) | cita, ficha, escena |
+| 2 | `soluciones` | Hoy vendemos dos cosas | H mitad y mitad ×2 | papel | la cita en serif de la llamada (Faro) y la escena en un bloque negro (Business OS) | cita, ficha, escena |
 | 3 | `proceso` | Primero lo ves funcionar | I plan | noche + abismo | la línea de 5 pasos que se llena con el scroll | línea, pasos, nota |
 | 4 | `oceanlab` | 10 empresas, 10 diagnósticos | F campo de color | cobalto | el «10» y los puntos 10 → 2 | cifra, gráfica, botón |
 | 5 | `juan` | Hola, soy Juan | J carta | papel | el saludo en serif | carta, firma, (foto real cuando exista) |
@@ -162,7 +162,7 @@ sección tiene un solo héroe. Las secciones de papel no van seguidas.
 Final en `content/v17/*.mjs`, ES y EN con las mismas claves (validado). Formato: cabecera de `content/v17/sitio.mjs`.
 
 - `*texto*` es el acento en serif.
-- `{frontdesk}` y similares son los nombres de producto de `PRODUCTO`.
+- `{faro}` y similares son los nombres de producto de `PRODUCTO`.
 - Las claves `…Min` solo se usan cuando la agenda tenga minutos.
 
 Reglas:
@@ -181,7 +181,7 @@ Reglas:
   - Antes del micrófono va un aviso: IA, datos ficticios, no compartir datos, procesado por ElevenLabs, enlace a
     privacidad.
   - Florida (Fla. Stat. 934.03, consentimiento de todas las partes para grabar) se trata en las preguntas de
-    AI FrontDesk, sin dar asesoría legal.
+    Faro, sin dar asesoría legal.
 - Persuasión sin presión (skills `ocean-neuro` / `ocean-persuasion`): el «Luego decides» y la invitación de Juan son
   BYAF; no hay urgencia falsa (el LAB dice «diez», sin contador).
 
@@ -395,7 +395,7 @@ npx lighthouse http://localhost:4175/ --form-factor=mobile --chrome-path="$CHROM
 
 | Riesgo | Mitigación |
 |---|---|
-| El nombre «AI FrontDesk» puede tener un problema de marca en EE. UU. (Juan lo revisa) | el nombre vive en una constante; las URL y los títulos no lo llevan; Juan decide antes de invertir en Miami |
+| (Resuelto 10-dic-2026: el producto se llama «Faro»; antes tenía un nombre con riesgo de marca en EE. UU.) | el nombre vive en una constante; las URL y los títulos no lo llevan; Juan decide antes de invertir en Miami |
 | 10-dic apretado: medios, evento de Cal.com, variables de Vercel | cada pieza tiene una versión sin ella (tiempos estimados, página sin foto, agenda vigente de 45 min, demo en vivo apagada) |
 | La descarga de ElevenLabs está bloqueada por el proxy de la sesión | el despacho usa el método conocido (Chrome → subida de GitHub) o Juan descarga; las URL firmadas no van a ningún documento |
 | La demo en vivo gasta créditos y puede abusarse | token por función, límite por IP, tope diario del agente, 150 s, 3 por navegador; apagada en Production hasta el visto bueno |
@@ -406,7 +406,7 @@ npx lighthouse http://localhost:4175/ --form-factor=mobile --chrome-path="$CHROM
 
 ## 13. Lo que necesita Juan
 
-1. **Nombre del producto principal en EE. UU.**: seguir con «AI FrontDesk» o cambiarlo; hoy es una línea de
+1. **Nombre del producto principal** (resuelto 10-dic-2026: «Faro»): hoy es una línea de
    `PRODUCTO`.
 2. **Evento de Cal.com «Demostración · 15 min»**:
    - Con preguntas de identificadores `empresa`, `cargo`, `problema` y `horizonte`.

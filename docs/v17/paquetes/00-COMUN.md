@@ -4,7 +4,7 @@ Lee esto completo antes de tu brief. Tu brief manda sobre esta hoja si se contra
 
 ## Contexto en una línea
 OCEAN (oceanindustries.com.co) es una empresa de ingeniería de software e IA. La v17 es la web «Demo, no promesas»:
-vende dos productos (AI FrontDesk y Business OS) y los muestra funcionando. Lee `docs/v17/PLAN.md` entero: concepto,
+vende dos productos (Faro y Business OS) y los muestra funcionando. Lee `docs/v17/PLAN.md` entero: concepto,
 decisiones, mapa, sistema visual, motion, presupuestos, contratos y verificación.
 
 ## Lee antes de tocar nada

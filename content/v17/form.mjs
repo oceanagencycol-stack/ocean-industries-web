@@ -7,7 +7,7 @@ export default {
   es: {
     titulo: {
       general: 'Cuéntanos qué quieres resolver',
-      frontdesk: 'Cuéntanos qué llamadas quieres atender',
+      faro: 'Cuéntanos qué llamadas quieres atender',
       businessos: 'Cuéntanos qué proceso quieres ordenar',
       lab: 'Postula tu empresa a {lab}',
     },
@@ -24,7 +24,7 @@ export default {
         label: '¿Qué quieres resolver?',
         ph: {
           general: 'Ej.: se nos pierden llamadas fuera de horario',
-          frontdesk: 'Ej.: de noche nadie contesta las reservas',
+          faro: 'Ej.: de noche nadie contesta las reservas',
           businessos: 'Ej.: el inventario vive en tres hojas de cálculo',
           lab: 'Ej.: las solicitudes de obra llegan por WhatsApp y se pierden',
         },
@@ -73,7 +73,7 @@ export default {
   en: {
     titulo: {
       general: 'Tell us what you want to fix',
-      frontdesk: 'Tell us which calls you want answered',
+      faro: 'Tell us which calls you want answered',
       businessos: 'Tell us which process you want to organize',
       lab: 'Apply to {lab}',
     },
@@ -90,7 +90,7 @@ export default {
         label: 'What do you want to fix?',
         ph: {
           general: 'E.g., we miss calls after hours',
-          frontdesk: 'E.g., nobody picks up when the techs are on jobs',
+          faro: 'E.g., nobody picks up when the techs are on jobs',
           businessos: 'E.g., our inventory lives in three spreadsheets',
           lab: 'E.g., job-site requests come in by text and get lost',
         },

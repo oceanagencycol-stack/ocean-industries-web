@@ -21,6 +21,7 @@ export interface Isla {
   img?: string
   mock?: string
   vivo: boolean
+  nota?: string
 }
 interface Producto {
   id: string
@@ -101,6 +102,14 @@ export function loadObras(root: string, lang: Lang = 'es'): Obras & { ui: typeof
   }
 }
 let UI = UI_ES
+let LG: Lang = 'es'
+
+/** las coordenadas en el idioma de la página (O → W en inglés; 北纬/西经 en chino) */
+export function coordIn(c: string, lang: Lang): string {
+  const m = c.match(/^(\d+°\d+′) N · (\d+°\d+′) O$/)
+  if (!m || lang === 'es') return c
+  return lang === 'en' ? `${m[1]} N · ${m[2]} W` : `北纬 ${m[1]} · 西经 ${m[2]}`
+}
 
 /** una isla: la pieza (captura o dibujo), su nombre y su ficha */
 function isla(o: Isla, n: number): string {
@@ -117,7 +126,7 @@ function isla(o: Isla, n: number): string {
     `<div class="isle__txt"><p class="isle__n" aria-hidden="true">${String(n).padStart(2, '0')}</p>` +
     `<h3 class="isle__name">${esc(o.nombre)}</h3><p class="isle__kind"><em>${esc(o.tipo)}</em>${o.lugar ? ` · ${esc(o.lugar)}` : ''}</p>` +
     `<p class="isle__line">${esc(o.linea)}</p>` +
-    `<p class="isle__coord" aria-hidden="true">${esc(o.coord)}</p>` +
+    `<p class="isle__coord" aria-hidden="true">${esc(coordIn(o.coord, LG))}</p>` +
     `<div class="isle__act"><button class="isle__open" type="button" data-ficha="${o.id}">${UI.ficha}</button>${visit}</div>` +
     (o.ficha ? `<template data-ficha-txt>${esc(o.ficha)}</template>` : '') +
     '</div></li>'
@@ -127,8 +136,10 @@ function isla(o: Isla, n: number): string {
 export function obrasHtml(root: string, lang: Lang = 'es'): string {
   const O = loadObras(root, lang)
   UI = O.ui
+  LG = lang
   let n = 0
-  const items = O.islas.map((o) => isla(o, o.aprobado === 'si' ? ++n : 0)).join('')
+  // solo lo elegido llega al HTML: lo que queda fuera no se publica (ni oculto)
+  const items = O.islas.filter((o) => o.aprobado === 'si').map((o) => isla(o, ++n)).join('')
   const casa = O.casa
   const prods = casa.productos
     .map(
@@ -144,6 +155,6 @@ export function obrasHtml(root: string, lang: Lang = 'es'): string {
     `<div class="home"><ul class="home__cards">${prods}</ul></div>` +
     `<div class="isle__txt"><p class="isle__n" aria-hidden="true">${String(n + 1).padStart(2, '0')}</p>` +
     `<h3 class="isle__name">${esc(casa.nombre)}</h3><p class="isle__kind"><em>${esc(casa.tipo)}</em> · ${esc(UI.casaLugar)}</p>` +
-    `<p class="isle__line">${esc(casa.linea)}</p><p class="isle__coord" aria-hidden="true">3°27′ N · 76°32′ O</p></div></li>`
+    `<p class="isle__line">${esc(casa.linea)}</p><p class="isle__coord" aria-hidden="true">${coordIn('3°27′ N · 76°32′ O', LG)}</p></div></li>`
   return `<ol class="isles" data-isles>${items}${home}</ol>`
 }

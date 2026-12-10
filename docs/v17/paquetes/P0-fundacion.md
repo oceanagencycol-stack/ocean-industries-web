@@ -99,7 +99,7 @@ README. No importes nada de `src/lab` en el primer JS: lo usa P5 por `import()`.
 - enlace «Saltar al contenido»;
 - **barra** (ver la lámina):
   - logo con `<!--LOGO:barra__logo-->`;
-  - AI FrontDesk, Business OS y OCEAN LAB con las rutas del idioma;
+  - Faro, Business OS y OCEAN LAB con las rutas del idioma;
   - enlace al otro idioma (ruta alterna, `hreflang`, `lang`);
   - botón «Agenda una demostración», que lleva a `#agenda` si la página tiene formulario y a `<home>#agenda` si no; en
     el teléfono dice «Agenda»;
@@ -192,7 +192,7 @@ Cada uno es mínimo, válido y con la firma documentada. P1–P6 los reemplazan.
 | P2 | `tools/v17/paginas/{home,lab}.mjs` | `pagina(ctx)` → cuerpo |
 | P2 | `tools/v17/secciones/{portada,soluciones,proceso,oceanlab,juan,laboratorio,faq,cierre}.mjs` | `proceso(ctx)`, `faq(ctx, {h2, items, id})`, `cierre(ctx, {producto})` |
 | P2 | `src/v17/secciones/index.ts`, `src/styles/v17-secciones.css` | — |
-| P3 | `tools/v17/paginas/{producto,pagos}.mjs` | `frontdesk(ctx)`, `businessos(ctx)`, `pagos(ctx)` |
+| P3 | `tools/v17/paginas/{producto,pagos}.mjs` | `faro(ctx)`, `businessos(ctx)`, `pagos(ctx)` |
 | P3 | `tools/v17/seo.mjs` | `cabeza(ctx)` → `{titulo, descripcion, og}`, `ld(ctx)`, `archivos(paginas)` |
 | P3 | `src/v17/{pagos,foto}.ts`, `src/styles/v17-producto.css` | — |
 | P4 | `tools/v17/form.mjs` | `formulario(ctx, {producto})` |

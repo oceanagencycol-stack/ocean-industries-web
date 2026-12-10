@@ -24,7 +24,7 @@ La home (`/` y `/en`) con sus ocho secciones en el orden, tipo y superficie del 
 
 **2. `soluciones` (papel):**
 - El H2.
-- **Fila AI FrontDesk:**
+- **Fila Faro:**
   - la cita en serif con comillas angulares y su pie, con `00:05 · Huésped · llamada de prueba` (EN:
     `· Caller · test call`); toma el tiempo real de la línea `p1` de `content/v17/tiempos/<escenario>.json` si existe;
   - la ficha: estado, nombre, definición, «Para quién» (Miami / Cartagena) y el enlace a la página de producto.

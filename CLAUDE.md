@@ -109,6 +109,13 @@ hilo y arco del cruce, «Tu luz» por zona horaria (`src/trabajo/you.ts`). Cada 
 Cargar todas las texturas antes de armar los materiales TSL (si no, se funden en un enlace); `LineLoop` no existe en WebGPU;
 suavizados por `dt`. QA: `node qa/trabajo.cjs` (el mapa tiene 2 focos). Detalle y fase 2 en el brain.
 La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para volver con «Promote».
+**v17 · Blanco (ramas `v17-fase2` → `v17-fase3`, dic-2026; en vista previa, espera el visto bueno de Juan)**: la web sobre
+papel #F4F2EC con Syne + Fraunces (`src/pilotos/c/`), intro del espacio al fondo del mar que se vuelve la hoja, la llamada
+de prueba de **Faro** (antes «AI FrontDesk»; la recepción con IA que guía cada llamada), el archipiélago blanco
+(`content/v17/obras.json`, solo las piezas elegidas llegan al HTML), OCEAN LAB, Ocean Gadget, equipo y el formulario que
+registra en `/api/lead` (`LEAD_WEBHOOK_URL` → n8n → CRM; sin la variable responde 202 y deja el registro en el log).
+Español, inglés y chino (`/`, `/en/`, `/zh/` tras el lanzamiento; generados por `tools/v17/idiomas.mjs`). Lanzamiento y
+vuelta atrás: `docs/v17/LANZAMIENTO.md`.
 
 ### Reglas propias de la v5
 - **Legibilidad sobre la película**: el texto nunca lleva caja; el shader recoge la luz detrás de las cajas medidas
@@ -199,8 +206,11 @@ La v5 (paisajes hasta la cumbre) queda en el despliegue anterior de Vercel para 
 - **Barra**: enlaces desde 1081 px; el menú desde 1080 px hacia abajo. «Habla con OCEAN» solo en el computador.
 - **Sonido v3** (`src/v3/SONIDO.md`): cero audio hasta el primer clic o toque (nunca una tecla, formulario, idioma o «Saltar intro») o el botón de la barra; motor `sound.ts` por import dinámico, ambientes por tramo con paso bajo bajo el agua, efectos en los cruces; se calla con el chat o un reel con sonido; ahorro de datos = apagado. Audio en `public/v3/audio/` (`node tools/audio.mjs`); `node qa/sonido.cjs`.
 - Honestidad: nada de cifras, clientes, logos ni testimonios que no estén aprobados (48 h, 24/7, 11 s y los casos:
-  Súper Machi, Sancho, Outstanding, Naidikó, Álvaro Arroyo, y los productos METIQ y Pleamar; desde la v15 Humberto Garcés y Qora
-  salen de la web). Súper Machi y Sancho, lanzadas y aprobadas
+  Súper Machi, Sancho, Outstanding, Naidikó, Álvaro Arroyo, y los productos METIQ y Pleamar). **Desde la v17 (Juan,
+  10-dic-2026) la web de Qora y la de Humberto Garcés son desarrollos de OCEAN y entran como trabajos** (reemplaza la regla
+  de la v15 «Humberto Garcés y Qora salen de la web»); Qora se describe solo como «firma de tecnología e ingeniería en
+  Washington, D. C.», sin alianza ni vínculo societario. METIQ es de OCEAN. Lo que se muestra en la v17 sale de
+  `content/v17/obras.json` (`aprobado: si`, con su `nota`). Súper Machi y Sancho, lanzadas y aprobadas
   por el restaurante (20-nov), llevan enlace; las capturas de los casos van en `public/v3/casos/` (1440×756, WebP).
   Los paisajes son ilustraciones con IA y el pie lo dice.
 - Sin secretos en el repo. Commits con identidad `oceanagencycol-stack <oceanagencycol@gmail.com>`.

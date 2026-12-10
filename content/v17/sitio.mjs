@@ -5,7 +5,7 @@
  * Formato del contenido (todos los archivos de content/v17/):
  *   - Cada módulo exporta por defecto { es: {...}, en: {...} } (salvo este, que exporta constantes).
  *   - En los textos, *así* = acento en Instrument Serif itálica (<em class="ac">). Solo uno por titular.
- *   - Marcadores que reemplaza el build: {frontdesk} {businessos} {gadget} {gadgetModelo} {growth} {lab}
+ *   - Marcadores que reemplaza el build: {faro} {businessos} {gadget} {gadgetModelo} {growth} {lab}
  *     {usTelTxt} {whatsappTxt} {año} {min}. Las claves que terminan en «Min» llevan {min} y solo se usan cuando
  *     AGENDA.minutos tiene valor (si es null, el build usa la clave sin «Min»).
  *   - Nadie reescribe el texto a mano en el HTML: se cambia aquí y el build lo pone en las páginas.
@@ -20,7 +20,7 @@ export const ACTUALIZADO = '2026-12-10'
  * las URL no lo llevan.
  */
 export const PRODUCTO = {
-  frontdesk: 'AI FrontDesk',
+  faro: 'Faro',
   businessos: 'Business OS',
   gadget: 'OCEAN Gadget',
   gadgetModelo: 'OG-001',
@@ -124,7 +124,7 @@ export const IDIOMAS = ['es', 'en']
 /** Rutas por página e idioma. Las URL no llevan nombres de producto (pueden cambiar de nombre). */
 export const RUTAS = {
   home: { es: '/', en: '/en' },
-  frontdesk: { es: '/recepcionista-ia', en: '/en/ai-receptionist' },
+  faro: { es: '/recepcionista-ia', en: '/en/ai-receptionist' },
   businessos: { es: '/software-a-la-medida', en: '/en/custom-software' },
   lab: { es: '/lab', en: '/en/lab' },
   pagos: { es: '/pagos', en: '/en/payments' },
@@ -135,8 +135,8 @@ export const RUTAS = {
 export const ESCENARIOS_POR_PAGINA = {
   'home:es': ['cartagena-hotel', 'miami-hvac-es'],
   'home:en': ['miami-hvac-en'],
-  'frontdesk:es': ['cartagena-hotel', 'miami-hvac-es'],
-  'frontdesk:en': ['miami-hvac-en'],
+  'faro:es': ['cartagena-hotel', 'miami-hvac-es'],
+  'faro:en': ['miami-hvac-en'],
   'businessos:es': ['bos-cartagena'],
   'businessos:en': ['bos-miami'],
 }

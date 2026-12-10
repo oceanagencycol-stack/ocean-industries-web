@@ -908,6 +908,14 @@ html.intro-on .dock {
   grid-template-columns: 1fr 1fr;
   gap: 26px 40px;
 }
+/* el campo trampa: fuera de la vista y del lector de pantalla; solo un robot lo llena */
+.lead__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .lead__f {
   display: grid;
   gap: 6px;

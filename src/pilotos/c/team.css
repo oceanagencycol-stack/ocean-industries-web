@@ -88,10 +88,6 @@ html.js:not(.rm) .founder__pic.is-placed {
   font: 300 italic 44px/1 var(--serif);
   font-variation-settings: 'opsz' 144;
 }
-.letter__draft {
-  font: 340 italic 13px/1 var(--serif);
-  color: var(--accent);
-}
 
 /* retratos tipográficos: las iniciales dentro de un trazo que se dibuja */
 .crew {

@@ -15,7 +15,7 @@
  * tools/v17/llamada.py en content/v17/tiempos/<id>.json (lines[], cues[], ring, envelope); mientras no exista, el build los
  * estima (2,6 palabras por segundo en español, 2,8 en inglés) para que la vista previa sin sonido funcione igual.
  * Cada `paso` se enciende cuando termina la línea `tras` (o en `t`, en segundos, en las escenas).
- * Las citas de la home (home.mjs → soluciones.frontdesk.cita) son textuales de la línea p1: cambian juntas.
+ * Las citas de la home (home.mjs → soluciones.faro.cita) son textuales de la línea p1: cambian juntas.
  */
 export default {
   'cartagena-hotel': {

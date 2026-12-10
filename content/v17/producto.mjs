@@ -1,16 +1,16 @@
 /**
- * Las páginas de producto: AI FrontDesk (/recepcionista-ia, /en/ai-receptionist) y Business OS
+ * Las páginas de producto: Faro (/recepcionista-ia, /en/ai-receptionist) y Business OS
  * (/software-a-la-medida, /en/custom-software). Dueño: P3. Formato: ver content/v17/sitio.mjs.
  * Son las páginas de captación de los correos (Miami) y de los anuncios (Cartagena): la señal arriba, el formulario
  * abajo, una llamada a la acción visible en cada pantalla.
  */
 export default {
   es: {
-    frontdesk: {
+    faro: {
       portada: {
         estado: 'Se vende ahora · Miami y Cartagena',
         h1: 'Tu negocio contesta siempre. *Aunque nadie esté mirando el teléfono.*',
-        lede: '{frontdesk} atiende las llamadas de tu negocio, entiende qué necesita quien llama, lo registra en tu CRM, agenda y deja el seguimiento listo para tu equipo.',
+        lede: '{faro} atiende las llamadas de tu negocio, entiende qué necesita quien llama, lo registra en tu CRM, agenda y deja el seguimiento listo para tu equipo.',
         escuchar: 'Escuchar la llamada de prueba',
       },
       queHace: {
@@ -54,7 +54,7 @@ export default {
         cartagena: 'Hoteles y operadores turísticos con equipo administrativo.',
       },
       faq: {
-        h2: 'Preguntas sobre *{frontdesk}.*',
+        h2: 'Preguntas sobre *{faro}.*',
         items: [
           { q: '¿Suena como un robot?', a: 'Usa voces naturales y se presenta como asistente virtual. Escucha la llamada de prueba de arriba y decide tú.' },
           { q: '¿Qué pasa si no entiende la solicitud?', a: 'Lo dice, toma los datos de contacto y pasa la llamada a una persona o le deja la tarea con el resumen.' },
@@ -112,11 +112,11 @@ export default {
   },
 
   en: {
-    frontdesk: {
+    faro: {
       portada: {
         estado: 'Available now · Miami and Cartagena',
         h1: 'Every call answered. *Even when no one’s at the desk.*',
-        lede: '{frontdesk} answers your business calls, understands what the caller needs, logs it in your CRM, books the appointment and leaves the follow-up ready for your team.',
+        lede: '{faro} answers your business calls, understands what the caller needs, logs it in your CRM, books the appointment and leaves the follow-up ready for your team.',
         escuchar: 'Play the test call',
       },
       queHace: {
@@ -158,7 +158,7 @@ export default {
         cartagena: 'Hotels and tour operators with an admin team.',
       },
       faq: {
-        h2: 'Questions about *{frontdesk}.*',
+        h2: 'Questions about *{faro}.*',
         items: [
           { q: 'Does it sound like a robot?', a: 'It uses natural voices and introduces itself as a virtual assistant. Play the test call above and judge for yourself.' },
           { q: 'What if it doesn’t understand the request?', a: 'It says so, takes the contact details and transfers the call to a person or leaves them a task with the summary.' },

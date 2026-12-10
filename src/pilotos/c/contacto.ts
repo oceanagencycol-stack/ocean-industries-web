@@ -2,8 +2,9 @@
  * El contacto en C: siempre a un toque.
  *  - El dock (abajo a la derecha): la agenda y WhatsApp. Se retira solo donde el contacto ya está a la vista (el
  *    formulario del cierre) y mientras corre la intro (que lleva su propio «Agenda una demo»).
- *  - El formulario de cuatro respuestas: valida en el navegador, abre la agenda de Cal.com con las respuestas en las
- *    notas y deja el paso 2 (abrir la agenda o mandar el resumen por WhatsApp). Sin JS, el formulario va a Cal.com.
+ *  - El formulario de cuatro respuestas: valida en el navegador, registra al cliente en /api/lead (→ CRM), abre la
+ *    agenda de Cal.com con las respuestas en las notas y deja el paso 2 (abrir la agenda o mandar el resumen por
+ *    WhatsApp). Sin JS, el formulario va a Cal.com.
  */
 import { t } from './i18n'
 
@@ -65,6 +66,28 @@ export function mountContact(): void {
     return ''
   }
 
+  /**
+   * El registro de clientes: las respuestas van a /api/lead (→ n8n → CRM) sin frenar al cliente. No se espera la
+   * respuesta: la agenda se abre igual (paso 2) y, si la red falla, el resumen sigue en las notas de Cal.com y en
+   * WhatsApp. keepalive deja terminar el envío aunque la pestaña cambie.
+   */
+  function sendLead(): void {
+    const body = JSON.stringify({
+      empresa: val('empresa'),
+      cargo: val('cargo'),
+      problema: val('problema'),
+      horizonte: val('horizonte'),
+      sitio: val('sitio'),
+      lang: document.documentElement.lang.slice(0, 2),
+      pagina: location.pathname,
+    })
+    try {
+      void fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' }).catch(() => {})
+    } catch {
+      /* sin fetch: sigue la agenda */
+    }
+  }
+
   form.addEventListener('submit', (e) => {
     const m = check()
     if (m) {
@@ -74,6 +97,7 @@ export function mountContact(): void {
     }
     err.textContent = ''
     notes.value = summary()
+    sendLead()
     // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
     const url = new URL(form.action)
     url.searchParams.set('notes', summary())

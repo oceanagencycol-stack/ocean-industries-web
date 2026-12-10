@@ -402,7 +402,7 @@ function doc() {
     const fill: [string, string][] = [
       ['cliente', 'Hotel Bahía Azul'],
       ['ciudad', LANG === 'zh' ? '卡塔赫纳' : 'Cartagena'],
-      ['proyecto', { es: 'Recepción con IA para reservas y traslados', en: 'AI front desk for bookings and pickups', zh: '负责预订与接送的 AI 前台' }[LANG]],
+      ['proyecto', { es: 'Recepción con IA para reservas y traslados', en: 'AI receptionist for bookings and pickups', zh: '负责预订与接送的 AI 前台' }[LANG]],
     ]
     for (const [k, v] of fill) {
       const inp = $<HTMLInputElement>(`[name="${k}"]`, form)

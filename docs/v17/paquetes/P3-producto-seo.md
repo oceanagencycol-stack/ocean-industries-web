@@ -7,7 +7,7 @@ sirva).
 
 ## Objetivo
 - Las cuatro páginas de producto:
-  - `/recepcionista-ia` y `/en/ai-receptionist` (AI FrontDesk);
+  - `/recepcionista-ia` y `/en/ai-receptionist` (Faro);
   - `/software-a-la-medida` y `/en/custom-software` (Business OS).
   - Son las páginas de captación de los correos y los anuncios.
 - Pagos: `/pagos` y `/en/payments`.
@@ -25,9 +25,9 @@ sirva).
 ## Lo que construyes
 
 ### Páginas de producto
-Orden de AI FrontDesk (sin dos papeles seguidos):
+Orden de Faro (sin dos papeles seguidos):
 1. **Portada** (noche, `data-abismo="portada"`): estado mono, H1, entradilla, botón principal y
-   `senal(ctx, {pagina:'frontdesk'})` de P1.
+   `senal(ctx, {pagina:'faro'})` de P1.
 2. **«Cuatro cosas en cada llamada»** (papel): cuatro columnas con filete, el verbo en Geist 900 y la línea debajo.
 3. **El dato** (cobalto, tipo F): la cifra «52 %» enorme, el texto, el detalle y **la fuente con la fecha y el enlace a
    la vista**. Sin fuente visible, esta sección no se publica.
@@ -39,7 +39,7 @@ Orden de AI FrontDesk (sin dos papeles seguidos):
 6. **«Se conecta con lo que ya usas»** junto a «Para quién», en una sección de pizarra de dos columnas.
 7. **`proceso(ctx)`** de P2.
 8. **Preguntas:** `faq(ctx, {…})` de P2 con las preguntas de producto (incluida la de Florida).
-9. **`cierre(ctx, {producto:'frontdesk'})`** de P2.
+9. **`cierre(ctx, {producto:'faro'})`** de P2.
 
 Business OS va igual, con estos cambios:
 - `escena(ctx, {id:'bos-cartagena'|'bos-miami'})` en la portada;
@@ -103,7 +103,7 @@ Playwright sobre una plantilla HTML con los tokens:
 - la onda de la señal dibujada con la envolvente de `content/v17/tiempos`;
 - el logotipo de `marca/v3/logo-sin-r.svg` en línea (no lo redibujes).
 
-Salidas en `public/v17/og/`, de 1200×630 y ≤ 150 KB: `og-es.jpg`, `og-en.jpg`, `frontdesk-es.jpg`, `frontdesk-en.jpg`,
+Salidas en `public/v17/og/`, de 1200×630 y ≤ 150 KB: `og-es.jpg`, `og-en.jpg`, `faro-es.jpg`, `faro-en.jpg`,
 `businessos-es.jpg`, `businessos-en.jpg`, `lab-es.jpg` y `lab-en.jpg`.
 
 ## Criterios de aceptación
@@ -113,7 +113,7 @@ Salidas en `public/v17/og/`, de 1200×630 y ≤ 150 KB: `og-es.jpg`, `og-en.jpg`
    - que el sitemap tiene las 10 rutas indexables (no la 404), `robots` y `llms*.txt`, y las imágenes OG de 1200×630;
    - en `/pagos`, que el script de Wompi no se pide al cargar y que el total se calcula al escribir un monto;
    - en `/en/payments`, los textos del formulario en inglés y el título EN.
-2. El dato de Invoca se ve con su fuente y fecha en las dos páginas de AI FrontDesk.
+2. El dato de Invoca se ve con su fuente y fecha en las dos páginas de Faro.
 3. Las franjas se ven con y sin foto (prueba los dos estados). El bucle no se pide sin `4g` ni con reduced motion.
 4. `peso.cjs`: cada página de producto en el teléfono ≤ 1,2 MB hasta el fondo sin clic (sin contar el bucle).
 5. `recorrido.cjs` y `honestidad.mjs` en verde. Capturas de las 6 páginas a 1440 y 390, revisadas por ti.

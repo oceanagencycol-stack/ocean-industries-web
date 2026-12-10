@@ -321,6 +321,23 @@ function devApiMocks(): Plugin {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify({ signature: 'firma-simulada-solo-en-desarrollo' }))
       })
+      // el registro de clientes: la misma validación de api/lead.js, sin reenviar a ningún lado (respuesta simulada)
+      m.use('/api/lead', (req, res) => {
+        let body = ''
+        req.on('data', (c) => (body += c))
+        req.on('end', async () => {
+          const r = req as unknown as { method: string; headers: Record<string, string | undefined>; socket?: { remoteAddress?: string } }
+          const mod = './api/lead.js'
+          const { handleLead } = (await import(/* @vite-ignore */ resolve(ROOT, mod))) as {
+            handleLead: (q: object, env: object) => Promise<{ status: number; json: Record<string, unknown> }>
+          }
+          const out = await handleLead({ method: r.method, headers: r.headers, body, ip: r.socket?.remoteAddress || 'local', size: Buffer.byteLength(body) }, {})
+          const w = res as unknown as { statusCode: number }
+          w.statusCode = out.status
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ ...out.json, simulated: true }))
+        })
+      })
       m.use('/api/reels', (_req, res) => {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify({ source: 'fallback', reels: [] }))

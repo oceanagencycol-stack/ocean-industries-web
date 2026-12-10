@@ -11,10 +11,10 @@ export default {
         descripcion: 'Empresa de ingeniería de software e IA. Asistentes de voz que atienden, clasifican y agendan, y software operativo a la medida. Escucha una llamada de prueba.',
         ogAlt: 'OCEAN: software e IA que se demuestran, no se prometen.',
       },
-      frontdesk: {
+      faro: {
         titulo: 'Recepcionista con IA para hoteles y servicios | OCEAN',
         descripcion: 'Un asistente de voz que contesta, clasifica, agenda y hace seguimiento, en español e inglés. Para hoteles en Cartagena y empresas de servicios en Miami.',
-        ogAlt: 'Una llamada de prueba de {frontdesk}, de principio a fin.',
+        ogAlt: 'Una llamada de prueba de {faro}, de principio a fin.',
       },
       businessos: {
         titulo: 'Software a la medida: inventario, proyectos y CRM | OCEAN',
@@ -45,14 +45,14 @@ export default {
   en: {
     paginas: {
       home: {
-        titulo: 'OCEAN | AI front desk and custom business software',
-        descripcion: 'A software and AI engineering company. AI front desks that answer, sort and book your calls, plus custom operations software. Hear a test call.',
+        titulo: 'OCEAN | AI receptionist and custom business software',
+        descripcion: 'A software and AI engineering company. AI receptionists that answer, sort and book your calls, plus custom operations software. Hear a test call.',
         ogAlt: 'OCEAN: watch the system work, then decide.',
       },
-      frontdesk: {
+      faro: {
         titulo: 'AI receptionist for HVAC and service businesses | OCEAN',
         descripcion: 'An AI voice assistant that answers, sorts, books and follows up on every call, in English and Spanish. Built for service businesses in Miami.',
-        ogAlt: 'A {frontdesk} test call, start to finish.',
+        ogAlt: 'A {faro} test call, start to finish.',
       },
       businessos: {
         titulo: 'Custom business software: inventory, projects, CRM | OCEAN',

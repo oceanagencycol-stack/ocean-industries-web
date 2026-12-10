@@ -8,7 +8,7 @@ export default {
     marcaAria: 'OCEAN, inicio',
     barra: {
       aria: 'Principal',
-      frontdesk: '{frontdesk}',
+      faro: '{faro}',
       businessos: '{businessos}',
       lab: '{lab}',
       idioma: 'English',
@@ -64,7 +64,7 @@ export default {
     marcaAria: 'OCEAN, home',
     barra: {
       aria: 'Main',
-      frontdesk: '{frontdesk}',
+      faro: '{faro}',
       businessos: '{businessos}',
       lab: '{lab}',
       idioma: 'Español',

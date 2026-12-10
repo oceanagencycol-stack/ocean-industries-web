@@ -15,16 +15,16 @@ export default {
     soluciones: {
       h2: 'Hoy vendemos dos cosas. *Las dos se pueden ver funcionar.*',
       paraQuien: 'Para quién',
-      frontdesk: {
+      faro: {
         estado: 'Se vende ahora · Miami y Cartagena',
-        nombre: '{frontdesk}',
+        nombre: '{faro}',
         def: 'Asistentes de voz y recepción inteligente: atienden la llamada, clasifican la solicitud, agendan y hacen el seguimiento.',
         // cita textual de la llamada de prueba cartagena-hotel (línea p1 de escenarios.mjs): si cambia el guion, cambia aquí
         cita: 'Tengo una reserva para mañana, pero mi vuelo llega tarde. ¿Me pueden recoger en el aeropuerto?',
         citaPie: 'De la llamada de prueba: el traslado quedó agendado y el hotel recibió el resumen sin que nadie levantara el teléfono.',
         miami: 'Servicios de propiedades, HVAC y contratistas, de 5 a 75 personas.',
         cartagena: 'Hoteles y operadores turísticos con equipo administrativo.',
-        enlace: 'Ver {frontdesk}',
+        enlace: 'Ver {faro}',
       },
       businessos: {
         estado: 'Por diagnóstico y propuesta',
@@ -89,7 +89,7 @@ export default {
     faq: {
       h2: 'Lo que nos preguntan *antes de la demostración.*',
       items: [
-        { q: '¿Qué es {frontdesk}?', a: 'Un asistente de voz con IA que contesta las llamadas de tu negocio, entiende qué necesita quien llama, lo registra en tu CRM, agenda y deja el seguimiento listo para tu equipo.' },
+        { q: '¿Qué es {faro}?', a: 'Un asistente de voz con IA que contesta las llamadas de tu negocio, entiende qué necesita quien llama, lo registra en tu CRM, agenda y deja el seguimiento listo para tu equipo.' },
         { q: '¿Reemplaza a mi equipo?', a: 'No. Atiende lo repetitivo y las llamadas que hoy se pierden. Lo que necesita criterio humano pasa a una persona, con el resumen de la llamada.' },
         { q: '¿Se presenta como inteligencia artificial?', a: 'Sí. Se presenta como el asistente virtual de tu negocio.' },
         { q: '¿En qué idiomas atiende?', a: 'En español y en inglés.' },
@@ -109,23 +109,23 @@ export default {
     portada: {
       h1: 'Watch the system work. *Then decide.*',
       lede:
-        'We build AI front desks that answer, sort and book your calls, plus custom software that runs your operations, for companies in the U.S. and Colombia. Here’s a test call, start to finish.',
+        'We build AI receptionists that answer, sort and book your calls, plus custom software that runs your operations, for companies in the U.S. and Colombia. Here’s a test call, start to finish.',
       escuchar: 'Play the test call',
       mercados: 'Miami · Cartagena',
     },
     soluciones: {
       h2: 'Two products today. *You can watch both work.*',
       paraQuien: 'Who it’s for',
-      frontdesk: {
+      faro: {
         estado: 'Available now · Miami and Cartagena',
-        nombre: '{frontdesk}',
+        nombre: '{faro}',
         def: 'Voice assistants and smart reception: they answer the call, sort the request, book the appointment and follow up.',
         // verbatim from the miami-hvac-en test call (line p1 in escenarios.mjs): change both together
         cita: 'My AC stopped cooling, and it’s ninety degrees in here.',
         citaPie: 'From the test call: a high-priority visit, booked and confirmed by text, without anyone on the team picking up the phone.',
         miami: 'Property services, HVAC and contractors with 5 to 75 people.',
         cartagena: 'Hotels and tour operators with an admin team.',
-        enlace: 'See {frontdesk}',
+        enlace: 'See {faro}',
       },
       businessos: {
         estado: 'Sold after a diagnosis and proposal',
@@ -189,7 +189,7 @@ export default {
     faq: {
       h2: 'What people ask *before the demo.*',
       items: [
-        { q: 'What is {frontdesk}?', a: 'An AI voice assistant that answers your business calls, understands what the caller needs, logs it in your CRM, books the appointment and leaves the follow-up ready for your team.' },
+        { q: 'What is {faro}?', a: 'An AI voice assistant that answers your business calls, understands what the caller needs, logs it in your CRM, books the appointment and leaves the follow-up ready for your team.' },
         { q: 'Does it replace my team?', a: 'No. It handles the repetitive calls and the ones you miss today. Anything that needs human judgment goes to a person, with the call summary.' },
         { q: 'Does it say it’s AI?', a: 'Yes. It introduces itself as your business’s virtual assistant.' },
         { q: 'Which languages does it speak?', a: 'English and Spanish.' },
