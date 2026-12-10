@@ -1,0 +1,77 @@
+{
+  "_doc": "Herramientas de CLIENTE de los agentes de la demo en vivo (agente/v17/README.md). Las ejecuta el navegador (src/v17/vivo/): solo cambian la pantalla y responden 'Shown on screen.'. No se confía en ellas y nada de lo que traen se guarda ni se envía al CRM. Mismo esquema para A1 (hotel) y A2 (HVAC).",
+  "tools": [
+    {
+      "type": "client",
+      "name": "classify_request",
+      "description": "Show on the web page how this call is classified. Call it once, as soon as you understand what the caller needs.",
+      "expects_response": true,
+      "response_timeout_secs": 3,
+      "parameters": {
+        "type": "object",
+        "required": ["category", "priority", "summary"],
+        "properties": {
+          "category": { "type": "string", "enum": ["booking", "transfer", "late_arrival", "change_or_cancel", "question", "repair", "maintenance", "installation", "emergency", "other"], "description": "Type of request." },
+          "priority": { "type": "string", "enum": ["low", "normal", "high"], "description": "high = no cooling/heating with a vulnerable person at home, or anything urgent; normal otherwise." },
+          "summary": { "type": "string", "description": "One short line in the caller's language, max 90 characters, no personal details beyond a first name." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "log_crm_record",
+      "description": "Show the CRM record you would create or update. Call it once you have the caller's first name.",
+      "expects_response": true,
+      "response_timeout_secs": 3,
+      "parameters": {
+        "type": "object",
+        "required": ["name", "note"],
+        "properties": {
+          "name": { "type": "string", "description": "First name only, as the caller said it." },
+          "reference": { "type": "string", "description": "Optional sample reference, e.g. 4471 for the sample hotel booking." },
+          "note": { "type": "string", "description": "Short note in the caller's language, max 90 characters (ZIP code allowed; never a full address, card or ID)." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "book_appointment",
+      "description": "Show the appointment you just agreed on (transfer, visit, arrival).",
+      "expects_response": true,
+      "response_timeout_secs": 3,
+      "parameters": {
+        "type": "object",
+        "required": ["what", "when"],
+        "properties": {
+          "what": { "type": "string", "description": "What is booked, e.g. 'Airport transfer' or 'Technician visit'." },
+          "when": { "type": "string", "description": "Natural language in the caller's language, e.g. 'mañana 9:40 p. m.' or 'tomorrow 8–10 a.m.'." },
+          "where": { "type": "string", "description": "Optional: place, area or ZIP code." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "send_summary",
+      "description": "Show the follow-up message you send when closing the call.",
+      "expects_response": true,
+      "response_timeout_secs": 3,
+      "parameters": {
+        "type": "object",
+        "required": ["channel", "to", "text"],
+        "properties": {
+          "channel": { "type": "string", "enum": ["whatsapp", "sms", "email"] },
+          "to": { "type": "string", "enum": ["caller", "team"] },
+          "text": { "type": "string", "description": "The message, in the caller's language, max 140 characters." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "highlight_booking",
+      "description": "Highlight the 'Book a demo' button on the page. Use it when the caller asks about OCEAN, the software or its price.",
+      "expects_response": true,
+      "response_timeout_secs": 3,
+      "parameters": { "type": "object", "properties": {} }
+    }
+  ]
+}
