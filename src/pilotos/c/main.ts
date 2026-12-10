@@ -12,6 +12,8 @@
 import '../comun/base.css'
 import './c.css'
 import './intro.css'
+import './arch.css'
+import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountContact } from './contacto'
 import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
@@ -81,6 +83,7 @@ function states() {
       end: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
       prodA: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.47, hDraw: 1 }),
       prodB: base({ bx: cx, by: H * 0.25, bw: W - g * 2, bh: H * 0.27, br: 14, bLine: 1, bCard: 1, rows: 1, sx: g + W * 0.1, sy: H * 0.15, sh: H * 0.03, hy: H * 0.43, hDraw: 1 }),
+      away: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, sDraw: 0, sFill: 0, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75 }),
       close: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75, hDraw: 0 }),
       g,
     }
@@ -97,6 +100,7 @@ function states() {
     end: base({ ...p2, sx: p2.bx, sy: p2.by, sh: H * 0.052, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
     prodA: base({ ...pa, sx: cx, sy: pa.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     prodB: base({ bx: cx, by: H * 0.45, bw: sw, bh: sw * 0.66, br: 16, bLine: 1, bCard: 1, rows: 1, sx: cx - sw * 0.5 + sw * 0.1, sy: H * 0.45 - sw * 0.33 + sw * 0.09, sh: sw * 0.07, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
+    away: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, sDraw: 0, sFill: 0, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g }),
     close: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g, hDraw: 1 }),
     g,
   }
@@ -108,6 +112,7 @@ const callEl = $('.call')
 const prodA = $('[data-k="prod-a"]')
 const prodB = $('[data-k="prod-b"]')
 const closeEl = $('[data-k="close"]')
+const afterProds = $('#trabajo')
 const top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY()
 type Key = Exclude<keyof typeof ST, 'g'>
 function stops(): [number, number, Key][] {
@@ -123,6 +128,7 @@ function stops(): [number, number, Key][] {
     [T + 0.925 * Sp, T + Sp, 'end'],
     [mid(prodA) - H * 0.14, mid(prodA) + H * 0.14, 'prodA'],
     [mid(prodB) - H * 0.14, mid(prodB) + H * 0.14, 'prodB'],
+    [top(afterProds) - H * 0.4, top(closeEl) - H * 0.7, 'away'],
     [top(closeEl) - H * 0.05, 1e9, 'close'],
   ]
 }
@@ -321,6 +327,7 @@ function placeCues() {
 placeCues()
 runIntro(() => (sheetReady = true))
 mountContact()
+mountArch()
 
 mountCall(section, (s) => {
   call = s

@@ -3,9 +3,20 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
+import { obrasHtml } from './src/pilotos/c/build/obras'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
+
+/** C · fase 2: el archipiélago (content/v17/obras.json) en el HTML, para que se lea sin JS. */
+function pilotObras(): Plugin {
+  return {
+    name: 'ocean-pilot-obras',
+    transformIndexHtml(html) {
+      return html.includes('<!--OBRAS-->') ? html.replace('<!--OBRAS-->', obrasHtml(ROOT)) : html
+    },
+  }
+}
 
 /** Dominio canónico (producción). Se puede forzar con SITE_URL. */
 const SITE_URL = (process.env.SITE_URL || 'https://www.oceanindustries.com.co').replace(/\/$/, '')
@@ -318,7 +329,7 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devApiMocks(), pilotCall(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
+  plugins: [devApiMocks(), pilotCall(), pilotObras(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
   server: { port: 5175 },
   build: {
     target: 'es2022',

@@ -1,0 +1,827 @@
+/* El archipiélago blanco: carta náutica en tinta, piezas de papel con sombra suave. */
+.pc .kick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  font: 560 13px/1 var(--sans);
+  color: var(--ink-2);
+}
+.pc .kick::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: var(--ink);
+}
+
+.arch {
+  position: relative;
+}
+.arch__head {
+  padding: 26vh var(--gutter) 10vh;
+  max-width: 980px;
+}
+.arch__h {
+  margin: 0;
+  font-weight: 580;
+  font-size: clamp(48px, min(7.4vw, 13vh), 132px);
+  line-height: 0.93;
+  letter-spacing: -0.06em;
+}
+.arch__h em {
+  font-size: 1.1em;
+}
+.arch__lede {
+  max-width: 40ch;
+  margin: clamp(20px, 3.4vh, 32px) 0 0;
+  font: 340 clamp(17px, 1.35vw, 20px) / 1.5 var(--serif);
+  font-variation-settings: 'opsz' 24;
+  color: var(--ink-2);
+}
+
+/* sin JS: una lista legible */
+.isles {
+  margin: 0;
+  padding: 0 var(--gutter);
+  list-style: none;
+  display: grid;
+  gap: 12vh;
+}
+.piece {
+  margin: 0;
+}
+.piece__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fbfaf7;
+  box-shadow:
+    0 1px 1px rgba(42, 36, 24, 0.08),
+    0 10px 24px -10px rgba(42, 36, 24, 0.22),
+    0 40px 80px -30px rgba(42, 36, 24, 0.3);
+}
+.piece__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--ink-3);
+}
+.piece__bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-3);
+}
+.piece__bar b {
+  margin-left: 10px;
+  font-weight: 560;
+}
+.piece img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+.piece__mock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  color: var(--ink);
+  background:
+    radial-gradient(80% 70% at 50% 40%, #fbfaf7 0%, transparent 70%),
+    var(--paper);
+}
+.piece__mock svg {
+  width: 64%;
+  height: auto;
+}
+.piece__mock span {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  font: 300 italic 18px/1 var(--serif);
+  font-variation-settings: 'opsz' 72;
+  color: var(--ink-2);
+}
+.mock .m-soft,
+.prodcard__mock .m-soft {
+  stroke: var(--ink-3);
+}
+.mock .m-dot,
+.prodcard__mock .m-dot {
+  stroke-dasharray: 1 4;
+  stroke: var(--ink-3);
+}
+.isle__n {
+  margin: 0 0 6px;
+  font: 560 13px/1 var(--sans);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.isle__name {
+  margin: 0;
+  font-weight: 580;
+  font-size: clamp(36px, min(4.4vw, 7.6vh), 76px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.isle__kind {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 520;
+  color: var(--ink-2);
+}
+.isle__kind em {
+  font-size: 18px;
+  color: var(--ink);
+}
+.isle__line {
+  max-width: 36ch;
+  margin: 16px 0 0;
+  font: 340 clamp(17px, 1.3vw, 20px) / 1.48 var(--serif);
+  font-variation-settings: 'opsz' 24;
+}
+.isle__coord {
+  display: none;
+}
+.isle__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  margin-top: 22px;
+}
+.isle__open {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 560 14px/1 var(--sans);
+  cursor: pointer;
+  transition: background 0.35s, color 0.35s, transform 0.4s var(--expo);
+}
+@media (hover: hover) {
+  .isle__open:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+.isle__open:active {
+  transform: scale(0.97);
+}
+.isle__visit {
+  font: 560 14px/1 var(--sans);
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 4px;
+  transition: border-color 0.3s;
+}
+@media (hover: hover) {
+  .isle__visit:hover {
+    border-color: var(--ink);
+  }
+}
+
+/* hecho en casa: un abanico de tarjetas de papel */
+.home__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.prodcard__in {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #fbfaf7;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 1px 1px rgba(42, 36, 24, 0.08),
+    0 12px 30px -14px rgba(42, 36, 24, 0.3);
+  transition: transform 0.6s var(--expo), box-shadow 0.6s var(--expo);
+}
+.prodcard__mock {
+  width: 100%;
+  height: auto;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.prodcard__name {
+  font: 580 17px/1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+.prodcard__line {
+  font: 340 13.5px/1.4 var(--serif);
+  color: var(--ink-2);
+}
+
+/* ================= con JS: la carta ================= */
+html.arch-on .arch__run {
+  position: relative;
+  height: calc(var(--n, 8) * 78vh + 100vh);
+}
+html.arch-on .arch__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+}
+html.arch-on .arch__stage.is-drag {
+  cursor: grabbing;
+  user-select: none;
+}
+.arch__chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+html:not(.arch-on) .arch__chart,
+html:not(.arch-on) .arch__index,
+html:not(.arch-on) .arch__hint {
+  display: none;
+}
+.chart__grat line {
+  stroke: rgba(17, 19, 22, 0.07);
+  stroke-width: 1;
+}
+.chart__snd text {
+  font: 300 italic 13px var(--serif);
+  fill: rgba(17, 19, 22, 0.28);
+}
+.chart__route {
+  fill: none;
+  stroke: rgba(17, 19, 22, 0.28);
+  stroke-width: 1.3;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.chart__sailed {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.chart__isle path {
+  fill: none;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s var(--calm);
+}
+.chart__isle .c-shoal {
+  stroke: rgba(17, 19, 22, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 0.006 0.008;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 1.4s var(--calm) 0.6s;
+}
+.chart__isle .c-coast {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  fill: rgba(235, 232, 224, 0);
+  transition: stroke-dashoffset 2.2s var(--calm), fill 1.2s var(--calm) 1.2s;
+}
+.chart__isle .c-in {
+  stroke: rgba(17, 19, 22, 0.42);
+  stroke-width: 1;
+}
+.chart__isle.is-drawn path {
+  stroke-dashoffset: 0;
+}
+.chart__isle.is-drawn .c-shoal {
+  opacity: 1;
+}
+.chart__isle.is-drawn .c-coast {
+  fill: rgba(235, 232, 224, 0.9);
+}
+.chart__isle .c-rock {
+  fill: var(--ink);
+  opacity: 0;
+  transition: opacity 0.8s 1.4s;
+}
+.chart__isle.is-drawn .c-rock {
+  opacity: 0.5;
+}
+.chart__isle .c-port {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.chart__isle.is-here .c-port {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.c-label {
+  opacity: 0;
+  transition: opacity 1s var(--calm) 0.8s;
+}
+.chart__isle.is-drawn .c-label {
+  opacity: 1;
+}
+.c-name {
+  font: 340 italic 26px var(--serif);
+  font-variation-settings: 'opsz' 72;
+  fill: var(--ink);
+}
+.c-coord {
+  font: 560 13px var(--sans);
+  fill: rgba(17, 19, 22, 0.5);
+}
+.ship__dot {
+  fill: var(--accent);
+}
+.ship__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c-ship 2.4s var(--expo) infinite;
+}
+@keyframes c-ship {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* el índice: números finos arriba */
+.arch__index {
+  position: absolute;
+  z-index: 3;
+  top: clamp(84px, 12vh, 110px);
+  left: var(--gutter);
+  display: flex;
+  gap: 4px;
+}
+.arch__dot {
+  position: relative;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-3);
+  font: 560 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.arch__dot::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--expo);
+}
+.arch__dot[aria-current] {
+  color: var(--ink);
+}
+.arch__dot[aria-current]::after {
+  transform: none;
+}
+.arch__dotname {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 8px;
+  transform: translateX(-50%) translateY(-4px);
+  white-space: nowrap;
+  font: 340 italic 15px/1 var(--serif);
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.4s var(--expo);
+}
+@media (hover: hover) {
+  .arch__dot:hover {
+    color: var(--ink);
+  }
+  .arch__dot:hover .arch__dotname {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+.arch__hint {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: calc(clamp(84px, 12vh, 110px) + 44px);
+  margin: 0;
+  font: 340 italic 15px/1 var(--serif);
+  color: var(--ink-3);
+  transition: opacity 0.6s;
+}
+.arch__hint.is-off {
+  opacity: 0;
+}
+
+/* las islas sobre el escenario: la pieza a la derecha, el texto abajo a la izquierda */
+html.arch-on .isles {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  display: block;
+  pointer-events: none;
+}
+html.arch-on .isle {
+  position: absolute;
+  inset: 0;
+}
+html.arch-on .isle.is-on {
+  pointer-events: auto;
+}
+html.arch-on .isle .piece {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  width: min(46vw, 700px, calc((100svh - 200px) * 1.6 * 0.9));
+  transform: translate3d(80px, -44%, 0) rotate(4deg) scale(0.94);
+  opacity: 0;
+  transition: transform 1.1s var(--expo), opacity 0.6s var(--calm);
+  cursor: pointer;
+}
+html.arch-on .isle.is-past .piece {
+  transform: translate3d(-60px, -58%, 0) rotate(-5deg) scale(0.92);
+}
+html.arch-on .isle.is-on .piece {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0) rotate(var(--rot, -1.2deg));
+  transition: transform 1.3s var(--expo) 0.08s, opacity 0.7s var(--calm) 0.08s;
+}
+html.arch-on .isle:nth-child(even) {
+  --rot: 1.1deg;
+}
+/* al posarse, la sombra baja: la pieza toca el papel */
+html.arch-on .isle .piece__frame {
+  transition: box-shadow 1.2s var(--expo) 0.2s;
+}
+html.arch-on .isle:not(.is-on) .piece__frame {
+  box-shadow: 0 60px 120px -40px rgba(42, 36, 24, 0.4);
+}
+html.arch-on .isle__txt {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(70px, 11vh, 120px);
+  width: min(38vw, 520px);
+}
+html.arch-on .isle__txt > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s var(--calm), transform 0.6s var(--calm);
+}
+html.arch-on .isle.is-on .isle__txt > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s var(--calm), transform 1.1s var(--expo);
+}
+html.arch-on .isle.is-on .isle__txt > :nth-child(2) {
+  transition-delay: 0.08s;
+}
+html.arch-on .isle.is-on .isle__txt > :nth-child(3) {
+  transition-delay: 0.16s;
+}
+html.arch-on .isle.is-on .isle__txt > :nth-child(4) {
+  transition-delay: 0.24s;
+}
+html.arch-on .isle.is-on .isle__txt > :nth-child(n + 5) {
+  transition-delay: 0.32s;
+}
+/* hecho en casa: las siete tarjetas en abanico */
+html.arch-on .isle--home .home {
+  position: absolute;
+  right: calc(var(--gutter) + 2vw);
+  top: 50%;
+  width: min(48vw, 720px);
+  height: min(56vh, 460px);
+  transform: translateY(-50%);
+}
+html.arch-on .home__cards {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+html.arch-on .prodcard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(170px, 15vw, 230px);
+  --a: calc((var(--i) - 3) * 7deg);
+  --x: calc((var(--i) - 3) * min(6.2vw, 96px));
+  transform: translate(-50%, -50%) translateX(var(--x)) translateY(calc(var(--d) * 14px)) rotate(var(--a));
+  transition: transform 0.9s var(--expo);
+  z-index: calc(10 - var(--d));
+}
+html.arch-on .isle--home .home {
+  transition: opacity 0.5s var(--calm), visibility 0s linear 0.5s;
+}
+html.arch-on .isle--home:not(.is-on) .home {
+  opacity: 0;
+  visibility: hidden;
+}
+html.arch-on .isle--home.is-on .home {
+  transition: opacity 0.8s var(--calm);
+}
+html.arch-on .isle--home:not(.is-on) .prodcard {
+  transform: translate(-50%, -30%) rotate(0deg) scale(0.9);
+}
+@media (hover: hover) {
+  html.arch-on .prodcard:hover {
+    z-index: 20;
+    transform: translate(-50%, -50%) translateX(var(--x)) translateY(-28px) rotate(0deg) scale(1.06);
+  }
+}
+html.arch-on .prodcard__in {
+  box-shadow:
+    0 1px 1px rgba(42, 36, 24, 0.08),
+    0 16px 40px -18px rgba(42, 36, 24, 0.38);
+}
+html.arch-on .prodcard__line {
+  display: none;
+}
+
+/* la ficha: una hoja que se posa encima */
+.ficha {
+  width: min(1120px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100svh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 50px 120px -30px rgba(17, 19, 22, 0.45);
+  overflow: auto;
+}
+.ficha::backdrop {
+  background: rgba(244, 242, 236, 0.72);
+}
+.ficha[open] {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  animation: ficha-in 0.8s var(--expo);
+}
+@keyframes ficha-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-0.6deg) scale(0.98);
+  }
+}
+.ficha__x {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 2;
+  margin: 0;
+}
+.ficha__x button {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 560 13px/1 var(--sans);
+  cursor: pointer;
+}
+.ficha__pic {
+  padding: 28px;
+  background: var(--paper-2);
+  display: grid;
+  align-items: center;
+}
+.ficha__pic img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 30px 60px -30px rgba(42, 36, 24, 0.45);
+}
+.piece__mock--big {
+  border-radius: 10px;
+}
+.ficha__txt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 64px 40px 36px;
+}
+.ficha__kind {
+  margin: 0;
+  font: 340 italic 17px/1.3 var(--serif);
+  color: var(--ink-2);
+}
+.ficha__h {
+  margin: 0;
+  font-weight: 580;
+  font-size: clamp(34px, 3.6vw, 54px);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.ficha__p {
+  margin: 0;
+  font: 340 18px/1.55 var(--serif);
+  font-variation-settings: 'opsz' 24;
+}
+.ficha__act .link[hidden] {
+  display: none;
+}
+.ficha__next {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.ficha__next p {
+  width: 100%;
+  margin: 0;
+  font: 560 15px/1.3 var(--sans);
+}
+html.ficha-open .dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ================= teléfono ================= */
+@media (max-width: 760px) {
+  .arch__head {
+    padding-top: 18vh;
+  }
+  html.arch-on .arch__run {
+    height: calc(var(--n, 8) * 70vh + 100vh);
+  }
+  .arch__index {
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    gap: 0;
+  }
+  .arch__dot {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  .arch__dotname,
+  .arch__hint {
+    display: none;
+  }
+  html.arch-on .isle .piece {
+    left: 50%;
+    right: auto;
+    top: 25svh;
+    width: min(84vw, 380px);
+    transform: translate3d(calc(-50% + 50px), 0, 0) rotate(4deg) scale(0.94);
+  }
+  html.arch-on .isle.is-past .piece {
+    transform: translate3d(calc(-50% - 50px), -4%, 0) rotate(-5deg) scale(0.92);
+  }
+  html.arch-on .isle.is-on .piece {
+    transform: translate3d(-50%, 0, 0) rotate(var(--rot, -1.2deg));
+  }
+  .piece__bar {
+    height: 24px;
+  }
+  html.arch-on .isle__txt {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    bottom: 78px;
+  }
+  .isle__name {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+  .isle__line {
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  .isle__act {
+    margin-top: 14px;
+  }
+  .isle__open {
+    height: 40px;
+  }
+  html.arch-on .isle--home .home {
+    left: 50%;
+    right: auto;
+    top: 36svh;
+    width: 92vw;
+    height: 32svh;
+    transform: translate(-50%, -50%);
+  }
+  html.arch-on .prodcard {
+    width: 128px;
+    --x: calc((var(--i) - 3) * 38px);
+  }
+  .prodcard__in {
+    padding: 10px 10px 12px;
+  }
+  .prodcard__name {
+    font-size: 13px;
+  }
+  .ficha[open] {
+    grid-template-columns: 1fr;
+  }
+  .ficha__pic {
+    padding: 56px 16px 16px;
+  }
+  .ficha__txt {
+    padding: 22px 20px 26px;
+  }
+}
+
+/* movimiento reducido: la carta quieta, las islas en lista */
+html.rm.arch-on .arch__run {
+  height: auto;
+}
+html.rm.arch-on .arch__stage {
+  position: relative;
+  height: auto;
+}
+html.rm .arch__chart,
+html.rm .arch__index,
+html.rm .arch__hint {
+  display: none;
+}
+html.rm.arch-on .isles {
+  position: relative;
+  display: grid;
+  gap: 10vh;
+  padding: 0 var(--gutter) 10vh;
+  pointer-events: auto;
+}
+html.rm.arch-on .isle,
+html.rm.arch-on .isle .piece,
+html.rm.arch-on .isle__txt,
+html.rm.arch-on .isle--home .home {
+  position: relative;
+  inset: auto;
+  transform: none;
+  opacity: 1;
+  width: auto;
+  height: auto;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+}
+html.rm.arch-on .isle__txt > * {
+  opacity: 1;
+  transform: none;
+}
+html.rm.arch-on .home__cards {
+  display: grid;
+}
+html.rm.arch-on .prodcard {
+  position: relative;
+  transform: none;
+  left: auto;
+  top: auto;
+  width: auto;
+}
+/* la franja de arriba queda limpia para el índice: la carta se desvanece bajo él */
+html.arch-on .arch__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(150px, 22vh, 210px);
+  z-index: 2;
+  background: linear-gradient(to bottom, var(--paper) 0%, var(--paper) 45%, rgba(244, 242, 236, 0));
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  html.arch-on .arch__stage::before {
+    height: 64px;
+  }
+}
