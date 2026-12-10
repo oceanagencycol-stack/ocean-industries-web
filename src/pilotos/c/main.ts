@@ -60,9 +60,9 @@ onScroll(() => {
 interface S {
   sx: number; sy: number; sh: number; sDraw: number; sFill: number; sWhite: number
   bx: number; by: number; bw: number; bh: number; br: number; bLine: number; bFill: number; bCard: number; rows: number
-  hy: number; hx0: number; hx1: number; hDraw: number; amp: number; ring: number
+  hy: number; hx0: number; hx1: number; hDraw: number; amp: number; ring: number; sea: number
 }
-const KEYS = ['sx', 'sy', 'sh', 'sDraw', 'sFill', 'sWhite', 'bx', 'by', 'bw', 'bh', 'br', 'bLine', 'bFill', 'bCard', 'rows', 'hy', 'hx0', 'hx1', 'hDraw', 'amp', 'ring'] as const
+const KEYS = ['sx', 'sy', 'sh', 'sDraw', 'sFill', 'sWhite', 'bx', 'by', 'bw', 'bh', 'br', 'bLine', 'bFill', 'bCard', 'rows', 'hy', 'hx0', 'hx1', 'hDraw', 'amp', 'ring', 'sea'] as const
 const ASPECT = 679 / 580.8
 
 function states() {
@@ -73,7 +73,7 @@ function states() {
   const base = (o: Partial<S>): S => ({
     sx: cx, sy: H * 0.4, sh: H * 0.3, sDraw: 1, sFill: 1, sWhite: 0,
     bx: cx, by: H * 0.4, bw: H * 0.14, bh: H * 0.14, br: 18, bLine: 0, bFill: 0, bCard: 0, rows: 0,
-    hy: ph ? H * 0.56 : H * 0.74, hx0: g, hx1: W - g, hDraw: 0, amp: 0, ring: 0,
+    hy: ph ? H * 0.56 : H * 0.74, hx0: g, hx1: W - g, hDraw: 0, amp: 0, ring: 0, sea: 0,
     ...o,
   })
   const phone = (x: number, y: number, h: number) => ({ bx: x, by: y, bw: h * 0.48, bh: h, br: h * 0.085 })
@@ -85,11 +85,12 @@ function states() {
       intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1 }),
       ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
       call: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
-      end: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
+      // al colgar, el teléfono se recoge arriba y deja la frase sola (antes quedaba detrás del titular)
+      end: base({ ...phone(cx, H * 0.1, H * 0.1), sx: cx, sy: H * 0.1, sh: H * 0.018, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 0 }),
       prodA: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.47, hDraw: 1 }),
       prodB: base({ bx: cx, by: H * 0.25, bw: W - g * 2, bh: H * 0.27, br: 14, bLine: 1, bCard: 1, rows: 1, sx: g + W * 0.1, sy: H * 0.15, sh: H * 0.03, hy: H * 0.43, hDraw: 1 }),
       away: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, sDraw: 0, sFill: 0, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75 }),
-      close: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75, hDraw: 0 }),
+      close: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.2, hx1: W * 0.8, hDraw: 1, sea: 1 }),
       g,
     }
   }
@@ -106,7 +107,7 @@ function states() {
     prodA: base({ ...pa, sx: cx, sy: pa.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     prodB: base({ bx: cx, by: H * 0.45, bw: sw, bh: sw * 0.66, br: 16, bLine: 1, bCard: 1, rows: 1, sx: cx - sw * 0.5 + sw * 0.1, sy: H * 0.45 - sw * 0.33 + sw * 0.09, sh: sw * 0.07, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     away: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, sDraw: 0, sFill: 0, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g }),
-    close: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g, hDraw: 1 }),
+    close: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.66, hx1: W - g, hDraw: 1, sea: 1 }),
     g,
   }
 }
@@ -117,6 +118,7 @@ const callEl = $('.call')
 const prodA = $('[data-k="prod-a"]')
 const prodB = $('[data-k="prod-b"]')
 const closeEl = $('[data-k="close"]')
+const closeH = $('.close__h')
 const afterProds = $('#trabajo')
 const top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY()
 type Key = Exclude<keyof typeof ST, 'g'>
@@ -133,7 +135,7 @@ function stops(): [number, number, Key][] {
     [T + 0.925 * Sp, T + Sp, 'end'],
     [mid(prodA) - H * 0.14, mid(prodA) + H * 0.14, 'prodA'],
     [mid(prodB) - H * 0.14, mid(prodB) + H * 0.14, 'prodB'],
-    [top(afterProds) - H * 0.4, top(closeEl) - H * 0.7, 'away'],
+    [top(afterProds) - H * 0.4, top(closeEl) - H * 0.45, 'away'],
     [top(closeEl) - H * 0.05, 1e9, 'close'],
   ]
 }
@@ -147,6 +149,7 @@ document.fonts?.ready.then(() => (STOPS = stops()))
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const cur = {} as S
+let closeLift = 0
 function aim(y: number) {
   let a = STOPS[0], b = STOPS[0], f = 0
   for (let i = 0; i < STOPS.length; i++) {
@@ -165,9 +168,24 @@ function aim(y: number) {
     a = b = s
   }
   const A = ST[a[2]], B = ST[b[2]]
+  closeLift = 0
+  if (b[2] === 'close') {
+    // en el cierre el símbolo se posa en la página y sube con ella: nunca queda fijo encima del formulario
+    if (innerWidth < 761) {
+      // teléfono: el símbolo va justo encima del titular, con aire, y sube con él
+      const target = closeH.getBoundingClientRect().top - 30 - ST.close.sh / 2
+      closeLift = Math.min(0, target - ST.close.sy) * (a[2] === 'close' ? 1 : f)
+    } else {
+      const t = closeEl.getBoundingClientRect().top - innerHeight * 0.05
+      closeLift = Math.min(0, t) * (a[2] === 'close' ? 1 : f)
+    }
+  }
   // la tinta cambia rápido en el centro del tramo (nunca se queda en un gris a medias); la geometría, despacio
   const fi = smooth(0.3, 0.62, f)
   for (const k of KEYS) cur[k] = A[k] + (B[k] - A[k]) * (k === 'bFill' || k === 'sWhite' ? fi : f)
+  cur.sy += closeLift
+  cur.by += closeLift
+  cur.hy += closeLift
 }
 
 // ---------------- el dibujo ----------------
@@ -214,7 +232,8 @@ onTick((time, dt) => {
   const env = call && call.who ? envAt(ct) : 0
   voice = damp(voice, env, env > voice ? 22 : 7, dt)
   const ringT = (time * 0.55) % 1
-  const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}`
+  const seaT = cur.sea > 0.01 && !reduced ? (time * 0.6).toFixed(2) : ''
+  const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}|${seaT}`
   if (key === lastKey) return
   lastKey = key
 
@@ -277,6 +296,22 @@ onTick((time, dt) => {
     }
     hWave.setAttribute('d', dc)
     hAi.setAttribute('d', da)
+  } else if (cur.sea > 0.01) {
+    // el final: el horizonte bajo el símbolo se vuelve mar (dos olas de tinta, la de abajo en azul), como la intro
+    const T = reduced ? 0 : time
+    const span = cur.hx1 - cur.hx0
+    const wave = (dy: number, amp: number, k: number, sp: number, ph: number) => {
+      let d = ''
+      for (let px = 0; px <= span; px += 4) {
+        const edge = Math.sin((px / span) * Math.PI) // las olas nacen y mueren en los extremos del horizonte
+        const yy = cur.hy + dy * cur.sea + Math.sin(px * k + T * sp + ph) * amp * edge * cur.sea
+        d += `${px ? 'L' : 'M'}${(cur.hx0 + px).toFixed(1)} ${yy.toFixed(1)}`
+      }
+      return d
+    }
+    hWave.setAttribute('d', wave(13, 4.2, 0.04, 1.1, 0))
+    hAi.setAttribute('d', wave(25, 3, 0.055, -0.8, 1.7))
+    svg.style.setProperty('--sea', cur.sea.toFixed(3))
   } else {
     hWave.setAttribute('d', '')
     hAi.setAttribute('d', '')
@@ -286,7 +321,7 @@ onTick((time, dt) => {
 
 // ---------------- el dibujo cede el paso: si un texto cruza las piezas, las piezas se aclaran ----------------
 // los renglones (no las cajas enteras): un titular de bloque ocupa todo el ancho aunque su texto no llegue
-const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__lede, .hero__row .btn')
+const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__lede, .hero__row .btn, .lead__l, .lead__f input:not([type=radio]), .lead__when label, .lead__act > *, .lead__priv, .mate__n, .mate__r, .mate__pic, .crew .kick')
 const stageEl = $('[data-stage]')
 let fade = 1
 let fadeShown = -1

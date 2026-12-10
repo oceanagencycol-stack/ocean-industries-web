@@ -95,7 +95,7 @@ html.js:not(.rm) .founder__pic.is-placed {
 }
 .crew__list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 30px 26px;
   margin: 0;
   padding: 0;
@@ -152,12 +152,14 @@ html.js:not(.rm) .crew.is-in .mate__pic circle {
   font: 340 italic 16px/1.3 var(--serif);
   color: var(--ink-2);
 }
+@media (max-width: 1099px) {
+  .crew__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
   .founder {
     grid-template-columns: 1fr;
-  }
-  .crew__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 760px) {

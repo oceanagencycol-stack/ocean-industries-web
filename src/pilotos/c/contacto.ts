@@ -19,17 +19,29 @@ export function mountContact(): void {
     const act = form.querySelector('.lead__act')!
     // se retira con un respiro: primero termina de entrar el formulario, después se va el dock
     let t = 0
+    let formIn = false
+    let footIn = false
+    // el pie lleva el selector de idioma justo donde vive el dock: cuando el pie entra, el dock se va
+    const sync = () => dock.classList.toggle('is-away', formIn || footIn)
+    const foot = document.querySelector('.foot')
+    if (foot)
+      new IntersectionObserver(([e]) => {
+        footIn = e.isIntersecting
+        sync()
+      }).observe(foot)
     const io = new IntersectionObserver(
       ([e]) => {
         clearTimeout(t)
-        if (e.intersectionRatio > 0.98) t = window.setTimeout(() => dock.classList.add('is-away'), 1300)
-        else dock.classList.remove('is-away')
+        formIn = e.intersectionRatio > 0.98
+        if (formIn) t = window.setTimeout(() => sync(), 1300)
+        else sync()
       },
       { threshold: [0, 0.98, 1] },
     )
     io.observe(act)
   }
   void close
+  if (dock) dockYield(dock)
   if (!form) return
 
   const err = form.querySelector<HTMLElement>('[data-lead-err]')!
@@ -115,4 +127,44 @@ export function mountContact(): void {
     step1.hidden = false
     form.querySelector<HTMLInputElement>('[name="empresa"]')?.focus()
   })
+}
+
+/**
+ * El dock cede el paso: mide su caja contra los titulares y botones a la vista; si se tocan (con aire), la agenda se
+ * recoge en un círculo (`is-compact`) y vuelve cuando el texto se va. Se mide al hacer scroll y cada 300 ms.
+ */
+const OBST =
+  'h1 .ln > span, h2 .ln > span, .bench__h, .isle__name, .isle__act > *, .prod__word .ln > span, .prod__name, .call__endh .ln > span, .founder__h, .og__h, .mate__n, .hero__row .btn, .close__lede, .lead__act > *, .tl__v b, .og__modes button'
+function dockYield(dock: HTMLElement): void {
+  const cal = dock.querySelector<HTMLElement>('.dock__cal')
+  if (!cal) return
+  let fullW = 0
+  let raf = 0
+  const check = () => {
+    raf = 0
+    if (dock.classList.contains('is-away')) return
+    const compact = dock.classList.contains('is-compact')
+    const r = dock.getBoundingClientRect()
+    if (!compact) fullW = r.width
+    const air = 14
+    const box = { l: r.right - (fullW || r.width) - air, r: r.right + air, t: r.top - air, b: r.bottom + air }
+    let hit = false
+    for (const el of document.querySelectorAll<HTMLElement>(OBST)) {
+      const o = el.getBoundingClientRect()
+      if (o.bottom < box.t || o.top > box.b || o.width === 0) continue
+      if (o.right > box.l && o.left < box.r) {
+        // solo lo que se ve (no lo que está escondido o transparente)
+        const cs = getComputedStyle(el)
+        if (cs.visibility === 'hidden' || +cs.opacity < 0.05) continue
+        hit = true
+        break
+      }
+    }
+    if (hit !== compact) dock.classList.toggle('is-compact', hit)
+  }
+  const ask = () => (raf ||= requestAnimationFrame(check))
+  addEventListener('scroll', ask, { passive: true })
+  addEventListener('resize', ask)
+  setInterval(ask, 300)
+  ask()
 }

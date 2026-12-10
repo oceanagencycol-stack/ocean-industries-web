@@ -88,6 +88,12 @@ body.pc {
 .d-horizon__ai {
   stroke: var(--accent);
 }
+/* el mar del cierre: más fino y más suave que la voz */
+.d-horizon__wave,
+.d-horizon__ai {
+  stroke-width: calc(1.6px - var(--sea, 0) * 0.5px);
+  opacity: calc(1 - var(--sea, 0) * 0.35);
+}
 .d-rings circle {
   fill: none;
   stroke: var(--accent);
@@ -876,6 +882,32 @@ html.intro-on .dock {
   font-style: normal;
   transition: transform 0.5s var(--expo);
 }
+/* el dock cede el paso: si un titular o un botón pasa por su sitio, la agenda se recoge en un círculo (sigue a un
+   toque) y vuelve a abrirse cuando el texto se va */
+.dock__cal span {
+  display: inline-block;
+  max-width: 14em;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.55s var(--expo), opacity 0.35s var(--calm);
+}
+.dock a.dock__cal {
+  transition: transform 0.5s var(--expo), background 0.3s, padding 0.55s var(--expo), gap 0.55s var(--expo);
+}
+.dock.is-compact .dock__cal {
+  gap: 0;
+  padding: 0;
+  width: 48px;
+}
+.dock.is-compact .dock__cal span {
+  max-width: 0;
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .dock.is-compact .dock__cal {
+    width: 46px;
+  }
+}
 @media (hover: hover) {
   .dock a:hover {
     transform: translateY(-2px);
@@ -1123,6 +1155,18 @@ html.intro-on .dock {
 }
 .pc .foot .langs--foot {
   margin-left: auto;
+}
+/* el final responde a la intro: la misma frase, ahora en tinta sobre el papel */
+.pc .foot .foot__sea {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+  font: 560 clamp(22px, 2.4vw, 34px)/1.1 var(--display);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.pc .foot .foot__sea em {
+  font: 300 italic 1.08em/1 var(--serif);
+  letter-spacing: -0.02em;
 }
 .lead__cn {
   grid-column: 1 / -1;
