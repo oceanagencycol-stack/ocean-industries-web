@@ -5,7 +5,7 @@
  */
 import { lang, onLang, type Lang } from './i18n'
 
-export const WA_NUMBER = '573138721665'
+export const WA_NUMBER = '573122766853'
 
 const MESSAGES: Record<string, Record<Lang, string>> = {
   general: {

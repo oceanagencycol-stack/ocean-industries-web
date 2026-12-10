@@ -30,13 +30,22 @@ function emit() {
 }
 
 export function initScroll(): void {
+  // el bucle duerme con la página quieta: lo despierta cualquier gesto y lo retiene el scroll suave mientras corre
+  loop.idleSleep = true
+  const wake = () => loop.wake(1500)
+  for (const ev of ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown', 'scroll', 'resize'])
+    addEventListener(ev, wake, { passive: true })
+  loop.wake(4000)
   addEventListener('resize', emit)
   if (reduced || !finePointer) {
     addEventListener('scroll', emit, { passive: true })
     return
   }
   ss = createSmoothScroll({ lerp: 0.085 })
-  ss.lenis!.on('scroll', emit)
+  ss.lenis!.on('scroll', () => {
+    loop.wake(600)
+    emit()
+  })
 }
 
 /** Detiene o suelta el scroll (la intro a pantalla completa lo retiene). */
@@ -46,6 +55,7 @@ export function lockScroll(on: boolean): void {
 }
 
 export function scrollToY(y: number, immediate = false): void {
+  loop.wake(immediate ? 300 : 2400)
   if (ss?.lenis) ss.lenis.scrollTo(y, immediate ? { immediate: true, force: true } : { duration: 1.8, force: true })
   else window.scrollTo({ top: y, behavior: immediate || reduced ? 'auto' : 'smooth' })
 }

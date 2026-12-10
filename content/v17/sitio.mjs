@@ -30,8 +30,8 @@ export const PRODUCTO = {
 
 /** Contacto público (vigente en la web desde nov-2026). */
 export const CONTACTO = {
-  whatsapp: '573138721665',
-  whatsappTxt: '+57 313 872 1665',
+  whatsapp: '573122766853',
+  whatsappTxt: '+57 312 276 6853',
   usTel: '+12028285095',
   usTelTxt: '+1 (202) 828-5095',
   instagram: 'https://www.instagram.com/oceanind.co/',

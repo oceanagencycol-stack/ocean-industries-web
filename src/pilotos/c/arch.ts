@@ -7,7 +7,7 @@
  * Sin JS es una lista; con movimiento reducido, la carta queda quieta y las islas se leen una debajo de otra.
  */
 import { t as tr } from './i18n'
-import { clamp, damp, finePointer, onTick, reduced, scrollToY, scrollY, smooth, stickyProgress } from '../comun/scroll'
+import { clamp, damp, finePointer, loop, onTick, reduced, scrollToY, scrollY, smooth, stickyProgress } from '../comun/scroll'
 
 const NS = 'http://www.w3.org/2000/svg'
 const mk = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, parent?: Element) => {
@@ -243,7 +243,7 @@ export function mountArch(): void {
   const scaleNow = () => (innerWidth < 761 ? Math.min(0.62, innerHeight / 1500) : clamp(innerHeight / 1080, 0.56, 1))
   onTick((_t, dt) => {
     const r = run.getBoundingClientRect()
-    if (r.bottom < -50 || r.top > innerHeight + 50) return
+    if (r.bottom < -50 || r.top > innerHeight + 50) return loop.hold('arch', false)
     const p = stickyProgress(run)
     const raw = p * (N - 1)
     const i0 = Math.min(N - 2, Math.floor(raw))
@@ -268,6 +268,7 @@ export function mountArch(): void {
     const pt = sailed.getPointAtLength(len)
     camX = reduced ? pt.x : damp(camX, pt.x, 6, dt)
     camY = reduced ? pt.y : damp(camY, pt.y, 6, dt)
+    loop.hold('arch', Math.abs(camX - pt.x) + Math.abs(camY - pt.y) > 0.3)
     const s = scaleNow()
     const [ax, ay] = anchor()
     const key = `${camX.toFixed(1)}|${camY.toFixed(1)}|${len.toFixed(1)}|${s}`

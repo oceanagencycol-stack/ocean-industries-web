@@ -38,7 +38,7 @@ const ORG_LD = {
   sameAs: ['https://www.instagram.com/oceanind.co/', 'https://share.google/Vqaeb84X8b2NTu0QD'],
   contactPoint: [
     { '@type': 'ContactPoint', contactType: 'sales', telephone: '+1-202-828-5095', areaServed: 'US', availableLanguage: ['en', 'es'] },
-    { '@type': 'ContactPoint', contactType: 'sales', telephone: '+57-313-872-1665', areaServed: ['CO', 'US'], availableLanguage: ['es', 'en', 'pt'] },
+    { '@type': 'ContactPoint', contactType: 'sales', telephone: '+57-312-276-6853', areaServed: ['CO', 'US'], availableLanguage: ['es', 'en', 'pt'] },
   ],
 }
 
@@ -110,7 +110,7 @@ ${SERVICIOS.map((s) => `          <a href="/servicios/${s.slug}"${es ? '' : ' hr
         <div>
           <p class="sp-foot__label">${es ? 'Contacto' : 'Contact'}</p>
           <a href="tel:${US_TEL}">${es ? 'Llamadas y SMS (EE. UU.)' : 'Call or text (US)'} ${US_TEL_TXT}</a>
-          <a href="${esc(wa(es ? 'Hola OCEAN' : 'Hi OCEAN'))}" target="_blank" rel="noopener">WhatsApp +57 313 872 1665</a>
+          <a href="${esc(wa(es ? 'Hola OCEAN' : 'Hi OCEAN'))}" target="_blank" rel="noopener">WhatsApp +57 312 276 6853</a>
           <a href="${CAL}" target="_blank" rel="noopener">${es ? 'Agendar una llamada' : 'Book a call'}</a>
           <a href="https://www.instagram.com/oceanind.co/" target="_blank" rel="noopener">Instagram @oceanind.co</a>
           <a href="${es ? '/en' : '/'}" hreflang="${es ? 'en' : 'es'}">${es ? 'OCEAN in English' : 'OCEAN en español'}</a>
@@ -499,7 +499,7 @@ ${Object.values(CASOS).map((c) => `- ${c.nombre} (${c.lugar}): ${c.texto}`).join
 
 ## Contacto
 - Llamadas y SMS en EE. UU.: [${US_TEL_TXT}](tel:${US_TEL})
-- [WhatsApp +57 313 872 1665](https://wa.me/${WA})
+- [WhatsApp +57 312 276 6853](https://wa.me/${WA})
 - [Agendar una llamada (Cal.com, 45 min, gratis)](${CAL})
 - [Instagram @oceanind.co](https://www.instagram.com/oceanind.co/)
 - [Pagos en línea con Wompi (en COP; los USD se cobran en COP a la tasa del día)](${absUrl('/#pay')})
@@ -554,7 +554,7 @@ ${EN.servicios.map(([n, d]) => `- **${n}.** ${d}`).join('\n')}
 ${EN.faq.map(([q, a]) => `**${q}**\n${a}`).join('\n\n')}
 
 ## Contacto
-Call or text (US) ${US_TEL_TXT} · WhatsApp +57 313 872 1665 (https://wa.me/${WA}) · Agenda: ${CAL} · Instagram: https://www.instagram.com/oceanind.co/
+Call or text (US) ${US_TEL_TXT} · WhatsApp +57 312 276 6853 (https://wa.me/${WA}) · Agenda: ${CAL} · Instagram: https://www.instagram.com/oceanind.co/
 `
 }
 

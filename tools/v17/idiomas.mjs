@@ -22,6 +22,13 @@ let fail = 0
 for (const [lang, meta] of Object.entries(LANGS)) {
   const D = dict[lang]
   let h = src
+  if (lang === 'zh') {
+    // en chino el primer canal es el correo (WhatsApp, Cal.com y Google están bloqueados en China continental):
+    // la barra y la intro escriben un correo; los «o escríbenos» del LAB también. La reserva sigue a un toque en el dock.
+    const MAIL = 'mailto:oceanagencycol@gmail.com?subject=OCEAN'
+    h = h.replace(/(<a class="(?:nav__cta|intro__cta)") href="https:\/\/cal\.com[^"]*" target="_blank" rel="noopener"( data-contact>)Reservar cita</g, `$1 href="${MAIL}"$2Escríbenos por correo<`)
+    h = h.replace(/<a href="https:\/\/wa\.me\/[^"]*" target="_blank" rel="noopener" data-wa data-contact>o escríbenos<\/a>/g, `<a href="${MAIL}" data-contact>o escríbenos por correo</a>`)
+  }
   const miss = new Set()
   // nodos de texto completos
   h = h.replace(/>([^<>]+)</g, (m, txt) => {
@@ -47,7 +54,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     h = h.replace(
       '<!--CONTACTO_ZH-->',
       '<!-- WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental) -->\n' +
-        '            <p class="lead__cn" data-wechat>微信咨询：微信号即将公布。<!-- CORREO: pendiente de Juan (dirección pública de OCEAN) --></p>',
+        '            <p class="lead__cn" data-wechat>邮箱（首选）：<a href="mailto:oceanagencycol@gmail.com?subject=OCEAN" data-contact>oceanagencycol@gmail.com</a>　·　微信：微信号即将公布</p>',
     )
   }
   h = '<!-- generado por tools/v17/idiomas.mjs desde piloto-c.html: no editar a mano -->\n' + h

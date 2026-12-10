@@ -11,7 +11,7 @@ import { UPDATED, INTRO, CROSS, END, NOTE, ISLAS } from './contenido.mjs'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const SITE = 'https://www.oceanindustries.com.co'
-const WA = '573138721665'
+const WA = '573122766853'
 const CAL = 'https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

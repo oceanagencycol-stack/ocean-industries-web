@@ -9,6 +9,9 @@
  * - `afterNextRender(cb)` corre `cb` al final del próximo cuadro, después del render: sirve para arrancar audio o
  *   efectos sincronizados con lo que de verdad se dibujó (nunca con un setTimeout que adivina).
  * - Sin suscriptores el bucle duerme: una página quieta no pinta (lección 15 de craft-web-awwwards).
+ * - Con `idleSleep` (OCEAN v17) también duerme con suscriptores: corre mientras alguien lo despierta (`wake(ms)`: la
+ *   rueda, el toque, el teclado, el scroll) o lo retiene (`hold(clave, true)`: un audio que suena, el mar del cierre, un
+ *   amortiguado que no ha llegado). Sin nada de eso, la página quieta no pide cuadros.
  */
 export type TickFn = (dt: number, time: number, frame: number) => void
 
@@ -45,6 +48,10 @@ class Loop {
   private last = -1
   private hidden = typeof document !== 'undefined' && document.hidden
   private due: Array<() => void> = []
+  private awakeUntil = 0
+  private holds = new Set<string>()
+  /** Duerme aunque haya suscriptores cuando nadie lo despierta ni lo retiene. */
+  idleSleep = false
 
   constructor() {
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility)
@@ -62,6 +69,22 @@ class Loop {
 
   remove(fn: TickFn): void {
     this.subs = this.subs.filter((s) => s.fn !== fn)
+  }
+
+  /** Mantiene el bucle despierto `ms` milisegundos más. */
+  wake(ms = 1200): void {
+    const until = performance.now() + ms
+    if (until > this.awakeUntil) this.awakeUntil = until
+    this.request()
+  }
+
+  /** Retiene (o suelta) el bucle por una razón con nombre. */
+  hold(key: string, on: boolean): void {
+    if (on === this.holds.has(key)) return
+    if (on) {
+      this.holds.add(key)
+      this.request()
+    } else this.holds.delete(key)
   }
 
   /** Corre `cb` al final del próximo cuadro, ya dibujado. */
@@ -94,7 +117,8 @@ class Loop {
     const subs = this.subs
     for (let i = 0; i < subs.length; i++) subs[i].fn(dt, this.time, this.frame)
     for (const cb of due) cb()
-    if (this.subs.length || this.due.length) this.request()
+    const awake = !this.idleSleep || now < this.awakeUntil || this.holds.size > 0
+    if (this.due.length || (this.subs.length && awake)) this.request()
     else this.last = -1
   }
 

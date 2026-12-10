@@ -3,14 +3,13 @@
  *
  * - `autoRaf: false`: Lenis no pide cuadros; lo mueve loop.ts (un solo rAF). Con `autoRaf: true` Lenis corre para
  *   siempre aunque la página esté quieta (lección 15).
- * - Cada `scroll` de Lenis llama `ScrollTrigger.update()`: las escenas y los capítulos leen la misma posición en el
- *   mismo cuadro.
+ * - OCEAN v17: sin GSAP ni ScrollTrigger (la página no los usa). ScrollTrigger deja un requestAnimationFrame
+ *   perpetuo (`_rafBugFix`) que no deja dormir la página; quien lo necesite lo registra aparte y llama
+ *   `ScrollTrigger.update()` desde `lenis.on('scroll')`.
  * - Con `prefers-reduced-motion` no hay suavizado (scroll nativo, Lenis no se crea) y ScrollTrigger sigue
  *   funcionando sobre el scroll del navegador.
  */
 import Lenis from 'lenis'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { bindGsap, gsap } from './gsap'
 import { loop, ORDER } from './loop'
 import { reducedMotion } from './a11y'
 
@@ -24,9 +23,6 @@ export interface SmoothScroll {
 }
 
 export function createSmoothScroll(opts: { lerp?: number } = {}): SmoothScroll {
-  bindGsap()
-  gsap.registerPlugin(ScrollTrigger)
-
   const smooth = !reducedMotion.matches
   const lenis = smooth
     ? new Lenis({
@@ -41,9 +37,7 @@ export function createSmoothScroll(opts: { lerp?: number } = {}): SmoothScroll {
     : null
 
   let offTick: (() => void) | null = null
-  let offScroll: (() => void) | null = null
   if (lenis) {
-    offScroll = lenis.on('scroll', () => ScrollTrigger.update())
     // Lenis espera milisegundos de un reloj monótono.
     const tick = () => lenis.raf(performance.now())
     offTick = loop.add(tick, ORDER.scroll)
@@ -67,7 +61,6 @@ export function createSmoothScroll(opts: { lerp?: number } = {}): SmoothScroll {
     },
     destroy() {
       offTick?.()
-      offScroll?.()
       lenis?.destroy()
     },
   }

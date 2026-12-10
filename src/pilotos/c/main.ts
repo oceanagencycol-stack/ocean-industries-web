@@ -21,7 +21,7 @@ import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountContact } from './contacto'
-import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
+import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
 const root = document.documentElement
@@ -150,6 +150,9 @@ document.fonts?.ready.then(() => (STOPS = stops()))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const cur = {} as S
 let closeLift = 0
+// el mar del cierre se mueve mientras alguien está ahí; doce segundos sin tocar nada y se calma (el bucle duerme)
+let lastInput = performance.now()
+for (const ev of ['wheel', 'touchstart', 'pointermove', 'keydown', 'scroll']) addEventListener(ev, () => (lastInput = performance.now()), { passive: true })
 function aim(y: number) {
   let a = STOPS[0], b = STOPS[0], f = 0
   for (let i = 0; i < STOPS.length; i++) {
@@ -233,6 +236,8 @@ onTick((time, dt) => {
   voice = damp(voice, env, env > voice ? 22 : 7, dt)
   const ringT = (time * 0.55) % 1
   const seaT = cur.sea > 0.01 && !reduced ? (time * 0.6).toFixed(2) : ''
+  // lo que se mueve solo (sin scroll) retiene el bucle: el trazo de entrada, el timbre, la voz y el mar
+  loop.hold('draw', !reduced && ((sheetReady && since < 3.3) || cur.ring > 0.01 || (call?.playing ?? false) || Math.abs(voice - env) > 0.002 || (cur.sea > 0.01 && performance.now() - lastInput < 12000)))
   const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}|${seaT}`
   if (key === lastKey) return
   lastKey = key
@@ -346,6 +351,7 @@ onTick((_t, dt) => {
     }
   }
   fade = damp(fade, hit ? 0.1 : 1, hit ? 9 : 4, dt)
+  loop.hold('fade', Math.abs(fade - (hit ? 0.1 : 1)) > 0.004)
   const f = Math.round(fade * 100) / 100
   if (f !== fadeShown) {
     fadeShown = f
@@ -376,8 +382,19 @@ placeCues()
 runIntro(() => (sheetReady = true))
 mountContact()
 // el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
+// y quien cambia de idioma a mitad de camino sigue en la misma sección (no vuelve a la portada)
 document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
-  a.addEventListener('click', () => (document.cookie = `ocean-lang=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`)),
+  a.addEventListener('click', () => {
+    document.cookie = `ocean-lang=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+    let here = ''
+    for (const id of ['llamada', 'productos', 'trabajo', 'lab', 'innovacion', 'equipo', 'cierre']) {
+      const el = document.getElementById(id)
+      if (el && el.getBoundingClientRect().top < innerHeight * 0.4) here = id
+    }
+    const u = new URL(a.href)
+    u.hash = here
+    a.href = u.toString()
+  }),
 )
 mountArch()
 mountLab()

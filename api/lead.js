@@ -7,7 +7,7 @@
 
 const MAX_BYTES = 4096
 const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 5
+const MAX_PER_WINDOW = 10 // oficinas y operadores móviles (CGNAT) comparten IP: holgado a propósito
 const hits = new Map() // ip → [marcas de tiempo]; vive por instancia (límite de buena fe, no de seguridad dura)
 
 const LIMITS = {
@@ -17,6 +17,13 @@ const LIMITS = {
   horizonte: [2, 60],
 }
 const LANGS = new Set(['es', 'en', 'zh'])
+
+// la confirmación en el idioma del cliente, con los canales oficiales (Juan, 10-dic-2026)
+const MENSAJE = {
+  es: 'Recibimos tus respuestas. Elige tu cita o escríbenos por WhatsApp (+57 312 276 6853), llama o envía un SMS en EE. UU. (+1 202 828 5095) o escribe a oceanagencycol@gmail.com.',
+  en: 'We got your answers. Book your call, or call or text us in the US (+1 202 828 5095), WhatsApp +57 312 276 6853 or email oceanagencycol@gmail.com.',
+  zh: '已收到你的回答。我们会在一个工作日内通过你留下的邮箱或微信回复；也可以直接发邮件至 oceanagencycol@gmail.com。',
+}
 
 const clean = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim() : '')
 
@@ -71,11 +78,17 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
     if (v.length < min || v.length > max) bad.push(k)
     lead[k] = v
   }
+  const lang = LANGS.has(b.lang) ? b.lang : 'es'
+  // el contacto (correo o WeChat) es opcional, salvo en chino: ahí la agenda y WhatsApp pueden no abrir
+  const contacto = clean(b.contacto)
+  const contactoOk = contacto.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contacto) : contacto.length >= 5
+  if (contacto.length > 160 || (contacto && !contactoOk) || (lang === 'zh' && !contacto)) bad.push('contacto')
   if (bad.length) return { status: 422, json: { ok: false, error: 'fields', fields: bad } }
 
   const payload = {
     ...lead,
-    lang: LANGS.has(b.lang) ? b.lang : 'es',
+    contacto: contacto || null,
+    lang,
     pagina: clean(b.pagina).slice(0, 200),
     pais: clean(req.headers['x-vercel-ip-country']).slice(0, 2) || null,
     origen: 'web-v17',
@@ -85,7 +98,7 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
   const hook = env.LEAD_WEBHOOK_URL
   if (!hook) {
     console.log('[lead] sin LEAD_WEBHOOK_URL: registro solo en el log', JSON.stringify(payload))
-    return { status: 202, json: { ok: true, queued: false } }
+    return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }
   }
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 8000)
@@ -97,11 +110,11 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
       signal: ctrl.signal,
     })
     if (!r.ok) throw new Error(`webhook ${r.status}`)
-    return { status: 202, json: { ok: true, queued: true } }
+    return { status: 202, json: { ok: true, queued: true, mensaje: MENSAJE[lang] } }
   } catch (e) {
     // el cliente sigue a la agenda de todos modos: el lead queda en el log para recuperarlo
     console.error('[lead] el webhook falló; registro en el log', String(e && e.message), JSON.stringify(payload))
-    return { status: 202, json: { ok: true, queued: false } }
+    return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }
   } finally {
     clearTimeout(timer)
   }

@@ -314,7 +314,7 @@ function devApiMocks(): Plugin {
             }
           })()
           res.setHeader('Content-Type', 'application/json')
-          setTimeout(() => res.end(JSON.stringify({ reply: `(simulado) Recibí: «${msg.slice(0, 80)}». Te escribimos por WhatsApp: https://wa.me/573138721665` })), 700)
+          setTimeout(() => res.end(JSON.stringify({ reply: `(simulado) Recibí: «${msg.slice(0, 80)}». Te escribimos por WhatsApp: https://wa.me/573122766853` })), 700)
         })
       })
       m.use('/api/pago-wompi', (_req, res) => {

@@ -36,7 +36,8 @@ export function runIntro(onSheet: () => void): void {
   try {
     seen = sessionStorage.getItem(KEY) === '1'
   } catch {}
-  const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || saveData || slow || seen))
+  // quien llega a una sección (enlace con #, cambio de idioma) va directo a ella, sin intro
+  const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || saveData || slow || seen || location.hash.length > 1))
   if (skip) {
     found?.remove()
     onSheet()
