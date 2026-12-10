@@ -86,6 +86,7 @@ const distFile = (url) => {
         if (f) stage += /\.(html|js|css|svg|json)$/.test(f) ? zlib.gzipSync(fs.readFileSync(f)).length : fs.statSync(f).size
       }
       const tag = `${id} ${W}×${H}`
+      const fid = id.replace('/', '-')
       report.push(`${tag}: LCP ${Math.round(m.lcp)} ms · CLS ${m.cls.toFixed(3)} · JS ${(js / 1024).toFixed(1)} KB gzip · primera etapa ${(stage / 1024 / 1024).toFixed(2)} MB · ${errs.length} errores`)
       if (m.h1 !== 1) bad(`${tag}: ${m.h1} h1`)
       if (!/noindex/.test(m.robots)) bad(`${tag}: sin noindex`)
@@ -96,7 +97,7 @@ const distFile = (url) => {
 
       // la intro de C: «Saltar» abre la hoja y no atrapa a nadie; al volver (misma sesión) ya no aparece
       if (await page.$('[data-intro]')) {
-        await page.screenshot({ path: path.join(out, `${id}-${W}-intro.jpg`), type: 'jpeg', quality: 70 })
+        await page.screenshot({ path: path.join(out, `${fid}-${W}-intro.jpg`), type: 'jpeg', quality: 70 })
         await page.click('[data-intro-skip]')
         await page.waitForTimeout(2500)
         if (await page.$('[data-intro]')) bad(`${tag}: «Saltar» no cerró la intro`)
@@ -105,7 +106,7 @@ const distFile = (url) => {
         await page.reload({ waitUntil: 'load' })
         await page.waitForTimeout(1200)
         if (await page.$('[data-intro]')) bad(`${tag}: la intro vuelve a salir en la misma sesión`)
-      } else if (id === 'c') bad(`${tag}: la intro no apareció en la primera visita`)
+      } else if (id.startsWith('c')) bad(`${tag}: la intro no apareció en la primera visita`)
 
       // una captura por sección (bajando de verdad, para que el scroll suave y las piezas lleguen)
       const secs = await page.evaluate(() =>
@@ -123,7 +124,7 @@ const distFile = (url) => {
             window.dispatchEvent(new Event('scroll'))
           }, Math.round(y))
           await page.waitForTimeout(phone ? 900 : 1600)
-          await page.screenshot({ path: path.join(out, `${id}-${W}-${String(i++).padStart(2, '0')}-${s.name}.jpg`), type: 'jpeg', quality: 70 })
+          await page.screenshot({ path: path.join(out, `${fid}-${W}-${String(i++).padStart(2, '0')}-${s.name}.jpg`), type: 'jpeg', quality: 70 })
         }
       }
       // desborde horizontal
@@ -138,7 +139,7 @@ const distFile = (url) => {
       await ctx.close()
     }
     // el cliente: en cada parada del scroll (cada media pantalla) hay una forma de contacto que recibe el clic
-    if (id === 'c') {
+    if (id.startsWith('c')) {
       for (const [W, H] of SIZES) {
         const phone = W < 700
         const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone })
@@ -177,8 +178,8 @@ const distFile = (url) => {
           stops.push({ y, vis: await reach() })
         }
         const none = stops.filter((s) => !s.vis.length)
-        report.push(`c ${W}×${H}: cliente: ${none.length}/${stops.length} paradas sin contacto a un toque`)
-        none.forEach((s) => bad(`c ${W}×${H}: sin contacto a la vista en y=${s.y}`))
+        report.push(`${id} ${W}×${H}: cliente: ${none.length}/${stops.length} paradas sin contacto a un toque`)
+        none.forEach((s) => bad(`${id} ${W}×${H}: sin contacto a la vista en y=${s.y}`))
         await ctx.close()
       }
     }
@@ -197,7 +198,7 @@ const distFile = (url) => {
       })
       if (!ok) bad(`${id}: con movimiento reducido no se lee la portada o la llamada completa`)
       errs.forEach((e) => bad(`${id} reducido: ${e}`))
-      await page.screenshot({ path: path.join(out, `${id}-reducido.jpg`), type: 'jpeg', quality: 60, fullPage: false })
+      await page.screenshot({ path: path.join(out, `${id.replace('/', '-')}-reducido.jpg`), type: 'jpeg', quality: 60, fullPage: false })
       await ctx.close()
     }
     // sin JS

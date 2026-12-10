@@ -64,16 +64,24 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   // las palabras de cada línea, para encenderlas al ritmo de la voz
   const words = lines.map((li) => {
     const p = li.querySelector<HTMLElement>('.line__txt')!
-    const parts = CJK ? Array.from(p.textContent!.trim().replace(/\s+/g, '')) : p.textContent!.trim().split(/\s+/)
+    // en chino se enciende carácter por carácter (sin espacios entre palabras); los espacios del latín se conservan
+    const src = p.textContent!.trim()
+    const parts = CJK ? Array.from(src) : src.split(/\s+/)
     p.textContent = ''
-    return parts.map((w, i) => {
+    const out: HTMLSpanElement[] = []
+    parts.forEach((w, i) => {
+      if (CJK && /\s/.test(w)) {
+        p.append(' ')
+        return
+      }
       const s = document.createElement('span')
       s.className = 'w'
       s.textContent = w
       p.append(s)
+      out.push(s)
       if (i < parts.length - 1 && !CJK) p.append(' ')
-      return s
     })
+    return out
   })
   const wordOp = words.map((ws) => ws.map(() => -1))
 

@@ -324,10 +324,18 @@ const cueEls = $$('[data-cue]', section)
 function placeCues() {
   const c = ST.call
   const D = CALL.duration
-  cueEls.forEach((li, i) => {
+  // cada paso en su segundo, pero nunca encima del anterior (en la llamada de Miami dos pasos caen juntos)
+  const gap = innerWidth < 761 ? 64 : 150
+  let prev = -1e9
+  const xs = cueEls.map((_, i) => {
     const t = CALL.cues[i]?.t ?? 0
-    li.style.setProperty('--x', `${(c.hx0 + (t / D) * (c.hx1 - c.hx0)).toFixed(1)}px`)
+    const x = Math.max(c.hx0 + (t / D) * (c.hx1 - c.hx0), prev + gap)
+    prev = x
+    return x
   })
+  // si el último se sale, se corre todo hacia la izquierda
+  const over = xs.length ? xs[xs.length - 1] - c.hx1 : 0
+  cueEls.forEach((li, i) => li.style.setProperty('--x', `${(xs[i] - Math.max(0, over) * (i / Math.max(1, xs.length - 1))).toFixed(1)}px`))
 }
 placeCues()
 runIntro(() => (sheetReady = true))
