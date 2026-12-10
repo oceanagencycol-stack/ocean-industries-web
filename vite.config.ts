@@ -20,6 +20,9 @@ const PAGES = [
   'en',
   // el archipiélago: el trabajo en producción (sale de tools/trabajo/build.mjs)
   'trabajo',
+  // v17 · pilotos de dirección (noindex): cine y cristal
+  'piloto-a',
+  'piloto-b',
   ...readdirSync(resolve(ROOT, 'servicios'))
     .filter((f) => f.endsWith('.html'))
     .map((f) => `servicios/${f.slice(0, -5)}`),
@@ -184,6 +187,27 @@ function oceanBrand(): Plugin {
   }
 }
 
+/** Pilotos v17: la transcripción de la llamada de prueba sale de sus tiempos (HTML real: se lee sin JS). */
+function pilotCall(): Plugin {
+  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  return {
+    name: 'ocean-pilot-call',
+    transformIndexHtml(html) {
+      if (!html.includes('<!--LLAMADA-->')) return html
+      const call = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/tiempos/cartagena-hotel.json'), 'utf8')) as {
+        lines: { who: string; start: number; end: number; text: string }[]
+      }
+      const items = call.lines
+        .map(
+          (l) =>
+            `<li class="line" data-who="${l.who}"><span class="line__who">${l.who === 'ai' ? 'Asistente de IA' : 'Huésped'}</span><p class="line__txt">${esc(l.text)}</p></li>`,
+        )
+        .join('')
+      return html.replace('<!--LLAMADA-->', `<ol class="call__lines">${items}</ol>`)
+    },
+  }
+}
+
 /** Precarga la fuente de la primera pantalla (Geist variable, latín): sin esto el titular se dibuja con otra y salta. */
 function preloadFonts(): Plugin {
   const wanted = [/geist-latin-wght-normal-[\w-]+\.woff2$/]
@@ -289,7 +313,7 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devApiMocks(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
+  plugins: [devApiMocks(), pilotCall(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
   server: { port: 5175 },
   build: {
     target: 'es2022',

@@ -1,0 +1,726 @@
+/* Piloto A · Cine. Imagen en movimiento a sangre, tipografía monumental, la llamada sobre el cine. */
+
+/* ================= 1 · portada ================= */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: clip;
+  isolation: isolate;
+}
+.hero__media {
+  position: absolute;
+  inset: -6% 0 0;
+  z-index: -2;
+  will-change: transform;
+}
+.hero__img,
+.hero__vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+.hero__img {
+  animation: plate-in 3.4s var(--expo) both;
+}
+.hero__vid {
+  opacity: 0;
+  transition: opacity 1.6s var(--expo);
+}
+.hero__vid.is-live {
+  opacity: 1;
+}
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+    filter: brightness(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+  }
+}
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(5, 8, 11, 0.55) 0%, rgba(5, 8, 11, 0) 22%),
+    linear-gradient(0deg, rgba(5, 8, 11, 0.96) 0%, rgba(5, 8, 11, 0.62) 30%, rgba(5, 8, 11, 0) 64%),
+    radial-gradient(120% 80% at 50% 40%, transparent 50%, rgba(3, 25, 91, 0.35) 100%);
+}
+.hero__body {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(36px, 7vh, 80px);
+  will-change: transform, opacity;
+}
+.hero__title {
+  margin: 0;
+  font-weight: 620;
+  font-size: clamp(66px, 16.4vw, 252px);
+  line-height: 0.84;
+  letter-spacing: -0.062em;
+  color: var(--white);
+}
+.hero__title em {
+  display: inline-block;
+  font-size: 1.04em;
+  letter-spacing: -0.035em;
+  padding-right: 0.06em;
+  background: linear-gradient(100deg, #fff 30%, var(--glass-4) 62%, #7fd3ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__title .ln > span {
+  animation: line-up 1.7s var(--expo) both;
+  animation-delay: 0.5s;
+}
+.hero__title .ln:nth-child(2) > span {
+  animation-delay: 0.62s;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(110%) rotate(2.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.hero__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  margin-top: clamp(26px, 4vh, 44px);
+  animation: soft-in 1.6s var(--expo) 1.15s both;
+}
+@keyframes soft-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.hero__lede {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hero__note {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  transform: rotate(90deg) translateX(50%);
+  transform-origin: 100% 0;
+}
+
+/* ================= 2 · la llamada ================= */
+.call {
+  position: relative;
+  height: 640vh;
+}
+.call__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+  isolation: isolate;
+}
+.call__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.call__img,
+.call__vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 50%;
+}
+/* el teléfono a la derecha del texto: el plano se acerca desde su borde izquierdo */
+@media (min-aspect-ratio: 1/1) {
+  .call__img,
+  .call__vid {
+    transform: scale(1.28);
+    transform-origin: 0% 62%;
+  }
+  .call__glow {
+    --gx: 63%;
+    --gy: 62%;
+  }
+}
+.call__vid {
+  opacity: 0;
+  transition: opacity 1.4s var(--expo);
+}
+.call__vid.is-live {
+  opacity: 1;
+}
+.call__media {
+  transform: scale(1.06);
+  transition: transform 2.4s var(--expo), filter 1.6s var(--expo);
+  filter: brightness(0.35) saturate(0.8);
+}
+.call__stage:not([data-phase='intro']) .call__media {
+  transform: scale(1);
+  filter: none;
+}
+.call__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(38% 42% at var(--gx, 60%) var(--gy, 62%), rgba(0, 180, 240, 0.55), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: var(--env, 0);
+  will-change: opacity;
+}
+.call__glow.is-caller {
+  background: radial-gradient(38% 42% at var(--gx, 60%) var(--gy, 62%), rgba(203, 233, 253, 0.32), transparent 70%);
+}
+.call__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(5, 8, 11, 0.9) 0%, rgba(5, 8, 11, 0.55) 42%, rgba(5, 8, 11, 0.05) 72%),
+    linear-gradient(0deg, rgba(5, 8, 11, 0.9) 0%, rgba(5, 8, 11, 0) 34%);
+}
+
+/* fases: cada una entra y sale con la misma curva */
+.call__intro,
+.call__ring,
+.call__script,
+.call__end,
+.cues {
+  transition: opacity 1s var(--expo), transform 1.2s var(--expo), filter 1s var(--expo);
+}
+html.js:not(.rm) .call__stage:not([data-phase='intro']) .call__intro,
+html.js:not(.rm) .call__stage:not([data-phase='ring']) .call__ring,
+html.js:not(.rm) .call__stage:not([data-phase='call']) .call__script,
+html.js:not(.rm) .call__stage:not([data-phase='end']) .call__end {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(10px);
+  pointer-events: none;
+}
+html.js:not(.rm) .call__stage[data-phase='intro'] .cues {
+  opacity: 0;
+}
+
+.call__intro {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 22vh;
+}
+.call__clock {
+  margin: 0 0 18px;
+  font-weight: 300;
+  font-size: clamp(64px, 11vw, 170px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.92);
+}
+.call__h {
+  margin: 0;
+  max-width: 18ch;
+  font-weight: 500;
+  font-size: clamp(30px, 3.6vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.call__h em {
+  color: var(--glass-4);
+}
+
+.call__ring {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 30vh;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.call__ringtxt {
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ring {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 24px rgba(0, 180, 240, 0.8);
+}
+.ring i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--cyan);
+  animation: ring 2.1s var(--expo) infinite;
+}
+.ring i:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.ring i:nth-child(3) {
+  animation-delay: 0.7s;
+}
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(5.5);
+    opacity: 0;
+  }
+}
+
+/* el guion: una línea a la vez, en la voz de quien habla */
+.call__script {
+  position: absolute;
+  left: var(--gutter);
+  width: min(58vw, 860px);
+  bottom: calc(clamp(110px, 16vh, 150px) + 40px);
+}
+html.js:not(.rm) .call__lines {
+  display: grid;
+  align-items: end;
+}
+html.js:not(.rm) .line {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(44px);
+  filter: blur(10px);
+  transition: opacity 0.9s var(--expo), transform 1.2s var(--expo), filter 0.9s var(--expo);
+}
+html.js:not(.rm) .line.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+html.js:not(.rm) .line.is-past {
+  transform: translateY(-36px);
+  filter: blur(10px);
+}
+.line[data-who='caller'] .line__txt {
+  font-size: clamp(36px, 4.4vw, 74px);
+  line-height: 1.02;
+  color: var(--white);
+}
+.line[data-who='ai'] .line__txt {
+  font-size: clamp(28px, 3.2vw, 52px);
+  line-height: 1.1;
+  color: #e6f6ff;
+}
+
+/* lo que hizo el sistema: un verbo y su dato, con un trazo de luz */
+.cues {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(clamp(110px, 16vh, 150px) + 44px);
+  width: min(30vw, 400px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.cues li {
+  grid-area: 1 / 1;
+  position: relative;
+  padding-top: 18px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.8s var(--expo), transform 1s var(--expo);
+}
+.cues li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), rgba(0, 180, 240, 0));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s var(--expo) 0.15s;
+}
+.cues li.is-on {
+  opacity: 1;
+  transform: none;
+}
+.cues li.is-on::before {
+  transform: scaleX(1);
+}
+html:not(.js) .cues li,
+html.rm .cues li {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
+  margin-bottom: 20px;
+}
+.cue__v {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--white);
+}
+.cue__d {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.call__end {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(clamp(110px, 16vh, 150px) + 30px);
+}
+.call__endh {
+  margin: 0 0 10px;
+  max-width: 12ch;
+  font-weight: 600;
+  font-size: clamp(54px, 8.4vw, 150px);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+.call__endh em {
+  color: var(--glass-4);
+}
+
+/* la consola de la llamada: sonar, la onda y el tiempo */
+.call__deck {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(44px, 7vh, 72px);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.play {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  transition: transform 0.6s var(--expo);
+}
+.play::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.8s var(--expo), opacity 0.6s;
+}
+@media (hover: hover) {
+  .play:hover {
+    transform: scale(1.06);
+  }
+  .play:hover::after {
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+}
+.play:active {
+  transform: scale(0.96);
+}
+.play__i {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  transition: opacity 0.3s, transform 0.5s var(--expo);
+}
+.play__i--on {
+  transform: translateX(1px);
+}
+.play__i--off,
+.is-playing .play__i--on {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.is-playing .play__i--off {
+  opacity: 1;
+  transform: none;
+}
+.is-playing .play::after {
+  animation: ring 2.4s var(--expo) infinite;
+  border-color: var(--cyan);
+}
+.wave {
+  flex: 1;
+  height: 56px;
+  min-width: 0;
+}
+.call__time {
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.call__note {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 18px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ================= 3 · soluciones ================= */
+.prods {
+  position: relative;
+  isolation: isolate;
+}
+.prods__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.prods__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.prods__img,
+.prods__vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.prods__vid {
+  opacity: 0;
+  transition: opacity 1.6s var(--expo);
+}
+.prods__vid.is-live {
+  opacity: 1;
+}
+.prods__sticky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--black) 0%, rgba(5, 8, 11, 0.2) 26%, rgba(5, 8, 11, 0.2) 74%, var(--black) 100%),
+    linear-gradient(90deg, rgba(5, 8, 11, 0.6), transparent 60%);
+}
+.prod {
+  min-height: 110svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18vh var(--gutter);
+}
+.prod--r {
+  align-items: flex-end;
+  text-align: right;
+}
+.prod__name {
+  margin: 0 0 6px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--cyan);
+}
+.prod__word {
+  margin: 0 0 0 -0.05em;
+  font-weight: 620;
+  font-size: clamp(92px, 19vw, 320px);
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  color: var(--white);
+}
+.prod--r .prod__word {
+  margin: 0 -0.02em 0 0;
+}
+.prod__txt {
+  max-width: 34ch;
+  margin: 28px 0 6px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ================= 4 · cierre ================= */
+.close {
+  min-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14vh var(--gutter);
+  background: radial-gradient(70% 60% at 20% 100%, rgba(11, 44, 177, 0.38), transparent 70%), var(--black);
+}
+.close__h {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(58px, 10vw, 168px);
+  line-height: 0.9;
+  letter-spacing: -0.058em;
+}
+.close__h em {
+  font-size: 1.06em;
+  color: var(--glass-4);
+}
+.close__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 36px;
+  margin-top: clamp(34px, 6vh, 60px);
+}
+
+/* ================= teléfono ================= */
+@media (max-width: 760px) {
+  .hero__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero__title {
+    font-size: clamp(60px, 19vw, 120px);
+    line-height: 0.86;
+  }
+  .hero__note {
+    top: auto;
+    bottom: 12px;
+    transform: none;
+  }
+  .call {
+    height: 560vh;
+  }
+  .call__img,
+  .call__vid {
+    object-position: 50% 50%;
+    transform: translateY(-9%) scale(1.1);
+  }
+  .call__glow {
+    --gx: 50%;
+    --gy: 52%;
+  }
+  .call__shade {
+    background:
+      linear-gradient(0deg, rgba(5, 8, 11, 0.96) 0%, rgba(5, 8, 11, 0.7) 42%, rgba(5, 8, 11, 0.1) 70%),
+      linear-gradient(180deg, rgba(5, 8, 11, 0.7) 0%, transparent 26%);
+  }
+  .call__script {
+    width: auto;
+    right: var(--gutter);
+    bottom: 150px;
+  }
+  .line[data-who='caller'] .line__txt {
+    font-size: clamp(30px, 8.6vw, 40px);
+  }
+  .line[data-who='ai'] .line__txt {
+    font-size: clamp(23px, 6.4vw, 30px);
+  }
+  .cues {
+    top: 84px;
+    bottom: auto;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+  .cue__v {
+    font-size: 24px;
+  }
+  .cue__d {
+    font-size: 14px;
+  }
+  .call__deck {
+    bottom: 46px;
+    gap: 16px;
+  }
+  .play {
+    width: 56px;
+    height: 56px;
+  }
+  .call__time {
+    display: none;
+  }
+  .call__note {
+    left: var(--gutter);
+    right: auto;
+  }
+  .call__intro {
+    bottom: 26vh;
+  }
+  .prod {
+    min-height: 100svh;
+  }
+  .prod--r {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ================= quieto (movimiento reducido) ================= */
+html.rm .call {
+  height: auto;
+}
+html.rm .call__stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding: 14vh var(--gutter) 22vh;
+}
+html.rm .call__intro,
+html.rm .call__script,
+html.rm .cues,
+html.rm .call__end {
+  position: relative;
+  inset: auto;
+  width: auto;
+  margin-bottom: 8vh;
+}
+html.rm .call__ring {
+  display: none;
+}
+html.rm .call__media {
+  transform: none;
+  filter: brightness(0.45);
+}
+html.rm .hero__img,
+html.rm .hero__title .ln > span,
+html.rm .hero__row {
+  animation: none;
+}
