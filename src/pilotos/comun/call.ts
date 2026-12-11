@@ -89,6 +89,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   audio.preload = 'none'
   audio.src = `/v17/demo/${CALL.audio}`
   let playing = false
+  let playRequest = 0
   let t = 0
   let p = 0
   let lastKey = ''
@@ -150,6 +151,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   // ---- sonar ----
   const stopOnInput = () => playing && pause()
   function pause() {
+    playRequest++
     playing = false
     audio.pause()
     btn?.setAttribute('aria-pressed', 'false')
@@ -157,6 +159,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     section.classList.remove('is-playing')
   }
   async function play(at = t) {
+    const request = ++playRequest
     if (at >= D - 0.3) at = 0
     audio.currentTime = at
     t = at
@@ -165,6 +168,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     } catch {
       return
     }
+    if (request !== playRequest) { audio.pause(); return }
     playing = true
     btn?.setAttribute('aria-pressed', 'true')
     btn?.setAttribute('aria-label', L10N.pause)
@@ -177,6 +181,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     render()
   })
   btn?.addEventListener('click', () => (playing ? pause() : play()))
+  section.querySelector('[data-call-skip]')?.addEventListener('click', (e) => { e.preventDefault(); pause(); const target=document.getElementById('canales'); if(target)scrollToY(target.getBoundingClientRect().top+scrollY(),true) })
   for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, { passive: true })
   addEventListener('keydown', (e) => {
     if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key) && e.target === document.body) stopOnInput()
@@ -200,10 +205,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
         play(0)
         return
       }
+      const request = ++playRequest
       const y = yFor(0)
       scrollToY(y)
       const t0 = performance.now()
       const wait = () => {
+        if (request !== playRequest) return
         if (Math.abs(scrollY() - y) < 3 || performance.now() - t0 > 2600) play(0)
         else requestAnimationFrame(wait)
       }

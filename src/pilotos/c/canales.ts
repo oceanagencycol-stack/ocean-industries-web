@@ -55,8 +55,6 @@ export function mountCanales(): void {
   const C = CARDS[LANG]
   const NS = 'http://www.w3.org/2000/svg'
   let sel = 0
-  let auto = !reduced
-  let lastPick = 0
 
   type Wire = { el: SVGPathElement; ax: number; ay: number; bx: number; by: number; len: number }
   let wires: Wire[] = []
@@ -67,9 +65,11 @@ export function mountCanales(): void {
     const r = stage.getBoundingClientRect()
     const W = r.width, H = r.height
     // en el computador el núcleo va a la izquierda y las salidas a la derecha; en el teléfono, las salidas abajo
+    if(!W||!H)return
     const wide = W > 640
+    stage.classList.toggle('hub--narrow',!wide)
     const cx = W * (wide ? 0.4 : 0.5), cy = H * (wide ? 0.5 : 0.36)
-    const R = Math.min(wide ? W * 0.28 : W * 0.38, H * (wide ? 0.39 : 0.26))
+    const R = Math.min(wide ? W * 0.28 : Math.max(0,W / 2 - 43), H * (wide ? 0.39 : 0.26))
     // los canales ocupan la órbita menos el hueco por donde salen los hilos hacia el CRM, la agenda y los reportes
     const gap = wide ? 0 : Math.PI / 2, half = (wide ? 62 : 48) * (Math.PI / 180)
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
@@ -104,7 +104,7 @@ export function mountCanales(): void {
       return { el, ax: cx, ay: cy, bx: p.x, by: p.y, len: el.getTotalLength() }
     })
     dots.length = 0
-    if (reduced) return
+    if (reduced) { paintSel(); return }
     for (let i = 0; i < 14; i++) {
       const el = document.createElementNS(NS, 'circle')
       el.setAttribute('r', '3')
@@ -132,8 +132,6 @@ export function mountCanales(): void {
   chs.forEach((b, i) =>
     b.addEventListener('click', () => {
       sel = i
-      auto = false // quien toca manda: el foco deja de pasar solo
-      lastPick = performance.now()
       paintSel()
       // un pulso sale ya del canal elegido
       const d = dots.find((x) => !x.o) || dots[0]
@@ -141,18 +139,11 @@ export function mountCanales(): void {
     }),
   )
 
-  let raf = 0, last = 0, inView = false, since = 0
+  let raf = 0, last = 0, inView = false
   function frame(now: number) {
     raf = 0
     const dt = Math.min(0.05, (now - (last || now)) / 1000)
     last = now
-    since += dt
-    if (auto && since > 3.4) {
-      since = 0
-      sel = (sel + 1) % chs.length
-      paintSel()
-    }
-    if (!auto && now - lastPick > 12000) auto = !reduced // doce segundos sin tocar y vuelve a pasar solo
     for (const d of dots) {
       const w = d.o ? outWires[d.w % outWires.length] : wires[d.w]
       if (!w) continue
@@ -192,6 +183,7 @@ export function mountCanales(): void {
     clearTimeout(rt)
     rt = window.setTimeout(layout, 150)
   })
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(stage)
   document.fonts?.ready.then(layout)
   layout()
 }

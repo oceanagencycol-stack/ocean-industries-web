@@ -21,8 +21,10 @@ import './pop.css'
 import './flow.css'
 import './canales.css'
 import './type.css'
+import './editorial.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
+import { mountEditorialLab } from './editorial-lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountDepth, mountNavLinks, mountPop } from './depth'
@@ -136,26 +138,23 @@ let ST = hideProd(states())
 // los tramos del scroll en que cada estado se sostiene; entre uno y otro, la transformación
 const callEl = $('.call')
 const prodA = $('[data-k="prod-a"]')
-const prodB = $('[data-k="prod-b"]')
 const closeEl = $('[data-k="close"]')
 const closeH = $('.close__h')
-const afterProds = $('#trabajo')
+const afterCall = $('#canales')
 const top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY()
 type Key = Exclude<keyof typeof ST, 'g'>
 function stops(): [number, number, Key][] {
   const H = innerHeight
   const T = top(callEl)
-  const Sp = callEl.offsetHeight - H
-  const mid = (el: HTMLElement) => top(el) + el.offsetHeight / 2 - H / 2
+  const Sp = Math.max(0, callEl.offsetHeight - H)
   return [
     [0, H * 0.1, 'hero'],
+    [Math.max(H * .6, top(prodA) - H * .55), Math.max(H * .6, T - H * .65), 'away'],
     [T, T + 0.05 * Sp, 'intro'],
     [T + 0.08 * Sp, T + 0.095 * Sp, 'ring'],
     [T + 0.115 * Sp, T + 0.89 * Sp, 'call'],
     [T + 0.925 * Sp, T + Sp, 'end'],
-    [mid(prodA) - H * 0.14, mid(prodA) + H * 0.14, 'prodA'],
-    [mid(prodB) - H * 0.14, mid(prodB) + H * 0.14, 'prodB'],
-    [top(afterProds) - H * 0.4, top(closeEl) - H * 0.45, 'away'],
+    [Math.max(T + Sp, top(afterCall) - H * .25), top(closeEl) - H * .45, 'away'],
     [top(closeEl) - H * 0.05, 1e9, 'close'],
   ]
 }
@@ -166,6 +165,8 @@ addEventListener('resize', () => {
   placeCues()
 })
 document.fonts?.ready.then(() => (STOPS = stops()))
+// Dynamic sections (Gadget results, history and images) change subsequent scroll positions.
+if ('ResizeObserver' in window) new ResizeObserver(() => { STOPS = stops(); loop.wake(500) }).observe($('main'))
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const cur = {} as S
@@ -407,12 +408,13 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
   a.addEventListener('click', () => {
     document.cookie = `ocean-lang=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`
     let here = ''
-    for (const id of ['llamada', 'productos', 'trabajo', 'lab', 'innovacion', 'equipo', 'cierre']) {
+    for (const id of ['productos', 'llamada', 'canales', 'lab', 'trabajo', 'innovacion', 'equipo', 'cierre']) {
       const el = document.getElementById(id)
       if (el && el.getBoundingClientRect().top < innerHeight * 0.4) here = id
     }
     const u = new URL(a.href)
-    u.hash = here
+    const activeLab = document.querySelector<HTMLAnchorElement>('[data-lab-switch] a[aria-current=true]')
+    u.hash = here === 'lab' && activeLab ? activeLab.hash : here
     a.href = u.toString()
   }),
 )
@@ -423,7 +425,12 @@ mountDepth()
 mountPop()
 mountNavLinks()
 mountFlow()
+mountEditorialLab()
 mountCanales()
+const mobileNav = document.querySelector<HTMLDetailsElement>('.editorial-mobile-nav')
+mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.open = false }))
+addEventListener('keydown', e => { if(e.key === 'Escape' && mobileNav?.open) { mobileNav.open = false; mobileNav.querySelector('summary')?.focus() } })
+document.addEventListener('pointerdown', e => { if(mobileNav?.open && !mobileNav.contains(e.target as Node)) mobileNav.open = false })
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

@@ -6,11 +6,12 @@
   "description": "Ocean Industries — el mar del Pacífico de noche que se enciende donde algo se mueve: firma de cristal en tiempo real, intro con sonido sintetizado, escenas que explican, trilingüe, pagos Wompi y agente IA.",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node tools/v17/idiomas.mjs && node tools/v17/seo.mjs && npm run test:gadget",
+    "prebuild": "node tools/v17/idiomas.mjs && node tools/v17/seo.mjs && npm run test:gadget && npm run test:editorial",
     "build": "vite build",
     "preview": "vite preview --port 4175",
     "typecheck": "tsc --noEmit",
-    "test:gadget": "node --test qa/gadget-public.test.mjs"
+    "test:gadget": "node --test qa/gadget-public.test.mjs",
+    "test:editorial": "node --test qa/editorial.test.mjs"
   },
   "engines": {
     "node": ">=20"
