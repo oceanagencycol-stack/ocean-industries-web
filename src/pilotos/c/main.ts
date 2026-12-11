@@ -24,6 +24,7 @@ import './type.css'
 import './editorial.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
+import { mountEditorialLab } from './editorial-lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountDepth, mountNavLinks, mountPop } from './depth'
@@ -423,6 +424,7 @@ mountDepth()
 mountPop()
 mountNavLinks()
 mountFlow()
+mountEditorialLab()
 mountCanales()
 const mobileNav = document.querySelector<HTMLDetailsElement>('.editorial-mobile-nav')
 mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.open = false }))

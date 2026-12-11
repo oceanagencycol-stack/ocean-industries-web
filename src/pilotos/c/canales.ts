@@ -55,7 +55,7 @@ export function mountCanales(): void {
   const C = CARDS[LANG]
   const NS = 'http://www.w3.org/2000/svg'
   let sel = 0
-  let auto = !reduced
+  let auto = false
   let lastPick = 0
 
   type Wire = { el: SVGPathElement; ax: number; ay: number; bx: number; by: number; len: number }
@@ -104,7 +104,7 @@ export function mountCanales(): void {
       return { el, ax: cx, ay: cy, bx: p.x, by: p.y, len: el.getTotalLength() }
     })
     dots.length = 0
-    if (reduced) return
+    if (reduced) { paintSel(); return }
     for (let i = 0; i < 14; i++) {
       const el = document.createElementNS(NS, 'circle')
       el.setAttribute('r', '3')
@@ -152,7 +152,7 @@ export function mountCanales(): void {
       sel = (sel + 1) % chs.length
       paintSel()
     }
-    if (!auto && now - lastPick > 12000) auto = !reduced // doce segundos sin tocar y vuelve a pasar solo
+    if (!auto && now - lastPick > 12000 && !hub.closest('.pc')) auto = !reduced // doce segundos sin tocar y vuelve a pasar solo
     for (const d of dots) {
       const w = d.o ? outWires[d.w % outWires.length] : wires[d.w]
       if (!w) continue

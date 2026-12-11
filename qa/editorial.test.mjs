@@ -25,3 +25,19 @@ test('editorial translation keys exist in both additional languages',()=>{
 })
 
 test('portfolio gallery is default and immersive map remains optional',()=>{assert.match(html,/data-arch-mode="grid" aria-pressed="true"/);assert.match(html,/data-arch-mode="map" aria-pressed="false"/);assert.match(read('src/pilotos/c/arch.ts'),/let mapMode = !switcher/);assert.match(html,/class="editorial-mobile-nav"/)})
+
+test('compact lab preserves all five working panels and direct links',()=>{
+ assert.equal([...html.matchAll(/data-bench="(?:wa|crm|quote|doc|flow)" id="demo-/g)].length,5)
+ assert.match(html,/data-lab-switch/)
+ assert.match(read('src/pilotos/c/editorial-lab.ts'),/p\.hidden=!active/)
+ assert.match(read('src/pilotos/c/main.ts'),/mountEditorialLab\(\)/)
+})
+test('innovation has one primary product heading and no repeated workshop block',()=>{
+ assert.match(html,/id="inno-h" class="og__h">Ocean Gadget/)
+ assert.doesNotMatch(html,/<div class="shop">/)
+ assert.equal([...html.matchAll(/id="inno-h"/g)].length,1)
+})
+test('gallery balances incomplete rows without exposing unapproved items',()=>{
+ assert.match(read('src/pilotos/c/arch.ts'),/projects\.slice\(-4\)/)
+ assert.match(read('src/pilotos/c/editorial.css'),/\.isle\[hidden\]\{display:none!important\}/)
+})

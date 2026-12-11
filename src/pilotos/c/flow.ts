@@ -245,7 +245,6 @@ export function mountFlow(): void {
         const ok = li.querySelector<HTMLButtonElement>('[data-flow-ok]')!
         ok.hidden = false
         run.querySelector('span')!.textContent = T.waiting
-        if (reduced) ok.click()
         await new Promise<void>((r) => ok.addEventListener('click', () => r(), { once: true }))
         if (my !== gen) return
         ok.hidden = true
@@ -281,15 +280,5 @@ export function mountFlow(): void {
 
   run.addEventListener('click', () => go())
   draw()
-  // la primera vez que entra en vista, corre sola
-  const io = new IntersectionObserver(
-    (es) => {
-      if (es.some((e) => e.isIntersecting)) {
-        io.disconnect()
-        setTimeout(() => go(), reduced ? 0 : 700)
-      }
-    },
-    { threshold: 0.45 },
-  )
-  io.observe(root)
+  // The visitor starts the workflow explicitly; opening a tab is not approval.
 }

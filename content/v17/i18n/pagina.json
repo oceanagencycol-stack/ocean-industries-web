@@ -338,7 +338,15 @@
     "Explora proyectos seleccionados de Ocean, abre sus fichas o navega el archipiélago interactivo.": "Explore selected Ocean projects, open their details or navigate the interactive archipelago.",
     "Vista de proyectos": "Project view",
     "Galería": "Gallery",
-    "Archipiélago": "Archipelago"
+    "Archipiélago": "Archipelago",
+    "Innovación · OG-001": "Innovation · OG-001",
+    "Tu operación, en la palma de tu mano. Un dispositivo programable para consultar información, coordinar tareas, preparar cotizaciones y solicitar llamadas.": "Your operation in the palm of your hand. A programmable device to look up information, coordinate tasks, prepare quotes and request calls.",
+    "Bitácora de ingeniería": "Engineering log",
+    "Software en acción.": "Software in action.",
+    "Prueba nuestras herramientas con datos de ejemplo. Cambia de función sin salir del laboratorio.": "Try our tools with sample data. Switch functions without leaving the lab.",
+    "Ecosistema conectado": "Connected ecosystem",
+    "Todos tus canales.": "All your channels.",
+    "Una bandeja para llamadas, WhatsApp, correo, redes y anuncios. Cada conversación llega al CRM, con seguimiento y agenda. Selecciona un canal para explorar su recorrido.": "One inbox for calls, WhatsApp, email, social and ads. Every conversation reaches the CRM, with follow-up and scheduling. Select a channel to explore its path."
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -678,6 +686,14 @@
     "Explora proyectos seleccionados de Ocean, abre sus fichas o navega el archipiélago interactivo.": "探索 Ocean 精选项目，查看详情或浏览交互式群岛。",
     "Vista de proyectos": "项目视图",
     "Galería": "作品集",
-    "Archipiélago": "群岛"
+    "Archipiélago": "群岛",
+    "Innovación · OG-001": "创新 · OG-001",
+    "Tu operación, en la palma de tu mano. Un dispositivo programable para consultar información, coordinar tareas, preparar cotizaciones y solicitar llamadas.": "掌中的业务管理。可编程设备，用于查询信息、协调任务、准备报价及请求通话。",
+    "Bitácora de ingeniería": "工程日志",
+    "Software en acción.": "软件实战。",
+    "Prueba nuestras herramientas con datos de ejemplo. Cambia de función sin salir del laboratorio.": "使用示例数据体验工具，无需离开实验室即可切换功能。",
+    "Ecosistema conectado": "互联生态系统",
+    "Todos tus canales.": "所有渠道。",
+    "Una bandeja para llamadas, WhatsApp, correo, redes y anuncios. Cada conversación llega al CRM, con seguimiento y agenda. Selecciona un canal para explorar su recorrido.": "通话、WhatsApp、邮件、社交媒体和广告统一收件箱。每段对话进入 CRM，并支持跟进和日程安排。选择渠道查看流程。"
   }
 }

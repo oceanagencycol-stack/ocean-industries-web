@@ -66,6 +66,11 @@ export function mountArch(): void {
   let mapMode = !switcher
   document.documentElement.classList.toggle('arch-on', mapMode)
   if (!N) return
+  // Balance the final two gallery rows based on the actual approved project count.
+  const projects=isles.filter(el=>!el.classList.contains('isle--home'))
+  const remainder=projects.length%3
+  if(remainder===1&&projects.length>=4)projects.slice(-4).forEach(el=>el.classList.add('editorial-wide'))
+  else if(remainder===2)projects.slice(-2).forEach(el=>el.classList.add('editorial-wide'))
 
   // ---------------- la carta ----------------
   const R = rng(17)
