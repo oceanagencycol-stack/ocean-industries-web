@@ -302,7 +302,10 @@
   "Mi visión es más grande que una agencia. Quiero demostrar que desde Latinoamérica se construye tecnología de primer nivel para el mundo, y que la inteligencia artificial puede estar al servicio de las personas que hacen andar una empresa. Lo que ves en esta página es el comienzo.": "My vision is bigger than an agency. I want to prove that world-class technology can be built from Latin America for the world, and that artificial intelligence can serve the people who keep a company running. What you see on this page is just the beginning.",
   "Fundador y CEO de OCEAN": "Founder and CEO of OCEAN",
   "Demostración en vivo · Faro, la recepción con IA": "Live demo · Faro, the AI front desk",
-  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "Keep scrolling: you'll hear our assistant answer, understand and book a test call to a hotel, with no one from the team stepping in."
+  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "Keep scrolling: you'll hear our assistant answer, understand and book a test call to a hotel, with no one from the team stepping in.",
+  "Imagen ilustrativa creada con IA": "Illustrative image created with AI",
+  "Un teléfono en la recepción de un hotel muestra una llamada entrante atendida por Faro.": "A phone at a hotel front desk shows an incoming call handled by Faro.",
+  "Una laptop en la oficina de una constructora muestra un tablero de inventario, proyectos y clientes.": "A laptop in a construction company's office shows a dashboard of inventory, projects and clients."
  },
  "zh": {
   "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -606,6 +609,9 @@
   "Mi visión es más grande que una agencia. Quiero demostrar que desde Latinoamérica se construye tecnología de primer nivel para el mundo, y que la inteligencia artificial puede estar al servicio de las personas que hacen andar una empresa. Lo que ves en esta página es el comienzo.": "我的愿景不止于一家代理公司。我想证明，在拉丁美洲也能为世界打造一流的技术，而人工智能可以服务于让企业运转起来的每一个人。你在这个页面上看到的，只是开始。",
   "Fundador y CEO de OCEAN": "OCEAN 创始人兼首席执行官",
   "Demostración en vivo · Faro, la recepción con IA": "现场演示 · Faro，AI 前台",
-  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "继续往下滑：你会听到我们的助手如何接听、理解并预约一通打给酒店的测试电话，全程无需团队介入。"
+  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "继续往下滑：你会听到我们的助手如何接听、理解并预约一通打给酒店的测试电话，全程无需团队介入。",
+  "Imagen ilustrativa creada con IA": "AI 生成的示意图",
+  "Un teléfono en la recepción de un hotel muestra una llamada entrante atendida por Faro.": "酒店前台的一部手机显示由 Faro 接听的来电。",
+  "Una laptop en la oficina de una constructora muestra un tablero de inventario, proyectos y clientes.": "建筑公司办公室里的一台笔记本电脑显示着库存、项目和客户看板。"
  }
 }

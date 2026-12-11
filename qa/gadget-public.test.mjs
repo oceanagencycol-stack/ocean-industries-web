@@ -91,3 +91,10 @@ test('canvas screen renderer handles all 75 locale, mission and state combinatio
  }
  delete globalThis.Path2D
 })
+
+test('Chinese quote and meeting PDF contain Chinese text as UCS-2 and a CJK font',()=>{
+ for(const [doc,title] of [['quote','示例报价单'],['meeting','示例会议纪要']]){
+  const pdf=makePdf(doc,'zh').toString('latin1')
+  assert.ok(pdf.includes('/UniGB-UCS2-H'));assert.ok(pdf.includes(Buffer.from(title,'utf16le').swap16().toString('hex')))
+ }
+})

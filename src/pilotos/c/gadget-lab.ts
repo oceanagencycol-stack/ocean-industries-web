@@ -2,6 +2,7 @@ import { LANG } from './i18n'
 import { advance, initial, intent, missions, steps, words, type Mission, type DemoState } from './gadget-demo'
 import type { DeviceView } from './gadget-model'
 import { mountGadgetDelivery } from './gadget-delivery'
+import { mountFlatDevice } from './gadget-flat'
 const w=words[LANG]
 export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:HTMLButtonElement,manual=false):void{
  if(figure.querySelector('.ogx'))return
@@ -27,8 +28,12 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const safety=document.createElement('p');safety.className='ogx__foot';safety.textContent=w.safe
  const roadmap=document.createElement('p');roadmap.className='ogx__foot';roadmap.hidden=true;roadmap.textContent=w.roadmap
  const audioBox=document.createElement('div');audioBox.hidden=true
- const audioLabel=document.createElement('p');audioLabel.textContent=w.voiceSample
- const audio=document.createElement('audio');audio.className='ogx__audio';audio.controls=true;audio.preload='none';audio.setAttribute('aria-label',w.audio);audio.src=LANG==='en'?'/v17/demo/miami-hvac-en.m4a':'/v17/demo/cartagena-hotel.m4a';audioBox.append(audioLabel,audio)
+ const audioLabel=document.createElement('p');audioLabel.textContent=({es:'Escucha la respuesta de prueba con la voz de tu dispositivo (no es una llamada).',en:'Hear the sample response using your device voice (not a call).',zh:'使用设备语音收听示例回复（非电话通话）。'})[LANG]
+ const audioStatus=document.createElement('p');audioStatus.setAttribute('role','status')
+ const speak=document.createElement('button');speak.type='button';speak.textContent=({es:'Escuchar respuesta',en:'Hear response',zh:'收听回复'})[LANG]
+ let utterance:SpeechSynthesisUtterance|undefined
+ const stopVoice=()=>{if(utterance){speechSynthesis.cancel();utterance=undefined}}
+ speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){audioStatus.textContent=({es:'Audio no disponible en este navegador.',en:'Audio is unavailable in this browser.',zh:'此浏览器不支持语音。'})[LANG];return}stopVoice();const u=new SpeechSynthesisUtterance(({es:'Soy Ocean. Tienes dos tareas abiertas. Puedo ayudarte a preparar una cotización y hacer seguimiento.',en:'I am Ocean. You have two open tasks. I can help you prepare a quote and follow up.',zh:'我是 Ocean。你有两项待办任务。我可以帮助你准备报价并跟进。'})[LANG]);u.lang=({es:'es-CO',en:'en-US',zh:'zh-CN'})[LANG];utterance=u;u.onerror=()=>{if(utterance===u)audioStatus.textContent=({es:'No se pudo reproducir la voz.',en:'Voice could not be played.',zh:'无法播放语音。'})[LANG]};speechSynthesis.speak(u)});audioBox.append(audioLabel,speak,audioStatus)
  let model:DeviceView|undefined
  let state:DemoState=initial()
  let disposed=false
@@ -36,6 +41,9 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const caption=figure.querySelector('figcaption')
  const oldCaption=caption?.textContent || ''
  const oldLabel=figure.getAttribute('aria-label') || ''
+ const intro=document.createElement('div');intro.className='ogx__quick'
+ const quickLabel=document.createElement('p');quickLabel.className='ogx__quicklabel';quickLabel.setAttribute('role','status')
+ const quick=document.createElement('button');quick.type='button';quick.className='ogx__quickaction';quick.dataset.ogQuick='';intro.append(quickLabel,quick);og.querySelector('.og__modes')?.after(intro)
  const external=[...og.querySelectorAll<HTMLButtonElement>('.og__modes button[data-mode]')]
  const memory=document.createElement('button');memory.type='button';memory.textContent=w.names[4];memory.dataset.ogMemory='';external[0]?.parentElement?.append(memory);external.push(memory)
  const externalListeners=external.map((b,i)=>{const fn=()=>{choose(missions[i]);model?.view('front')};b.addEventListener('click',fn);return fn})
@@ -48,11 +56,14 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const reset=btn(w.reset,()=>{state=initial(state.mission);render()},actions);reset.dataset.reset=''
  const send=document.createElement('button');send.type='submit';send.textContent=w.send;form.append(input,send)
  form.addEventListener('submit',e=>{e.preventDefault();const m=intent(input.value);input.value='';if(m){choose(m);state=advance(state,LANG);render()}else status.textContent=w.invalid})
- function choose(m:Mission){state=initial(m);audio.pause();render()}
+ function choose(m:Mission){state=initial(m);stopVoice();render()}
+ quick.addEventListener('click',()=>{if(state.status==='done'||state.status==='cancelled'){if(!delivery.el.hidden){controls.open=true;delivery.el.scrollIntoView({block:'nearest'});delivery.el.querySelector<HTMLElement>('a:not([hidden]),button:not([disabled])')?.focus({preventScroll:true})}else{state=initial(state.mission);render()}}else main.click()})
  function render(){
   const i=missions.indexOf(state.mission)
   sbtn.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   status.textContent=w[state.status]
+  quickLabel.textContent=w.names[i]+' · '+w[state.status]
+  quick.textContent=state.status==='done'&&['quote','voice','memory'].includes(state.mission)?({es:'Ver resultado',en:'View result',zh:'查看结果'})[LANG]:state.status==='done'||state.status==='cancelled'?w.reset:state.status==='ready'?w.start:state.status==='pending'?w.approve:w.next
   main.textContent=state.status==='ready'?w.start:state.status==='pending'?w.approve:w.next
   main.disabled=state.status==='done'||state.status==='cancelled'
   cancel.disabled=state.status==='ready'||state.status==='done'||state.status==='cancelled'
@@ -65,7 +76,7 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
   delivery.setMission(state.mission,state.status==='done')
   if(state.status==='done'&&['quote','voice','memory'].includes(state.mission)) controls.open=true
  }
- const close=btn(w.close,()=>{disposed=true;audio.pause();delivery.dispose();model?.dispose();controls.remove();memory.remove();og.classList.remove('og--live');external.forEach((b,i)=>b.removeEventListener('click',externalListeners[i]));if(caption)caption.textContent=oldCaption;figure.setAttribute('aria-label',oldLabel);root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;launch.focus()},views)
+ const close=btn(w.close,()=>{disposed=true;stopVoice();delivery.dispose();model?.dispose();controls.remove();memory.remove();intro.remove();og.classList.remove('og--live');external.forEach((b,i)=>b.removeEventListener('click',externalListeners[i]));if(caption)caption.textContent=oldCaption;figure.setAttribute('aria-label',oldLabel);root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;launch.focus()},views)
  close.textContent=({es:'Dibujo',en:'Drawing',zh:'示意图'})[LANG];close.title=w.close;close.setAttribute('aria-label',w.close)
  const front=btn(w.front,()=>model?.view('front'),views)
  const back=btn(w.back,()=>model?.view('back'),views)
@@ -81,11 +92,12 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  root.append(stage,help,views,local);figure.insertBefore(root,caption);og.append(controls);og.classList.add('og--live');launch.hidden=true;if(manual)close.focus();render()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
- const failed=()=>{if(disposed)return;model?.dispose();model=undefined;stage.hidden=true;stage.querySelectorAll('canvas').forEach(c=>c.remove());fallback.hidden=false;[front,back,rv,zi,zo].forEach(b=>b.hidden=true);local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}
+ const options={lang:LANG,onSelect:(m:Mission)=>choose(m),onAction:()=>{if(!main.disabled)main.click()},onReject:()=>{if(!cancel.disabled)cancel.click()},onDelivery:()=>{if(!delivery.el.hidden){controls.open=true;delivery.el.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});delivery.el.querySelector<HTMLElement>('a:not([hidden]),button:not([disabled])')?.focus({preventScroll:true})}}}
+ const failed=()=>{if(disposed)return;model?.dispose();model=undefined;stage.querySelectorAll('canvas,.ogx__flat').forEach(c=>c.remove());[front,back,rv,zi,zo].forEach(b=>b.hidden=true);try{stage.hidden=false;model=mountFlatDevice(stage,options);fallback.hidden=true;help.textContent=({es:'Toca la pantalla · vista 2D',en:'Tap the screen · 2D view',zh:'触摸屏幕 · 二维视图'})[LANG];render()}catch{stage.hidden=true;fallback.hidden=false;local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}}
  if(save){failed();return}
  import('./gadget-model').then(({createDeviceView})=>{
   if(disposed)return
   stage.hidden=false
-  try{model=createDeviceView(stage,{reduced,lang:LANG,help:w.drag,onSelect:m=>choose(m),onAction:()=>{if(!main.disabled)main.click()},onReject:()=>{if(!cancel.disabled)cancel.click()},onDelivery:()=>{if(!delivery.el.hidden){controls.open=true;delivery.el.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});delivery.el.querySelector<HTMLElement>('a:not([hidden]),button:not([disabled])')?.focus({preventScroll:true})}},onFailure:failed});fallback.hidden=true;[front,back,rv,zi,zo].forEach(b=>b.hidden=false);render()}catch{failed()}
+  try{model=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:failed});fallback.hidden=true;[front,back,rv,zi,zo].forEach(b=>b.hidden=false);render()}catch{failed()}
  }).catch(failed)
 }
