@@ -65,7 +65,7 @@ def sonido(src, m, s):
     campana de cristal cuando la hoja se abre (DUR − 0,55 s)."""
     os.makedirs(os.path.join(OUT, 'audio'), exist_ok=True)
     sal = os.path.join(OUT, 'audio', 'tema-blanco.m4a')
-    agua = CORTES[1] + 1.4  # la cámara rompe la superficie a mitad de la tercera toma
+    agua = CORTES[1] + 1.7  # la cámara rompe la superficie a mitad de la tercera toma (medido en v3)
     hoja = DUR - 0.55
     ms = lambda t: int(t * 1000)
     fil = (
@@ -92,9 +92,9 @@ def main():
     src = sys.argv[1]
     arg = dict(zip(sys.argv[2::2], sys.argv[3::2]))
     os.makedirs(OUT, exist_ok=True)
-    pelicula(src, '', 1920, 1080, os.path.join(OUT, 'blanco-1920.mp4'), 23)
-    pelicula(src, '', 1280, 720, os.path.join(OUT, 'blanco-1280.mp4'), 24)
-    pelicula(src, 'v', 720, 1280, os.path.join(OUT, 'blanco-v.mp4'), 24)
+    pelicula(src, '', 1920, 1080, os.path.join(OUT, 'blanco-1920.mp4'), 30)
+    pelicula(src, '', 1280, 720, os.path.join(OUT, 'blanco-1280.mp4'), 29)
+    pelicula(src, 'v', 720, 1280, os.path.join(OUT, 'blanco-v.mp4'), 29)
     ventana(os.path.join(src, 'v3.mp4'), 2.6, 5.0, 'ventana-mar')
     ventana(os.path.join(src, 'v4.mp4'), 0.2, 3.6, 'ventana-fondo')
     sonido(src, arg.get('--musica', 'a'), arg.get('--sfx', 'a'))

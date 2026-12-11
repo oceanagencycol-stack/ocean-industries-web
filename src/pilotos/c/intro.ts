@@ -29,11 +29,13 @@ const T = {
 }
 /** altímetro: [segundo, valor en metros (negativo = bajo el agua)] */
 const ALT: [number, number][] = [
+  // medido sobre la película armada (tools/v17/intro-blanco.py): nubes a 2,2 s, mar a 8,7 s, el agua se rompe a 10,4 s
   [0, 418000],
-  [4.6, 9000],
-  [5.6, 2400],
-  [8.4, 60],
-  [9.9, 0],
+  [2.2, 9000],
+  [3.6, 2400],
+  [5.2, 600],
+  [8.7, 40],
+  [10.4, 0],
   [12.2, -3],
   [16.6, -14],
 ]
@@ -194,7 +196,7 @@ export function runIntro(onSheet: () => void): void {
     if (altEl) altEl.textContent = fmtAlt(altAt(s * (T.dur / D)))
     if (altTick) altTick.style.transform = `translateY(${((s / D) * 100).toFixed(2)}%)`
     // cada toma, un empujón de luz muy breve en el corte (las tomas ya empalman; esto marca el paso)
-    el.classList.toggle('is-under', s * (T.dur / D) >= ALT[4][0])
+    el.classList.toggle('is-under', s * (T.dur / D) >= ALT[5][0])
     // el aire: acercamiento continuo + paralaje del puntero (suavizado por dt)
     const k = 1 - Math.exp(-dt * 3)
     px += (tx - px) * k
