@@ -370,3 +370,8 @@ html.js:not(.rm) .pc .hero__ofer {
     gap: 10px;
   }
 }
+
+/* nada ensancha la página: las piezas que crecen con el paralaje o la carta del archipiélago se recortan en el borde */
+html:has(body.pc) {
+  overflow-x: clip;
+}

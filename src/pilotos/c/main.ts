@@ -19,12 +19,14 @@ import './team.css'
 import './depth.css'
 import './pop.css'
 import './flow.css'
+import './canales.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
 import { mountDepth, mountNavLinks, mountPop } from './depth'
 import { mountFlow } from './flow'
+import { mountCanales } from './canales'
 import { mountContact } from './contacto'
 import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
@@ -409,6 +411,7 @@ mountDepth()
 mountPop()
 mountNavLinks()
 mountFlow()
+mountCanales()
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

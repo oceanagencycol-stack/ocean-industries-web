@@ -2,6 +2,7 @@
 
 /* ---- ventanas al mar ---- */
 .ventana {
+  overflow-x: clip; /* el video crece con el paralaje: que no ensanche la página */
   --open: 0;
   --par: 0;
   position: relative;

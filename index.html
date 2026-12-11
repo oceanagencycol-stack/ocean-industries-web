@@ -102,7 +102,7 @@
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN, inicio"><!--LOGO:nav__svg--></a>
       <div class="nav__end">
-        <nav class="nav__links" aria-label="Secciones"><a href="#productos">Qué hacemos</a><a href="#trabajo">Trabajos</a><a href="#lab">Pruébalo</a><a href="#contacto">Contacto</a></nav>
+        <nav class="nav__links" aria-label="Secciones"><a href="#productos">Qué hacemos</a><a href="#canales">Canales</a><a href="#trabajo">Trabajos</a><a href="#lab">Pruébalo</a><a href="#contacto">Contacto</a></nav>
         <nav class="langs" aria-label="Idioma"><a href="/" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
         <a class="nav__tel" href="tel:+12028285095" data-contact aria-label="Llamar o escribir por SMS a OCEAN en EE. UU.: +1 202 828 5095">+1 (202) 828-5095</a>
         <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Reservar cita</a>
@@ -245,6 +245,52 @@
             </div>
           </div>
         </dialog>
+      </section>
+
+      <!-- 4b · Todos los canales, un solo sistema (Juan Diego, 10-dic): WhatsApp, llamadas, SMS, correo, Meta, LinkedIn y Google -->
+      <section class="canales" id="canales" aria-labelledby="can-h">
+        <header class="canales__head">
+          <p class="kick" data-fade>Todos tus canales</p>
+          <h2 id="can-h" class="canales__h" data-rise>
+            <span class="ln"><span>Cada canal, conectado.</span></span>
+            <span class="ln"><span><em>Un solo sistema.</em></span></span>
+          </h2>
+          <p class="canales__lede" data-fade style="--d: 0.3s">Llamadas, SMS, WhatsApp, correo, redes y anuncios llegan al mismo lugar. La IA responde en el canal donde te escribieron, el CRM guarda todo y tu equipo ve una sola bandeja. Toca un canal para ver qué pasa.</p>
+        </header>
+        <div class="hub" data-hub>
+          <div class="hub__stage">
+            <svg class="hub__lines" data-hub-lines aria-hidden="true"></svg>
+            <div class="hub__core" aria-hidden="true"><!--SIMBOLO:hub__sym--><span class="hub__ring"></span><span class="hub__ring"></span></div>
+            <div class="hub__chs" role="group" aria-label="Canales">
+              <button type="button" class="hub__ch" data-ch="wa" style="--k:0" aria-pressed="true"><span class="hub__ico"><img src="/v17/marcas/whatsapp.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /></span><span class="hub__name">WhatsApp</span></button>
+              <button type="button" class="hub__ch" data-ch="call" style="--k:1" aria-pressed="false"><span class="hub__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11 11 0 0 0 5.5 5.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A15.8 15.8 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="hub__name">Llamadas</span></button>
+              <button type="button" class="hub__ch" data-ch="sms" style="--k:2" aria-pressed="false"><span class="hub__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="hub__name">SMS</span></button>
+              <button type="button" class="hub__ch" data-ch="mail" style="--k:3" aria-pressed="false"><span class="hub__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="hub__name">Correo</span></button>
+              <button type="button" class="hub__ch" data-ch="meta" style="--k:4" aria-pressed="false"><span class="hub__ico"><img src="/v17/marcas/meta.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /></span><span class="hub__name">Instagram y Facebook</span></button>
+              <button type="button" class="hub__ch" data-ch="li" style="--k:5" aria-pressed="false"><span class="hub__ico"><img src="/v17/marcas/linkedin.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /></span><span class="hub__name">LinkedIn</span></button>
+              <button type="button" class="hub__ch" data-ch="g" style="--k:6" aria-pressed="false"><span class="hub__ico"><img src="/v17/marcas/google.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /></span><span class="hub__name">Perfil de Google</span></button>
+              <button type="button" class="hub__ch" data-ch="ads" style="--k:7" aria-pressed="false"><span class="hub__ico"><img src="/v17/marcas/google-ads.webp" alt="" width="40" height="40" loading="lazy" decoding="async" /></span><span class="hub__name">Google Ads</span></button>
+            </div>
+            <ul class="hub__outs" aria-label="A dónde llega">
+              <li data-out="crm"><b>CRM</b><span>Ficha y conversación</span></li>
+              <li data-out="cal"><b>Agenda</b><span>Citas y visitas</span></li>
+              <li data-out="rep"><b>Reportes</b><span>Qué entra y qué se cierra</span></li>
+            </ul>
+          </div>
+          <div class="hub__card" data-hub-card aria-live="polite">
+            <p class="hub__card-k" data-hub-k></p>
+            <p class="hub__card-in" data-hub-in></p>
+            <p class="hub__card-out" data-hub-out></p>
+          </div>
+          <p class="hub__note">Ejemplos de flujo con datos ficticios · los logotipos son marcas de sus respectivos dueños</p>
+        </div>
+        <ul class="stack" aria-label="Con qué construimos">
+          <li><b>Agentes de IA</b><span>Voz y texto, en español e inglés</span></li>
+          <li><b>Integraciones por API</b><span>Con las herramientas que ya usas</span></li>
+          <li><b>Automatización</b><span>Flujos que corren solos, con aprobación humana cuando hace falta</span></li>
+          <li><b>Datos en la nube</b><span>Bases de datos, permisos y respaldos</span></li>
+          <li><b>Webs en 3D y WebGL</b><span>Como esta</span></li>
+        </ul>
       </section>
 
       <!-- 5 · OCEAN LAB: herramientas vivas, con datos de ejemplo, que se usan sobre la hoja -->
