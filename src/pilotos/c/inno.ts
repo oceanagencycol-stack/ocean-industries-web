@@ -4,7 +4,8 @@
  * orden para mostrar el flujo. Todo es de ejemplo: no está conectado a nada.
  */
 import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
-import { MODES as M } from './i18n'
+import { LANG, MODES as M } from './i18n'
+import './gadget-launch.css'
 
 const MODES = M.map(([t, ...rows]) => ({ t, rows }))
 
@@ -39,7 +40,7 @@ export function mountInno(): void {
   io.observe(dev)
   const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
-  const btns = [...document.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
+  const btns = [...dev.closest('[data-og]')!.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
   const rails = [...dev.querySelectorAll<SVGRectElement>('.dev__rail rect')]
   let step = 0
   let timer = 0
@@ -61,9 +62,35 @@ export function mountInno(): void {
   if (!reduced)
     timer = window.setInterval(() => {
       const r = dev.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > innerHeight) return
+      if (dev.hidden || r.bottom < 0 || r.top > innerHeight) return
       step++
       light()
     }, 1400)
+  // Progressive enhancement: the approved drawing is always the fallback.
+  const figure = dev.closest<HTMLElement>('.og__dev')
+  if (!figure) return
+  const launch = document.createElement('button')
+  launch.type = 'button'
+  launch.className = 'ogx-launch'
+  launch.dataset.ogLaunch = ''
+  launch.textContent = { es: 'Explorar y probar en 3D', en: 'Explore and test in 3D', zh: '探索并体验 3D' }[LANG]
+  figure.append(launch)
+  const openLab = async (manual = false) => {
+    if (launch.disabled || launch.hidden) return
+    launch.disabled = true
+    try {
+      const { mountGadgetLab } = await import('./gadget-lab')
+      mountGadgetLab(figure, dev, launch, manual)
+    } catch {
+      launch.textContent = { es: 'Reintentar la demo', en: 'Retry demo', zh: '重试演示' }[LANG]
+      launch.disabled = false
+    }
+  }
+  launch.addEventListener('click', () => void openLab(true))
+  // Replace the illustration automatically when the product is approached, retaining it if import fails.
+  if (import.meta.env.VITE_OG_DEMO !== '0') {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '180px 0px' })
+    observer.observe(figure)
+  } else launch.hidden = true
   void timer
 }
