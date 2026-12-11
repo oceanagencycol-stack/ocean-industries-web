@@ -214,34 +214,39 @@ export function runIntro(onSheet: () => void): void {
     done = true
     clearTimeout(watchdog);clearTimeout(stallTimer)
     cancelAnimationFrame(raf)
-    video.pause()
-    el.classList.add('is-opening')
-    if (skipped) el.classList.add('is-skip')
-    if (audio && soundOn) fadeTo(audio, 0.35, 600)
-    const sheet = el.querySelector<HTMLElement>('[data-intro-sheet]')!
-    const R = Math.hypot(innerWidth, innerHeight) / 2 + 40
-    const anim = sheet.animate(
-      [
-        { clipPath: `circle(${skipped ? 0 : Math.min(innerWidth, innerHeight) * 0.05}px at 50% 50%)`, opacity: skipped ? 1 : 0.6 },
-        { clipPath: `circle(${Math.min(innerWidth, innerHeight) * 0.16}px at 50% 50%)`, opacity: 1, offset: 0.28 },
-        { clipPath: `circle(${R}px at 50% 50%)`, opacity: 1 },
-      ],
-      { duration: skipped ? 1100 : 1700, easing: 'cubic-bezier(0.7, 0, 0.16, 1)', fill: 'forwards' },
-    )
+    // Release the page synchronously. An animation or failed media must never own scroll.
+    lockScroll(false)
+    root.classList.remove('intro-on')
+    onSheet()
+    let cleaned = false
     const finish = () => {
-      el.classList.add('is-paper')
-      lockScroll(false)
-      root.classList.remove('intro-on')
-      onSheet()
+      if(cleaned)return
+      cleaned=true
+      el.remove()
       video.pause()
-      if (audio && soundOn) fadeTo(audio, 0, 2600)
-      setTimeout(() => {
-        el.remove()
-        video.removeAttribute('src')
-        video.load()
-      }, 900)
+      video.removeAttribute('src')
+      video.load()
+      audio?.pause()
+      removeEventListener('resize',placeLogo)
     }
-    anim.finished.then(finish,finish)
+    if(skipped){finish();return}
+    el.classList.add('is-opening')
+    el.style.pointerEvents='none'
+    video.pause()
+    if (audio && soundOn) fadeTo(audio, 0, 600)
+    const sheet = el.querySelector<HTMLElement>('[data-intro-sheet]')
+    const R = Math.hypot(innerWidth, innerHeight) / 2 + 40
+    // Cosmetic animation is optional: always remove the overlay after a bounded delay.
+    const cleanupTimer=window.setTimeout(finish,1900)
+    try {
+      const anim=sheet?.animate([
+        { clipPath: `circle(${Math.min(innerWidth, innerHeight)*.05}px at 50% 50%)`,opacity:.6 },
+        { clipPath: `circle(${R}px at 50% 50%)`,opacity:1 }
+      ],{duration:1500,easing:'cubic-bezier(0.7, 0, 0.16, 1)',fill:'forwards'})
+      if(!anim){clearTimeout(cleanupTimer);finish();return}
+      const settle=()=>{clearTimeout(cleanupTimer);finish()}
+      anim.finished.then(settle,settle)
+    }catch{clearTimeout(cleanupTimer);finish()}
   }
 
   el.querySelector('[data-intro-skip]')!.addEventListener('click', () => open(true))
