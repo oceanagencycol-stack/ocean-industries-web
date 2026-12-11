@@ -40,7 +40,7 @@ export function mountInno(): void {
   io.observe(dev)
   const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
-  const btns = [...document.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
+  const btns = [...dev.closest('[data-og]')!.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
   const rails = [...dev.querySelectorAll<SVGRectElement>('.dev__rail rect')]
   let step = 0
   let timer = 0
@@ -62,7 +62,7 @@ export function mountInno(): void {
   if (!reduced)
     timer = window.setInterval(() => {
       const r = dev.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > innerHeight) return
+      if (dev.hidden || r.bottom < 0 || r.top > innerHeight) return
       step++
       light()
     }, 1400)

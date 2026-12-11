@@ -106,3 +106,104 @@ html[lang^='zh'] {
   --display: 'Unbounded Variable', var(--cjk);
   --sans: 'Lexend Variable', var(--cjk);
 }
+
+/* ===== v3 (Juan Diego, 10-dic 21:32): sin cursivas. La voz deja de ser Fraunces cursiva: el texto corrido va en
+   Lexend y lo que antes era cursiva dentro de un titular va en Unbounded ligera (contraste de peso, como Surgena). ===== */
+:root {
+  --serif: 'Lexend Variable', ui-sans-serif, sans-serif;
+}
+html[lang^='zh'] {
+  --serif: 'Lexend Variable', var(--cjk);
+}
+body.pc :is(*, *::placeholder, *::before, *::after) {
+  font-style: normal !important;
+}
+.pc em {
+  font-family: var(--display);
+  font-weight: 300;
+  font-variation-settings: normal;
+  letter-spacing: -0.04em;
+}
+/* la cursiva de los titulares era más grande para compensar: en Unbounded ligera va al mismo tamaño */
+.pc :is(.hero__title, .arch__h, .lab__h, .inno__h, .team__h, .close__h, .canales__h, .call__endh, .prods__h, .ventana__line, .intro__cap, .founder__h, .bench__h, .og__h) em {
+  font-size: 1em !important;
+  line-height: inherit;
+  padding-right: 0;
+}
+/* el texto corrido: Lexend ligera con más interlineado */
+.pc :is(p, li, blockquote, input, select, textarea) {
+  font-variation-settings: normal;
+}
+.pc .hero__lede,
+.pc .prod__txt,
+.pc .arch__lede,
+.pc .lab__lede,
+.pc .bench__p,
+.pc .canales__lede,
+.pc .close__lede,
+.pc .inno__lede {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+/* textos en línea que eran cursiva sobre el cuerpo (ciudades, etiquetas): pasan a Lexend media */
+.pc :is(p, li, span, label) > em {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.pc .letter p {
+  font-weight: 300;
+  line-height: 1.6;
+}
+.pc .letter__lead {
+  font-family: var(--display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(20px, 1.7vw, 26px) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.03em;
+}
+.pc .letter__sign {
+  font: 300 40px/1 var(--display) !important;
+  letter-spacing: -0.05em;
+}
+.pc .letter__role {
+  font: 500 13px/1.2 var(--sans);
+  color: var(--ink-2);
+}
+
+/* la barra con papel al bajar (10-dic) */
+.pc .nav {
+  transition: transform 0.9s var(--expo), opacity 0.6s var(--expo), background-color 0.4s ease, padding 0.4s ease, box-shadow 0.4s ease;
+}
+.pc .nav.is-solid {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  background: rgba(244, 242, 236, 0.94);
+  box-shadow: 0 1px 0 var(--rule);
+}
+/* la llamada se explica sola */
+.pc .call__kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 12px/1 var(--sans);
+}
+.pc .call__kick::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sea);
+  animation: pop-breathe 2.4s ease-in-out infinite;
+}
+.pc .call__guide {
+  max-width: 46ch;
+  margin: 16px 0 0;
+  font: 300 clamp(15px, 1.15vw, 18px) / 1.5 var(--sans);
+  color: var(--ink-2);
+}

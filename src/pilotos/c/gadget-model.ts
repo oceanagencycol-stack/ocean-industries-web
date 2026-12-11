@@ -17,7 +17,7 @@ export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.setClearColor(0,0)
  const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label',opts.help);canvas.setAttribute('role','img');host.append(canvas)
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,80)
- camera.position.set(0,.03,8.8);camera.lookAt(0,0,0)
+ camera.position.set(0,.03,8.0);camera.lookAt(0,0,0)
  const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);room.dispose();pmrem.dispose();scene.environment=env.texture
  scene.add(new THREE.HemisphereLight(0xffffff,0x8994a2,1.8))
  const light=new THREE.DirectionalLight(0xfff6e6,3.5);light.position.set(-4,5,6);scene.add(light)
@@ -59,7 +59,7 @@ export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const sc=shadowCanvas.getContext('2d')!;const gr=sc.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(26,29,34,.19)');gr.addColorStop(1,'rgba(26,29,34,0)');sc.fillStyle=gr;sc.fillRect(0,0,128,128)
  const shadowTex=new THREE.CanvasTexture(shadowCanvas),shadow=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.1),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.25;scene.add(shadow)
  let state:ScreenState|undefined,disposed=false,frame=0,visible=true,interacted=false
- let targetX=opts.reduced?0:.11,targetY=opts.reduced?0:-.46,targetZ=8.8
+ let targetX=opts.reduced?0:.11,targetY=opts.reduced?0:-.46,targetZ=8.0
  body.rotation.set(targetX,targetY,0)
  function schedule(){if(disposed||!visible||document.hidden||frame)return;frame=requestAnimationFrame(tick)}
  function tick(t:number){frame=0;if(disposed||!visible||document.hidden)return
@@ -81,5 +81,5 @@ export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
  canvas.addEventListener('pointercancel',()=>{drag=null})
  canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();interacted=true;if(e.key==='ArrowLeft')targetY-=.25;if(e.key==='ArrowRight')targetY+=.25;if(e.key==='ArrowUp')targetX=Math.max(-.85,targetX-.15);if(e.key==='ArrowDown')targetX=Math.min(.85,targetX+.15);schedule()})
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!disposed)opts.onFailure()},{once:true})
- return {update(next){state=next;drawOceanScreen(ctx,next,opts.lang,BRAND_PATHS);texture.needsUpdate=true;schedule()},view(which){interacted=true;targetX=which==='reset'&&!opts.reduced?.11:0;targetY=which==='back'?Math.PI:which==='reset'&&!opts.reduced?-.46:0;if(which==='reset')targetZ=8.8;schedule()},zoom(direction){interacted=true;targetZ=THREE.MathUtils.clamp(targetZ-direction*.55,7.9,11);schedule()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',visibility);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());[texture,backTex,glareTex,shadowTex].forEach(t=>t.dispose());env.dispose();renderer.dispose();canvas.remove()}}
+ return {update(next){state=next;drawOceanScreen(ctx,next,opts.lang,BRAND_PATHS);texture.needsUpdate=true;schedule()},view(which){interacted=true;targetX=which==='reset'&&!opts.reduced?.11:0;targetY=which==='back'?Math.PI:which==='reset'&&!opts.reduced?-.46:0;if(which==='reset')targetZ=8.0;schedule()},zoom(direction){interacted=true;targetZ=THREE.MathUtils.clamp(targetZ-direction*.55,7.5,10.6);schedule()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',visibility);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());[texture,backTex,glareTex,shadowTex].forEach(t=>t.dispose());env.dispose();renderer.dispose();canvas.remove()}}
 }
