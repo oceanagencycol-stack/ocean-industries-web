@@ -272,7 +272,6 @@ export function mountFlow(): void {
     root.classList.add('is-done')
     run.disabled = false
     run.querySelector('span')!.textContent = T.again
-    busy = false
   }
 
   run.addEventListener('click', () => go())
