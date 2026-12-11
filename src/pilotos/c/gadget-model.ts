@@ -58,19 +58,22 @@ export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
  for(let i=0;i<3;i++){const a= Math.PI/2+i*Math.PI*2/3;const screw=new THREE.Mesh(new THREE.CircleGeometry(.045,20),slot);screw.rotation.y=Math.PI;screw.position.set(Math.cos(a)*1.68,Math.sin(a)*1.68,-.493);body.add(screw)}
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const sc=shadowCanvas.getContext('2d')!;const gr=sc.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(26,29,34,.19)');gr.addColorStop(1,'rgba(26,29,34,0)');sc.fillStyle=gr;sc.fillRect(0,0,128,128)
  const shadowTex=new THREE.CanvasTexture(shadowCanvas),shadow=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.1),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.25;scene.add(shadow)
- let state:ScreenState|undefined,disposed=false,frame=0,visible=true,interacted=false
+ let state:ScreenState|undefined,disposed=false,frame=0,visible=true,interacted=false,lastPaint=0
  let targetX=opts.reduced?0:.11,targetY=opts.reduced?0:-.46,targetZ=8.0
  body.rotation.set(targetX,targetY,0)
  function schedule(){if(disposed||!visible||document.hidden||frame)return;frame=requestAnimationFrame(tick)}
  function tick(t:number){frame=0;if(disposed||!visible||document.hidden)return
+  // The ambient float needs only 30 fps; direct manipulation remains responsive.
+  if(!interacted&&!opts.reduced&&t-lastPaint<32){schedule();return}
+  lastPaint=t
   const k=opts.reduced?1:.22;body.rotation.x+=(targetX-body.rotation.x)*k;body.rotation.y+=(targetY-body.rotation.y)*k;camera.position.z+=(targetZ-camera.position.z)*k
   body.position.y=!opts.reduced&&!interacted?Math.sin(t*.00115)*.065:0
   renderer.render(scene,camera)
   if((!opts.reduced&&!interacted)||Math.abs(targetX-body.rotation.x)+Math.abs(targetY-body.rotation.y)+Math.abs(targetZ-camera.position.z)>.002)schedule()
  }
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
- const ro=new ResizeObserver(resize);ro.observe(host);resize()
- const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}});io.observe(host)
+ const ro='ResizeObserver' in window?new ResizeObserver(resize):undefined;ro?.observe(host);if(!ro)addEventListener('resize',resize);resize()
+ const io='IntersectionObserver' in window?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)schedule();else if(frame){cancelAnimationFrame(frame);frame=0}}):undefined;io?.observe(host)
  const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else schedule()};document.addEventListener('visibilitychange',visibility)
  const ray=new THREE.Raycaster(),point=new THREE.Vector2();let drag:{id:number;x:number;y:number;lx:number;ly:number;moved:boolean}|null=null
  function hitAt(x:number,y:number){const r=canvas.getBoundingClientRect();point.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(point,camera);body.updateMatrixWorld(true);camera.updateMatrixWorld(true);return ray.intersectObjects(body.children,false)[0]}
@@ -81,5 +84,5 @@ export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
  canvas.addEventListener('pointercancel',()=>{drag=null});canvas.addEventListener('lostpointercapture',()=>{drag=null})
  canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();interacted=true;if(e.key==='ArrowLeft')targetY-=.25;if(e.key==='ArrowRight')targetY+=.25;if(e.key==='ArrowUp')targetX=Math.max(-.85,targetX-.15);if(e.key==='ArrowDown')targetX=Math.min(.85,targetX+.15);schedule()})
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!disposed)opts.onFailure()},{once:true})
- return {update(next){const first=!state;state=next;drawOceanScreen(ctx,next,opts.lang,BRAND_PATHS);texture.needsUpdate=true;if(first)renderer.render(scene,camera);schedule()},view(which){interacted=true;targetX=which==='reset'&&!opts.reduced?.11:0;targetY=which==='back'?Math.PI:which==='reset'&&!opts.reduced?-.46:0;if(which==='reset')targetZ=8.0;schedule()},zoom(direction){interacted=true;targetZ=THREE.MathUtils.clamp(targetZ-direction*.55,7.5,10.6);schedule()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',visibility);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());[texture,backTex,glareTex,shadowTex].forEach(t=>t.dispose());env.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove()}}
+ return {update(next){const first=!state;state=next;drawOceanScreen(ctx,next,opts.lang,BRAND_PATHS);texture.needsUpdate=true;if(first)renderer.render(scene,camera);schedule()},view(which){interacted=true;targetX=which==='reset'&&!opts.reduced?.11:0;targetY=which==='back'?Math.PI:which==='reset'&&!opts.reduced?-.46:0;if(which==='reset')targetZ=8.0;schedule()},zoom(direction){interacted=true;targetZ=THREE.MathUtils.clamp(targetZ-direction*.55,7.5,10.6);schedule()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();if(!ro)removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);const materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))}});materials.forEach(m=>m.dispose());[texture,backTex,glareTex,shadowTex].forEach(t=>t.dispose());env.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove()}}
 }

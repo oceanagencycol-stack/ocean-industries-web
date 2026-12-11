@@ -27,7 +27,7 @@ export function mountInno(): void {
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
   const btns = [...dev.closest('[data-og]')!.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
   function show(m: number) {
-    if(dev!.hidden || !MODES[m]) return
+    if(dev!.hidden || dev!.closest('.og__dev')?.querySelector('.ogx') || !MODES[m]) return
     dev!.dataset.mode = String(m)
     title.textContent = MODES[m].t
     rows.replaceChildren(...MODES[m].rows.map((t) => Object.assign(document.createElement('li'), { textContent: t })))
@@ -56,10 +56,10 @@ export function mountInno(): void {
     }
   }
   launch.addEventListener('click', () => void openLab(true))
-  // Replace the illustration automatically when the product is approached, retaining it if import fails.
+  // Prepare lightweight 2D near the viewport; WebGL waits for the stage itself.
   if (import.meta.env.VITE_OG_DEMO !== '0') {
     if (!('IntersectionObserver' in window)) { void openLab(); return }
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '900px 0px' })
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '500px 0px' })
     observer.observe(figure)
   } else launch.hidden = true
 }

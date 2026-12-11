@@ -92,3 +92,15 @@
 .og__dev .og-preview[hidden]{display:none!important}
 .pc .og__dev:has(.og-preview:not([hidden])){gap:10px}
 .pc [data-og] .ogx__stage:has(.ogx__flat)>canvas{pointer-events:none}
+
+/* Match the static preview's occupied space to the 2D/3D stage. */
+.pc .og__dev .og-preview{width:min(100%,510px);aspect-ratio:1;display:grid;place-items:center;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.pc .og-preview__shell{width:84%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-sizing:border-box;padding:8.7%;background:linear-gradient(145deg,#c3c8cb,#393e43 34%,#1f2429 70%,#979da1);box-shadow:inset 0 0 0 2px #777d82,0 20px 45px -24px rgba(15,18,23,.65);container-type:inline-size}
+.pc .og-preview__glass{min-height:0;min-width:0}
+.pc .og-preview__brand .dev__logo{width:30cqw}
+.pc .og-preview__id,.pc .og-preview__demo{font-size:3.5cqw}
+.pc .og-preview__title{font-size:5.4cqw}
+.pc .og-preview__rows{font-size:3.6cqw}
+@media(max-width:900px){.pc .og__dev .og-preview{width:min(100%,460px)}}
+@media(max-width:480px){.pc .og__dev .og-preview{width:100%}}
+@media(prefers-reduced-motion:reduce){.pc [data-og] .og__state i{animation:none}}
