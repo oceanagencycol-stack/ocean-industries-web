@@ -4,7 +4,8 @@
  * orden para mostrar el flujo. Todo es de ejemplo: no está conectado a nada.
  */
 import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
-import { MODES as M } from './i18n'
+import { LANG, MODES as M } from './i18n'
+import './gadget-launch.css'
 
 const MODES = M.map(([t, ...rows]) => ({ t, rows }))
 
@@ -65,5 +66,24 @@ export function mountInno(): void {
       step++
       light()
     }, 1400)
+  // Progressive enhancement: the approved drawing is always the fallback.
+  const figure = dev.closest<HTMLElement>('.og__dev')
+  if (!figure) return
+  const launch = document.createElement('button')
+  launch.type = 'button'
+  launch.className = 'ogx-launch'
+  launch.dataset.ogLaunch = ''
+  launch.textContent = { es: 'Explorar y probar en 3D', en: 'Explore and test in 3D', zh: '探索并体验 3D' }[LANG]
+  figure.append(launch)
+  launch.addEventListener('click', async () => {
+    launch.disabled = true
+    try {
+      const { mountGadgetLab } = await import('./gadget-lab')
+      mountGadgetLab(figure, dev, launch)
+    } catch {
+      launch.textContent = { es: 'Reintentar la demo', en: 'Retry demo', zh: '重试演示' }[LANG]
+      launch.disabled = false
+    }
+  })
   void timer
 }
