@@ -123,7 +123,15 @@ function states() {
     g,
   }
 }
-let ST = states()
+// los productos ahora se muestran con fotos (10-dic): en sus tramos el dibujo se recoge
+function hideProd<T extends Record<string, unknown>>(st: T): T {
+  for (const k of ['prodA', 'prodB'] as const) {
+    const o = st[k] as Record<string, number> | undefined
+    if (o) Object.assign(o, { sDraw: 0, sFill: 0, bLine: 0, bCard: 0, bFill: 0, rows: 0, sWhite: 0, hDraw: 0 })
+  }
+  return st
+}
+let ST = hideProd(states())
 
 // los tramos del scroll en que cada estado se sostiene; entre uno y otro, la transformación
 const callEl = $('.call')
@@ -153,7 +161,7 @@ function stops(): [number, number, Key][] {
 }
 let STOPS = stops()
 addEventListener('resize', () => {
-  ST = states()
+  ST = hideProd(states())
   STOPS = stops()
   placeCues()
 })
