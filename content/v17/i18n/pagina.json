@@ -367,7 +367,12 @@
     "Ocean Gadget · modelo conceptual circular.": "Ocean Gadget · circular concept model.",
     "Vista circular del Ocean Gadget OG-001": "Circular view of Ocean Gadget OG-001",
     "Ir al contenido principal": "Skip to main content",
-    "Software a medida, agentes de voz y WhatsApp, automatización e integraciones empresariales. Diseño web y experiencias digitales de OCEAN.": "Custom software, voice and WhatsApp agents, automation and business integrations. Web design and digital experiences by OCEAN."
+    "Software a medida, agentes de voz y WhatsApp, automatización e integraciones empresariales. Diseño web y experiencias digitales de OCEAN.": "Custom software, voice and WhatsApp agents, automation and business integrations. Web design and digital experiences by OCEAN.",
+    "Escuchar demo": "Play demo",
+    "Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo.": "Hear how Faro answers, understands and schedules in a sample call.",
+    "Activa el sonido y sigue la conversación automáticamente.": "Turn on sound and follow the conversation automatically.",
+    "Iniciar la demostración de voz": "Start the voice demo",
+    "Toca para iniciar": "Tap to start"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -736,6 +741,11 @@
     "Ocean Gadget · modelo conceptual circular.": "Ocean Gadget · 圆形概念模型。",
     "Vista circular del Ocean Gadget OG-001": "Ocean Gadget OG-001 圆形视图",
     "Ir al contenido principal": "跳转到主要内容",
-    "Software a medida, agentes de voz y WhatsApp, automatización e integraciones empresariales. Diseño web y experiencias digitales de OCEAN.": "OCEAN 提供定制软件、语音与 WhatsApp 智能助手、自动化和企业系统集成，以及网页设计和数字体验。"
+    "Software a medida, agentes de voz y WhatsApp, automatización e integraciones empresariales. Diseño web y experiencias digitales de OCEAN.": "OCEAN 提供定制软件、语音与 WhatsApp 智能助手、自动化和企业系统集成，以及网页设计和数字体验。",
+    "Escuchar demo": "播放演示",
+    "Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo.": "收听 Faro 如何在示例通话中接听、理解并安排预约。",
+    "Activa el sonido y sigue la conversación automáticamente.": "开启声音，自动跟随对话。",
+    "Iniciar la demostración de voz": "开始语音演示",
+    "Toca para iniciar": "轻触开始"
   }
 }

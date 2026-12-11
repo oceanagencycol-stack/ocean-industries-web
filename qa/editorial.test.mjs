@@ -94,3 +94,17 @@ test('locale preferences honor explicit Spanish and exclude rejected languages',
 })
 
 test('Gadget view icons use accessible vector paths instead of font-dependent glyphs',()=>{const lab=read('src/pilotos/c/gadget-lab.ts');assert.match(lab,/vectorIcon\(rv/);assert.match(lab,/vectorIcon\(zi/);assert.match(lab,/vectorIcon\(zo/);assert.match(lab,/rv.setAttribute\('aria-label',w.resetView\)/)})
+
+test('Faro offers visible localized play controls and one gesture-driven audio state',()=>{
+ const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css')
+ assert.match(html,/class="call__primary" data-call-toggle data-call-start/)
+ assert.match(html,/class="call__phonehit" data-call-toggle/)
+ assert.match(html,/class="call__feedback" data-call-feedback role="status"/)
+ assert.match(call,/await audio.play\(\)/)
+ assert.doesNotMatch(call,/audio.muted = true/)
+ assert.match(call,/loop.hold\('faro-audio', playing\)/)
+ assert.match(call,/request !== playRequest/)
+ assert.match(css,/prefers-reduced-motion:reduce/)
+ const d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ for(const l of ['en','zh'])for(const k of ['Escuchar demo','Toca para iniciar','Activa el sonido y sigue la conversación automáticamente.'])assert.ok(d[l][k])
+})

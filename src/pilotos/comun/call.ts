@@ -13,7 +13,12 @@ const LANG = document.documentElement.lang.toLowerCase()
 const data = LANG.startsWith('en') ? miami : cartagena
 const L10N = LANG.startsWith('zh') ? { listen: '收听通话', pause: '暂停通话' } : LANG.startsWith('en') ? { listen: 'Play the call', pause: 'Pause the call' } : { listen: 'Escuchar la llamada', pause: 'Pausar la llamada' }
 const CJK = LANG.startsWith('zh')
-import { clamp, onScroll, onTick, reduced, scrollToY, scrollY, stickyProgress } from './scroll'
+const UI = CJK
+  ? {start:'播放演示',resume:'继续播放',pause:'暂停演示',replay:'重新播放',loading:'正在加载…',error:'无法播放音频，请重试。',language:'西班牙语音频 · 中文字幕'}
+  : LANG.startsWith('en')
+  ? {start:'Play demo',resume:'Resume demo',pause:'Pause demo',replay:'Play again',loading:'Loading…',error:'Audio could not play. Please try again.',language:'English audio'}
+  : {start:'Escuchar demo',resume:'Continuar demo',pause:'Pausar demo',replay:'Repetir demo',loading:'Cargando…',error:'No se pudo reproducir el audio. Inténtalo de nuevo.',language:'Audio en español'}
+import { clamp, loop, onScroll, onTick, reduced, scrollToY, scrollY, stickyProgress } from './scroll'
 
 export type Who = 'ai' | 'caller' | null
 export type Phase = 'intro' | 'ring' | 'call' | 'end'
@@ -60,6 +65,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   const timeEl = section.querySelector<HTMLElement>('[data-time]')
   const bar = section.querySelector<HTMLElement>('[data-bar]')
   const D = CALL.duration
+  const toggles = [...section.querySelectorAll<HTMLButtonElement>('[data-call-toggle]')]
+  const introControls = [...section.querySelectorAll<HTMLButtonElement>('[data-call-start]')]
+  const compact = section.querySelector<HTMLButtonElement>('.call__compactplay')
+  const feedback = section.querySelector<HTMLElement>('[data-call-feedback]')
+  const duration = section.querySelector<HTMLElement>('[data-call-duration]')
+  const language = section.querySelector<HTMLElement>('[data-call-language]')
 
   // las palabras de cada línea, para encenderlas al ritmo de la voz
   const words = lines.map((li) => {
@@ -89,6 +100,9 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   audio.preload = 'none'
   audio.src = `/v17/demo/${CALL.audio}`
   let playing = false
+  let pending = false
+  let played = false
+  let finished = false
   let playRequest = 0
   let t = 0
   let p = 0
@@ -102,6 +116,24 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
 
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
+  if (duration) duration.textContent = fmt(D)
+  if (language) language.textContent = UI.language
+  function syncControls() {
+    const state = pending ? 'loading' : playing ? 'playing' : finished ? 'ended' : played ? 'paused' : 'ready'
+    if (stage.dataset.playback !== state) stage.dataset.playback = state
+    const label = pending ? UI.loading : playing ? UI.pause : finished ? UI.replay : played ? UI.resume : UI.start
+    for (const control of toggles) {
+      const text = control.querySelector('[data-call-label]')
+      if (text && text.textContent !== label) text.textContent = label
+      if (control.classList.contains('call__phonehit')) control.setAttribute('aria-label', label)
+    }
+    btn?.setAttribute('aria-pressed', String(playing))
+    btn?.setAttribute('aria-label', playing ? L10N.pause : L10N.listen)
+    section.classList.toggle('is-playing', playing)
+    section.classList.toggle('has-played', played)
+    loop.hold('faro-audio', playing)
+  }
+
   function render() {
     const phase: Phase = reduced ? 'call' : p < A ? 'intro' : p > 1 - B + 0.02 ? 'end' : t < CALL.lines[0].start - 0.15 ? 'ring' : 'call'
     let active = -1
@@ -112,6 +144,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     if (key !== lastKey) {
       lastKey = key
       stage.dataset.phase = phase
+      for (const control of introControls) {
+        const hide = !reduced && phase !== 'intro'
+        if (hide && document.activeElement === control) compact?.focus({preventScroll:true})
+        control.tabIndex = hide ? -1 : 0
+      }
+      if (btn) btn.tabIndex = !reduced && phase === 'intro' ? -1 : 0
       lines.forEach((li, i) => {
         li.classList.toggle('is-on', i === active && phase === 'call')
         li.classList.toggle('is-past', i < active || (phase === 'end' && i === active))
@@ -142,82 +180,91 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   }
 
   function fromScroll() {
-    if (playing) return
+    if (playing || pending) return
     p = reduced ? 0 : stickyProgress(section)
     t = clamp((p - A) / (1 - A - B)) * D
     render()
   }
 
-  // ---- sonar ----
-  const stopOnInput = () => playing && pause()
+  // One audio element and one state machine for every entry point.
+  const stopOnInput = (event: Event) => {
+    if (event.target instanceof Element && event.target.closest('[data-call-toggle],[data-call-play],[data-play],[data-call-skip]')) return
+    if (playing || pending) pause()
+  }
   function pause() {
     playRequest++
+    pending = false
     playing = false
     audio.pause()
-    btn?.setAttribute('aria-pressed', 'false')
-    btn?.setAttribute('aria-label', L10N.listen)
-    section.classList.remove('is-playing')
+    syncControls()
+    render()
   }
-  async function play(at = t) {
+  async function play(at = t, navigate = false) {
+    if (pending || playing) return
     const request = ++playRequest
-    if (at >= D - 0.3) at = 0
-    audio.currentTime = at
-    t = at
+    if (finished || at >= D - 0.3) at = 0
+    finished = false
+    pending = true
+    if (feedback) feedback.textContent = ''
+    syncControls()
     try {
+      audio.currentTime = at
+      // Start inside the actual click/tap gesture. No muted unlock or delayed second play.
       await audio.play()
     } catch {
+      if (request !== playRequest) return
+      pending = false
+      syncControls()
+      if (feedback) feedback.textContent = UI.error
       return
     }
-    if (request !== playRequest) { audio.pause(); return }
+    if (request !== playRequest) return
+    pending = false
     playing = true
-    btn?.setAttribute('aria-pressed', 'true')
-    btn?.setAttribute('aria-label', L10N.pause)
-    section.classList.add('is-playing')
+    played = true
+    t = at
+    p = A + (t / D) * (1 - A - B)
+    syncControls()
+    if (!reduced) scrollToY(yFor(t), true)
+    else if (navigate) section.scrollIntoView({block:'start'})
+    render()
+  }
+  function toggle() {
+    if (playing || pending) pause()
+    else void play()
   }
   audio.addEventListener('ended', () => {
+    finished = true
     pause()
     t = D
+    p = 1
     if (!reduced) scrollToY(yFor(D) + (section.offsetHeight - innerHeight) * (B * 0.6))
     render()
   })
-  btn?.addEventListener('click', () => (playing ? pause() : play()))
-  section.querySelector('[data-call-skip]')?.addEventListener('click', (e) => { e.preventDefault(); pause(); const target=document.getElementById('canales'); if(target)scrollToY(target.getBoundingClientRect().top+scrollY(),true) })
-  for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, { passive: true })
-  addEventListener('keydown', (e) => {
-    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key) && e.target === document.body) stopOnInput()
+  audio.addEventListener('error', () => {
+    if (!playing && !pending) return
+    pause()
+    if (feedback) feedback.textContent = UI.error
   })
-
-  // los botones «Escuchar» de fuera de la escena: viajan a la llamada y la hacen sonar al llegar
-  addEventListener(
-    'click',
-    (e) => {
-      if (!(e.target as HTMLElement).closest('[data-play]')) return
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      // desbloqueo dentro del gesto (iOS): suena y se calla en el mismo toque
-      audio.muted = true
-      audio.play().then(() => {
-        audio.pause()
-        audio.muted = false
-      }).catch(() => {})
-      if (reduced) {
-        section.scrollIntoView()
-        play(0)
-        return
-      }
-      const request = ++playRequest
-      const y = yFor(0)
-      scrollToY(y)
-      const t0 = performance.now()
-      const wait = () => {
-        if (request !== playRequest) return
-        if (Math.abs(scrollY() - y) < 3 || performance.now() - t0 > 2600) play(0)
-        else requestAnimationFrame(wait)
-      }
-      requestAnimationFrame(wait)
-    },
-    true,
-  )
+  btn?.addEventListener('click', toggle)
+  for (const control of toggles) control.addEventListener('click', toggle)
+  section.querySelector('[data-call-skip]')?.addEventListener('click', (e) => {
+    e.preventDefault(); pause()
+    const target = document.getElementById('canales')
+    if (target) scrollToY(target.getBoundingClientRect().top + scrollY(), true)
+  })
+  for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, {passive:true})
+  addEventListener('keydown', (e) => {
+    if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key) && e.target === document.body) stopOnInput(e)
+  })
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (playing || pending)) pause() })
+  addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-play]')) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if (playing || pending) pause()
+    void play(0, true)
+  }, true)
 
   onTick(() => {
     if (!playing) return
@@ -227,6 +274,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     render()
   })
   onScroll(fromScroll)
+  section.dataset.callReady = ''
+  syncControls()
   fromScroll()
   return { get state() { return { p, t, env: envAt(t), who: whoAt(t), playing } } }
 }
