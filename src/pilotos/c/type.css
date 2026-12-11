@@ -1,0 +1,108 @@
+/* Tipografía v2 (Juan Diego, 10-dic-2026: «más especial, menos genérica», referencias Surgena y la display ancha y curva
+   de gungyu). No se copian esas fuentes (son de sus autores): se toman dos libres (OFL) con el mismo espíritu.
+   Unbounded: titulares, ancha y redonda, con uniones curvas (la referencia roja).
+   Lexend: interfaz y etiquetas, geométrica con «a» de un piso (la referencia Surgena).
+   Fraunces cursiva sigue siendo la voz de la persona. Unbounded es más ancha que Syne: los titulares bajan a ~80 %. */
+@import '@fontsource-variable/unbounded/wght.css';
+@import '@fontsource-variable/lexend/wght.css';
+
+:root {
+  --display: 'Unbounded Variable', 'Syne Variable', ui-sans-serif, sans-serif;
+  --sans: 'Lexend Variable', 'Syne Variable', ui-sans-serif, sans-serif;
+}
+body.pc {
+  font-family: var(--sans);
+  letter-spacing: -0.005em;
+}
+
+/* titulares en Unbounded: un poco más chicos, peso medio, interletra cerrada */
+.pc .hero__title,
+.pc .prods__h,
+.pc .prod__word,
+.pc .close__h,
+.pc .call__h,
+.pc .call__endh,
+.pc .arch__h,
+.pc .lab__h,
+.pc .bench__h,
+.pc .inno__h,
+.pc .team__h,
+.pc .og__h,
+.pc .founder__h,
+.pc .canales__h,
+.pc .ventana__line,
+.pc .intro__cap,
+.pc .flow .fs__h,
+.pc .steps b {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.pc .hero__title {
+  font-size: clamp(34px, min(5.7vw, 10vh), 112px);
+}
+.pc .prods__h {
+  font-size: clamp(24px, 2.5vw, 40px);
+}
+.pc .prod__word {
+  font-size: clamp(60px, min(9.2vw, 17vh), 160px);
+  letter-spacing: -0.06em;
+}
+.pc .close__h {
+  font-size: clamp(40px, min(6.4vw, 12vh), 120px);
+}
+.pc .call__h {
+  font-size: clamp(19px, 1.9vw, 30px);
+}
+.pc .call__endh {
+  font-size: clamp(36px, min(5.6vw, 9.6vh), 104px);
+}
+.pc .arch__h,
+.pc .lab__h,
+.pc .inno__h,
+.pc .team__h {
+  font-size: clamp(38px, min(5.9vw, 10.4vh), 106px);
+}
+.pc .bench__h {
+  font-size: clamp(30px, min(3.7vw, 6.4vh), 64px);
+}
+.pc .og__h {
+  font-size: clamp(36px, min(4.5vw, 8vh), 78px);
+}
+.pc .founder__h {
+  font-size: clamp(32px, min(4vw, 7.2vh), 70px);
+}
+.pc .canales__h {
+  font-size: clamp(36px, min(5.3vw, 9.6vh), 96px);
+}
+.pc .intro__cap {
+  font-size: clamp(36px, min(6.7vw, 12vh), 132px);
+}
+.pc .flow .fs__h {
+  font-size: 14.5px;
+  letter-spacing: -0.02em;
+}
+/* la cursiva dentro de un titular sigue en Fraunces y conserva su tamaño relativo */
+.pc :is(h1, h2, h3, .prod__word, .call__endh, .ventana__line, .intro__cap) em {
+  letter-spacing: -0.02em;
+}
+/* etiquetas y números: Lexend con un poco más de aire */
+.pc .kick,
+.pc .bench__n,
+.pc .hero__kick,
+.pc .ho__n,
+.pc .nav__links a,
+.pc .nav__cta {
+  letter-spacing: 0.005em;
+}
+html[lang^='zh'] .pc :is(h1, h2, h3) {
+  letter-spacing: 0;
+}
+.pc .ventana__line {
+  font-size: clamp(32px, min(5.1vw, 8.8svh), 90px);
+  max-width: 18ch;
+}
+html[lang^='zh'] {
+  --display: 'Unbounded Variable', var(--cjk);
+  --sans: 'Lexend Variable', var(--cjk);
+}
