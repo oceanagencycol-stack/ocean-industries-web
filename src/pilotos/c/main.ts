@@ -413,7 +413,8 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
       if (el && el.getBoundingClientRect().top < innerHeight * 0.4) here = id
     }
     const u = new URL(a.href)
-    u.hash = here
+    const activeLab = document.querySelector<HTMLAnchorElement>('[data-lab-switch] a[aria-current=true]')
+    u.hash = here === 'lab' && activeLab ? activeLab.hash : here
     a.href = u.toString()
   }),
 )

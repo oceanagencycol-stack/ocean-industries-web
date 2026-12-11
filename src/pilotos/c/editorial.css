@@ -171,3 +171,11 @@ html:not(.arch-on) .pc .isle--home .prodcard__in:hover .prodcard__name{color:var
 .pc .hub__stage.hub--narrow .hub__outs span{display:none}
 @media(min-width:761px) and (max-width:900px){.pc .lab .bench{grid-template-columns:minmax(0,1fr);gap:20px}.pc .lab .bench__p{max-width:60ch}}
 @media(min-width:1101px){html:not(.arch-on) .pc .isle.editorial-wide .piece img{object-fit:cover;object-position:top}}
+
+/* Release polish: compact catalogue alignment and strong keyboard focus. */
+html:not(.arch-on) .pc .isle--home .prodcard__in{width:100%;align-items:flex-start;text-align:left;color:var(--ink);cursor:pointer}
+html:not(.arch-on) .pc .isle--home .prodcard__in:focus-visible,.pc .editorial-arch-switch button:focus-visible,.pc .editorial-mobile-nav summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pc .lab .editorial-index a{white-space:nowrap}
+.pc .lab .lab__go{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.pc .lab .bench__piece :is(.crm,.docgen,.quote,.flow){min-width:0}
+@media(max-width:420px){.pc .lab .chat__who{min-width:0}.pc .lab .chat__who b{overflow-wrap:anywhere}.pc .lab .chat__top{gap:8px}.pc .lab .chat__av{flex:none}.pc .lab .chat__re{flex:none}.pc .lab .chat__quick button{max-width:100%;white-space:normal}.pc .hub__stage.hub--narrow .hub__outs li{padding-inline:5px}.pc .hub__stage.hub--narrow .hub__outs b{font-size:11px}}

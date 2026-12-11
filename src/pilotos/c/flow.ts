@@ -170,7 +170,7 @@ export function mountFlow(): void {
   const clicks = root.querySelector<HTMLElement>('[data-flow-clicks]')!
   let ci = 0
   let gen = 0 // cada corrida tiene su número: una corrida vieja se detiene sola si empieza otra
-  let busy = false
+  let releaseApproval: (() => void) | undefined
 
   T.cases.forEach((c, i) => {
     const b = document.createElement('button')
@@ -182,14 +182,10 @@ export function mountFlow(): void {
       ci = i
       pick.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-checked', String(k === i)))
       draw()
-      go()
     })
     pick.appendChild(b)
   })
-  human.addEventListener('change', () => {
-    draw()
-    go()
-  })
+  human.addEventListener('change', draw)
 
   const steps = (): Step[] => {
     const c = T.cases[ci]
@@ -200,7 +196,8 @@ export function mountFlow(): void {
 
   function draw() {
     gen++
-    busy = false
+    releaseApproval?.()
+    releaseApproval = undefined
     const c = T.cases[ci]
     list.innerHTML =
       `<li class="fs fs--msg" data-who="in"><p class="fs__msg">${c.msg}</p></li>` +
@@ -222,9 +219,8 @@ export function mountFlow(): void {
   }
 
   async function go() {
-    if (busy) draw()
+    draw()
     const my = ++gen
-    busy = true
     root.classList.add('is-running')
     root.classList.remove('is-done')
     run.disabled = true
@@ -245,8 +241,9 @@ export function mountFlow(): void {
         const ok = li.querySelector<HTMLButtonElement>('[data-flow-ok]')!
         ok.hidden = false
         run.querySelector('span')!.textContent = T.waiting
-        await new Promise<void>((r) => ok.addEventListener('click', () => r(), { once: true }))
+        await new Promise<void>((r) => { releaseApproval = r; ok.addEventListener('click', r as EventListener, { once: true }) })
         if (my !== gen) return
+        releaseApproval = undefined
         ok.hidden = true
         nclick++
         clicks.textContent = String(nclick)

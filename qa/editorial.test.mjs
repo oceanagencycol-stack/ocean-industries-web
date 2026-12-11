@@ -43,3 +43,12 @@ test('gallery balances incomplete rows without exposing unapproved items',()=>{
 })
 
 test('document print remains isolated and selected channel remains under visitor control',()=>{const css=read('src/pilotos/c/editorial.css');assert.match(css,/bench:not\(\[data-bench='doc'\]\)\{display:none!important\}/);assert.doesNotMatch(read('src/pilotos/c/canales.ts'),/sel = \(sel \+ 1\)/);assert.doesNotMatch(read('src/pilotos/c/flow.ts'),/if \(reduced\) ok.click\(\)/)})
+
+test('LAB history and language changes preserve access to selected demo; approval restarts cleanly',()=>{
+ const lab=read('src/pilotos/c/editorial-lab.ts'),main=read('src/pilotos/c/main.ts'),flow=read('src/pilotos/c/flow.ts')
+ assert.match(lab,/select\(fromHistory\(\)\)/)
+ assert.match(main,/here === 'lab' && activeLab/)
+ assert.match(flow,/releaseApproval\?\.\(\)/)
+ assert.match(flow,/human\.addEventListener\('change', draw\)/)
+ assert.doesNotMatch(flow,/if \(reduced\) ok.click\(\)/)
+})
