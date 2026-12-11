@@ -45,3 +45,49 @@ test('OTP cooldown prevents repeated requests and provider failure is never succ
  const m=mock();assert.equal((await handleAction(req(base),env,m.fetcher)).status,200);assert.equal((await handleAction(req(base),env,m.fetcher)).status,429);assert.equal(m.sends.length,1);const x=mock(),f=async(url,opts)=>url.includes('resend.com')?new Response('{}',{status:503}):x.fetcher(url,opts);assert.equal((await handleAction(req(base),env,f)).status,503)
 })
 test('normalize does not permit arbitrary destinations',()=>{assert.equal(normalizeDestination('call','+57 300 123 4567'),'+573001234567');assert.equal(normalizeDestination('call','+571234567890'),null);assert.equal(normalizeDestination('email','a@example.com,b@example.com'),null)})
+
+
+/* Browser-independent OceanOS state and screen touch contract. */
+import ts from 'typescript'
+import { readFileSync } from 'node:fs'
+const compile=(path)=>ts.transpileModule(readFileSync(new URL('../'+path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
+const dataURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
+const demoURL=dataURL(compile('src/pilotos/c/gadget-demo.ts'))
+const sim=await import(demoURL)
+const screen=await import(dataURL(compile('src/pilotos/c/gadget-screen.ts').replace(/from ['"]\.\/gadget-demo['"]/g,'from '+JSON.stringify(demoURL))))
+const asScreen=(lang,state)=>{const w=sim.words[lang];return {title:w.names[sim.missions.indexOf(state.mission)],rows:sim.steps(lang,state.mission),step:state.step,status:state.status,statusLabel:w[state.status],demo:w.demo,mission:state.mission,primary:w.next,reject:w.cancel,delivery:'Result'}}
+test('every localized mission can finish; quote cannot skip approval; cancelled state stays cancelled',()=>{
+ for(const lang of ['es','en','zh'])for(const mission of sim.missions){
+  let s=sim.initial(mission),guard=0,approved=false
+  while(s.status!=='done'&&guard++<10){
+   if(s.status==='pending'){assert.equal(mission,'quote');assert.deepEqual(sim.advance(s,lang),s);approved=true;s=sim.advance(s,lang,true)}
+   else s=sim.advance(s,lang)
+  }
+  assert.equal(s.status,'done');assert.equal(s.step,sim.steps(lang,mission).length-1);assert.equal(approved,mission==='quote')
+  const cancelled={...s,status:'cancelled'};assert.deepEqual(sim.advance(cancelled,lang,true),cancelled)
+ }
+})
+test('all visible touch regions select the intended action; none overlap or fall outside the active circle at the center',()=>{
+ for(const lang of ['es','en','zh'])for(const mission of sim.missions)for(const status of ['ready','running','pending','done','cancelled']){
+  const s=asScreen(lang,{mission,status,step:1}),regions=screen.screenRegions(s)
+  for(const r of regions){assert.deepEqual(screen.screenHit(r.x+r.w/2,r.y+r.h/2,s),r.action)}
+  for(let i=0;i<regions.length;i++)for(let k=i+1;k<regions.length;k++){const a=regions[i],b=regions[k];assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y)}
+  assert.equal(screen.screenHit(0,0,s),undefined);assert.equal(screen.screenHit(932,932,s),undefined)
+  if(status==='pending')assert.deepEqual(regions.slice(-2).map(r=>r.action.kind),['advance','reject'])
+  if(status==='cancelled')assert.equal(regions.length,5)
+  if(status==='done'&&['quote','voice','memory'].includes(mission))assert.equal(regions.at(-1).action.kind,'delivery')
+ }
+})
+test('localized text commands recognize all five missions',()=>{
+ for(const [lang,commands] of Object.entries({es:['tareas','cotización','voz','tarjeta NFC','reunión'],en:['tasks','quote','voice','NFC','meeting'],zh:['任务','报价','语音','到岗','会议']})){assert.deepEqual(commands.map(sim.intent),sim.missions,lang)}
+ assert.equal(sim.intent('unrecognized'),null)
+})
+test('canvas screen renderer handles all 75 locale, mission and state combinations',()=>{
+ const grad={addColorStop(){}}
+ globalThis.Path2D=class Path2D{}
+ const ctx=new Proxy({measureText:s=>({width:s.length*20}),createLinearGradient:()=>grad,createRadialGradient:()=>grad},{get:(target,key)=>key in target?target[key]:()=>{}})
+ for(const lang of ['es','en','zh'])for(const mission of sim.missions)for(const status of ['ready','running','pending','done','cancelled']){
+  const s=asScreen(lang,{mission,status,step:1});assert.doesNotThrow(()=>screen.drawOceanScreen(ctx,s,lang,['M0 0 L1 1']))
+ }
+ delete globalThis.Path2D
+})
