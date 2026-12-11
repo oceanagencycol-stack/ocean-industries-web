@@ -75,15 +75,22 @@ export function mountInno(): void {
   launch.dataset.ogLaunch = ''
   launch.textContent = { es: 'Explorar y probar en 3D', en: 'Explore and test in 3D', zh: '探索并体验 3D' }[LANG]
   figure.append(launch)
-  launch.addEventListener('click', async () => {
+  const openLab = async (manual = false) => {
+    if (launch.disabled || launch.hidden) return
     launch.disabled = true
     try {
       const { mountGadgetLab } = await import('./gadget-lab')
-      mountGadgetLab(figure, dev, launch)
+      mountGadgetLab(figure, dev, launch, manual)
     } catch {
       launch.textContent = { es: 'Reintentar la demo', en: 'Retry demo', zh: '重试演示' }[LANG]
       launch.disabled = false
     }
-  })
+  }
+  launch.addEventListener('click', () => void openLab(true))
+  // Replace the illustration automatically when the product is approached, retaining it if import fails.
+  if (import.meta.env.VITE_OG_DEMO !== '0') {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '180px 0px' })
+    observer.observe(figure)
+  } else launch.hidden = true
   void timer
 }

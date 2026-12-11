@@ -20,6 +20,7 @@ import './depth.css'
 import './pop.css'
 import './flow.css'
 import './canales.css'
+import './type.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
@@ -98,7 +99,8 @@ function states() {
       prodA: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.47, hDraw: 1 }),
       prodB: base({ bx: cx, by: H * 0.25, bw: W - g * 2, bh: H * 0.27, br: 14, bLine: 1, bCard: 1, rows: 1, sx: g + W * 0.1, sy: H * 0.15, sh: H * 0.03, hy: H * 0.43, hDraw: 1 }),
       away: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, sDraw: 0, sFill: 0, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.25, hx1: W * 0.75 }),
-      close: base({ sx: cx, sy: H * 0.15, sh: H * 0.13, bx: cx, by: H * 0.15, bw: H * 0.06, bh: H * 0.06, hy: H * 0.25, hx0: W * 0.2, hx1: W * 0.8, hDraw: 1, sea: 1 }),
+      // el horizonte va justo debajo del símbolo, nunca sobre el titular (10-dic, titulares en Unbounded)
+      close: base({ sx: cx, sy: H * 0.13, sh: H * 0.12, bx: cx, by: H * 0.13, bw: H * 0.06, bh: H * 0.06, hy: H * 0.2, hx0: W * 0.2, hx1: W * 0.8, hDraw: 1, sea: 1 }),
       g,
     }
   }
