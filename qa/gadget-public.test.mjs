@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makePdf, capabilities, normalizeDestination, handleAction } from '../lib/gadget-public.js'
-const env={GADGET_DEMO_ENABLED:'1',GADGET_DEMO_SECRET:'x'.repeat(64),GADGET_DEMO_NAMESPACE:'qa',GADGET_REDIS_URL:'https://redis.invalid',GADGET_REDIS_TOKEN:'test',GADGET_DEMO_EMAIL:'1',GADGET_RESEND_KEY:'test',GADGET_EMAIL_FROM:'demo@example.com',GADGET_DEMO_CALL:'1',GADGET_TELNYX_KEY:'test',GADGET_VERIFY_PROFILE:'test',ELEVENLABS_API_KEY:'test',GADGET_PHONE_NUMBER_ID:'phnum_test'}
+const env={GADGET_DEMO_ENABLED:'1',GADGET_DEMO_SECRET:'x'.repeat(64),GADGET_DEMO_NAMESPACE:'qa-test',GADGET_REDIS_URL:'https://redis.invalid',GADGET_REDIS_TOKEN:'test',GADGET_DEMO_EMAIL:'1',GADGET_RESEND_KEY:'test',GADGET_EMAIL_FROM:'demo@example.com',GADGET_DEMO_CALL:'1',GADGET_TELNYX_KEY:'test',GADGET_VERIFY_PROFILE:'test',ELEVENLABS_API_KEY:'test',GADGET_PHONE_NUMBER_ID:'phnum_test'}
 const base={kind:'email',destination:'visitor@example.com',doc:'quote',lang:'es',phase:'start',consent:true}
 const req=(body,headers={})=>({method:'POST',headers:{origin:'https://preview.example.com',host:'preview.example.com','content-type':'application/json',...headers},body,ip:'192.0.2.1',size:Buffer.byteLength(JSON.stringify(body))})
 function mock(){
