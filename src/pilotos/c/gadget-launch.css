@@ -104,3 +104,7 @@
 @media(max-width:900px){.pc .og__dev .og-preview{width:min(100%,460px)}}
 @media(max-width:480px){.pc .og__dev .og-preview{width:100%}}
 @media(prefers-reduced-motion:reduce){.pc [data-og] .og__state i{animation:none}}
+
+[data-og].og--live .ogx__views .ogx__icon{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+[data-og].og--live .ogx__views .ogx__icon svg{width:18px;height:18px;display:block;pointer-events:none}
+[data-og].og--live .ogx__views .ogx__icon[hidden]{display:none!important}

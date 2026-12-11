@@ -92,3 +92,5 @@ test('locale preferences honor explicit Spanish and exclude rejected languages',
  const auto=middleware(new Request('https://example.com/',{headers:{'accept-language':'en-US'}}))
  assert.equal(auto.status,307);assert.equal(new URL(auto.headers.get('location')).pathname,'/en')
 })
+
+test('Gadget view icons use accessible vector paths instead of font-dependent glyphs',()=>{const lab=read('src/pilotos/c/gadget-lab.ts');assert.match(lab,/vectorIcon\(rv/);assert.match(lab,/vectorIcon\(zi/);assert.match(lab,/vectorIcon\(zo/);assert.match(lab,/rv.setAttribute\('aria-label',w.resetView\)/)})

@@ -85,7 +85,16 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const back=btn(w.back,()=>model?.view('back'),views)
  const rv=btn('↻',()=>model?.view('reset'),views);rv.title=w.resetView;rv.setAttribute('aria-label',w.resetView)
  const zi=btn('+',()=>model?.zoom(1),views),zo=btn('−',()=>model?.zoom(-1),views);zi.title=w.zoomIn;zi.setAttribute('aria-label',w.zoomIn);zo.title=w.zoomOut;zo.setAttribute('aria-label',w.zoomOut)
- ;[rv,zi,zo].forEach(b=>b.classList.add('ogx__icon'))
+ const vectorIcon=(button:HTMLButtonElement,pathData:string)=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('d',pathData);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round')
+  svg.append(path);button.replaceChildren(svg);button.classList.add('ogx__icon')
+ }
+ vectorIcon(rv,'M3 11a9 9 0 1 1 2.6 6.4 M3 4v7h7')
+ vectorIcon(zi,'M12 5v14M5 12h14')
+ vectorIcon(zo,'M5 12h14')
  views.append(close)
  const reveal=btn(({es:'Controles',en:'Controls',zh:'控制'})[LANG],()=>{controls.open=!controls.open;if(controls.open){summary.scrollIntoView({block:'nearest'});summary.focus({preventScroll:true})}},views)
  reveal.setAttribute('aria-label',summary.textContent||'')
