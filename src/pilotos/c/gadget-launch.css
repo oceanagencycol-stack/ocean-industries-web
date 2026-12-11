@@ -1,0 +1,28 @@
+/* Scoped to the optional OG-001 enhancement. No global layout changes. */
+.og__dev .ogx-launch{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 22px;border:1px solid var(--ink);border-radius:100px;background:var(--ink);color:var(--paper);font:560 14px/1.4 var(--sans);cursor:pointer}
+.og__dev .ogx-launch:disabled{opacity:.55;cursor:wait}
+.og__dev .ogx-launch:focus-visible,.ogx button:focus-visible,.ogx input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.og__dev .ogx-launch[hidden],.og__dev .dev[hidden],.ogx [hidden]{display:none!important}
+.ogx{width:100%;min-width:0;display:grid;gap:14px;isolation:isolate;color:var(--ink);font:400 14px/1.5 var(--sans)}
+.ogx__stage{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1/1.05;width:100%;min-height:270px;max-height:540px;border:1px solid var(--rule);border-radius:24px;background:radial-gradient(ellipse at 50% 37%,#fff 0%,#eeeae2 65%,#e0dcd3 100%)}
+.ogx__stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline-offset:-4px}
+.ogx__stage canvas:active{cursor:grabbing}
+.ogx__stage[data-flat] {display:none}
+.ogx__label{position:absolute;top:16px;left:16px;pointer-events:none;font-size:10px;letter-spacing:.15em;color:#454a50}
+.ogx__views,.ogx__actions,.ogx__scenarios{display:flex;flex-wrap:wrap;gap:6px}
+.ogx button{min-height:44px;max-width:100%;padding:8px 13px;border:1px solid var(--rule);border-radius:10px;background:transparent;color:var(--ink);font:550 13px/1.3 var(--sans);cursor:pointer;white-space:normal}
+.ogx button[aria-pressed=true],.ogx button[data-primary]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ogx button:disabled{opacity:.5;cursor:default}
+.ogx__panel{border:1px solid var(--rule);border-radius:18px;padding:16px;display:grid;gap:12px;background:rgba(255,255,255,.4);min-width:0}
+.ogx__panel h4,.ogx__panel p,.ogx__panel ol{margin:0}
+.ogx__panel h4{font:600 19px/1.2 var(--display)}
+.ogx__tag{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.ogx__log{padding:0;list-style:none;display:grid;gap:5px}
+.ogx__log li{border-left:2px solid var(--rule);padding-left:10px;overflow-wrap:anywhere}
+.ogx__log li[data-done]{border-color:#168166;color:#165b49}
+.ogx__log li[data-current]{border-color:var(--accent);font-weight:600}
+.ogx__cmd{display:flex;flex-wrap:wrap;gap:6px}
+.ogx__cmd input{flex:1 1 140px;min-width:0;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);padding:10px;font:inherit}
+.ogx__foot{font-size:12px;color:var(--ink-2)}
+.ogx__audio{width:100%;max-width:100%;height:42px}
+@media(max-width:760px){.ogx__stage{min-height:260px;max-height:390px}.ogx__panel{padding:12px}.ogx button{font-size:12px}}
