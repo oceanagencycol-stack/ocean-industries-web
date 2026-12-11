@@ -293,7 +293,16 @@
   "Datos en la nube": "Cloud data",
   "Bases de datos, permisos y respaldos": "Databases, permissions and backups",
   "Webs en 3D y WebGL": "3D and WebGL websites",
-  "Como esta": "Like this one"
+  "Como esta": "Like this one",
+  "Fundador": "Founder",
+  "Juan Manuel Cuero Bravo, fundador de OCEAN, sonríe con un saco oscuro a rayas finas.": "Juan Manuel Cuero Bravo, founder of OCEAN, smiles wearing a dark pinstripe jacket.",
+  "Desde Cali, empecé OCEAN con una idea que no me deja quieto: que una empresa de aquí pueda trabajar con la misma tecnología que usan las más grandes del mundo.": "From Cali, I started OCEAN with an idea that won't let me sit still: that a company from here can work with the same technology the biggest companies in the world use.",
+  "Vi a muchas empresas buenas perder clientes por cosas pequeñas: una llamada que nadie contestó, una cotización que llegó tarde, un dato que vivía en tres hojas de cálculo. No era falta de ganas. Era que el día no alcanzaba.": "I saw many good companies lose customers over small things: a call nobody answered, a quote that arrived late, a piece of data living in three spreadsheets. It wasn't a lack of will. The day just wasn't long enough.",
+  "Por eso construimos sistemas que trabajan mientras tu equipo descansa: agentes que atienden, software que ordena y automatizaciones que no olvidan. Los hacemos contigo, los ponemos a funcionar y los mejoramos cada semana, como hacemos con nuestras propias herramientas.": "That's why we build systems that work while your team rests: agents that answer, software that organizes and automations that never forget. We build them with you, put them to work and improve them every week, just as we do with our own tools.",
+  "Mi visión es más grande que una agencia. Quiero demostrar que desde Latinoamérica se construye tecnología de primer nivel para el mundo, y que la inteligencia artificial puede estar al servicio de las personas que hacen andar una empresa. Lo que ves en esta página es el comienzo.": "My vision is bigger than an agency. I want to prove that world-class technology can be built from Latin America for the world, and that artificial intelligence can serve the people who keep a company running. What you see on this page is just the beginning.",
+  "Fundador y CEO de OCEAN": "Founder and CEO of OCEAN",
+  "Demostración en vivo · Faro, la recepción con IA": "Live demo · Faro, the AI front desk",
+  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "Keep scrolling: you'll hear our assistant answer, understand and book a test call to a hotel, with no one from the team stepping in."
  },
  "zh": {
   "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -588,6 +597,15 @@
   "Datos en la nube": "云端数据",
   "Bases de datos, permisos y respaldos": "数据库、权限和备份",
   "Webs en 3D y WebGL": "3D 与 WebGL 网站",
-  "Como esta": "就像这个网站"
+  "Como esta": "就像这个网站",
+  "Fundador": "创始人",
+  "Juan Manuel Cuero Bravo, fundador de OCEAN, sonríe con un saco oscuro a rayas finas.": "OCEAN 创始人 Juan Manuel Cuero Bravo 身穿深色细条纹西装，面带微笑。",
+  "Desde Cali, empecé OCEAN con una idea que no me deja quieto: que una empresa de aquí pueda trabajar con la misma tecnología que usan las más grandes del mundo.": "我在卡利创立了 OCEAN，源于一个让我停不下来的想法：这里的企业，也能用上世界顶级公司所用的同等技术。",
+  "Vi a muchas empresas buenas perder clientes por cosas pequeñas: una llamada que nadie contestó, una cotización que llegó tarde, un dato que vivía en tres hojas de cálculo. No era falta de ganas. Era que el día no alcanzaba.": "我见过许多优秀的企业因为小事流失客户：一通没人接的电话、一份迟到的报价、散落在三张表格里的数据。不是不够努力，而是一天的时间不够用。",
+  "Por eso construimos sistemas que trabajan mientras tu equipo descansa: agentes que atienden, software que ordena y automatizaciones que no olvidan. Los hacemos contigo, los ponemos a funcionar y los mejoramos cada semana, como hacemos con nuestras propias herramientas.": "所以我们打造在你的团队休息时依然运转的系统：会接待的智能体、能理清业务的软件、从不遗忘的自动化。我们与你一起打造、上线，并且每周持续改进，就像对待我们自己的工具一样。",
+  "Mi visión es más grande que una agencia. Quiero demostrar que desde Latinoamérica se construye tecnología de primer nivel para el mundo, y que la inteligencia artificial puede estar al servicio de las personas que hacen andar una empresa. Lo que ves en esta página es el comienzo.": "我的愿景不止于一家代理公司。我想证明，在拉丁美洲也能为世界打造一流的技术，而人工智能可以服务于让企业运转起来的每一个人。你在这个页面上看到的，只是开始。",
+  "Fundador y CEO de OCEAN": "OCEAN 创始人兼首席执行官",
+  "Demostración en vivo · Faro, la recepción con IA": "现场演示 · Faro，AI 前台",
+  "Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.": "继续往下滑：你会听到我们的助手如何接听、理解并预约一通打给酒店的测试电话，全程无需团队介入。"
  }
 }

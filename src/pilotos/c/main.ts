@@ -53,6 +53,8 @@ onScroll(() => {
   navHidden = y > innerHeight * 0.6 && y > lastY
   lastY = y
   nav.classList.toggle('is-away', inCall || navHidden)
+  // con la página bajada, la barra lleva papel detrás: el texto nunca se cruza con los enlaces
+  nav.classList.toggle('is-solid', y > 40)
 })
 
 // ---------------- la portada se va despacio ----------------
@@ -426,7 +428,7 @@ mountCanales()
       }),
     { rootMargin: '0px 0px -15% 0px' },
   )
-  document.querySelectorAll('.founder__pic, .crew').forEach((el) => io.observe(el))
+  document.querySelectorAll('.founder__pic, .orbe, .crew').forEach((el) => io.observe(el))
 }
 
 mountCall(section, (s) => {
