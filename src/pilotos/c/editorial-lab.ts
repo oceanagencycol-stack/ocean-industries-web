@@ -7,14 +7,12 @@ export function mountEditorialLab():void {
  const panels=[...root.querySelectorAll<HTMLElement>('[data-bench][id]')]
  if(links.length!==panels.length||panels.length!==5)return
  const valid=(hash:string)=>panels.some(p=>'#'+p.id===hash)
- function select(hash:string,focus=false){
+ function select(hash:string){
   if(!valid(hash))return false
   for(const p of panels){const active='#'+p.id===hash;p.hidden=!active;if(active)p.classList.add('is-placed')}
   for(const a of links){if(a.hash===hash)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}
-  if(focus){const p=panels.find(p=>'#'+p.id===hash);p?.querySelector<HTMLElement>('h3')?.focus({preventScroll:true})}
   return true
  }
- panels.forEach(p=>p.querySelector('h3')?.setAttribute('tabindex','-1'))
  root.classList.add('lab--compact')
  select(valid(location.hash)?location.hash:links[0].hash)
  nav.addEventListener('click',e=>{

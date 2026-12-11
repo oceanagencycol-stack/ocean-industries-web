@@ -41,3 +41,5 @@ test('gallery balances incomplete rows without exposing unapproved items',()=>{
  assert.match(read('src/pilotos/c/arch.ts'),/projects\.slice\(-4\)/)
  assert.match(read('src/pilotos/c/editorial.css'),/\.isle\[hidden\]\{display:none!important\}/)
 })
+
+test('document print remains isolated and selected channel remains under visitor control',()=>{const css=read('src/pilotos/c/editorial.css');assert.match(css,/bench:not\(\[data-bench='doc'\]\)\{display:none!important\}/);assert.doesNotMatch(read('src/pilotos/c/canales.ts'),/sel = \(sel \+ 1\)/);assert.doesNotMatch(read('src/pilotos/c/flow.ts'),/if \(reduced\) ok.click\(\)/)})
