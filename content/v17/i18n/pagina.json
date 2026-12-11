@@ -334,7 +334,11 @@
     "Proyectos": "Projects",
     "Innovación": "Innovation",
     "OCEAN · IA": "OCEAN · AI",
-    "Demo ficticia · voces OCEAN + IA": "Fictional demo · OCEAN + AI voices"
+    "Demo ficticia · voces OCEAN + IA": "Fictional demo · OCEAN + AI voices",
+    "Explora proyectos seleccionados de Ocean, abre sus fichas o navega el archipiélago interactivo.": "Explore selected Ocean projects, open their details or navigate the interactive archipelago.",
+    "Vista de proyectos": "Project view",
+    "Galería": "Gallery",
+    "Archipiélago": "Archipelago"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -670,6 +674,10 @@
     "Proyectos": "项目",
     "Innovación": "创新",
     "OCEAN · IA": "OCEAN · AI",
-    "Demo ficticia · voces OCEAN + IA": "虚构演示 · OCEAN + AI 语音"
+    "Demo ficticia · voces OCEAN + IA": "虚构演示 · OCEAN + AI 语音",
+    "Explora proyectos seleccionados de Ocean, abre sus fichas o navega el archipiélago interactivo.": "探索 Ocean 精选项目，查看详情或浏览交互式群岛。",
+    "Vista de proyectos": "项目视图",
+    "Galería": "作品集",
+    "Archipiélago": "群岛"
   }
 }

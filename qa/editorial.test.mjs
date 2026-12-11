@@ -23,3 +23,5 @@ test('editorial translation keys exist in both additional languages',()=>{
  const d=JSON.parse(read('content/v17/i18n/pagina.json'))
  for(const k of ['Explorar soluciones','Dos sistemas.','Una operación conectada.','Proyectos seleccionados','OCEAN · IA','Demo ficticia · voces OCEAN + IA','Nueve versiones en cuatro días','Controles de la llamada'])for(const lang of ['en','zh'])assert.ok(d[lang][k],lang+': '+k)
 })
+
+test('portfolio gallery is default and immersive map remains optional',()=>{assert.match(html,/data-arch-mode="grid" aria-pressed="true"/);assert.match(html,/data-arch-mode="map" aria-pressed="false"/);assert.match(read('src/pilotos/c/arch.ts'),/let mapMode = !switcher/);assert.match(html,/class="editorial-mobile-nav"/)})

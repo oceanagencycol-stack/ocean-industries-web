@@ -424,6 +424,10 @@ mountPop()
 mountNavLinks()
 mountFlow()
 mountCanales()
+const mobileNav = document.querySelector<HTMLDetailsElement>('.editorial-mobile-nav')
+mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.open = false }))
+addEventListener('keydown', e => { if(e.key === 'Escape' && mobileNav?.open) { mobileNav.open = false; mobileNav.querySelector('summary')?.focus() } })
+document.addEventListener('pointerdown', e => { if(mobileNav?.open && !mobileNav.contains(e.target as Node)) mobileNav.open = false })
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

@@ -62,7 +62,10 @@ export function mountArch(): void {
   const isles = [...run.querySelectorAll<HTMLElement>('.isle:not([hidden])')]
   const N = isles.length
   run.style.setProperty('--n', String(N))
-  document.documentElement.classList.add('arch-on')
+  const switcher = document.querySelector<HTMLElement>('[data-arch-switch]')
+  let mapMode = !switcher
+  document.documentElement.classList.toggle('arch-on', mapMode)
+  if (!N) return
 
   // ---------------- la carta ----------------
   const R = rng(17)
@@ -147,7 +150,7 @@ export function mountArch(): void {
   const hintOff = () => hint?.classList.add('is-off')
   let drag: { x: number; y0: number; moved: boolean } | null = null
   stage.addEventListener('pointerdown', (e) => {
-    if ((e.target as HTMLElement).closest('a, button, .piece, .home')) return
+    if (!mapMode || (e.target as HTMLElement).closest('a, button, .piece, .home')) return
     if (e.pointerType === 'mouse' && finePointer) {
       drag = { x: e.clientX, y0: scrollY(), moved: false }
       stage.setPointerCapture(e.pointerId)
@@ -176,11 +179,12 @@ export function mountArch(): void {
     'touchend',
     (e) => {
       const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1))
+      if (mapMode && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(cur + (dx < 0 ? 1 : -1))
     },
     { passive: true },
   )
   stage.addEventListener('keydown', (e) => {
+    if (!mapMode) return
     if (e.key === 'ArrowRight') go(cur + 1)
     if (e.key === 'ArrowLeft') go(cur - 1)
   })
@@ -241,7 +245,23 @@ export function mountArch(): void {
   let lastKey = ''
   const anchor = () => (innerWidth < 761 ? [innerWidth * 0.5, innerHeight * 0.17] : [innerWidth * 0.25, innerHeight * 0.42])
   const scaleNow = () => (innerWidth < 761 ? Math.min(0.62, innerHeight / 1500) : clamp(innerHeight / 1080, 0.56, 1))
+  if (switcher && !reduced) {
+    switcher.hidden = false
+    const buttons = [...switcher.querySelectorAll<HTMLButtonElement>('[data-arch-mode]')]
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const next = button.dataset.archMode === 'map'
+      if (mapMode === next) return
+      mapMode = next
+      document.documentElement.classList.toggle('arch-on', next)
+      buttons.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.archMode === 'map') === next)))
+      isles.forEach(el => { el.removeAttribute('inert'); el.classList.remove('is-on','is-past') })
+      cur = -1; lastKey = ''; drag = null; stage.classList.remove('is-drag')
+      if (!next) loop.hold('arch', false)
+      loop.wake(1200)
+    }))
+  }
   onTick((_t, dt) => {
+    if (!mapMode) return loop.hold('arch', false)
     const r = run.getBoundingClientRect()
     if (r.bottom < -50 || r.top > innerHeight + 50) return loop.hold('arch', false)
     const p = stickyProgress(run)
