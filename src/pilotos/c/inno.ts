@@ -1,8 +1,3 @@
-/**
- * En constante desarrollo: la línea de versiones se dibuja con el scroll y el Ocean Gadget se arma en líneas.
- * La pantalla del gadget sigue el estudio de interfaz del prototipo (cuatro pantallas); sus pasos se encienden en
- * orden para mostrar el flujo. Todo es de ejemplo: no está conectado a nada.
- */
 import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
 import { LANG, MODES as M } from './i18n'
 import './gadget-launch.css'
@@ -28,45 +23,19 @@ export function mountInno(): void {
     })
   }
   if (!dev) return
-  const io = new IntersectionObserver(
-    ([e]) => {
-      if (e.isIntersecting) {
-        dev.classList.add('is-built')
-        io.disconnect()
-      }
-    },
-    { rootMargin: '0px 0px -20% 0px' },
-  )
-  io.observe(dev)
   const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
   const btns = [...dev.closest('[data-og]')!.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
-  const rails = [...dev.querySelectorAll<SVGRectElement>('.dev__rail rect')]
-  let step = 0
-  let timer = 0
   function show(m: number) {
+    if(dev!.hidden || dev!.closest('.og__dev')?.querySelector('.ogx') || !MODES[m]) return
     dev!.dataset.mode = String(m)
     title.textContent = MODES[m].t
     rows.replaceChildren(...MODES[m].rows.map((t) => Object.assign(document.createElement('li'), { textContent: t })))
     btns.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mode! === m)))
-    rails.forEach((r, i) => r.classList.toggle('is-on', i === m))
-    step = 0
-    light()
-  }
-  function light() {
-    ;[...rows.children].forEach((li, i) => li.classList.toggle('is-on', i === step % 3))
-    ;[...rows.children].forEach((li, i) => li.classList.toggle('is-done', i < step % 3))
   }
   btns.forEach((b) => b.addEventListener('click', () => show(+b.dataset.mode!)))
   show(0)
-  if (!reduced)
-    timer = window.setInterval(() => {
-      const r = dev.getBoundingClientRect()
-      if (dev.hidden || r.bottom < 0 || r.top > innerHeight) return
-      step++
-      light()
-    }, 1400)
-  // Progressive enhancement: the approved drawing is always the fallback.
+  // Circular first paint; never expose the obsolete rectangular hardware.
   const figure = dev.closest<HTMLElement>('.og__dev')
   if (!figure) return
   const launch = document.createElement('button')
@@ -87,10 +56,10 @@ export function mountInno(): void {
     }
   }
   launch.addEventListener('click', () => void openLab(true))
-  // Replace the illustration automatically when the product is approached, retaining it if import fails.
+  // Prepare lightweight 2D near the viewport; WebGL waits for the stage itself.
   if (import.meta.env.VITE_OG_DEMO !== '0') {
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '180px 0px' })
+    if (!('IntersectionObserver' in window)) { void openLab(); return }
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '500px 0px' })
     observer.observe(figure)
   } else launch.hidden = true
-  void timer
 }

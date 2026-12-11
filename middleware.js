@@ -24,13 +24,14 @@ export function fromAcceptLanguage(h) {
     .map((p) => {
       const [tag, ...rest] = p.trim().toLowerCase().split(';')
       const q = rest.map((r) => r.trim()).find((r) => r.startsWith('q='))
-      return { tag, q: q ? parseFloat(q.slice(2)) || 0 : 1 }
+      return { tag, q: q ? Number(q.slice(2)) : 1 }
     })
+    .filter(({q})=>Number.isFinite(q)&&q>0&&q<=1)
     .sort((a, b) => b.q - a.q)
   for (const { tag } of list) {
-    if (tag.startsWith('zh')) return 'zh'
-    if (tag.startsWith('es')) return 'es'
-    if (tag.startsWith('en')) return 'en'
+    if (/^(zh)(-|$)/.test(tag)) return 'zh'
+    if (/^(es)(-|$)/.test(tag)) return 'es'
+    if (/^(en)(-|$)/.test(tag)) return 'en'
   }
   return null
 }
@@ -48,6 +49,8 @@ export default function middleware(request) {
   const url = new URL(request.url)
   const root = ROOTS[url.pathname]
   if (!root) return
+  // Explicit Spanish selection also works without JavaScript or cookies.
+  if (url.searchParams.get('lang') === 'es') return
   const h = request.headers
   if (BOT.test(h.get('user-agent') || '')) return
   if (/(?:^|;\s*)ocean-lang=/.test(h.get('cookie') || '')) return

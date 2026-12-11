@@ -52,3 +52,45 @@ test('LAB history and language changes preserve access to selected demo; approva
  assert.match(flow,/human\.addEventListener\('change', draw\)/)
  assert.doesNotMatch(flow,/if \(reduced\) ok.click\(\)/)
 })
+
+test('team adds two approved members and all new roles are localized',()=>{
+ const crew=html.match(/<ul class="crew__list">[\s\S]*?<\/ul>/)[0]
+ assert.equal([...crew.matchAll(/data-aprobado="si"/g)].length,8)
+ assert.match(crew,/Mary Meza/);assert.match(crew,/Adriana/)
+ const d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ for(const k of ['Jefa comercial y abogada · futura CEO','Editora · diseño y producción'])for(const l of ['en','zh'])assert.ok(d[l][k])
+})
+test('circular first paint replaces old rectangular art; flat demo precedes lazy WebGL',()=>{
+ const g=html.slice(html.indexOf('<figure class="og__dev"'),html.indexOf('</figure>',html.indexOf('<figure class="og__dev"')))
+ assert.match(g,/class="dev og-preview"/);assert.doesNotMatch(g,/dev__lines|240 345/)
+ const lab=read('src/pilotos/c/gadget-lab.ts')
+ assert.ok(lab.indexOf('flat()\n if(save&&!manual)')<lab.indexOf("import('./gadget-model')"))
+ assert.match(read('src/pilotos/c/gadget-model.ts'),/if\(first\)renderer.render/)
+})
+test('Faro CTA opens the voice demonstration, not Business OS',()=>{
+ const faro=html.slice(html.indexOf('id="faro"'),html.indexOf('id="business-os"'))
+ assert.match(faro,/class="editorial-link" href="#llamada" data-play/)
+})
+
+test('Gadget retains selected mode on mount, waits for visibility, and throttles ambient rendering',()=>{
+ const lab=read('src/pilotos/c/gadget-lab.ts'),model=read('src/pilotos/c/gadget-model.ts')
+ assert.match(lab,/initial\(missions\[initialIndex\]/)
+ assert.match(lab,/modelObserver.observe\(figure\)/)
+ assert.match(lab,/slow-2g\|2g/)
+ assert.match(model,/t-lastPaint<32/)
+ assert.match(html,/og-preview__shell/)
+ assert.match(html,/href="\?lang=es"|href="\/\?lang=es"/)
+ assert.match(html,/href="#contenido"/)
+})
+test('locale preferences honor explicit Spanish and exclude rejected languages',async()=>{
+ const {fromAcceptLanguage,default:middleware}=await import('../middleware.js')
+ assert.equal(fromAcceptLanguage('en;q=0,es;q=0.5'),'es')
+ assert.equal(fromAcceptLanguage('zh;q=0,en;q=0'),null)
+ assert.equal(fromAcceptLanguage('esoteric,en;q=0.5'),'en')
+ const req=new Request('https://example.com/?lang=es',{headers:{'accept-language':'en-US'}})
+ assert.equal(middleware(req),undefined)
+ const auto=middleware(new Request('https://example.com/',{headers:{'accept-language':'en-US'}}))
+ assert.equal(auto.status,307);assert.equal(new URL(auto.headers.get('location')).pathname,'/en')
+})
+
+test('Gadget view icons use accessible vector paths instead of font-dependent glyphs',()=>{const lab=read('src/pilotos/c/gadget-lab.ts');assert.match(lab,/vectorIcon\(rv/);assert.match(lab,/vectorIcon\(zi/);assert.match(lab,/vectorIcon\(zo/);assert.match(lab,/rv.setAttribute\('aria-label',w.resetView\)/)})

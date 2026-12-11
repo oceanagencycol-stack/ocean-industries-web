@@ -241,7 +241,11 @@ export function mountFlow(): void {
         const ok = li.querySelector<HTMLButtonElement>('[data-flow-ok]')!
         ok.hidden = false
         run.querySelector('span')!.textContent = T.waiting
-        await new Promise<void>((r) => { releaseApproval = r; ok.addEventListener('click', r as EventListener, { once: true }) })
+        await new Promise<void>((resolve) => {
+          const finish = () => { ok.removeEventListener('click', finish); resolve() }
+          releaseApproval = finish
+          ok.addEventListener('click', finish, { once: true })
+        })
         if (my !== gen) return
         releaseApproval = undefined
         ok.hidden = true
@@ -251,14 +255,16 @@ export function mountFlow(): void {
       } else {
         // el reloj corre mientras el paso trabaja
         const t0 = performance.now()
+        let complete = false
         const tick = () => {
-          if (my !== gen) return
+          if (my !== gen || complete) return
           const k = Math.min(s.ms, performance.now() - t0)
           time.textContent = fmt(total + k)
           if (k < s.ms) requestAnimationFrame(tick)
         }
         if (!reduced) requestAnimationFrame(tick)
         await wait(s.ms)
+        complete = true
         if (my !== gen) return
         total += s.ms
         time.textContent = fmt(total)

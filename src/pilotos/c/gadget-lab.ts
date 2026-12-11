@@ -35,7 +35,9 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const stopVoice=()=>{if(utterance){speechSynthesis.cancel();utterance=undefined}}
  speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){audioStatus.textContent=({es:'Audio no disponible en este navegador.',en:'Audio is unavailable in this browser.',zh:'此浏览器不支持语音。'})[LANG];return}stopVoice();const u=new SpeechSynthesisUtterance(({es:'Soy Ocean. Tienes dos tareas abiertas. Puedo ayudarte a preparar una cotización y hacer seguimiento.',en:'I am Ocean. You have two open tasks. I can help you prepare a quote and follow up.',zh:'我是 Ocean。你有两项待办任务。我可以帮助你准备报价并跟进。'})[LANG]);u.lang=({es:'es-CO',en:'en-US',zh:'zh-CN'})[LANG];utterance=u;u.onerror=()=>{if(utterance===u)audioStatus.textContent=({es:'No se pudo reproducir la voz.',en:'Voice could not be played.',zh:'无法播放语音。'})[LANG]};speechSynthesis.speak(u)});audioBox.append(audioLabel,speak,audioStatus)
  let model:DeviceView|undefined
- let state:DemoState=initial()
+ const initialIndex=Number(fallback.dataset.mode||0)
+ let state:DemoState=initial(missions[initialIndex]||'home')
+ let modelObserver:IntersectionObserver|undefined
  let disposed=false
  const delivery=mountGadgetDelivery(LANG)
  const caption=figure.querySelector('figcaption')
@@ -70,19 +72,29 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
   roadmap.hidden=state.mission!=='memory'
   audioBox.hidden=state.mission!=='voice'
   const rows=steps(LANG,state.mission)
+  if(!fallback.hidden){fallback.dataset.mode=String(i);const ft=fallback.querySelector('[data-dev-title]');if(ft)ft.textContent=w.names[i];const fr=fallback.querySelector('[data-dev-rows]');if(fr)fr.replaceChildren(...rows.slice(0,3).map(s=>Object.assign(document.createElement('li'),{textContent:s})))}
   log.replaceChildren(...rows.map((line,j)=>{const li=document.createElement('li');li.textContent=line;if(state.status!=='cancelled'&&(j<state.step||(state.status==='done'&&j===state.step)))li.dataset.done='';else if(j===state.step)li.dataset.current='';return li}))
   external.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   model?.update({title:w.names[i],rows,step:state.step,status:state.status,statusLabel:w[state.status],demo:w.demo,mission:state.mission,primary:main.textContent||w.next,reject:w.cancel,delivery:({es:'Ver resultado',en:'View result',zh:'查看结果'})[LANG]})
   delivery.setMission(state.mission,state.status==='done')
   if(state.status==='done'&&['quote','voice','memory'].includes(state.mission)) controls.open=true
  }
- const close=btn(w.close,()=>{disposed=true;stopVoice();delivery.dispose();model?.dispose();controls.remove();memory.remove();intro.remove();og.classList.remove('og--live');external.forEach((b,i)=>b.removeEventListener('click',externalListeners[i]));if(caption)caption.textContent=oldCaption;figure.setAttribute('aria-label',oldLabel);root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;launch.focus()},views)
- close.textContent=({es:'Dibujo',en:'Drawing',zh:'示意图'})[LANG];close.title=w.close;close.setAttribute('aria-label',w.close)
+ const close=btn(w.close,()=>{disposed=true;modelObserver?.disconnect();stopVoice();delivery.dispose();model?.dispose();controls.remove();memory.remove();intro.remove();og.classList.remove('og--live');external.forEach((b,i)=>b.removeEventListener('click',externalListeners[i]));if(caption)caption.textContent=oldCaption;figure.setAttribute('aria-label',oldLabel);root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;external[0]?.click();launch.focus()},views)
+ close.textContent=({es:'Vista básica',en:'Basic view',zh:'基本视图'})[LANG];close.title=close.textContent;close.setAttribute('aria-label',close.textContent)
  const front=btn(w.front,()=>model?.view('front'),views)
  const back=btn(w.back,()=>model?.view('back'),views)
  const rv=btn('↻',()=>model?.view('reset'),views);rv.title=w.resetView;rv.setAttribute('aria-label',w.resetView)
  const zi=btn('+',()=>model?.zoom(1),views),zo=btn('−',()=>model?.zoom(-1),views);zi.title=w.zoomIn;zi.setAttribute('aria-label',w.zoomIn);zo.title=w.zoomOut;zo.setAttribute('aria-label',w.zoomOut)
- ;[rv,zi,zo].forEach(b=>b.classList.add('ogx__icon'))
+ const vectorIcon=(button:HTMLButtonElement,pathData:string)=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('d',pathData);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round')
+  svg.append(path);button.replaceChildren(svg);button.classList.add('ogx__icon')
+ }
+ vectorIcon(rv,'M3 11a9 9 0 1 1 2.6 6.4 M3 4v7h7')
+ vectorIcon(zi,'M12 5v14M5 12h14')
+ vectorIcon(zo,'M5 12h14')
  views.append(close)
  const reveal=btn(({es:'Controles',en:'Controls',zh:'控制'})[LANG],()=>{controls.open=!controls.open;if(controls.open){summary.scrollIntoView({block:'nearest'});summary.focus({preventScroll:true})}},views)
  reveal.setAttribute('aria-label',summary.textContent||'')
@@ -91,13 +103,34 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  panel.append(tag,title,scenario,form,hint,status,log,actions,roadmap,audioBox,safety,delivery.el)
  root.append(stage,help,views,local);figure.insertBefore(root,caption);og.append(controls);og.classList.add('og--live');launch.hidden=true;if(manual)close.focus();render()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
+ const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection
+ const save=connection?.saveData||/^(slow-2g|2g)$/.test(connection?.effectiveType||'')
  const options={lang:LANG,onSelect:(m:Mission)=>choose(m),onAction:()=>{if(!main.disabled)main.click()},onReject:()=>{if(!cancel.disabled)cancel.click()},onDelivery:()=>{if(!delivery.el.hidden){controls.open=true;delivery.el.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});delivery.el.querySelector<HTMLElement>('a:not([hidden]),button:not([disabled])')?.focus({preventScroll:true})}}}
- const failed=()=>{if(disposed)return;model?.dispose();model=undefined;stage.querySelectorAll('canvas,.ogx__flat').forEach(c=>c.remove());[front,back,rv,zi,zo].forEach(b=>b.hidden=true);try{stage.hidden=false;model=mountFlatDevice(stage,options);fallback.hidden=true;help.textContent=({es:'Toca la pantalla · vista 2D',en:'Tap the screen · 2D view',zh:'触摸屏幕 · 二维视图'})[LANG];render()}catch{stage.hidden=true;fallback.hidden=false;local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}}
- if(save){failed();return}
- import('./gadget-model').then(({createDeviceView})=>{
+ const flat=()=>{
   if(disposed)return
-  stage.hidden=false
-  try{model=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:failed});fallback.hidden=true;[front,back,rv,zi,zo].forEach(b=>b.hidden=false);render()}catch{failed()}
- }).catch(failed)
+  model?.dispose();model=undefined
+  stage.querySelectorAll('canvas,.ogx__flat').forEach(c=>c.remove())
+  ;[front,back,rv,zi,zo].forEach(b=>b.hidden=true)
+  try{stage.hidden=false;model=mountFlatDevice(stage,options);fallback.hidden=true;help.hidden=false;help.textContent=({es:'Toca la pantalla · vista 2D',en:'Tap the screen · 2D view',zh:'触摸屏幕 · 二维视图'})[LANG];local.textContent=w.local;render()}
+  catch{stage.hidden=true;fallback.hidden=false;local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}
+ }
+ // A circular, interactive 2D view is available while the 3D chunk loads.
+ flat()
+ if(save&&!manual)return
+ const upgrade=()=>{if(disposed)return;modelObserver?.disconnect();void import('./gadget-model').then(({createDeviceView})=>{
+  if(disposed)return
+  const previous=model
+  let next:DeviceView|undefined
+  try{
+   stage.hidden=false
+   next=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:flat})
+   model=next;render()
+   previous?.dispose()
+   fallback.hidden=true;help.hidden=false;help.textContent=w.drag
+   ;[front,back,rv,zi,zo].forEach(b=>b.hidden=false)
+  }catch{next?.dispose();model=previous;flat()}
+ }).catch(()=>{/* 2D is already interactive; no obsolete drawing or blank frame. */})}
+ if(manual||!('IntersectionObserver' in window)){upgrade();return}
+ modelObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)upgrade()},{rootMargin:'120px 0px'})
+ modelObserver.observe(figure)
 }

@@ -78,3 +78,33 @@
 [data-og].og--live .ogx__real{scroll-margin-top:90px}
 [data-og].og--live .ogx__views .ogx__icon{min-width:44px}
 @media(prefers-reduced-motion:reduce){[data-og].og--live .og__state i{animation:none}}
+
+/* Stable circular first paint and no-WebGL fallback. No legacy rectangular markup. */
+.og__dev .og-preview{width:min(84%,430px);aspect-ratio:1;box-sizing:border-box;display:grid;place-items:center;container-type:inline-size;border-radius:50%;background:linear-gradient(145deg,#c3c8cb,#393e43 34%,#1f2429 70%,#979da1);padding:5%;filter:none;box-shadow:inset 0 0 0 2px #777d82,0 20px 45px -24px rgba(15,18,23,.65)}
+.og-preview__glass{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;color:#eaf1f5;background:radial-gradient(ellipse at 31% 16%,#687781,#26333e 52%,#111b24 90%);border:3px solid #11171d;text-align:center;box-sizing:border-box}
+.og-preview__glass p,.og-preview__glass ol{margin:0}
+.og-preview__brand{color:#fff;line-height:0}.og-preview__brand .dev__logo{width:25cqw;height:auto;color:#fff}
+.og-preview__id,.og-preview__demo{font:500 3cqw/1.2 var(--sans);letter-spacing:.04em;color:#c2d0d8}
+.og-preview__orb{width:22cqw;aspect-ratio:1;border:1px solid #8ddfeb;border-radius:50%;display:grid;place-items:center;color:#8ddfeb;background:radial-gradient(circle at 35% 30%,#6c8390,#1b2c39 72%)}
+.og-preview__orb svg{width:65%}
+.og-preview__title{font:600 5cqw/1.1 var(--sans);max-width:82%;overflow-wrap:anywhere}
+.og-preview__rows{padding:0;list-style:none;font:400 3.3cqw/1.4 var(--sans);color:#d0dce4;max-width:82%}
+.og__dev .og-preview[hidden]{display:none!important}
+.pc .og__dev:has(.og-preview:not([hidden])){gap:10px}
+.pc [data-og] .ogx__stage:has(.ogx__flat)>canvas{pointer-events:none}
+
+/* Match the static preview's occupied space to the 2D/3D stage. */
+.pc .og__dev .og-preview{width:min(100%,510px);aspect-ratio:1;display:grid;place-items:center;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.pc .og-preview__shell{width:84%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;box-sizing:border-box;padding:8.7%;background:linear-gradient(145deg,#c3c8cb,#393e43 34%,#1f2429 70%,#979da1);box-shadow:inset 0 0 0 2px #777d82,0 20px 45px -24px rgba(15,18,23,.65);container-type:inline-size}
+.pc .og-preview__glass{min-height:0;min-width:0}
+.pc .og-preview__brand .dev__logo{width:30cqw}
+.pc .og-preview__id,.pc .og-preview__demo{font-size:3.5cqw}
+.pc .og-preview__title{font-size:5.4cqw}
+.pc .og-preview__rows{font-size:3.6cqw}
+@media(max-width:900px){.pc .og__dev .og-preview{width:min(100%,460px)}}
+@media(max-width:480px){.pc .og__dev .og-preview{width:100%}}
+@media(prefers-reduced-motion:reduce){.pc [data-og] .og__state i{animation:none}}
+
+[data-og].og--live .ogx__views .ogx__icon{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+[data-og].og--live .ogx__views .ogx__icon svg{width:18px;height:18px;display:block;pointer-events:none}
+[data-og].og--live .ogx__views .ogx__icon[hidden]{display:none!important}
