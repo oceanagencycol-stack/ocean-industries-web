@@ -12,8 +12,8 @@ export interface DeviceView {
 }
 type Options={reduced:boolean;lang:Language;help:string;onSelect:(m:Mission)=>void;onAction:()=>void;onReject:()=>void;onDelivery:()=>void;onFailure:()=>void}
 export function createDeviceView(host:HTMLElement,opts:Options):DeviceView{
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace
+ const renderer=new THREE.WebGLRenderer({antialias:!opts.reduced,alpha:true,powerPreference:'low-power'})
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,opts.reduced?1:1.7));renderer.outputColorSpace=THREE.SRGBColorSpace
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.setClearColor(0,0)
  const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label',opts.help);canvas.setAttribute('role','img');host.append(canvas)
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,80)

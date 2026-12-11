@@ -31,12 +31,13 @@ import { mountDepth, mountNavLinks, mountPop } from './depth'
 import { mountFlow } from './flow'
 import { mountCanales } from './canales'
 import { mountContact } from './contacto'
-import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
+import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
 const root = document.documentElement
 root.classList.add('js')
 if (reduced) root.classList.add('rm')
+if (lite) root.classList.add('lite')
 
 initScroll()
 reveals()
@@ -244,6 +245,7 @@ let t0 = -1
 let sheetReady = false
 let lastKey = ''
 onTick((time, dt) => {
+  if (lite) return
   if (t0 < 0 && sheetReady) t0 = time
   const since = t0 < 0 ? 0 : time - t0
   aim(scrollY())
@@ -352,6 +354,7 @@ const stageEl = $('[data-stage]')
 let fade = 1
 let fadeShown = -1
 onTick((_t, dt) => {
+  if (lite) return
   const pad = 16
   const bw = Math.max(cur.bw * (cur.bCard > 0.05 ? 1 : 0), cur.sh * ASPECT)
   const bh = Math.max(cur.bh * (cur.bCard > 0.05 ? 1 : 0), cur.sh)
@@ -448,6 +451,6 @@ document.addEventListener('pointerdown', e => { if(mobileNav?.open && !mobileNav
 
 mountCall(section, (s) => {
   call = s
-  inCall = s.p > 0.02 && s.p < 0.995
+  inCall = !reduced && s.p > 0.02 && s.p < 0.995
   nav.classList.toggle('is-away', inCall || navHidden)
 })

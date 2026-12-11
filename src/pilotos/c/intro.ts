@@ -14,7 +14,7 @@
  * JS, la página abre en la hoja. Sonido solo si se toca «Con sonido». «Saltar», Escape, la rueda o deslizar abren la
  * hoja de inmediato.
  */
-import { lockScroll, reduced, saveData } from '../comun/scroll'
+import { lockScroll, reduced, saveData, lite } from '../comun/scroll'
 import { t } from './i18n'
 
 const KEY = 'oc-c-intro'
@@ -100,7 +100,7 @@ export function runIntro(onSheet: () => void): void {
     seen = sessionStorage.getItem(KEY) === '1'
   } catch {}
   // quien llega a una sección (enlace con #, cambio de idioma) va directo a ella, sin intro
-  const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || saveData || slow || seen || location.hash.length > 1))
+  const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || lite || saveData || slow || seen || location.hash.length > 1))
   if (skip) {
     found?.remove()
     onSheet()
@@ -133,6 +133,8 @@ export function runIntro(onSheet: () => void): void {
 
   let done = false
   let raf = 0
+  let watchdog = 0
+  let stallTimer = 0
 
   // la marca de la intro, exactamente donde está la de la barra (al abrir, una se funde en la otra)
   const navLogo = document.querySelector<HTMLElement>('.nav__logo')
@@ -210,7 +212,9 @@ export function runIntro(onSheet: () => void): void {
   function open(skipped: boolean) {
     if (done) return
     done = true
+    clearTimeout(watchdog);clearTimeout(stallTimer)
     cancelAnimationFrame(raf)
+    video.pause()
     el.classList.add('is-opening')
     if (skipped) el.classList.add('is-skip')
     if (audio && soundOn) fadeTo(audio, 0.35, 600)
@@ -224,7 +228,7 @@ export function runIntro(onSheet: () => void): void {
       ],
       { duration: skipped ? 1100 : 1700, easing: 'cubic-bezier(0.7, 0, 0.16, 1)', fill: 'forwards' },
     )
-    anim.finished.then(() => {
+    const finish = () => {
       el.classList.add('is-paper')
       lockScroll(false)
       root.classList.remove('intro-on')
@@ -236,7 +240,8 @@ export function runIntro(onSheet: () => void): void {
         video.removeAttribute('src')
         video.load()
       }, 900)
-    })
+    }
+    anim.finished.then(finish,finish)
   }
 
   el.querySelector('[data-intro-skip]')!.addEventListener('click', () => open(true))
@@ -255,11 +260,17 @@ export function runIntro(onSheet: () => void): void {
   addEventListener('touchmove', (e) => Math.abs(e.touches[0].clientY - y0) > 50 && open(true), { passive: true })
 
   const start = () => {
+    if(done)return
     el.classList.add('is-playing')
     last = performance.now()
     raf = requestAnimationFrame(tick)
   }
   video.addEventListener('playing', start, { once: true })
+  video.addEventListener('playing',()=>clearTimeout(stallTimer))
+  video.addEventListener('waiting',()=>{clearTimeout(stallTimer);stallTimer=window.setTimeout(()=>open(true),2500)})
+  video.addEventListener('error',()=>open(true))
+  video.addEventListener('ended',()=>open(false))
+  watchdog=window.setTimeout(()=>open(true),22000)
   video.play().catch(() => open(true)) // sin autoplay, la intro no detiene a nadie
   // red lenta: si en 3,5 s no arrancó, se abre la hoja
   setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)

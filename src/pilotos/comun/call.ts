@@ -17,7 +17,7 @@ const UI = CJK
   ? {start:'播放演示',resume:'继续播放',pause:'暂停演示',replay:'重新播放',loading:'正在加载…',error:'无法播放音频，请重试。',language:'西班牙语音频 · 中文字幕'}
   : LANG.startsWith('en')
   ? {start:'Play demo',resume:'Resume demo',pause:'Pause demo',replay:'Play again',loading:'Loading…',error:'Audio could not play. Please try again.',language:'English audio'}
-  : {start:'Escuchar demo',resume:'Continuar demo',pause:'Pausar demo',replay:'Repetir demo',loading:'Cargando…',error:'No se pudo reproducir el audio. Inténtalo de nuevo.',language:'Audio en español'}
+  : {start:'Reproducir demo',resume:'Continuar demo',pause:'Pausar demo',replay:'Repetir demo',loading:'Cargando…',error:'No se pudo reproducir el audio. Inténtalo de nuevo.',language:'Audio en español'}
 import { clamp, loop, onScroll, onTick, reduced, scrollToY, scrollY, stickyProgress } from './scroll'
 
 export type Who = 'ai' | 'caller' | null
@@ -71,9 +71,25 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   const feedback = section.querySelector<HTMLElement>('[data-call-feedback]')
   const duration = section.querySelector<HTMLElement>('[data-call-duration]')
   const language = section.querySelector<HTMLElement>('[data-call-language]')
+  const mobile = section.querySelector<HTMLElement>('[data-call-mobile]')
+  const mobileWho = mobile?.querySelector<HTMLElement>('[data-mobile-who]')
+  const mobileText = mobile?.querySelector<HTMLElement>('[data-mobile-text]')
+  const mobileProgress = mobile?.querySelector<HTMLProgressElement>('[data-mobile-progress]')
+  const mobileTime = mobile?.querySelector<HTMLElement>('[data-mobile-time]')
+  const mobileFeedback = mobile?.querySelector<HTMLElement>('[data-mobile-feedback]')
+  const transcript = section.querySelector<HTMLButtonElement>('[data-call-transcript]')
+  const compactMode = reduced && !!mobile
+  const skips = [...section.querySelectorAll<HTMLAnchorElement>('[data-call-skip]')]
+  const skipCopy = CJK ? ['跳过音频，继续','继续了解解决方案','隐藏通话记录'] : LANG.startsWith('en') ? ['Continue without listening','Continue to solutions','Hide transcript'] : ['Continuar sin escuchar','Continuar a soluciones','Ocultar transcripción']
+  const transcriptLabel = transcript?.textContent || ''
+  transcript?.addEventListener('click',()=>{
+    const open = section.classList.toggle('show-transcript')
+    transcript.setAttribute('aria-expanded',String(open))
+    transcript.textContent = open ? skipCopy[2] : transcriptLabel
+  })
 
   // las palabras de cada línea, para encenderlas al ritmo de la voz
-  const words = lines.map((li) => {
+  const words = reduced ? [] : lines.map((li) => {
     const p = li.querySelector<HTMLElement>('.line__txt')!
     // en chino se enciende carácter por carácter (sin espacios entre palabras); los espacios del latín se conservan
     const src = p.textContent!.trim()
@@ -107,6 +123,9 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   let t = 0
   let p = 0
   let lastKey = ''
+  let loadTimer = 0
+  let lastPaint = -1
+  const message = (s:string) => { if(feedback)feedback.textContent=s; if(mobileFeedback)mobileFeedback.textContent=s }
 
   const yFor = (tt: number) => {
     const top = section.getBoundingClientRect().top + scrollY()
@@ -131,7 +150,9 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     btn?.setAttribute('aria-label', playing ? L10N.pause : L10N.listen)
     section.classList.toggle('is-playing', playing)
     section.classList.toggle('has-played', played)
-    loop.hold('faro-audio', playing)
+    loop.hold('faro-audio', playing && !compactMode)
+    for(const a of skips){const label=a.querySelector('[data-skip-label]');if(label)label.textContent=skipCopy[played?1:0]}
+    for(const control of toggles){const path=control.querySelector('svg path');if(path)path.setAttribute('d',playing?'M7 5H10V19H7Z M14 5H17V19H14Z':'M9 5.5 19 12 9 18.5Z')}
   }
 
   function render() {
@@ -150,6 +171,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
         control.tabIndex = hide ? -1 : 0
       }
       if (btn) btn.tabIndex = !reduced && phase === 'intro' ? -1 : 0
+      if (mobileWho) mobileWho.textContent = active>=0 ? lines[active]?.querySelector('.line__who')?.textContent || '' : ''
+      if (mobileText) mobileText.textContent = active>=0 ? lines[active]?.querySelector('.line__txt')?.textContent || '' : ''
       lines.forEach((li, i) => {
         li.classList.toggle('is-on', i === active && phase === 'call')
         li.classList.toggle('is-past', i < active || (phase === 'end' && i === active))
@@ -174,13 +197,16 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
       c.classList.toggle('is-on', i === cue)
       c.classList.toggle('is-done', i <= cue)
     })
-    if (timeEl) timeEl.textContent = `${fmt(t)} / ${fmt(D)}`
+    const timeLabel = `${fmt(t)} / ${fmt(D)}`
+    if (timeEl && timeEl.textContent!==timeLabel) timeEl.textContent=timeLabel
+    if(mobileTime && mobileTime.textContent!==timeLabel)mobileTime.textContent=timeLabel
+    if(mobileProgress)mobileProgress.value=clamp(t/D)
     if (bar) bar.style.transform = `scaleX(${(t / D).toFixed(4)})`
     onState?.({ p, t, env, who, phase, playing })
   }
 
   function fromScroll() {
-    if (playing || pending) return
+    if (playing || pending || compactMode) return
     p = reduced ? 0 : stickyProgress(section)
     t = clamp((p - A) / (1 - A - B)) * D
     render()
@@ -189,10 +215,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   // One audio element and one state machine for every entry point.
   const stopOnInput = (event: Event) => {
     if (event.target instanceof Element && event.target.closest('[data-call-toggle],[data-call-play],[data-play],[data-call-skip]')) return
-    if (playing || pending) pause()
+    if (!compactMode && (playing || pending)) pause()
   }
   function pause() {
     playRequest++
+    clearTimeout(loadTimer)
+    if(playing)t=audio.currentTime
     pending = false
     playing = false
     audio.pause()
@@ -205,20 +233,23 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     if (finished || at >= D - 0.3) at = 0
     finished = false
     pending = true
-    if (feedback) feedback.textContent = ''
+    message('')
     syncControls()
+    loadTimer=window.setTimeout(()=>{if(request===playRequest&&pending){pause();message(UI.error)}},10000)
     try {
       audio.currentTime = at
       // Start inside the actual click/tap gesture. No muted unlock or delayed second play.
       await audio.play()
     } catch {
       if (request !== playRequest) return
+      clearTimeout(loadTimer)
       pending = false
       syncControls()
-      if (feedback) feedback.textContent = UI.error
+      message(UI.error)
       return
     }
     if (request !== playRequest) return
+    clearTimeout(loadTimer)
     pending = false
     playing = true
     played = true
@@ -244,14 +275,14 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   audio.addEventListener('error', () => {
     if (!playing && !pending) return
     pause()
-    if (feedback) feedback.textContent = UI.error
+    message(UI.error)
   })
   btn?.addEventListener('click', toggle)
   for (const control of toggles) control.addEventListener('click', toggle)
-  section.querySelector('[data-call-skip]')?.addEventListener('click', (e) => {
+  for(const skip of skips) skip.addEventListener('click', (e) => {
     e.preventDefault(); pause()
     const target = document.getElementById('canales')
-    if (target) scrollToY(target.getBoundingClientRect().top + scrollY(), true)
+    if (target) { history.replaceState(history.state,'','#canales'); scrollToY(target.getBoundingClientRect().top + scrollY(), true) }
   })
   for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, {passive:true})
   addEventListener('keydown', (e) => {
@@ -266,16 +297,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     void play(0, true)
   }, true)
 
-  onTick(() => {
-    if (!playing) return
-    t = audio.currentTime
-    p = A + (t / D) * (1 - A - B)
-    if (!reduced) scrollToY(yFor(t), true)
-    render()
-  })
+  const updateAudio=()=>{if(!playing)return;t=audio.currentTime;p=A+(t/D)*(1-A-B);if(!reduced){const y=yFor(t);if(Math.abs(y-scrollY())>2)scrollToY(y,true)}render()}
+  if(compactMode)audio.addEventListener('timeupdate',updateAudio)
+  else onTick(()=>{if(!playing||performance.now()-lastPaint<33)return;lastPaint=performance.now();updateAudio()})
   onScroll(fromScroll)
   section.dataset.callReady = ''
   syncControls()
-  fromScroll()
+  if(compactMode)render();else fromScroll()
   return { get state() { return { p, t, env: envAt(t), who: whoAt(t), playing } } }
 }

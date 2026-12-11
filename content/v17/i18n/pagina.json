@@ -372,7 +372,12 @@
     "Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo.": "Hear how Faro answers, understands and schedules in a sample call.",
     "Activa el sonido y sigue la conversación automáticamente.": "Turn on sound and follow the conversation automatically.",
     "Iniciar la demostración de voz": "Start the voice demo",
-    "Toca para iniciar": "Tap to start"
+    "Toca para iniciar": "Tap to start",
+    "Reproducir demo": "Play demo",
+    "Continuar sin escuchar": "Continue without listening",
+    "Toca reproducir para escuchar la llamada. Puedes continuar cuando quieras.": "Tap play to hear the call. Continue whenever you like.",
+    "Progreso de la llamada": "Call progress",
+    "Leer transcripción": "Read transcript"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -746,6 +751,11 @@
     "Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo.": "收听 Faro 如何在示例通话中接听、理解并安排预约。",
     "Activa el sonido y sigue la conversación automáticamente.": "开启声音，自动跟随对话。",
     "Iniciar la demostración de voz": "开始语音演示",
-    "Toca para iniciar": "轻触开始"
+    "Toca para iniciar": "轻触开始",
+    "Reproducir demo": "播放演示",
+    "Continuar sin escuchar": "跳过音频，继续",
+    "Toca reproducir para escuchar la llamada. Puedes continuar cuando quieras.": "轻触播放收听通话，随时可以继续。",
+    "Progreso de la llamada": "通话进度",
+    "Leer transcripción": "阅读通话记录"
   }
 }

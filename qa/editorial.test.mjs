@@ -64,7 +64,7 @@ test('circular first paint replaces old rectangular art; flat demo precedes lazy
  const g=html.slice(html.indexOf('<figure class="og__dev"'),html.indexOf('</figure>',html.indexOf('<figure class="og__dev"')))
  assert.match(g,/class="dev og-preview"/);assert.doesNotMatch(g,/dev__lines|240 345/)
  const lab=read('src/pilotos/c/gadget-lab.ts')
- assert.ok(lab.indexOf('flat()\n if(save&&!manual)')<lab.indexOf("import('./gadget-model')"))
+ assert.ok(lab.indexOf('flat()\n const opt3d')<lab.indexOf("import('./gadget-model')"))
  assert.match(read('src/pilotos/c/gadget-model.ts'),/if\(first\)renderer.render/)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{
@@ -102,9 +102,11 @@ test('Faro offers visible localized play controls and one gesture-driven audio s
  assert.match(html,/class="call__feedback" data-call-feedback role="status"/)
  assert.match(call,/await audio.play\(\)/)
  assert.doesNotMatch(call,/audio.muted = true/)
- assert.match(call,/loop.hold\('faro-audio', playing\)/)
+ assert.match(call,/loop.hold\('faro-audio', playing && !compactMode\)/)
  assert.match(call,/request !== playRequest/)
  assert.match(css,/prefers-reduced-motion:reduce/)
  const d=JSON.parse(read('content/v17/i18n/pagina.json'))
  for(const l of ['en','zh'])for(const k of ['Escuchar demo','Toca para iniciar','Activa el sonido y sigue la conversación automáticamente.'])assert.ok(d[l][k])
 })
+
+test('mobile experience uses native audio time updates and opt-in 3D, with fail-open introduction',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(html,/Continuar sin escuchar/);assert.match(call,/if\(compactMode\)audio.addEventListener\('timeupdate'/);assert.match(call,/10000/);assert.match(intro,/watchdog=window.setTimeout/);assert.match(intro,/video.addEventListener\('waiting'/);assert.match(lab,/if\(lite\|\|save\)return/);assert.match(read('src/pilotos/c/editorial.css'),/html.lite .draw\{display:none!important\}/)})
