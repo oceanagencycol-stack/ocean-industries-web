@@ -61,3 +61,8 @@ html:not(.arch-on) .pc .isle--home .home__cards{grid-template-columns:repeat(aut
 .pc .editorial-mobile-nav nav a:hover,.pc .editorial-mobile-nav nav a:focus-visible{background:var(--paper-2)}
 @media(max-width:1080px){.pc .editorial-mobile-nav{display:block}html:not(.arch-on) .pc .isles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){html:not(.arch-on) .pc .isles{grid-template-columns:minmax(0,1fr);gap:42px}html:not(.arch-on) .pc .isle{gap:17px}html:not(.arch-on) .pc .isle__name{font-size:28px}html:not(.arch-on) .pc .isle__line{max-width:unset}.pc .editorial-mobile-nav summary{width:40px;height:40px}}
+
+/* Hidden/unapproved work must never be surfaced by gallery layout overrides. */
+.pc .isle[hidden]{display:none!important}
+@media(max-width:760px){.pc .nav__end{gap:8px}.pc .nav__logo{width:clamp(76px,21vw,100px)}.pc .editorial-mobile-nav summary{width:44px;height:44px}}
+@media(max-width:600px){html[lang^="en"] .pc .nav__tel{display:none}.pc .langs a{padding-inline:5px}}
