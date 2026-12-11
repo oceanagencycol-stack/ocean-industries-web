@@ -75,9 +75,9 @@
   "SEO and AI search optimization"
  ],
  "def": {
-  "es": "OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Faro, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.",
-  "en": "OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Faro, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.",
-  "zh": "OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公司：为企业打造定制软件、AI 智能体、自动化与系统集成。主要产品是 Faro（灯塔）AI 前台——接听、理解并预约每一通电话——以及定制运营软件 Business OS（CRM、库存、项目、文件与自动化）。网站、平台与系统化营销作为配套，完善整个系统。总部位于哥伦比亚卡利，服务美国迈阿密与南佛罗里达、华盛顿特区都会区（含马里兰州与弗吉尼亚州）以及哥伦比亚卡塔赫纳的企业。创始人兼 CEO：Juan Manuel Cuero Bravo。"
+  "es": "OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Olivia, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.",
+  "en": "OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Olivia, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.",
+  "zh": "OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公司：为企业打造定制软件、AI 智能体、自动化与系统集成。主要产品是 Olivia AI 前台——接听、理解并预约每一通电话——以及定制运营软件 Business OS（CRM、库存、项目、文件与自动化）。网站、平台与系统化营销作为配套，完善整个系统。总部位于哥伦比亚卡利，服务美国迈阿密与南佛罗里达、华盛顿特区都会区（含马里兰州与弗吉尼亚州）以及哥伦比亚卡塔赫纳的企业。创始人兼 CEO：Juan Manuel Cuero Bravo。"
  },
  "services": {
   "es": [
@@ -86,7 +86,7 @@
     "CRM, inventario, proyectos, documentos y automatizaciones en un solo sistema, con IA donde ahorra tiempo."
    ],
    [
-    "Faro: recepción con IA",
+    "Olivia: recepción con IA",
     "Atiende las llamadas y los mensajes, entiende qué necesita quien llama, agenda y deja el seguimiento listo. Tu equipo solo confirma."
    ],
    [
@@ -108,7 +108,7 @@
     "CRM, inventory, projects, documents and automations in one system, with AI where it saves time."
    ],
    [
-    "Faro: AI receptionist",
+    "Olivia: AI receptionist",
     "Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms."
    ],
    [
@@ -130,7 +130,7 @@
     "CRM、库存、项目、文件与自动化集于一个系统，在节省时间的地方用上 AI。"
    ],
    [
-    "Faro（灯塔）AI 前台",
+    "Olivia AI 前台",
     "接听电话与消息，理解来电需求，完成预约并准备好后续跟进。你的团队只需确认。"
    ],
    [

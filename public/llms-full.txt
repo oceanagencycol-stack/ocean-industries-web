@@ -1,11 +1,11 @@
 # OCEAN — full entity profile (updated 2026-12-10)
 
 ## Who OCEAN is
-OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Faro, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.
+OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Olivia, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.
 
-OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Faro, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.
+OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Olivia, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.
 
-OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公司：为企业打造定制软件、AI 智能体、自动化与系统集成。主要产品是 Faro（灯塔）AI 前台——接听、理解并预约每一通电话——以及定制运营软件 Business OS（CRM、库存、项目、文件与自动化）。网站、平台与系统化营销作为配套，完善整个系统。总部位于哥伦比亚卡利，服务美国迈阿密与南佛罗里达、华盛顿特区都会区（含马里兰州与弗吉尼亚州）以及哥伦比亚卡塔赫纳的企业。创始人兼 CEO：Juan Manuel Cuero Bravo。
+OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公司：为企业打造定制软件、AI 智能体、自动化与系统集成。主要产品是 Olivia AI 前台——接听、理解并预约每一通电话——以及定制运营软件 Business OS（CRM、库存、项目、文件与自动化）。网站、平台与系统化营销作为配套，完善整个系统。总部位于哥伦比亚卡利，服务美国迈阿密与南佛罗里达、华盛顿特区都会区（含马里兰州与弗吉尼亚州）以及哥伦比亚卡塔赫纳的企业。创始人兼 CEO：Juan Manuel Cuero Bravo。
 
 - Brand: OCEAN (registered trademark). Legal name: Ocean Industries.
 - Category: AI-native agency for software solutions, development and systematic marketing.
@@ -15,14 +15,14 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 
 ## Services (English)
 - Business OS: custom operations software: CRM, inventory, projects, documents and automations in one system, with AI where it saves time.
-- Faro: AI receptionist: Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms.
+- Olivia: AI receptionist: Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms.
 - Automation and integrations: We connect your CRM, payments, WhatsApp, calendar, email and spreadsheets into one system that runs on its own.
 - Web development and platforms: Fast, multilingual sites, stores and platforms with payments, booking and technical and AI-search SEO.
 - Systematic marketing: Content, paid media and follow-up wired to the CRM: every conversation measured, from first visit to sale.
 
 ## Servicios (español)
 - Business OS: software operativo a la medida: CRM, inventario, proyectos, documentos y automatizaciones en un solo sistema, con IA donde ahorra tiempo.
-- Faro: recepción con IA: Atiende las llamadas y los mensajes, entiende qué necesita quien llama, agenda y deja el seguimiento listo. Tu equipo solo confirma.
+- Olivia: recepción con IA: Atiende las llamadas y los mensajes, entiende qué necesita quien llama, agenda y deja el seguimiento listo. Tu equipo solo confirma.
 - Automatización e integraciones: Conectamos CRM, pagos, WhatsApp, agenda, correo y hojas de cálculo en un sistema que trabaja solo.
 - Desarrollo web y plataformas: Sitios, tiendas y plataformas rápidas, en varios idiomas, con pagos, agenda y SEO técnico y para buscadores de IA.
 - Marketing sistemático: Contenido, pauta y seguimiento conectados al CRM: cada conversación medida, de la primera visita a la venta.
@@ -37,7 +37,7 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 - Ocean Gadget OG-001: A physical, conversational interface. Prototype in development.
 
 ## Live demos on the site (sample data, fictitious businesses)
-- Faro test calls: a hotel in Cartagena (Spanish) and an HVAC company in Miami (English) — https://www.oceanindustries.com.co/#llamada and https://www.oceanindustries.com.co/en#llamada
+- Olivia test calls: a hotel in Cartagena (Spanish) and an HVAC company in Miami (English) — https://www.oceanindustries.com.co/#llamada and https://www.oceanindustries.com.co/en#llamada
 - OCEAN LAB: a WhatsApp agent, a drag-and-drop client board, a live quoter and a document that builds itself — https://www.oceanindustries.com.co/#lab
 
 ## Work in production
@@ -107,7 +107,7 @@ AI receptionists for home services, HVAC, contractors and property services; liv
 ### Washington, D.C., Maryland and Virginia
 Immersive websites that still rank, AI receptionists, Business OS and systematic marketing. Work in the area: Humberto Garcés, Qora, 332 4th Street SE, Wangara. Page: https://www.oceanindustries.com.co/washington-dc
 ### Cartagena and Colombia
-Faro for hotels and tour operators, WhatsApp agents, Business OS for distributors and builders, and systematic marketing. Page: https://www.oceanindustries.com.co/cartagena
+Olivia for hotels and tour operators, WhatsApp agents, Business OS for distributors and builders, and systematic marketing. Page: https://www.oceanindustries.com.co/cartagena
 
 ## Channels
 - WhatsApp (Colombia): +57 312 276 6853 — https://wa.me/573122766853

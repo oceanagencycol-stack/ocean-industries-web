@@ -20,7 +20,7 @@ export const ACTUALIZADO = '2026-12-10'
  * las URL no lo llevan.
  */
 export const PRODUCTO = {
-  faro: 'Faro',
+  faro: 'Olivia',
   businessos: 'Business OS',
   gadget: 'OCEAN Gadget',
   gadgetModelo: 'OG-001',

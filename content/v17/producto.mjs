@@ -1,5 +1,5 @@
 /**
- * Las páginas de producto: Faro (/recepcionista-ia, /en/ai-receptionist) y Business OS
+ * Las páginas de producto: Olivia (/recepcionista-ia, /en/ai-receptionist) y Business OS
  * (/software-a-la-medida, /en/custom-software). Dueño: P3. Formato: ver content/v17/sitio.mjs.
  * Son las páginas de captación de los correos (Miami) y de los anuncios (Cartagena): la señal arriba, el formulario
  * abajo, una llamada a la acción visible en cada pantalla.

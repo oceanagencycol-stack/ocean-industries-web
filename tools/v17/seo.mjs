@@ -41,27 +41,27 @@ const REG = [
     description: 'AI-native software and engineering for Miami and South Florida businesses: custom software, AI receptionists, automation. Call or text +1 (202) 828-5095.',
     kick: 'Miami · South Florida · AI-native software and engineering company',
     h1: 'Custom software and AI agents for <em>Miami businesses.</em>',
-    lede: 'OCEAN is a software and engineering company. We build the system behind a busy Miami business: Business OS keeps quotes, jobs and clients in one place; Faro, our AI receptionist, answers every call, even after hours; and automations connect the tools you already use. Web and marketing complete the system. We are based in Cali, Colombia, work on Eastern time or one hour behind it, in English and Spanish.',
+    lede: 'OCEAN is a software and engineering company. We build the system behind a busy Miami business: Business OS keeps quotes, jobs and clients in one place; Olivia, our AI receptionist, answers every call, even after hours; and automations connect the tools you already use. Web and marketing complete the system. We are based in Cali, Colombia, work on Eastern time or one hour behind it, in English and Spanish.',
     primary: ['tel', 'Call or text +1 (202) 828-5095'],
     secondary: ['cal', 'Book a call'],
     servicesH: 'What we build for <em>South Florida.</em>',
     services: [
       ['Business OS: custom software', 'Clients, jobs, permits, documents and follow-ups in one system instead of five apps and a spreadsheet.'],
-      ['Faro: AI receptionist for home services', 'HVAC, roofing, garage doors and property services: Faro answers the call, sorts the urgency, books the visit and texts the customer. Your team only confirms.'],
+      ['Olivia: AI receptionist for home services', 'HVAC, roofing, garage doors and property services: Olivia answers the call, sorts the urgency, books the visit and texts the customer. Your team only confirms.'],
       ['Quoting and automation', 'A live quoter with your prices and materials, including Miami-Dade hurricane options, and automations that connect your CRM, payments, calendar and messages.'],
       ['Web and systematic marketing', 'Supporting the system: a fast bilingual website, content and paid social wired to the CRM, so every lead is answered and measured.'],
     ],
     worksH: 'Software you can try, <em>and work in Florida.</em>',
     works: [
-      { demo: true, name: 'Faro test call: an HVAC company in Miami', kind: 'Demo · fictitious business, AI voices', line: 'A customer calls at night because the AC stopped. Faro answers, sorts the priority, books the technician and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
+      { demo: true, name: 'Olivia test call: an HVAC company in Miami', kind: 'Demo · fictitious business, AI voices', line: 'A customer calls at night because the AC stopped. Olivia answers, sorts the priority, books the technician and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
       { demo: true, name: 'The live quoter', kind: 'Demo · sample rates', line: 'A Miami contractor changes the job, the area or the material and the total recalculates instantly.', href: '/en#lab', cta: 'Try it', img: null },
       { id: 'alma' },
     ],
     faq: [
       ['What kind of company is OCEAN?', 'An AI-native software and engineering company: we build custom software, AI agents, automations and integrations. Websites and systematic marketing complete the system.'],
       ['Do you work with Miami businesses if you are based in Colombia?', 'Yes. OCEAN is based in Cali, Colombia, and works remotely with businesses in Miami and South Florida, in English and Spanish, on Eastern time or one hour behind it. Call or text us at +1 (202) 828-5095.'],
-      ['What does Faro do on a call?', 'Faro answers, understands what the caller needs, books the appointment and leaves the follow-up ready for your team. When it does not know something, it hands the conversation to a person.'],
-      ['Can it speak Spanish with my customers?', 'Yes. Faro and the systems we build work in English and Spanish, which matters in Miami.'],
+      ['What does Olivia do on a call?', 'Olivia answers, understands what the caller needs, books the appointment and leaves the follow-up ready for your team. When it does not know something, it hands the conversation to a person.'],
+      ['Can it speak Spanish with my customers?', 'Yes. Olivia and the systems we build work in English and Spanish, which matters in Miami.'],
       ['How do we start?', 'Book a call or call or text +1 (202) 828-5095. We show you the system working on an example like yours before anything is built for you.'],
     ],
   },
@@ -78,14 +78,14 @@ const REG = [
     servicesH: 'What we build <em>in the D.C. area.</em>',
     services: [
       ['Business OS: custom software', 'CRM, projects, documents and automations in one system, with AI where it saves time.'],
-      ['Faro: AI receptionist', 'Answers calls and messages, books the meeting and leaves the follow-up ready. Your team only confirms.'],
+      ['Olivia: AI receptionist', 'Answers calls and messages, books the meeting and leaves the follow-up ready. Your team only confirms.'],
       ['Automation and integrations', 'Your CRM, payments, calendar, email and spreadsheets connected into one system that runs on its own.'],
       ['Immersive websites and marketing', 'Supporting the system: sites with film, 3D and sound that still load fast and rank, plus content and paid media wired to the CRM.'],
     ],
     worksH: 'Software you can try, <em>and work in the D.C. area.</em>',
     works: [
       { demo: true, name: 'The client board (Business OS)', kind: 'Demo · fictitious companies', line: 'Every conversation becomes a card. Drag it to “Won” and the project, the deposit invoice and the team notice are created automatically.', href: '/en#lab', cta: 'Try it', img: null },
-      { demo: true, name: 'Faro test call', kind: 'Demo · fictitious business, AI voices', line: 'A full call, start to finish: Faro answers, understands, books and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
+      { demo: true, name: 'Olivia test call', kind: 'Demo · fictitious business, AI voices', line: 'A full call, start to finish: Olivia answers, understands, books and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
       { id: 'humberto' },
       { id: 'qora' },
       { id: 'casa332' },
@@ -112,13 +112,13 @@ const REG = [
     servicesH: 'Lo que construimos <em>para Cartagena.</em>',
     services: [
       ['Business OS: software a la medida', 'Inventario, proyectos, clientes, documentos y automatizaciones en un solo sistema para distribuidoras y constructoras.'],
-      ['Faro: agentes de IA para hoteles', 'Atiende reservas, traslados y preguntas a cualquier hora, por teléfono o WhatsApp, en español y en inglés; agenda y avisa a recepción. Tu equipo solo confirma.'],
+      ['Olivia: agentes de IA para hoteles', 'Atiende reservas, traslados y preguntas a cualquier hora, por teléfono o WhatsApp, en español y en inglés; agenda y avisa a recepción. Tu equipo solo confirma.'],
       ['Automatización e integraciones', 'Conectamos CRM, pagos, WhatsApp, agenda, correo y hojas de cálculo en un sistema que trabaja solo.'],
       ['Web y marketing sistemático', 'Completan el sistema: web rápida en varios idiomas, contenido y pauta conectados al CRM, cada conversación medida hasta la venta.'],
     ],
     worksH: 'Software que puedes probar <em>y trabajo en Colombia.</em>',
     works: [
-      { demo: true, name: 'La llamada de prueba: un hotel en Cartagena', kind: 'Demo · negocio ficticio, voces con IA', line: 'Una huésped llama de noche: su vuelo llega tarde. Faro encuentra la reserva, agenda el traslado y le confirma por WhatsApp.', href: '/#llamada', cta: 'Escuchar la llamada', img: null },
+      { demo: true, name: 'La llamada de prueba: un hotel en Cartagena', kind: 'Demo · negocio ficticio, voces con IA', line: 'Una huésped llama de noche: su vuelo llega tarde. Olivia encuentra la reserva, agenda el traslado y le confirma por WhatsApp.', href: '/#llamada', cta: 'Escuchar la llamada', img: null },
       { id: 'metiq' },
       { id: 'naidiko' },
       { id: 'renace' },
@@ -126,8 +126,8 @@ const REG = [
     faq: [
       ['¿Qué tipo de empresa es OCEAN?', 'Una empresa de software e ingeniería nativa en IA: construimos software a la medida, agentes de IA, automatizaciones e integraciones. La web y el marketing sistemático completan el sistema.'],
       ['¿Trabajan con empresas en Cartagena?', 'Sí. OCEAN tiene base en Cali y trabaja con hoteles, operadores turísticos, distribuidoras y constructoras de Cartagena, en remoto y en español o inglés. Escríbenos por WhatsApp al +57 312 276 6853.'],
-      ['¿Qué hace Faro en un hotel?', 'Atiende la llamada o el mensaje, entiende si es una reserva, un traslado o una duda, agenda y avisa a recepción. Cuando no sabe algo, pasa la conversación a una persona.'],
-      ['¿Atiende a huéspedes extranjeros?', 'Sí. Faro y los sistemas que construimos trabajan en español y en inglés.'],
+      ['¿Qué hace Olivia en un hotel?', 'Atiende la llamada o el mensaje, entiende si es una reserva, un traslado o una duda, agenda y avisa a recepción. Cuando no sabe algo, pasa la conversación a una persona.'],
+      ['¿Atiende a huéspedes extranjeros?', 'Sí. Olivia y los sistemas que construimos trabajan en español y en inglés.'],
       ['¿Cómo empezamos?', 'Escríbenos por WhatsApp o reserva una cita. Te mostramos el sistema funcionando con un ejemplo como el tuyo antes de construir nada para ti.'],
     ],
   },
@@ -379,7 +379,7 @@ ${svcEs}
 ${prods}
 
 ## Live demos on the site (sample data, fictitious businesses)
-- Faro test calls: a hotel in Cartagena (Spanish) and an HVAC company in Miami (English) — ${S}/#llamada and ${S}/en#llamada
+- Olivia test calls: a hotel in Cartagena (Spanish) and an HVAC company in Miami (English) — ${S}/#llamada and ${S}/en#llamada
 - OCEAN LAB: a WhatsApp agent, a drag-and-drop client board, a live quoter and a document that builds itself — ${S}/#lab
 
 ## Work in production
@@ -391,7 +391,7 @@ AI receptionists for home services, HVAC, contractors and property services; liv
 ### Washington, D.C., Maryland and Virginia
 Immersive websites that still rank, AI receptionists, Business OS and systematic marketing. Work in the area: Humberto Garcés, Qora, 332 4th Street SE, Wangara. Page: ${S}/washington-dc
 ### Cartagena and Colombia
-Faro for hotels and tour operators, WhatsApp agents, Business OS for distributors and builders, and systematic marketing. Page: ${S}/cartagena
+Olivia for hotels and tour operators, WhatsApp agents, Business OS for distributors and builders, and systematic marketing. Page: ${S}/cartagena
 
 ## Channels
 ${channels}
