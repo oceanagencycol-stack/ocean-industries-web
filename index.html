@@ -58,7 +58,7 @@
         <button class="intro__btn intro__btn--skip" type="button" data-intro-skip>Saltar <span aria-hidden="true">→</span></button>
       </div>
       <div class="intro__bar" aria-hidden="true"><i data-intro-bar></i></div>
-      <p class="intro__note">Película creada con IA</p>
+      <p class="intro__note">OCEAN · IA</p>
       <div class="intro__sheet" data-intro-sheet aria-hidden="true"></div>
     </div>
     <noscript><style>.intro{display:none!important}</style></noscript>
@@ -102,7 +102,7 @@
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN, inicio"><!--LOGO:nav__svg--></a>
       <div class="nav__end">
-        <nav class="nav__links" aria-label="Secciones"><a href="#productos">Qué hacemos</a><a href="#canales">Canales</a><a href="#trabajo">Trabajos</a><a href="#lab">Pruébalo</a><a href="#contacto">Contacto</a></nav>
+        <nav class="nav__links" aria-label="Secciones"><a href="#productos">Soluciones</a><a href="#lab">Demos</a><a href="#trabajo">Proyectos</a><a href="#innovacion">Innovación</a><a href="#contacto">Contacto</a></nav>
         <nav class="langs" aria-label="Idioma"><a href="/" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
         <a class="nav__tel" href="tel:+12028285095" data-contact aria-label="Llamar o escribir por SMS a OCEAN en EE. UU.: +1 202 828 5095">+1 (202) 828-5095</a>
         <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Reservar cita</a>
@@ -118,7 +118,6 @@
     </aside>
 
     <main>
-      <!-- 1 · La tesis: las líneas se dibujan y se vuelven el símbolo -->
       <section class="hero" data-k="hero" aria-labelledby="h1">
         <div class="hero__body" data-hero-body>
           <p class="hero__kick" data-fade>Empresa de software e ingeniería nativa en IA · Cartagena · Miami · Washington, D. C.</p>
@@ -129,27 +128,50 @@
           </h1>
           <div class="hero__row">
             <p class="hero__lede">Ponemos a trabajar a tu empresa: una recepción con IA que contesta llamadas y WhatsApp a toda hora, y software a la medida que ordena tu operación.</p>
-            <a class="btn" href="#llamada" data-play>
-              <span class="btn__lbl">Escuchar la llamada</span>
-              <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M4 2.2v9.6L11.4 7z" fill="currentColor" /></svg></span>
+            <a class="btn" href="#productos">
+              <span class="btn__lbl">Explorar soluciones</span>
+              <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 7h8M7 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </a>
           </div>
         </div>
         <nav class="hero__ofer" aria-label="Qué hacemos">
           <a class="ho" data-c="sea" href="#llamada" data-play><span class="ho__n">Faro</span><span class="ho__h">Recepción con IA, 24/7</span><span class="ho__go">Escuchar una llamada <i aria-hidden="true">→</i></span></a>
-          <a class="ho" data-c="sun" href="#productos"><span class="ho__n">Business OS</span><span class="ho__h">Software a la medida</span><span class="ho__go">Ver qué incluye <i aria-hidden="true">→</i></span></a>
+          <a class="ho" data-c="sun" href="#business-os"><span class="ho__n">Business OS</span><span class="ho__h">Software a la medida</span><span class="ho__go">Ver qué incluye <i aria-hidden="true">→</i></span></a>
           <a class="ho" data-c="ink" href="#trabajo"><span class="ho__n">Webs y automatizaciones</span><span class="ho__h">Webs, contenido y pauta</span><span class="ho__go">Ver trabajos <i aria-hidden="true">→</i></span></a>
         </nav>
       </section>
 
-      <!-- 2 · La llamada: el símbolo se vuelve el teléfono y la voz, el horizonte -->
+      <section class="prods" id="productos" aria-labelledby="prods-h">
+        <h2 id="prods-h" class="prods__h" data-rise>
+          <span class="ln"><span>Dos sistemas.</span></span>
+          <span class="ln"><span><em>Una operación conectada.</em></span></span>
+        </h2>
+        <article class="prod" data-k="prod-a" id="faro">
+          <p class="prod__name" data-fade>Faro</p>
+          <h3 class="prod__word" data-rise><span class="ln"><span>Atiende.</span></span></h3>
+          <p class="prod__txt" data-fade style="--d: 0.3s">La recepción con IA que guía cada llamada. Faro atiende, entiende y agenda; tu equipo solo confirma.</p>
+          <p class="prod__for" data-fade style="--d: 0.45s"><em>Miami</em> Servicios de propiedades, HVAC y contratistas. <em>Cartagena</em> Hoteles y operadores turísticos.</p>
+          <a class="editorial-link" href="#lab">Probar Business OS <span aria-hidden="true">↗</span></a>
+          <figure class="prod__photo" data-fade style="--d: 0.2s"><img src="/v17/fotos/telefono-1600.webp" srcset="/v17/fotos/telefono-900.webp 900w, /v17/fotos/telefono-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 46vw" width="1600" height="900" loading="lazy" decoding="async" alt="Un teléfono en la recepción de un hotel muestra una llamada entrante atendida por Faro." /><figcaption>OCEAN · IA</figcaption></figure>
+        </article>
+        <article class="prod" data-k="prod-b" id="business-os">
+          <p class="prod__name" data-fade>Business OS</p>
+          <h3 class="prod__word" data-rise><span class="ln"><span>Opera.</span></span></h3>
+          <p class="prod__txt" data-fade style="--d: 0.3s">Software operativo a la medida: inventario, proyectos, CRM, documentación, automatizaciones e IA empresarial.</p>
+          <p class="prod__for" data-fade style="--d: 0.45s"><em>Miami</em> Construcción, distribución y servicios con varias sedes. <em>Cartagena</em> Distribuidoras y constructoras.</p>
+          <a class="editorial-link" href="#lab">Probar Business OS <span aria-hidden="true">↗</span></a>
+          <figure class="prod__photo" data-fade style="--d: 0.2s"><img src="/v17/fotos/laptop-1600.webp" srcset="/v17/fotos/laptop-900.webp 900w, /v17/fotos/laptop-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 46vw" width="1600" height="900" loading="lazy" decoding="async" alt="Una laptop en la oficina de una constructora muestra un tablero de inventario, proyectos y clientes." /><figcaption>OCEAN · IA</figcaption></figure>
+        </article>
+      </section>
+
       <section class="call" id="llamada" data-k="call" aria-labelledby="call-h">
         <div class="call__stage" data-stage data-phase="intro">
+          <nav class="call__shortcuts" aria-label="Controles de la llamada"><a href="#llamada" data-play>Escuchar <span aria-hidden="true">▶</span></a><a href="#canales" data-call-skip>Continuar <span aria-hidden="true">↓</span></a></nav>
           <div class="call__intro">
             <p class="call__clock" aria-hidden="true">21<i>:</i>14</p>
-            <p class="call__kick">Demostración en vivo · Faro, la recepción con IA</p>
+            <p class="call__kick">Faro · Demostración de voz</p>
             <h2 id="call-h" class="call__h">Cartagena, de noche. <em>Suena el teléfono del hotel.</em></h2>
-            <p class="call__guide">Sigue bajando: vas a escuchar cómo nuestro asistente contesta, entiende y agenda una llamada de prueba a un hotel, sin que nadie del equipo intervenga.</p>
+            <p class="call__guide">Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo. Desplázate para seguir la conversación o continúa a las soluciones conectadas.</p>
           </div>
 
           <div class="call__ring" aria-hidden="true">
@@ -179,79 +201,10 @@
             <span class="call__time" data-time>0:00 / 0:45</span>
             <span class="call__legend"><i class="is-ai"></i>Asistente de IA <i></i>Huésped</span>
           </div>
-          <p class="call__note">Llamada de prueba · negocio ficticio · voces generadas con IA</p>
+          <p class="call__note">Demo ficticia · voces OCEAN + IA</p>
         </div>
       </section>
 
-      <!-- 3 · Las dos soluciones -->
-      <section class="prods" id="productos" aria-labelledby="prods-h">
-        <h2 id="prods-h" class="prods__h" data-rise>
-          <span class="ln"><span>Hoy vendemos dos cosas.</span></span>
-          <span class="ln"><span><em>Las dos se pueden ver funcionar.</em></span></span>
-        </h2>
-        <article class="prod" data-k="prod-a">
-          <p class="prod__name" data-fade>Faro</p>
-          <h3 class="prod__word" data-rise><span class="ln"><span>Atiende.</span></span></h3>
-          <p class="prod__txt" data-fade style="--d: 0.3s">La recepción con IA que guía cada llamada. Faro atiende, entiende y agenda; tu equipo solo confirma.</p>
-          <p class="prod__for" data-fade style="--d: 0.45s"><em>Miami</em> Servicios de propiedades, HVAC y contratistas. <em>Cartagena</em> Hoteles y operadores turísticos.</p>
-          <figure class="prod__photo" data-fade style="--d: 0.2s"><img src="/v17/fotos/telefono-1600.webp" srcset="/v17/fotos/telefono-900.webp 900w, /v17/fotos/telefono-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 46vw" width="1600" height="900" loading="lazy" decoding="async" alt="Un teléfono en la recepción de un hotel muestra una llamada entrante atendida por Faro." /><figcaption>Imagen ilustrativa creada con IA</figcaption></figure>
-        </article>
-        <article class="prod" data-k="prod-b">
-          <p class="prod__name" data-fade>Business OS</p>
-          <h3 class="prod__word" data-rise><span class="ln"><span>Opera.</span></span></h3>
-          <p class="prod__txt" data-fade style="--d: 0.3s">Software operativo a la medida: inventario, proyectos, CRM, documentación, automatizaciones e IA empresarial.</p>
-          <p class="prod__for" data-fade style="--d: 0.45s"><em>Miami</em> Construcción, distribución y servicios con varias sedes. <em>Cartagena</em> Distribuidoras y constructoras.</p>
-          <figure class="prod__photo" data-fade style="--d: 0.2s"><img src="/v17/fotos/laptop-1600.webp" srcset="/v17/fotos/laptop-900.webp 900w, /v17/fotos/laptop-1600.webp 1600w" sizes="(max-width: 760px) 92vw, 46vw" width="1600" height="900" loading="lazy" decoding="async" alt="Una laptop en la oficina de una constructora muestra un tablero de inventario, proyectos y clientes." /><figcaption>Imagen ilustrativa creada con IA</figcaption></figure>
-        </article>
-      </section>
-
-      <!-- 4 · El archipiélago blanco: el trabajo en producción, como una carta náutica en tinta -->
-      <!-- ventana al mar: una toma de la película de la intro que se abre con el scroll (depth.ts) -->
-      <div class="ventana" data-ventana aria-hidden="true">
-        <div class="ventana__win">
-          <div class="ventana__media"><img src="/v17/intro/ventana-mar.webp" alt="" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="/v17/intro/ventana-mar.mp4"></video></div>
-          <p class="ventana__line">Lo que construimos <em>ya está en el agua.</em></p>
-          <p class="ventana__note">Película creada con IA</p>
-        </div>
-      </div>
-
-      <section class="arch" id="trabajo" aria-labelledby="arch-h">
-        <header class="arch__head">
-          <p class="kick" data-fade>Bitácora de trabajo</p>
-          <h2 id="arch-h" class="arch__h" data-rise>
-            <span class="ln"><span>El trabajo,</span></span>
-            <span class="ln"><span><em>en producción.</em></span></span>
-          </h2>
-          <p class="arch__lede" data-fade style="--d: 0.3s">Cada isla es una pieza que hoy funciona en internet. Baja para navegar la carta, arrástrala o elige una isla.</p>
-        </header>
-        <div class="arch__run" data-arch>
-          <div class="arch__stage">
-            <svg class="arch__chart" data-chart aria-hidden="true"></svg>
-            <nav class="arch__index" aria-label="Islas del archipiélago" data-arch-index></nav>
-            <!--OBRAS-->
-            <p class="arch__hint" aria-hidden="true">Arrastra la carta</p>
-          </div>
-        </div>
-        <dialog class="ficha" data-ficha-dlg aria-labelledby="ficha-h">
-          <form method="dialog" class="ficha__x"><button aria-label="Cerrar la ficha">Cerrar <span aria-hidden="true">×</span></button></form>
-          <div class="ficha__pic" data-ficha-pic></div>
-          <div class="ficha__txt">
-            <p class="ficha__kind" data-ficha-kind></p>
-            <h3 id="ficha-h" class="ficha__h" data-ficha-h></h3>
-            <p class="ficha__p" data-ficha-p></p>
-            <div class="ficha__act">
-              <a class="link" data-ficha-visit href="#trabajo" hidden target="_blank" rel="noopener">Visitar</a>
-            </div>
-            <div class="ficha__next">
-              <p>¿Quieres algo así para tu empresa?</p>
-              <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact><span class="btn__lbl">Reservar cita</span><span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></a>
-              <a class="link" href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20vi%20su%20trabajo%20y%20quiero%20algo%20as%C3%AD." target="_blank" rel="noopener" data-wa data-contact>WhatsApp</a>
-            </div>
-          </div>
-        </dialog>
-      </section>
-
-      <!-- 4b · Todos los canales, un solo sistema (Juan Diego, 10-dic): WhatsApp, llamadas, SMS, correo, Meta, LinkedIn y Google -->
       <section class="canales" id="canales" aria-labelledby="can-h">
         <header class="canales__head">
           <p class="kick" data-fade>Todos tus canales</p>
@@ -297,18 +250,18 @@
         </ul>
       </section>
 
-      <!-- 5 · OCEAN LAB: herramientas vivas, con datos de ejemplo, que se usan sobre la hoja -->
       <section class="lab" id="lab" aria-labelledby="lab-h">
         <header class="lab__head">
           <p class="kick" data-fade>OCEAN LAB</p>
           <h2 id="lab-h" class="lab__h" data-rise>
-            <span class="ln"><span>Las posibilidades,</span></span>
-            <span class="ln"><span><em>sin límites.</em></span></span>
+            <span class="ln"><span>Pruébalo.</span></span>
+            <span class="ln"><span><em>Así funciona.</em></span></span>
           </h2>
-          <p class="lab__lede" data-fade style="--d: 0.3s">Cinco herramientas de verdad, con datos de ejemplo. No son capturas: úsalas. La primera ya la escuchaste: <a href="#llamada" data-play>la llamada</a>.</p>
+          <p class="lab__lede" data-fade style="--d: 0.3s">Cinco demostraciones interactivas, con datos de ejemplo. Elige lo que quieres probar. También puedes escuchar <a href="#llamada" data-play>la llamada</a>.</p>
+        <nav class="editorial-index" aria-label="Demostraciones"><a href="#demo-wa">WhatsApp</a><a href="#demo-crm">CRM</a><a href="#demo-quote">Cotización</a><a href="#demo-doc">Documentos</a><a href="#demo-flow">Automatización</a></nav>
         </header>
 
-        <article class="bench" data-bench="wa" aria-labelledby="b1-h">
+        <article class="bench" data-bench="wa" id="demo-wa" aria-labelledby="b1-h">
           <div class="bench__txt">
             <p class="bench__n">01</p>
             <h3 id="b1-h" class="bench__h">El agente <em>de WhatsApp</em></h3>
@@ -328,7 +281,7 @@
           </div>
         </article>
 
-        <article class="bench bench--alt" data-bench="crm" aria-labelledby="b2-h">
+        <article class="bench bench--alt" data-bench="crm" id="demo-crm" aria-labelledby="b2-h">
           <div class="bench__txt">
             <p class="bench__n">02</p>
             <h3 id="b2-h" class="bench__h">El tablero <em>de clientes</em></h3>
@@ -344,7 +297,7 @@
           </div>
         </article>
 
-        <article class="bench" data-bench="quote" aria-labelledby="b3-h">
+        <article class="bench" data-bench="quote" id="demo-quote" aria-labelledby="b3-h">
           <div class="bench__txt">
             <p class="bench__n">03</p>
             <h3 id="b3-h" class="bench__h">El cotizador <em>en vivo</em></h3>
@@ -376,7 +329,7 @@
           </div>
         </article>
 
-        <article class="bench bench--alt" data-bench="doc" aria-labelledby="b4-h">
+        <article class="bench bench--alt" data-bench="doc" id="demo-doc" aria-labelledby="b4-h">
           <div class="bench__txt">
             <p class="bench__n">04</p>
             <h3 id="b4-h" class="bench__h">El documento <em>que se arma solo</em></h3>
@@ -414,7 +367,7 @@
           </div>
         </article>
 
-        <article class="bench" data-bench="flow" aria-labelledby="b5-h">
+        <article class="bench" data-bench="flow" id="demo-flow" aria-labelledby="b5-h">
           <div class="bench__txt">
             <p class="bench__n">05</p>
             <h3 id="b5-h" class="bench__h">La automatización <em>que trabaja sola</em></h3>
@@ -438,22 +391,53 @@
         </article>
       </section>
 
-      <!-- 6 · En constante desarrollo: la línea de versiones y el Ocean Gadget -->
+      <section class="arch" id="trabajo" aria-labelledby="arch-h">
+        <header class="arch__head">
+          <p class="kick" data-fade>Proyectos seleccionados</p>
+          <h2 id="arch-h" class="arch__h" data-rise>
+            <span class="ln"><span>Nuestro trabajo,</span></span>
+            <span class="ln"><span><em>en producción.</em></span></span>
+          </h2>
+          <p class="arch__lede" data-fade style="--d: 0.3s">Explora una selección de proyectos de Ocean. Arrastra la carta o elige una isla para conocer cada trabajo.</p>
+        </header>
+        <div class="arch__run" data-arch>
+          <div class="arch__stage">
+            <svg class="arch__chart" data-chart aria-hidden="true"></svg>
+            <nav class="arch__index" aria-label="Islas del archipiélago" data-arch-index></nav>
+            <!--OBRAS-->
+            <p class="arch__hint" aria-hidden="true">Arrastra la carta</p>
+          </div>
+        </div>
+        <dialog class="ficha" data-ficha-dlg aria-labelledby="ficha-h">
+          <form method="dialog" class="ficha__x"><button aria-label="Cerrar la ficha">Cerrar <span aria-hidden="true">×</span></button></form>
+          <div class="ficha__pic" data-ficha-pic></div>
+          <div class="ficha__txt">
+            <p class="ficha__kind" data-ficha-kind></p>
+            <h3 id="ficha-h" class="ficha__h" data-ficha-h></h3>
+            <p class="ficha__p" data-ficha-p></p>
+            <div class="ficha__act">
+              <a class="link" data-ficha-visit href="#trabajo" hidden target="_blank" rel="noopener">Visitar</a>
+            </div>
+            <div class="ficha__next">
+              <p>¿Quieres algo así para tu empresa?</p>
+              <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact><span class="btn__lbl">Reservar cita</span><span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></a>
+              <a class="link" href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20vi%20su%20trabajo%20y%20quiero%20algo%20as%C3%AD." target="_blank" rel="noopener" data-wa data-contact>WhatsApp</a>
+            </div>
+          </div>
+        </dialog>
+      </section>
+
       <section class="inno" id="innovacion" aria-labelledby="inno-h">
         <header class="inno__head">
           <p class="kick" data-fade>En constante desarrollo</p>
           <h2 id="inno-h" class="inno__h" data-rise>
-            <span class="ln"><span>Nueve versiones</span></span>
-            <span class="ln"><span><em>en cuatro días.</em></span></span>
+            <span class="ln"><span>Ingeniería</span></span>
+            <span class="ln"><span><em>en movimiento.</em></span></span>
           </h2>
-          <p class="inno__lede" data-fade style="--d: 0.3s">Así se construye en OCEAN: algo funciona hoy, mejor mañana. Esta es la bitácora del Ocean Gadget, del 28 de noviembre al 1 de diciembre de 2026.</p>
+          <p class="inno__lede" data-fade style="--d: 0.3s">Diseñamos software y hardware que trabajan juntos. Explora nuestro prototipo Ocean Gadget y cómo evoluciona OceanOS.</p>
         </header>
 
-        <div class="tl" data-tl>
-          <span class="tl__line" aria-hidden="true"></span>
-          <ol class="tl__list" aria-label="Versiones del Ocean Gadget"><li class="tl__v" style="--k:0"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.1</b><em>OCEAN Core</em><span>El núcleo arranca en la placa.</span></li><li class="tl__v" style="--k:1"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.2</b><em>OCEAN Visual</em><span>La pantalla se enciende con la marca.</span></li><li class="tl__v" style="--k:2"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.3</b><em>OCEAN Agent</em><span>Aprobar o rechazar desde la pantalla.</span></li><li class="tl__v" style="--k:3"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.4</b><em>Ajustes</em><span>Color, arranque y conexión, afinados.</span></li><li class="tl__v" style="--k:4"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.5</b><em>OCEAN Voice</em><span>Mantienes y le hablas.</span></li><li class="tl__v" style="--k:5"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.6</b><em>Polish + Offline</em><span>Notas de voz y herramientas sin red.</span></li><li class="tl__v" style="--k:6"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.7</b><em>OCEAN Tools</em><span>Voz, WhatsApp y agenda, conectados.</span></li><li class="tl__v" style="--k:7"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.8</b><em>Estable</em><span>Más firme, todos los días.</span></li><li class="tl__v" style="--k:8"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.9</b><em>Túnel</em><span>Se usa desde cualquier red.</span></li></ol>
-          <p class="tl__ends" aria-hidden="true"><span>28 nov</span><span>1 dic</span></p>
-        </div>
+        
 
         <div class="og" data-og>
           <div class="og__txt">
@@ -494,6 +478,11 @@
           </figure>
         </div>
 
+        <details class="editorial-history"><summary>Nueve versiones en cuatro días <span aria-hidden="true">+</span></summary><p>Bitácora del Ocean Gadget · 28 de noviembre al 1 de diciembre de 2026.</p><div class="tl" data-tl>
+          <span class="tl__line" aria-hidden="true"></span>
+          <ol class="tl__list" aria-label="Versiones del Ocean Gadget"><li class="tl__v" style="--k:0"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.1</b><em>OCEAN Core</em><span>El núcleo arranca en la placa.</span></li><li class="tl__v" style="--k:1"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.2</b><em>OCEAN Visual</em><span>La pantalla se enciende con la marca.</span></li><li class="tl__v" style="--k:2"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.3</b><em>OCEAN Agent</em><span>Aprobar o rechazar desde la pantalla.</span></li><li class="tl__v" style="--k:3"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.4</b><em>Ajustes</em><span>Color, arranque y conexión, afinados.</span></li><li class="tl__v" style="--k:4"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.5</b><em>OCEAN Voice</em><span>Mantienes y le hablas.</span></li><li class="tl__v" style="--k:5"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.6</b><em>Polish + Offline</em><span>Notas de voz y herramientas sin red.</span></li><li class="tl__v" style="--k:6"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.7</b><em>OCEAN Tools</em><span>Voz, WhatsApp y agenda, conectados.</span></li><li class="tl__v" style="--k:7"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.8</b><em>Estable</em><span>Más firme, todos los días.</span></li><li class="tl__v" style="--k:8"><span class="tl__dot" aria-hidden="true"></span><b>v0.0.9</b><em>Túnel</em><span>Se usa desde cualquier red.</span></li></ol>
+          <p class="tl__ends" aria-hidden="true"><span>28 nov</span><span>1 dic</span></p>
+        </div></details>
         <div class="shop">
           <p class="kick">Mientras tanto, en el taller</p>
           <ul class="shop__list">
@@ -505,7 +494,6 @@
         </div>
       </section>
 
-      <!-- 7 · El equipo y Juan Cuero -->
       <section class="team" id="equipo" aria-labelledby="team-h">
         <header class="team__head">
           <p class="kick" data-fade>Quiénes somos</p>
@@ -540,16 +528,13 @@
         </div>
       </section>
 
-      <!-- La acción: todo vuelve a ser el símbolo; cuatro respuestas, la agenda o WhatsApp -->
-      <!-- ventana al mar: una toma de la película de la intro que se abre con el scroll (depth.ts) -->
       <div class="ventana ventana--der" data-ventana aria-hidden="true">
         <div class="ventana__win">
           <div class="ventana__media"><img src="/v17/intro/ventana-fondo.webp" alt="" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="/v17/intro/ventana-fondo.mp4"></video></div>
           <p class="ventana__line">Lo profundo, <em>hecho simple.</em></p>
-          <p class="ventana__note">Película creada con IA</p>
+          <p class="ventana__note">OCEAN · IA</p>
         </div>
       </div>
-
       <section class="close" id="cierre" data-k="close" aria-labelledby="close-h">
         <h2 id="close-h" class="close__h" data-rise>
           <span class="ln"><span>Mira el sistema</span></span>
