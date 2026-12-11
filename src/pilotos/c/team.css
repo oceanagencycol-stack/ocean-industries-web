@@ -337,3 +337,16 @@ html.js:not(.rm) .orbe.is-placed {
     top: 12vh;
   }
 }
+
+/* Eight approved team members: two balanced rows on desktop; no fabricated portraits. */
+.pc .team{border-top:1px solid var(--rule);padding-bottom:clamp(36px,5vw,76px)}
+.pc .team__head{padding:clamp(42px,5.5vw,84px) var(--gutter) 22px}
+.pc .team__h{font-size:clamp(36px,4.5vw,72px);line-height:1.05}
+.pc .crew{padding:28px var(--gutter) 20px}
+.pc .crew__list{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px clamp(16px,3vw,48px);margin-top:24px}
+.pc .mate{align-content:start;min-width:0}
+.pc .mate__pic{width:min(100%,110px);box-shadow:none;border:1px solid var(--rule)}
+.pc .mate__n{overflow-wrap:anywhere}
+.pc .mate__r{font:400 14px/1.5 var(--sans);overflow-wrap:anywhere}
+@media(max-width:900px){.pc .crew__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.pc .crew__list{gap:24px 12px}.pc .mate__pic{width:min(100%,86px)}}

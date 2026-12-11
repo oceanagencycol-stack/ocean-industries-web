@@ -52,3 +52,22 @@ test('LAB history and language changes preserve access to selected demo; approva
  assert.match(flow,/human\.addEventListener\('change', draw\)/)
  assert.doesNotMatch(flow,/if \(reduced\) ok.click\(\)/)
 })
+
+test('team adds two approved members and all new roles are localized',()=>{
+ const crew=html.match(/<ul class="crew__list">[\s\S]*?<\/ul>/)[0]
+ assert.equal([...crew.matchAll(/data-aprobado="si"/g)].length,8)
+ assert.match(crew,/Mary Meza/);assert.match(crew,/Adriana/)
+ const d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ for(const k of ['Jefa comercial y abogada · futura CEO','Editora · diseño y producción'])for(const l of ['en','zh'])assert.ok(d[l][k])
+})
+test('circular first paint replaces old rectangular art; flat demo precedes lazy WebGL',()=>{
+ const g=html.slice(html.indexOf('<figure class="og__dev"'),html.indexOf('</figure>',html.indexOf('<figure class="og__dev"')))
+ assert.match(g,/class="dev og-preview"/);assert.doesNotMatch(g,/dev__lines|240 345/)
+ const lab=read('src/pilotos/c/gadget-lab.ts')
+ assert.ok(lab.indexOf('flat()\n if(save)')<lab.indexOf("import('./gadget-model')"))
+ assert.match(read('src/pilotos/c/gadget-model.ts'),/if\(first\)renderer.render/)
+})
+test('Faro CTA opens the voice demonstration, not Business OS',()=>{
+ const faro=html.slice(html.indexOf('id="faro"'),html.indexOf('id="business-os"'))
+ assert.match(faro,/class="editorial-link" href="#llamada" data-play/)
+})

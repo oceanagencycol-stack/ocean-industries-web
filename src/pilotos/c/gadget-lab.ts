@@ -77,7 +77,7 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
   if(state.status==='done'&&['quote','voice','memory'].includes(state.mission)) controls.open=true
  }
  const close=btn(w.close,()=>{disposed=true;stopVoice();delivery.dispose();model?.dispose();controls.remove();memory.remove();intro.remove();og.classList.remove('og--live');external.forEach((b,i)=>b.removeEventListener('click',externalListeners[i]));if(caption)caption.textContent=oldCaption;figure.setAttribute('aria-label',oldLabel);root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;launch.focus()},views)
- close.textContent=({es:'Dibujo',en:'Drawing',zh:'示意图'})[LANG];close.title=w.close;close.setAttribute('aria-label',w.close)
+ close.textContent=({es:'Vista básica',en:'Basic view',zh:'基本视图'})[LANG];close.title=close.textContent;close.setAttribute('aria-label',close.textContent)
  const front=btn(w.front,()=>model?.view('front'),views)
  const back=btn(w.back,()=>model?.view('back'),views)
  const rv=btn('↻',()=>model?.view('reset'),views);rv.title=w.resetView;rv.setAttribute('aria-label',w.resetView)
@@ -93,11 +93,28 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
  const options={lang:LANG,onSelect:(m:Mission)=>choose(m),onAction:()=>{if(!main.disabled)main.click()},onReject:()=>{if(!cancel.disabled)cancel.click()},onDelivery:()=>{if(!delivery.el.hidden){controls.open=true;delivery.el.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});delivery.el.querySelector<HTMLElement>('a:not([hidden]),button:not([disabled])')?.focus({preventScroll:true})}}}
- const failed=()=>{if(disposed)return;model?.dispose();model=undefined;stage.querySelectorAll('canvas,.ogx__flat').forEach(c=>c.remove());[front,back,rv,zi,zo].forEach(b=>b.hidden=true);try{stage.hidden=false;model=mountFlatDevice(stage,options);fallback.hidden=true;help.textContent=({es:'Toca la pantalla · vista 2D',en:'Tap the screen · 2D view',zh:'触摸屏幕 · 二维视图'})[LANG];render()}catch{stage.hidden=true;fallback.hidden=false;local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}}
- if(save){failed();return}
+ const flat=()=>{
+  if(disposed)return
+  model?.dispose();model=undefined
+  stage.querySelectorAll('canvas,.ogx__flat').forEach(c=>c.remove())
+  ;[front,back,rv,zi,zo].forEach(b=>b.hidden=true)
+  try{stage.hidden=false;model=mountFlatDevice(stage,options);fallback.hidden=true;help.hidden=false;help.textContent=({es:'Toca la pantalla · vista 2D',en:'Tap the screen · 2D view',zh:'触摸屏幕 · 二维视图'})[LANG];local.textContent=w.local;render()}
+  catch{stage.hidden=true;fallback.hidden=false;local.textContent=w.fallback+' '+w.local;help.hidden=true;controls.open=true}
+ }
+ // A circular, interactive 2D view is available while the 3D chunk loads.
+ flat()
+ if(save)return
  import('./gadget-model').then(({createDeviceView})=>{
   if(disposed)return
-  stage.hidden=false
-  try{model=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:failed});fallback.hidden=true;[front,back,rv,zi,zo].forEach(b=>b.hidden=false);render()}catch{failed()}
- }).catch(failed)
+  const previous=model
+  let next:DeviceView|undefined
+  try{
+   stage.hidden=false
+   next=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:flat})
+   model=next;render()
+   previous?.dispose()
+   fallback.hidden=true;help.hidden=false;help.textContent=w.drag
+   ;[front,back,rv,zi,zo].forEach(b=>b.hidden=false)
+  }catch{next?.dispose();model=previous;flat()}
+ }).catch(()=>{/* 2D is already interactive; no obsolete drawing or blank frame. */})
 }
