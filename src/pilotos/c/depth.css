@@ -1,0 +1,133 @@
+/* Profundidad (C · Blanco): ventanas al mar que se abren con el scroll y piezas que se inclinan con cuerpo. */
+
+/* ---- ventanas al mar ---- */
+.ventana {
+  --open: 0;
+  --par: 0;
+  position: relative;
+  height: clamp(420px, 92svh, 980px);
+  margin: 10vh 0;
+}
+.ventana__win {
+  position: sticky;
+  top: 4svh;
+  height: 92svh;
+  max-height: 100%;
+  overflow: hidden;
+  /* de tarjeta a borde de pantalla */
+  clip-path: inset(calc((1 - var(--open)) * 9svh) calc((1 - var(--open)) * 14vw) round calc(28px * (1 - var(--open) * 0.8)));
+  background: #dfe9ea;
+}
+.ventana__media {
+  position: absolute;
+  inset: -12% 0;
+  transform: translate3d(0, calc(var(--par) * 1%), 0) scale(calc(1.14 - var(--open) * 0.1));
+  will-change: transform;
+}
+.ventana__media img,
+.ventana__media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+/* el papel se funde con el agua arriba y abajo: la ventana está detrás de la hoja */
+.ventana__win::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(244, 242, 236, calc(0.5 - var(--open) * 0.45)) 0%, transparent 30%),
+    linear-gradient(to top, rgba(244, 242, 236, 0.62) 0%, transparent 36%);
+}
+.ventana__line {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(40px, 9svh, 96px);
+  z-index: 2;
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--display);
+  font-weight: 560;
+  font-size: clamp(38px, min(6.4vw, 11svh), 112px);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  text-shadow: 0 0 50px rgba(244, 242, 236, 0.7);
+  opacity: calc((var(--open) - 0.55) * 2.5);
+  transform: translateY(calc((1 - var(--open)) * 40px));
+}
+.ventana__line em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 380;
+  letter-spacing: -0.03em;
+}
+.ventana--der .ventana__line {
+  left: auto;
+  text-align: right;
+}
+.ventana__note {
+  position: absolute;
+  right: var(--gutter);
+  top: clamp(20px, 4svh, 40px);
+  z-index: 2;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--ink-2);
+  opacity: var(--open);
+}
+html.rm .ventana__win {
+  clip-path: none;
+}
+html.rm .ventana__line {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 760px) {
+  .ventana {
+    height: 82svh;
+    margin: 6vh 0;
+  }
+  .ventana__win {
+    height: 82svh;
+    clip-path: inset(calc((1 - var(--open)) * 5svh) calc((1 - var(--open)) * 6vw) round calc(20px * (1 - var(--open) * 0.8)));
+  }
+}
+
+/* ---- piezas con cuerpo: se inclinan hacia el puntero, un reflejo cruza el vidrio ---- */
+.has-tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: box-shadow 0.6s var(--expo);
+}
+.piece__frame.is-tilt {
+  box-shadow:
+    0 1px 1px rgba(42, 36, 24, 0.08),
+    0 18px 36px -12px rgba(42, 36, 24, 0.28),
+    0 60px 110px -36px rgba(42, 36, 24, 0.38);
+}
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(60% 50% at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.28), transparent 70%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.6s var(--calm);
+}
+.is-tilt > .tilt-glare {
+  opacity: 1;
+}
+.bench__piece.has-tilt {
+  position: relative;
+}

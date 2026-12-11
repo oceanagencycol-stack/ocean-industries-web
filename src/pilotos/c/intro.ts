@@ -1,31 +1,92 @@
 /**
- * La intro de C: del espacio al fondo del mar, y de la luz del fondo nace la hoja.
+ * La intro de C · Blanco (v2, 10-dic-2026): del espacio al fondo del mar, filmada en luz.
  *
- * La película del descenso (v6/v7, recortada a ~16 s por tools/v17/intro-film.py) corre a pantalla completa, muda.
- * En el abismo la nave enciende la losa; la losa se vuelve papel (#F4F2EC) y crece hasta ser la página: ahí empieza la
- * portada (el símbolo se dibuja). «Saltar», Escape, la rueda o deslizar llevan directo a la luz.
- * Una vez por sesión (`?intro=1` la fuerza, `?nointro=1` la quita). Con movimiento reducido, ahorro de datos o sin JS,
- * la página abre en la hoja. Sonido solo si se toca «Con sonido».
+ * Una sola cámara que cae: órbita al amanecer → nubes → mar turquesa → bajo el agua → arena blanca, donde la luz del
+ * agua se junta en un círculo. Ese círculo es la hoja: crece desde el centro hasta ser el papel (#F4F2EC) y ahí empieza
+ * la portada (el símbolo se dibuja). Película de 4 tomas Kling 4 entre 5 cuadros clave Seedream (ElevenLabs), armada por
+ * `tools/v17/intro-blanco.py`; banda sonora original y efectos de ElevenLabs en una sola pista (`tema-blanco.m4a`).
+ *
+ * Coreografía (segundos del máster, ver `T`): dos rótulos en tinta que suben desde su máscara letra a letra, un
+ * altímetro de una sola línea (km → m → profundidad) a la derecha, el aire del cuadro que se acerca (paralaje del
+ * puntero), y al final la luz del fondo que se abre en círculo.
+ *
+ * Una vez por sesión (`?intro=1` la fuerza, `?nointro=1` la quita). Con movimiento reducido, ahorro de datos, 2G o sin
+ * JS, la página abre en la hoja. Sonido solo si se toca «Con sonido». «Saltar», Escape, la rueda o deslizar abren la
+ * hoja de inmediato.
  */
 import { lockScroll, reduced, saveData } from '../comun/scroll'
 import { t } from './i18n'
 
 const KEY = 'oc-c-intro'
-/** Las cuatro esquinas de la losa en el último cuadro de cada máster (px del cuadro; en perspectiva) */
-const SLAB = {
-  h: { w: 1280, h: 720, q: [[148, 133], [645, 168], [645, 396], [160, 439]] },
-  v: { w: 540, h: 960, q: [[50, 205], [492, 211], [492, 438], [58, 438]] },
+/** Marcas del máster (s). Se ajustan con la película: `tools/v17/intro-blanco.py` imprime los cortes. */
+const T = {
+  dur: 16.6,
+  cuts: [5.2, 8.7, 12.2],
+  capA: [0.7, 4.4] as const,
+  capB: [9.4, 13.4] as const,
+  /** la luz del fondo empieza a abrirse este tanto antes del final */
+  open: 0.55,
 }
-const CAPS: [string, number, number][] = [
-  ['a', 0.5, 3.7],
-  ['b', 8.7, 11.6],
+/** altímetro: [segundo, valor en metros (negativo = bajo el agua)] */
+const ALT: [number, number][] = [
+  [0, 418000],
+  [4.6, 9000],
+  [5.6, 2400],
+  [8.4, 60],
+  [9.9, 0],
+  [12.2, -3],
+  [16.6, -14],
 ]
-/** efectos al pasar por su segundo (con sonido) */
-const SFX: [number, string, number][] = [
-  [2.0, 'sfx-reentrada', 0.8],
-  [6.8, 'sfx-agua', 0.8],
-  [8.3, 'sfx-agua', 0.5],
-]
+
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+function altAt(s: number): number {
+  for (let i = 1; i < ALT.length; i++) {
+    const [t0, v0] = ALT[i - 1], [t1, v1] = ALT[i]
+    if (s <= t1) {
+      const k = Math.max(0, Math.min(1, (s - t0) / (t1 - t0)))
+      // arriba se cae en escala logarítmica (los km se van rápido); abajo, lineal
+      if (v0 > 0 && v1 > 0) return Math.exp(Math.log(v0) + (Math.log(v1) - Math.log(v0)) * ease(k))
+      return v0 + (v1 - v0) * ease(k)
+    }
+  }
+  return ALT[ALT.length - 1][1]
+}
+function fmtAlt(m: number): string {
+  if (m >= 10000) return `${Math.round(m / 1000).toLocaleString('es-CO')} km`
+  if (m >= 1000) return `${(m / 1000).toFixed(1).replace('.', ',')} km`
+  if (m > 0.5) return `${Math.round(m)} m`
+  if (m > -0.5) return '0 m'
+  return `−${Math.round(-m)} m`
+}
+
+/** parte un rótulo en letras con su retardo (la máscara sube letra a letra) */
+function letters(el: HTMLElement) {
+  const walk = (n: Node) => {
+    if (n.nodeType === 3) {
+      const txt = n.textContent || ''
+      const frag = document.createDocumentFragment()
+      for (const w of txt.split(/(\s+)/)) {
+        if (!w) continue
+        if (/^\s+$/.test(w)) {
+          frag.append(document.createTextNode(' '))
+          continue
+        }
+        const word = document.createElement('span')
+        word.className = 'w'
+        for (const ch of w) {
+          const c = document.createElement('span')
+          c.className = 'ch'
+          c.textContent = ch
+          word.append(c)
+        }
+        frag.append(word)
+      }
+      n.parentNode!.replaceChild(frag, n)
+    } else [...n.childNodes].forEach(walk)
+  }
+  walk(el)
+  el.querySelectorAll<HTMLElement>('.ch').forEach((c, i) => c.style.setProperty('--i', String(i)))
+}
 
 export function runIntro(onSheet: () => void): void {
   const found = document.querySelector<HTMLElement>('[data-intro]')
@@ -54,35 +115,23 @@ export function runIntro(onSheet: () => void): void {
   lockScroll(true)
 
   const video = el.querySelector<HTMLVideoElement>('[data-intro-video]')!
-  const sheet = el.querySelector<HTMLElement>('[data-intro-sheet]')!
+  const film = el.querySelector<HTMLElement>('.intro__film')!
   const bar = el.querySelector<HTMLElement>('[data-intro-bar]')!
-  const caps = new Map([...el.querySelectorAll<HTMLElement>('[data-cap]')].map((c) => [c.dataset.cap!, c]))
+  const altEl = el.querySelector<HTMLElement>('[data-alt]')
+  const altTick = el.querySelector<HTMLElement>('[data-alt-tick]')
+  const caps = [...el.querySelectorAll<HTMLElement>('[data-cap]')]
+  caps.forEach(letters)
+  const capRange: Record<string, readonly [number, number]> = { a: T.capA, b: T.capB }
   const soundBtn = el.querySelector<HTMLButtonElement>('[data-intro-sound]')!
   const soundLbl = el.querySelector<HTMLElement>('[data-sound-lbl]')!
   const vert = matchMedia('(max-aspect-ratio: 4/5)').matches
-  video.src = vert ? '/v17/intro/intro-v.mp4' : '/v17/intro/intro-1280.mp4'
+  const wide = innerWidth * devicePixelRatio > 1700
+  video.src = vert ? '/v17/intro/blanco-v.mp4' : wide ? '/v17/intro/blanco-1920.mp4' : '/v17/intro/blanco-1280.mp4'
   video.preload = 'auto'
 
   let done = false
   let raf = 0
 
-  // ---- dónde queda la losa en pantalla (el video cubre: object-fit cover) ----
-  function slabQuad(): number[][] {
-    const W = innerWidth, H = innerHeight
-    const S = vert ? SLAB.v : SLAB.h
-    const s = Math.max(W / S.w, H / S.h)
-    const ox = (W - S.w * s) / 2, oy = (H - S.h * s) / 2
-    return S.q.map(([x, y]) => [ox + x * s, oy + y * s])
-  }
-  const poly = (q: number[][]) => `polygon(${q.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(', ')})`
-  const full = () => [[0, 0], [innerWidth, 0], [innerWidth, innerHeight], [0, innerHeight]]
-  function placeSheet() {
-    const q = slabQuad()
-    sheet.style.clipPath = poly(q)
-    const cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4
-    el.style.setProperty('--sx', `${cx.toFixed(0)}px`)
-    el.style.setProperty('--sy', `${cy.toFixed(0)}px`)
-  }
   // la marca de la intro, exactamente donde está la de la barra (al abrir, una se funde en la otra)
   const navLogo = document.querySelector<HTMLElement>('.nav__logo')
   const introLogo = el.querySelector<HTMLElement>('.intro__logo')!
@@ -93,10 +142,17 @@ export function runIntro(onSheet: () => void): void {
   }
   placeLogo()
 
-  // ---- el sonido (solo tras tocar el botón) ----
+  // ---- profundidad: el cuadro se acerca despacio y responde un poco al puntero ----
+  let px = 0, py = 0, tx = 0, ty = 0
+  const fine = matchMedia('(pointer: fine)').matches
+  if (fine)
+    addEventListener('pointermove', (e) => {
+      tx = (e.clientX / innerWidth - 0.5) * 2
+      ty = (e.clientY / innerHeight - 0.5) * 2
+    }, { passive: true })
+
+  // ---- el sonido (solo tras tocar el botón): una pista ya mezclada, a tiempo con la película ----
   let audio: HTMLAudioElement | null = null
-  const sfx = new Map<string, HTMLAudioElement>()
-  const fired = new Set<number>()
   let soundOn = false
   function fadeTo(a: HTMLAudioElement, v: number, ms: number) {
     const from = a.volume, t0 = performance.now()
@@ -114,74 +170,65 @@ export function runIntro(onSheet: () => void): void {
     soundLbl.textContent = soundOn ? t('soundOn') : t('soundOff')
     el.classList.toggle('is-sound', soundOn)
     if (soundOn) {
-      if (!audio) {
-        audio = new Audio('/v17/intro/audio/tema.m4a')
-        audio.loop = true
-        for (const [, n] of SFX) if (!sfx.has(n)) sfx.set(n, Object.assign(new Audio(`/v17/intro/audio/${n}.m4a`), { preload: 'auto' }))
-      }
+      if (!audio) audio = new Audio('/v17/intro/audio/tema-blanco.m4a')
       audio.volume = 0
-      audio.currentTime = Math.min(video.currentTime, 30)
-      audio.play().then(() => fadeTo(audio!, 0.62, 900)).catch(() => {})
+      audio.currentTime = Math.min(video.currentTime, T.dur)
+      audio.play().then(() => fadeTo(audio!, 0.8, 700)).catch(() => {})
     } else if (audio) fadeTo(audio, 0, 400)
   })
 
   // ---- el reloj de la intro ----
-  function tick() {
+  let last = performance.now()
+  function tick(now: number) {
     raf = requestAnimationFrame(tick)
-    const D = video.duration || 16.25
-    const t = video.currentTime
-    bar.style.transform = `scaleX(${(t / D).toFixed(4)})`
-    for (const [k, a, b] of CAPS) caps.get(k)?.classList.toggle('is-on', t >= a && t < b)
-    if (soundOn)
-      SFX.forEach(([at, n, g], i) => {
-        if (t >= at && !fired.has(i)) {
-          fired.add(i)
-          const s = sfx.get(n)
-          if (s) {
-            s.currentTime = 0
-            s.volume = g * 0.8
-            s.play().catch(() => {})
-          }
-        }
-      })
-    // la losa se enciende en el último tramo: la hoja aparece sobre ella, todavía del tamaño de la piedra
-    const glow = Math.min(1, Math.max(0, (t - (D - 1.35)) / 1.15))
-    if (glow > 0 && !done) {
-      placeSheet()
-      sheet.style.opacity = (glow * glow * glow * 0.97).toFixed(3)
-      el.style.setProperty('--glow', glow.toFixed(3))
+    const dt = Math.min(0.1, (now - last) / 1000)
+    last = now
+    const D = video.duration && isFinite(video.duration) ? video.duration : T.dur
+    const s = video.currentTime
+    bar.style.transform = `scaleX(${(s / D).toFixed(4)})`
+    for (const c of caps) {
+      const [a, b] = capRange[c.dataset.cap!] || [0, 0]
+      c.classList.toggle('is-on', s >= a && s < b)
+      c.classList.toggle('is-gone', s >= b)
     }
-    if (t >= D - 0.12 && !done) open(false)
+    if (altEl) altEl.textContent = fmtAlt(altAt(s * (T.dur / D)))
+    if (altTick) altTick.style.transform = `translateY(${((s / D) * 100).toFixed(2)}%)`
+    // cada toma, un empujón de luz muy breve en el corte (las tomas ya empalman; esto marca el paso)
+    el.classList.toggle('is-under', s * (T.dur / D) >= ALT[4][0])
+    // el aire: acercamiento continuo + paralaje del puntero (suavizado por dt)
+    const k = 1 - Math.exp(-dt * 3)
+    px += (tx - px) * k
+    py += (ty - py) * k
+    const z = 1.06 - 0.06 * (s / D)
+    film.style.transform = `translate3d(${(-px * 9).toFixed(2)}px, ${(-py * 7).toFixed(2)}px, 0) scale(${z.toFixed(4)})`
+    if (s >= D - T.open && !done) open(false)
   }
 
-  // ---- la hoja crece hasta ser la página ----
+  // ---- la luz del fondo se abre en círculo y es la hoja ----
   function open(skipped: boolean) {
     if (done) return
     done = true
     cancelAnimationFrame(raf)
     el.classList.add('is-opening')
-    if (audio && soundOn) fadeTo(audio, 0, 1800)
-    let from: number[][]
-    if (skipped) {
-      // saltar: la luz nace en el centro del cuadro y se abre
-      const cx = innerWidth / 2, cy = innerHeight / 2
-      from = [[cx - 2, cy - 1], [cx + 2, cy - 1], [cx + 2, cy + 1], [cx - 2, cy + 1]]
-      el.style.setProperty('--sx', `${cx}px`)
-      el.style.setProperty('--sy', `${cy}px`)
-      el.classList.add('is-skip')
-    } else from = slabQuad()
-    sheet.style.opacity = '1'
-    const anim = sheet.animate([{ clipPath: poly(from) }, { clipPath: poly(full()) }], {
-      duration: skipped ? 1150 : 1500,
-      easing: 'cubic-bezier(0.7, 0, 0.2, 1)',
-      fill: 'forwards',
-    })
+    if (skipped) el.classList.add('is-skip')
+    if (audio && soundOn) fadeTo(audio, 0.35, 600)
+    const sheet = el.querySelector<HTMLElement>('[data-intro-sheet]')!
+    const R = Math.hypot(innerWidth, innerHeight) / 2 + 40
+    const anim = sheet.animate(
+      [
+        { clipPath: `circle(${skipped ? 0 : Math.min(innerWidth, innerHeight) * 0.05}px at 50% 50%)`, opacity: skipped ? 1 : 0.6 },
+        { clipPath: `circle(${Math.min(innerWidth, innerHeight) * 0.16}px at 50% 50%)`, opacity: 1, offset: 0.28 },
+        { clipPath: `circle(${R}px at 50% 50%)`, opacity: 1 },
+      ],
+      { duration: skipped ? 1100 : 1700, easing: 'cubic-bezier(0.7, 0, 0.16, 1)', fill: 'forwards' },
+    )
     anim.finished.then(() => {
       el.classList.add('is-paper')
       lockScroll(false)
       root.classList.remove('intro-on')
       onSheet()
       video.pause()
+      if (audio && soundOn) fadeTo(audio, 0, 2600)
       setTimeout(() => {
         el.remove()
         video.removeAttribute('src')
@@ -201,23 +248,18 @@ export function runIntro(onSheet: () => void): void {
   // la rueda o deslizar: quien quiere bajar, baja
   let wheel = 0
   addEventListener('wheel', (e) => (wheel += Math.abs(e.deltaY)) > 120 && open(true), { passive: true })
-  let ty = 0
-  addEventListener('touchstart', (e) => (ty = e.touches[0].clientY), { passive: true })
-  addEventListener('touchmove', (e) => Math.abs(e.touches[0].clientY - ty) > 50 && open(true), { passive: true })
+  let y0 = 0
+  addEventListener('touchstart', (e) => (y0 = e.touches[0].clientY), { passive: true })
+  addEventListener('touchmove', (e) => Math.abs(e.touches[0].clientY - y0) > 50 && open(true), { passive: true })
 
   const start = () => {
     el.classList.add('is-playing')
+    last = performance.now()
     raf = requestAnimationFrame(tick)
   }
   video.addEventListener('playing', start, { once: true })
-  video.play().catch(() => {
-    // si el navegador no deja reproducir (sin autoplay), la intro no detiene a nadie
-    open(true)
-  })
+  video.play().catch(() => open(true)) // sin autoplay, la intro no detiene a nadie
   // red lenta: si en 3,5 s no arrancó, se abre la hoja
   setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
-  addEventListener('resize', () => {
-    placeLogo()
-    if (!done) placeSheet()
-  })
+  addEventListener('resize', placeLogo)
 }

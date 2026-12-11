@@ -16,10 +16,12 @@ import './arch.css'
 import './lab.css'
 import './inno.css'
 import './team.css'
+import './depth.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
+import { mountDepth } from './depth'
 import { mountContact } from './contacto'
 import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
@@ -399,6 +401,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
 mountArch()
 mountLab()
 mountInno()
+mountDepth()
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

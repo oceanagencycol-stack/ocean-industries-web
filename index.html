@@ -31,20 +31,26 @@
   <body class="pc">
     <a class="skip" href="#llamada">Ir a la llamada de prueba</a>
 
-    <!-- 0 · La intro: del espacio al fondo del mar; la losa del fondo se enciende y se vuelve la hoja -->
+    <!-- 0 · La intro (Blanco v2): del espacio al fondo del mar, filmada en luz; la luz del fondo se abre y es la hoja -->
     <div class="intro" data-intro role="region" aria-label="Introducción: del espacio al fondo del mar">
       <div class="intro__film">
         <picture>
-          <source media="(max-aspect-ratio: 4/5)" srcset="/v17/intro/intro-v-poster.webp" />
-          <img class="intro__poster" data-intro-poster src="/v17/intro/intro-1280-poster.webp" alt="" fetchpriority="high" />
+          <source media="(max-aspect-ratio: 4/5)" srcset="/v17/intro/blanco-v-poster.webp" />
+          <img class="intro__poster" data-intro-poster src="/v17/intro/blanco-1280-poster.webp" alt="" fetchpriority="high" />
         </picture>
         <video class="intro__video" data-intro-video muted playsinline preload="none" aria-hidden="true"></video>
       </div>
       <div class="intro__veil" aria-hidden="true"></div>
+      <div class="intro__grain" aria-hidden="true"></div>
       <div class="intro__nav"><span class="intro__logo" aria-hidden="true"><!--LOGO:intro__svg--></span>
         <a class="intro__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Reservar cita</a></div>
-      <p class="intro__cap intro__cap--a" data-cap="a"><span class="ln"><span>De lo más alto</span></span></p>
-      <p class="intro__cap intro__cap--b" data-cap="b"><span class="ln"><span><em>a lo más profundo.</em></span></span></p>
+      <p class="intro__cap intro__cap--a" data-cap="a">De lo más alto</p>
+      <p class="intro__cap intro__cap--b" data-cap="b"><em>a lo más profundo.</em></p>
+      <div class="intro__alt" aria-hidden="true">
+        <span class="intro__alt-end intro__alt-end--a">Órbita</span>
+        <span class="intro__alt-tick" data-alt-tick><span class="intro__alt-num" data-alt>418 km</span></span>
+        <span class="intro__alt-end intro__alt-end--b">Fondo</span>
+      </div>
       <div class="intro__deck">
         <button class="intro__btn" type="button" data-intro-sound aria-pressed="false">
           <span class="intro__eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound-lbl>Con sonido</span>
@@ -191,6 +197,15 @@
       </section>
 
       <!-- 4 · El archipiélago blanco: el trabajo en producción, como una carta náutica en tinta -->
+      <!-- ventana al mar: una toma de la película de la intro que se abre con el scroll (depth.ts) -->
+      <div class="ventana" data-ventana aria-hidden="true">
+        <div class="ventana__win">
+          <div class="ventana__media"><img src="/v17/intro/ventana-mar.webp" alt="" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="/v17/intro/ventana-mar.mp4"></video></div>
+          <p class="ventana__line">Lo que construimos <em>ya está en el agua.</em></p>
+          <p class="ventana__note">Película creada con IA</p>
+        </div>
+      </div>
+
       <section class="arch" id="trabajo" aria-labelledby="arch-h">
         <header class="arch__head">
           <p class="kick" data-fade>Bitácora de trabajo</p>
@@ -447,6 +462,15 @@
       </section>
 
       <!-- La acción: todo vuelve a ser el símbolo; cuatro respuestas, la agenda o WhatsApp -->
+      <!-- ventana al mar: una toma de la película de la intro que se abre con el scroll (depth.ts) -->
+      <div class="ventana ventana--der" data-ventana aria-hidden="true">
+        <div class="ventana__win">
+          <div class="ventana__media"><img src="/v17/intro/ventana-fondo.webp" alt="" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="/v17/intro/ventana-fondo.mp4"></video></div>
+          <p class="ventana__line">Lo profundo, <em>hecho simple.</em></p>
+          <p class="ventana__note">Película creada con IA</p>
+        </div>
+      </div>
+
       <section class="close" id="cierre" data-k="close" aria-labelledby="close-h">
         <h2 id="close-h" class="close__h" data-rise>
           <span class="ln"><span>Mira el sistema</span></span>

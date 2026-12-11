@@ -1,21 +1,22 @@
-/* La intro de C: la película a sangre, dos rótulos, «Saltar», y la hoja que nace de la losa del fondo. */
-@property --glow {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
+/* La intro de C · Blanco (v2): la película en luz, rótulos en tinta letra a letra, un altímetro de una línea y la luz
+   del fondo que se abre en círculo y es la hoja. */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 90;
   overflow: hidden;
-  background: #03060c;
-  color: #fff;
+  background: #e9eef0;
+  color: var(--ink);
 }
 html.rm .intro {
   display: none;
 }
-.intro__film,
+.intro__film {
+  position: absolute;
+  inset: -2%;
+  will-change: transform;
+  transform: scale(1.06);
+}
 .intro__film picture,
 .intro__poster,
 .intro__video {
@@ -28,43 +29,65 @@ html.rm .intro {
 }
 .intro__video {
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.9s var(--calm);
 }
 .intro.is-playing .intro__video {
   opacity: 1;
 }
-/* la losa se enciende: el cuadro entero sube de luz al final */
-.intro__film {
-  filter: brightness(calc(1 + var(--glow) * 0.35)) saturate(calc(1 - var(--glow) * 0.4));
-}
+/* al abrir, la película sube de luz y se lava hacia el papel */
 .intro.is-opening .intro__film {
-  transition: filter 1.4s var(--calm);
-  filter: brightness(1.9) saturate(0.3) blur(2px);
+  transition: filter 1.6s var(--calm);
+  filter: brightness(1.35) saturate(0.55) blur(1.5px);
 }
+/* un velo de papel arriba y abajo: la tinta siempre se lee y la película respira hacia la hoja */
 .intro__veil {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(to top, rgba(3, 6, 12, 0.62) 0%, rgba(3, 6, 12, 0) 38%),
-    linear-gradient(to bottom, rgba(3, 6, 12, 0.4) 0%, rgba(3, 6, 12, 0) 20%);
   pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.55) 0%, rgba(244, 242, 236, 0) 26%),
+    linear-gradient(to top, rgba(244, 242, 236, 0.6) 0%, rgba(244, 242, 236, 0) 30%);
   transition: opacity 0.8s;
+}
+.intro__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background: url('/v3/grano.png') repeat;
+  background-size: 180px;
 }
 .intro.is-opening .intro__veil,
 .intro.is-opening .intro__cap,
 .intro.is-opening .intro__deck,
 .intro.is-opening .intro__bar,
-.intro.is-opening .intro__note {
+.intro.is-opening .intro__note,
+.intro.is-opening .intro__alt,
+.intro.is-opening .intro__cta {
   opacity: 0;
   transition: opacity 0.5s;
 }
 
-/* la marca, en el mismo lugar que la barra de la página: al volverse papel, pasa a tinta */
+/* la marca, donde está la de la barra: en tinta desde el principio (es la misma hoja) */
 .intro__nav {
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
   padding: 22px var(--gutter);
+}
+.intro__logo {
+  display: block;
+  width: 112px;
+  color: var(--ink);
+}
+.intro__logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+html.js:not(.rm) .intro__logo {
+  animation: c-soft 1.4s var(--calm) 0.4s both;
 }
 .intro__cta {
   position: absolute;
@@ -72,67 +95,115 @@ html.rm .intro {
   top: 22px;
   padding: 10px 0;
   font: 560 14px/1 var(--sans);
-  color: #fff;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-}
-.intro.is-opening .intro__cta {
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.intro__logo {
-  display: block;
-  width: 112px;
-  color: #fff;
-  transition: color 1.2s var(--calm) 0.3s;
-}
-.intro__logo svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.intro.is-opening .intro__logo {
   color: var(--ink);
-}
-html.js:not(.rm) .intro__logo {
-  animation: c-soft 1.4s var(--calm) 0.4s both;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
 }
 
-/* los dos rótulos: suben desde su máscara y se van hacia arriba */
+/* los rótulos: tinta, letra a letra desde su máscara; se van subiendo y desenfocándose */
 .intro__cap {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(96px, 15vh, 150px);
   z-index: 2;
   margin: 0;
   font-family: var(--display);
   font-weight: 560;
-  font-size: clamp(44px, min(8vw, 14vh), 150px);
-  line-height: 0.95;
+  font-size: clamp(46px, min(8.4vw, 15vh), 164px);
+  line-height: 0.92;
   letter-spacing: -0.055em;
-  text-shadow: 0 2px 40px rgba(3, 6, 12, 0.35);
+  color: var(--ink);
+  text-shadow: 0 0 60px rgba(244, 242, 236, 0.75), 0 0 18px rgba(244, 242, 236, 0.45);
   pointer-events: none;
 }
-.intro__cap em {
-  font-size: 1.1em;
-}
-.intro__cap .ln {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.14em;
-}
-.intro__cap .ln > span {
-  display: block;
-  transform: translateY(110%);
-  transition: transform 0.9s cubic-bezier(0.7, 0, 0.84, 0);
-}
-.intro__cap.is-on .ln > span {
-  transform: none;
-  transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+.intro__cap--a {
+  top: clamp(96px, 17vh, 170px);
 }
 .intro__cap--b {
+  bottom: clamp(110px, 17vh, 170px);
   text-align: right;
+}
+.intro__cap em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 380;
+  letter-spacing: -0.035em;
+}
+.intro__cap .w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0 0.14em;
+  vertical-align: top;
+}
+.intro__cap .ch {
+  display: inline-block;
+  transform: translateY(108%) rotate(6deg);
+  transform-origin: 0 100%;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.84, 0) calc(var(--i) * 12ms), filter 0.6s, opacity 0.6s;
+}
+.intro__cap.is-on .ch {
+  transform: none;
+  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 34ms);
+}
+.intro__cap.is-gone .ch {
+  transform: translateY(-40%);
+  opacity: 0;
+  filter: blur(8px);
+  transition: transform 1s var(--calm) calc(var(--i) * 10ms), opacity 0.8s calc(var(--i) * 10ms), filter 1s;
+}
+
+/* el altímetro: una sola línea vertical con su marca y una cifra en cursiva (no es un tablero) */
+.intro__alt {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  height: min(38vh, 320px);
+  width: 1px;
+  background: rgba(26, 24, 20, 0.22);
+}
+html.js:not(.rm) .intro__alt {
+  animation: c-soft 1.2s var(--calm) 0.8s both;
+}
+.intro__alt-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+}
+.intro__alt-tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 1px;
+  background: var(--ink);
+}
+.intro__alt-num {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font: italic 380 15px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.intro__alt-end {
+  position: absolute;
+  right: 16px;
+  font: 560 10px/1 var(--sans);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.intro__alt-end--a {
+  top: -22px;
+}
+.intro__alt-end--b {
+  bottom: -22px;
 }
 
 /* abajo: sonido y saltar, y el avance */
@@ -147,37 +218,41 @@ html.js:not(.rm) .intro__logo {
   align-items: center;
   gap: 16px;
 }
+html.js:not(.rm) .intro__deck {
+  animation: c-soft 1s var(--calm) 0.35s both;
+}
 .intro__btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 44px;
   padding: 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(26, 24, 20, 0.28);
   border-radius: 999px;
-  background: rgba(3, 6, 12, 0.18);
-  color: #fff;
+  background: rgba(244, 242, 236, 0.55);
+  color: var(--ink);
   font: 560 14px/1 var(--sans);
   cursor: pointer;
   transition: background 0.4s, border-color 0.4s, transform 0.4s var(--expo);
 }
 @media (hover: hover) {
   .intro__btn:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(244, 242, 236, 0.9);
+    border-color: rgba(26, 24, 20, 0.55);
   }
 }
 .intro__btn:active {
   transform: scale(0.97);
 }
 .intro__btn--skip {
-  background: #fff;
-  color: #03060c;
-  border-color: #fff;
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 @media (hover: hover) {
   .intro__btn--skip:hover {
-    background: var(--paper);
+    background: #000;
+    border-color: #000;
   }
 }
 .intro__eq {
@@ -206,9 +281,6 @@ html.js:not(.rm) .intro__logo {
     height: 12px;
   }
 }
-html.js:not(.rm) .intro__deck {
-  animation: c-soft 1s var(--calm) 0.35s both;
-}
 .intro__bar {
   position: absolute;
   left: 0;
@@ -216,12 +288,12 @@ html.js:not(.rm) .intro__deck {
   bottom: 0;
   z-index: 3;
   height: 2px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(26, 24, 20, 0.1);
 }
 .intro__bar i {
   display: block;
   height: 100%;
-  background: #fff;
+  background: var(--ink);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -235,43 +307,29 @@ html.js:not(.rm) .intro__deck {
   margin: 0;
   font-size: 11px;
   font-weight: 560;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--ink-2);
 }
 
-/* la hoja: nace sobre la losa encendida y crece hasta ser el papel de la página */
+/* la hoja: la luz del fondo, un círculo de papel que crece desde el centro hasta ser la página */
 .intro__sheet {
   position: absolute;
   inset: 0;
   z-index: 1;
-  opacity: 0;
+  clip-path: circle(0 at 50% 50%);
   background:
-    radial-gradient(120% 80% at 70% 10%, #f8f7f3 0%, transparent 60%),
+    radial-gradient(60% 60% at 50% 50%, #fbfaf6 0%, transparent 70%),
     radial-gradient(90% 70% at 10% 100%, var(--paper-2) 0%, transparent 70%),
     var(--paper);
+  box-shadow: inset 0 0 120px rgba(255, 255, 255, 0.6);
   pointer-events: none;
-}
-/* el halo de la losa encendida (la hoja no puede llevar sombra: está recortada) */
-.intro__film::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: var(--glow);
-  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(244, 242, 236, 0.55) 0, rgba(244, 242, 236, 0.18) 22%, transparent 48%);
-}
-.intro.is-skip .intro__film::after {
-  opacity: 1;
-  transition: opacity 0.5s;
 }
 .intro.is-paper {
   background: transparent;
   pointer-events: none;
+  animation: intro-out 0.8s var(--calm) 0.05s forwards;
 }
 .intro.is-paper .intro__film {
   opacity: 0;
-}
-/* cuando ya es papel, la intro entera se desvanece sobre la página idéntica */
-.intro.is-paper {
-  animation: intro-out 0.8s var(--calm) 0.05s forwards;
 }
 @keyframes intro-out {
   to {
@@ -291,8 +349,16 @@ html.intro-on .nav {
 
 @media (max-width: 760px) {
   .intro__cap {
-    bottom: 120px;
-    font-size: clamp(40px, 12vw, 64px);
+    font-size: clamp(42px, 12.5vw, 68px);
+  }
+  .intro__cap--a {
+    top: 110px;
+  }
+  .intro__cap--b {
+    bottom: 130px;
+  }
+  .intro__alt {
+    height: 26vh;
   }
   .intro__btn {
     height: 42px;

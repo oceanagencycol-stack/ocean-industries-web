@@ -41,24 +41,6 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 - OCEAN LAB: a WhatsApp agent, a drag-and-drop client board, a live quoter and a document that builds itself — https://www.oceanindustries.com.co/#lab
 
 ## Work in production
-### Humberto Garcés
-- Immersive personal site · Washington, D.C.
-- From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
-- The presence of a businessman born on Colombia’s Pacific coast. His signature draws itself as you enter, the story moves with the scroll and you hear it in his own voice, in English and Spanish, all the way to his companies and his calendar.
-- Live: https://www.humbertogarces.com
-
-### 332 4th Street SE
-- Immersive 3D walkthrough · Capitol Hill, Washington, D.C.
-- A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
-- A 76-second film that moves with the scroll, without cuts, followed by the house in 3D: walk, take the automatic tour or pick a floor. Three levels and a garden unit.
-- Live: https://casa-332-4th-st-se.vercel.app
-
-### Qora
-- Corporate site with a 3D crystal · Washington, D.C.
-- A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
-- The site of a technology and engineering firm in Washington, D.C.: the letter in real-time 3D crystal, a layered story that reads with the scroll and its diagnostic call one tap away.
-- Live: https://www.qoratechnologies.com
-
 ### Naidikó
 - Online store and brand · Cali, Colombia
 - Pacific açaí pulp: the brand, the catalog and ordering on WhatsApp in a single site.
@@ -70,6 +52,12 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 - Precious-metals price intelligence: forecasts with probability ranges, not promises.
 - A subscription service that forecasts gold, silver and platinum prices with their probability range. Plans, payments and alerts in a single platform.
 - Live: https://www.metiq.co
+
+### 332 4th Street SE
+- Immersive 3D walkthrough · Capitol Hill, Washington, D.C.
+- A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
+- A 76-second film that moves with the scroll, without cuts, followed by the house in 3D: walk, take the automatic tour or pick a floor. Three levels and a garden unit.
+- Live: https://casa-332-4th-st-se.vercel.app
 
 ### Wangara
 - Jewelry store · Washington, D.C.
@@ -83,6 +71,12 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 - A digital magazine on the politics, territory and memory of the African diaspora. Issues, sections and a panel so the editorial team publishes on its own.
 - Live: https://www.ethnosrevista.com
 
+### FATHOM Club
+- Membership platform · Colombia
+- An invitation-only club with mystery deliveries: membership, payments and community.
+- A membership not everyone finds: invitation, subscription with local payments and physical mystery deliveries. Its look comes from the Tatacoa desert.
+- Live: https://www.wearefathom.co
+
 ### RENACE
 - Donation platform · Buenaventura, Colombia
 - Rebuilding the homes the earthquake brought down, with every peso reported in public.
@@ -95,11 +89,17 @@ OCEAN（法定名称 Ocean Industries）是一家 AI 原生的软件与工程公
 - A full redesign of a businessman’s presence: a story that connects the territory with opportunities, his own agenda and a content strategy that feeds it.
 - Live: https://www.alvaroarroyo.com
 
-### FATHOM Club
-- Membership platform · Colombia
-- An invitation-only club with mystery deliveries: membership, payments and community.
-- A membership not everyone finds: invitation, subscription with local payments and physical mystery deliveries. Its look comes from the Tatacoa desert.
-- Live: https://www.wearefathom.co
+### Qora
+- Corporate site with a 3D crystal · Washington, D.C.
+- A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
+- The site of a technology and engineering firm in Washington, D.C.: the letter in real-time 3D crystal, a layered story that reads with the scroll and its diagnostic call one tap away.
+- Live: https://www.qoratechnologies.com
+
+### Humberto Garcés
+- Immersive personal site · Washington, D.C.
+- From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
+- The presence of a businessman born on Colombia’s Pacific coast. His signature draws itself as you enter, the story moves with the scroll and you hear it in his own voice, in English and Spanish, all the way to his companies and his calendar.
+- Live: https://www.humbertogarces.com
 
 ## Regions
 ### Miami and South Florida

@@ -1,51 +1,6 @@
 {
- "_": "El archipiélago blanco (v17 fase 3). aprobado: si = visible (curaduría del director, «elige siempre las mejores», Juan 10-dic); no = fuera de la web (no se publica en el HTML). nota: por qué se eligió o no. img: public/v17/trabajo/<img>.webp (captura del dominio público de producción); mock: dibujo tipográfico. vivo: enlace público que funciona hoy.",
+ "_": "El archipiélago blanco (v17 fase 3). aprobado: si = visible (curaduría del director, «elige siempre las mejores», Juan 10-dic); no = fuera de la web (no se publica en el HTML). nota: por qué se eligió o no. img: public/v17/trabajo/<img>.webp (captura del dominio público de producción); mock: dibujo tipográfico. vivo: enlace público que funciona hoy. Orden (Juan Diego, 10-dic): Qora y Humberto Garcés van al final; el primero visible es un trabajo de cliente.",
  "islas": [
-  {
-   "id": "humberto",
-   "aprobado": "si",
-   "nombre": "Humberto Garcés",
-   "tipo": "Sitio personal inmersivo",
-   "lugar": "Washington, D. C.",
-   "coord": "38°54′ N · 77°02′ O",
-   "linea": "De Buenaventura a Washington: una vida contada como película, con su firma, su voz y sus empresas.",
-   "ficha": "La presencia de un empresario nacido en el Pacífico. Su firma se dibuja al entrar, la historia avanza con el scroll y se escucha en su propia voz, en inglés y en español, hasta llegar a sus empresas y a su agenda.",
-   "url": "https://www.humbertogarces.com",
-   "dominio": "humbertogarces.com",
-   "img": "humberto",
-   "vivo": true,
-   "nota": "Abre la carta: es la pieza más cinematográfica que tenemos en línea (firma que se dibuja, retrato, voz propia) y cuenta una historia clara del Pacífico a Washington. Dominio propio humbertogarces.com (el proyecto cliente-dc-green-construction). Se eligió sobre green-construction (la web de su empresa) porque es más propia, más reciente (dic-2026) y de mejor factura."
-  },
-  {
-   "id": "casa332",
-   "aprobado": "si",
-   "nombre": "332 4th Street SE",
-   "tipo": "Recorrido inmersivo en 3D",
-   "lugar": "Capitol Hill, Washington, D. C.",
-   "coord": "38°53′ N · 77°00′ O",
-   "linea": "Una casa victoriana renovada que se recorre: la película avanza con el scroll y después se camina en 3D.",
-   "ficha": "Una película de 76 segundos que avanza con el scroll, sin cortes, y después la casa en 3D: caminar, recorrido automático o elegir un piso. Tres niveles y una unidad jardín.",
-   "url": "https://casa-332-4th-st-se.vercel.app",
-   "dominio": "casa-332-4th-st-se.vercel.app",
-   "vivo": true,
-   "img": "casa332",
-   "nota": "Activa otra vez (Juan, 10-dic). Película que avanza con el scroll y casa en 3D: la mejor muestra de recorrido inmersivo. Captura de la toma aérea, no de la puerta de entrada."
-  },
-  {
-   "id": "qora",
-   "aprobado": "si",
-   "nombre": "Qora",
-   "tipo": "Sitio corporativo con cristal 3D",
-   "lugar": "Washington, D. C.",
-   "coord": "38°54′ N · 77°02′ O",
-   "linea": "Una firma de tecnología e ingeniería en Washington, D. C., presentada con una letra de cristal que responde al toque.",
-   "ficha": "El sitio de una firma de tecnología e ingeniería en Washington, D. C.: la letra en cristal 3D en tiempo real, un relato por capas que se lee con el scroll y la agenda del diagnóstico a un toque.",
-   "url": "https://www.qoratechnologies.com",
-   "dominio": "qoratechnologies.com",
-   "img": "qora",
-   "vivo": true,
-   "nota": "Desarrollo de OCEAN (Juan, 10-dic). Cristal 3D en tiempo real: muestra ingeniería visual de alto nivel. Descrita solo como firma de tecnología e ingeniería en Washington, D. C."
-  },
   {
    "id": "naidiko",
    "aprobado": "si",
@@ -75,6 +30,21 @@
    "img": "metiq",
    "vivo": true,
    "nota": "Producto propio de OCEAN (Juan, 10-dic). El único SaaS en operación comercial: prueba que construimos software, no solo webs."
+  },
+  {
+   "id": "casa332",
+   "aprobado": "si",
+   "nombre": "332 4th Street SE",
+   "tipo": "Recorrido inmersivo en 3D",
+   "lugar": "Capitol Hill, Washington, D. C.",
+   "coord": "38°53′ N · 77°00′ O",
+   "linea": "Una casa victoriana renovada que se recorre: la película avanza con el scroll y después se camina en 3D.",
+   "ficha": "Una película de 76 segundos que avanza con el scroll, sin cortes, y después la casa en 3D: caminar, recorrido automático o elegir un piso. Tres niveles y una unidad jardín.",
+   "url": "https://casa-332-4th-st-se.vercel.app",
+   "dominio": "casa-332-4th-st-se.vercel.app",
+   "vivo": true,
+   "img": "casa332",
+   "nota": "Activa otra vez (Juan, 10-dic). Película que avanza con el scroll y casa en 3D: la mejor muestra de recorrido inmersivo. Captura de la toma aérea, no de la puerta de entrada."
   },
   {
    "id": "wangara",
@@ -107,6 +77,21 @@
    "nota": "Aprobada. La pieza editorial más fina (serif, ritmo, tres idiomas) y con panel propio: muestra producto, no solo portada."
   },
   {
+   "id": "fathom",
+   "aprobado": "si",
+   "nombre": "FATHOM Club",
+   "tipo": "Plataforma de membresía",
+   "lugar": "Colombia",
+   "coord": "3°13′ N · 75°13′ O",
+   "linea": "Un club por invitación con envíos de misterio: la membresía, los pagos y la comunidad.",
+   "ficha": "Una membresía que no todos encuentran: invitación, suscripción con pagos locales y envíos físicos de misterio. La estética nace del desierto de la Tatacoa.",
+   "url": "https://www.wearefathom.co",
+   "dominio": "wearefathom.co",
+   "img": "fathom",
+   "vivo": true,
+   "nota": "Aprobada. Membresía con pagos y envíos físicos; estética propia (Tatacoa) distinta al resto, da variedad a la carta."
+  },
+  {
    "id": "renace",
    "aprobado": "si",
    "nombre": "RENACE",
@@ -137,19 +122,34 @@
    "nota": "Aprobada. Presencia de un empresario del Pacífico con estrategia de contenido: completa el relato territorio → mundo."
   },
   {
-   "id": "fathom",
+   "id": "qora",
    "aprobado": "si",
-   "nombre": "FATHOM Club",
-   "tipo": "Plataforma de membresía",
-   "lugar": "Colombia",
-   "coord": "3°13′ N · 75°13′ O",
-   "linea": "Un club por invitación con envíos de misterio: la membresía, los pagos y la comunidad.",
-   "ficha": "Una membresía que no todos encuentran: invitación, suscripción con pagos locales y envíos físicos de misterio. La estética nace del desierto de la Tatacoa.",
-   "url": "https://www.wearefathom.co",
-   "dominio": "wearefathom.co",
-   "img": "fathom",
+   "nombre": "Qora",
+   "tipo": "Sitio corporativo con cristal 3D",
+   "lugar": "Washington, D. C.",
+   "coord": "38°54′ N · 77°02′ O",
+   "linea": "Una firma de tecnología e ingeniería en Washington, D. C., presentada con una letra de cristal que responde al toque.",
+   "ficha": "El sitio de una firma de tecnología e ingeniería en Washington, D. C.: la letra en cristal 3D en tiempo real, un relato por capas que se lee con el scroll y la agenda del diagnóstico a un toque.",
+   "url": "https://www.qoratechnologies.com",
+   "dominio": "qoratechnologies.com",
+   "img": "qora",
    "vivo": true,
-   "nota": "Aprobada. Membresía con pagos y envíos físicos; estética propia (Tatacoa) distinta al resto, da variedad a la carta."
+   "nota": "Desarrollo de OCEAN (Juan, 10-dic). Cristal 3D en tiempo real: muestra ingeniería visual de alto nivel. Descrita solo como firma de tecnología e ingeniería en Washington, D. C."
+  },
+  {
+   "id": "humberto",
+   "aprobado": "si",
+   "nombre": "Humberto Garcés",
+   "tipo": "Sitio personal inmersivo",
+   "lugar": "Washington, D. C.",
+   "coord": "38°54′ N · 77°02′ O",
+   "linea": "De Buenaventura a Washington: una vida contada como película, con su firma, su voz y sus empresas.",
+   "ficha": "La presencia de un empresario nacido en el Pacífico. Su firma se dibuja al entrar, la historia avanza con el scroll y se escucha en su propia voz, en inglés y en español, hasta llegar a sus empresas y a su agenda.",
+   "url": "https://www.humbertogarces.com",
+   "dominio": "humbertogarces.com",
+   "img": "humberto",
+   "vivo": true,
+   "nota": "Abre la carta: es la pieza más cinematográfica que tenemos en línea (firma que se dibuja, retrato, voz propia) y cuenta una historia clara del Pacífico a Washington. Dominio propio humbertogarces.com (el proyecto cliente-dc-green-construction). Se eligió sobre green-construction (la web de su empresa) porque es más propia, más reciente (dic-2026) y de mejor factura."
   },
   {
    "id": "alma",

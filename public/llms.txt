@@ -18,16 +18,16 @@
 - Base: Cali, Colombia. OCEAN works remotely, in English and Spanish; it does not have offices in the regions it serves.
 
 ## Work in production
-- [Humberto Garcés](https://www.humbertogarces.com): Immersive personal site, Washington, D.C.. From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
-- [332 4th Street SE](https://casa-332-4th-st-se.vercel.app): Immersive 3D walkthrough, Capitol Hill, Washington, D.C.. A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
-- [Qora](https://www.qoratechnologies.com): Corporate site with a 3D crystal, Washington, D.C.. A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
 - [Naidikó](https://www.naidiko.co): Online store and brand, Cali, Colombia. Pacific açaí pulp: the brand, the catalog and ordering on WhatsApp in a single site.
 - [METIQ](https://www.metiq.co): Software product (SaaS), Colombia. Precious-metals price intelligence: forecasts with probability ranges, not promises.
+- [332 4th Street SE](https://casa-332-4th-st-se.vercel.app): Immersive 3D walkthrough, Capitol Hill, Washington, D.C.. A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
 - [Wangara](https://wangara-five.vercel.app): Jewelry store, Washington, D.C.. Jewels of Colombia for the world: emeralds and gold, with an online store and delivery in Washington.
 - [ETHNOS](https://www.ethnosrevista.com): Multilingual editorial magazine, Online, in three languages. Afro-descendant thought in Spanish, English and Portuguese, with its own editorial panel.
+- [FATHOM Club](https://www.wearefathom.co): Membership platform, Colombia. An invitation-only club with mystery deliveries: membership, payments and community.
 - [RENACE](https://www.renacecol.org): Donation platform, Buenaventura, Colombia. Rebuilding the homes the earthquake brought down, with every peso reported in public.
 - [Álvaro Arroyo](https://www.alvaroarroyo.com): Personal site and content strategy, Cali, Colombia. From the territory to the world: the presence of a Pacific businessman, with his agenda and his columns.
-- [FATHOM Club](https://www.wearefathom.co): Membership platform, Colombia. An invitation-only club with mystery deliveries: membership, payments and community.
+- [Qora](https://www.qoratechnologies.com): Corporate site with a 3D crystal, Washington, D.C.. A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
+- [Humberto Garcés](https://www.humbertogarces.com): Immersive personal site, Washington, D.C.. From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
 
 ## Founder
 - Juan Manuel Cuero Bravo, founder and CEO of OCEAN (Cali, Colombia).
