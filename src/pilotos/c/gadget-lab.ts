@@ -1,0 +1,69 @@
+import { LANG } from './i18n'
+import { advance, initial, intent, missions, steps, words, type Mission, type DemoState } from './gadget-demo'
+import type { DeviceView } from './gadget-model'
+const w=words[LANG]
+export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:HTMLButtonElement):void{
+ if(figure.querySelector('.ogx'))return
+ const root=document.createElement('section');root.className='ogx';root.setAttribute('aria-label',w.title)
+ const stage=document.createElement('div');stage.className='ogx__stage';stage.hidden=true
+ const mark=document.createElement('span');mark.className='ogx__label';mark.textContent=w.label;stage.append(mark)
+ const views=document.createElement('div');views.className='ogx__views';views.hidden=true
+ const panel=document.createElement('div');panel.className='ogx__panel'
+ const title=document.createElement('h4');title.textContent=w.title
+ const tag=document.createElement('p');tag.className='ogx__tag';tag.textContent=w.demo
+ const local=document.createElement('p');local.className='ogx__foot';local.textContent=w.local
+ const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite')
+ const scenario=document.createElement('div');scenario.className='ogx__scenarios'
+ const actions=document.createElement('div');actions.className='ogx__actions'
+ const log=document.createElement('ol');log.className='ogx__log'
+ const form=document.createElement('form');form.className='ogx__cmd'
+ const input=document.createElement('input');input.placeholder=w.cmd;input.setAttribute('aria-label',w.cmd);input.maxLength=120;input.autocomplete='off'
+ const hint=document.createElement('p');hint.className='ogx__foot';hint.textContent=w.hint
+ const safety=document.createElement('p');safety.className='ogx__foot';safety.textContent=w.safe
+ const roadmap=document.createElement('p');roadmap.className='ogx__foot';roadmap.hidden=true;roadmap.textContent=w.roadmap
+ const audioBox=document.createElement('div');audioBox.hidden=true
+ const audioLabel=document.createElement('p');audioLabel.textContent=w.voiceSample
+ const audio=document.createElement('audio');audio.className='ogx__audio';audio.controls=true;audio.preload='none';audio.setAttribute('aria-label',w.audio);audio.src=LANG==='en'?'/v17/demo/miami-hvac-en.m4a':'/v17/demo/cartagena-hotel.m4a';audioBox.append(audioLabel,audio)
+ let model:DeviceView|undefined
+ let state:DemoState=initial()
+ let disposed=false
+ const btn=(label:string,fn:()=>void,parent:HTMLElement)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);parent.append(b);return b}
+ const sbtn=missions.map((m,i)=>{const b=btn(w.names[i],()=>choose(m),scenario);b.dataset.mission=m;return b})
+ const main=btn(w.start,()=>{state=advance(state,LANG,state.status==='pending');render()},actions);main.dataset.primary='';main.dataset.advance=''
+ const cancel=btn(w.cancel,()=>{state={...state,status:'cancelled'};render()},actions);cancel.dataset.cancel=''
+ const reset=btn(w.reset,()=>{state=initial(state.mission);render()},actions);reset.dataset.reset=''
+ const send=document.createElement('button');send.type='submit';send.textContent=w.send;form.append(input,send)
+ form.addEventListener('submit',e=>{e.preventDefault();const m=intent(input.value);input.value='';if(m){choose(m);state=advance(state,LANG);render()}else status.textContent=w.invalid})
+ function choose(m:Mission){state=initial(m);audio.pause();render()}
+ function render(){
+  const i=missions.indexOf(state.mission)
+  sbtn.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  status.textContent=w[state.status]
+  main.textContent=state.status==='ready'?w.start:state.status==='pending'?w.approve:w.next
+  main.disabled=state.status==='done'||state.status==='cancelled'
+  cancel.disabled=state.status==='ready'||state.status==='done'||state.status==='cancelled'
+  roadmap.hidden=state.mission!=='memory'
+  audioBox.hidden=state.mission!=='voice'
+  const rows=steps(LANG,state.mission)
+  log.replaceChildren(...rows.map((line,j)=>{const li=document.createElement('li');li.textContent=line;if(state.status!=='cancelled'&&(j<state.step||(state.status==='done'&&j===state.step)))li.dataset.done='';else if(j===state.step)li.dataset.current='';return li}))
+  model?.update(w.names[i],rows,state.step,state.status,w[state.status],w.demo)
+ }
+ const close=btn(w.close,()=>{disposed=true;audio.pause();model?.dispose();root.remove();fallback.hidden=false;launch.hidden=false;launch.disabled=false;launch.focus()},views)
+ const front=btn(w.front,()=>model?.view('front'),views)
+ const back=btn(w.back,()=>model?.view('back'),views)
+ const rv=btn(w.resetView,()=>model?.view('reset'),views)
+ const zi=btn(w.zoomIn,()=>model?.zoom(1),views),zo=btn(w.zoomOut,()=>model?.zoom(-1),views)
+ // Closing must remain possible without WebGL.
+ views.hidden=false;[front,back,rv,zi,zo].forEach(b=>b.hidden=true)
+ panel.append(tag,title,scenario,form,hint,status,log,actions,roadmap,audioBox,safety)
+ root.append(stage,views,panel,local);figure.append(root);launch.hidden=true;close.focus();render()
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const save=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
+ const failed=()=>{if(disposed)return;model?.dispose();model=undefined;stage.hidden=true;fallback.hidden=false;[front,back,rv,zi,zo].forEach(b=>b.hidden=true);local.textContent=w.fallback+' '+w.local}
+ if(save){failed();return}
+ import('./gadget-model').then(({createDeviceView})=>{
+  if(disposed)return
+  stage.hidden=false
+  try{model=createDeviceView(stage,{reduced,help:w.drag,onSelect:m=>choose(m),onAction:()=>{if(!main.disabled)main.click()},onFailure:failed});fallback.hidden=true;[front,back,rv,zi,zo].forEach(b=>b.hidden=false);render()}catch{failed()}
+ }).catch(failed)
+}
