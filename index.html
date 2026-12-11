@@ -102,6 +102,7 @@
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN, inicio"><!--LOGO:nav__svg--></a>
       <div class="nav__end">
+        <nav class="nav__links" aria-label="Secciones"><a href="#productos">Qué hacemos</a><a href="#trabajo">Trabajos</a><a href="#lab">Pruébalo</a><a href="#contacto">Contacto</a></nav>
         <nav class="langs" aria-label="Idioma"><a href="/" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
         <a class="nav__tel" href="tel:+12028285095" data-contact aria-label="Llamar o escribir por SMS a OCEAN en EE. UU.: +1 202 828 5095">+1 (202) 828-5095</a>
         <a class="nav__cta" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Reservar cita</a>
@@ -127,14 +128,18 @@
             <span class="ln"><span><em>no se prometen.</em></span></span>
           </h1>
           <div class="hero__row">
-            <p class="hero__lede">Asistentes de voz que atienden, clasifican y agendan, y software operativo a la medida. Escucha una llamada de prueba, de principio a fin.</p>
+            <p class="hero__lede">Ponemos a trabajar a tu empresa: una recepción con IA que contesta llamadas y WhatsApp a toda hora, y software a la medida que ordena tu operación.</p>
             <a class="btn" href="#llamada" data-play>
               <span class="btn__lbl">Escuchar la llamada</span>
               <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M4 2.2v9.6L11.4 7z" fill="currentColor" /></svg></span>
             </a>
           </div>
         </div>
-        <p class="hero__foot" aria-hidden="true"><span>Miami</span><i></i><span>Cartagena</span></p>
+        <nav class="hero__ofer" aria-label="Qué hacemos">
+          <a class="ho" data-c="sea" href="#llamada" data-play><span class="ho__n">Faro</span><span class="ho__h">Recepción con IA, 24/7</span><span class="ho__go">Escuchar una llamada <i aria-hidden="true">→</i></span></a>
+          <a class="ho" data-c="sun" href="#productos"><span class="ho__n">Business OS</span><span class="ho__h">Software a la medida</span><span class="ho__go">Ver qué incluye <i aria-hidden="true">→</i></span></a>
+          <a class="ho" data-c="ink" href="#trabajo"><span class="ho__n">Webs y automatizaciones</span><span class="ho__h">Webs, contenido y pauta</span><span class="ho__go">Ver trabajos <i aria-hidden="true">→</i></span></a>
+        </nav>
       </section>
 
       <!-- 2 · La llamada: el símbolo se vuelve el teléfono y la voz, el horizonte -->
@@ -250,7 +255,7 @@
             <span class="ln"><span>Las posibilidades,</span></span>
             <span class="ln"><span><em>sin límites.</em></span></span>
           </h2>
-          <p class="lab__lede" data-fade style="--d: 0.3s">Cuatro herramientas de verdad, con datos de ejemplo. No son capturas: úsalas. La primera ya la escuchaste: <a href="#llamada" data-play>la llamada</a>.</p>
+          <p class="lab__lede" data-fade style="--d: 0.3s">Cinco herramientas de verdad, con datos de ejemplo. No son capturas: úsalas. La primera ya la escuchaste: <a href="#llamada" data-play>la llamada</a>.</p>
         </header>
 
         <article class="bench" data-bench="wa" aria-labelledby="b1-h">
@@ -355,6 +360,29 @@
                 <p class="sheet__p" data-f="cal"></p>
                 <footer class="sheet__sign"><span></span><span>Firma del cliente</span></footer>
               </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="bench" data-bench="flow" aria-labelledby="b5-h">
+          <div class="bench__txt">
+            <p class="bench__n">05</p>
+            <h3 id="b5-h" class="bench__h">La automatización <em>que trabaja sola</em></h3>
+            <p class="bench__p">Entra un mensaje y el sistema hace el resto: lo entiende, lo registra, agenda y avisa. Elige un mensaje, decide si una persona aprueba, y míralo correr paso a paso.</p>
+            <p class="bench__tag"><i></i>Demo con datos de ejemplo · tiempos simulados</p>
+            <p class="bench__next"><span>¿Lo quieres con tus herramientas?</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>Reservar cita <span aria-hidden="true">→</span></a> <a href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20quiero%20automatizar%20mi%20operaci%C3%B3n." target="_blank" rel="noopener" data-wa data-contact>o escríbenos</a></p>
+          </div>
+          <div class="bench__piece">
+            <div class="flow" data-flow>
+              <div class="flow__bar">
+                <div class="flow__pick" role="radiogroup" aria-label="Mensaje de entrada" data-flow-pick></div>
+                <label class="flow__sw"><input type="checkbox" data-flow-human /><span>Una persona aprueba</span></label>
+              </div>
+              <ol class="flow__steps" data-flow-steps aria-live="polite"></ol>
+              <div class="flow__foot">
+                <button type="button" class="flow__run" data-flow-run><span>Ejecutar</span></button>
+                <p class="flow__meter"><span data-flow-time>0,0 s</span> <em>de principio a fin</em> · <span data-flow-clicks>0</span> <em>clics de tu equipo</em></p>
+              </div>
             </div>
           </div>
         </article>
@@ -477,6 +505,11 @@
           <span class="ln"><span><em>funcionar.</em></span></span>
         </h2>
         <p class="close__lede" data-fade style="--d: 0.3s">Cuatro respuestas y eliges un horario. Si prefieres, escríbenos por WhatsApp.</p>
+        <ol class="steps" data-fade style="--d: 0.35s" aria-label="Así empezamos">
+          <li><b>1</b><span>Nos cuentas qué quieres resolver.</span></li>
+          <li><b>2</b><span>Te mostramos una demostración gratuita, funcionando.</span></li>
+          <li><b>3</b><span>Lo ponemos en marcha contigo y lo mejoramos cada semana.</span></li>
+        </ol>
         <form class="lead" id="contacto" data-lead method="get" action="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" data-fade style="--d: 0.4s" novalidate>
           <div class="lead__step" data-step="1">
             <label class="lead__f"><span class="lead__l">Empresa</span><input name="empresa" autocomplete="organization" required placeholder="Nombre de tu empresa" /></label>

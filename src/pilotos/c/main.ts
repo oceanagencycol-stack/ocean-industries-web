@@ -17,11 +17,14 @@ import './lab.css'
 import './inno.css'
 import './team.css'
 import './depth.css'
+import './pop.css'
+import './flow.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountArch } from './arch'
 import { runIntro } from './intro'
-import { mountDepth } from './depth'
+import { mountDepth, mountNavLinks, mountPop } from './depth'
+import { mountFlow } from './flow'
 import { mountContact } from './contacto'
 import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
@@ -83,7 +86,8 @@ function states() {
     const p1 = phone(cx, H * 0.27, H * 0.3)
     const p2 = phone(cx, H * 0.21, H * 0.23)
     return {
-      hero: base({ sx: cx, sy: H * 0.29, sh: H * 0.24, ...phone(cx, H * 0.29, H * 0.2) }),
+      // más arriba y más chico (10-dic): debajo viven el titular, la frase y la franja de la oferta
+      hero: base({ sx: cx, sy: H * 0.2, sh: H * 0.19, ...phone(cx, H * 0.2, H * 0.16) }),
       intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1 }),
       ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
       call: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
@@ -402,6 +406,9 @@ mountArch()
 mountLab()
 mountInno()
 mountDepth()
+mountPop()
+mountNavLinks()
+mountFlow()
 
 // el equipo: la foto se posa y los trazos de los retratos se dibujan al entrar
 {

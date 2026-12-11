@@ -5,7 +5,7 @@
  *    Con el scroll la ventana se abre desde una tarjeta redondeada hasta el borde de la pantalla y la toma tiene su
  *    propio paralaje (va más lenta que la página: está detrás del papel). El video solo corre en vista; sin movimiento
  *    o con ahorro de datos queda el póster.
- * 2. Piezas con cuerpo (`.piece__frame`, `.bench__piece`): con puntero fino se inclinan en 3D hacia el puntero y un
+ * 2. Piezas con cuerpo (`.piece__frame`; las herramientas del LAB no: se usan y no deben moverse bajo el clic): con puntero fino se inclinan en 3D hacia el puntero y un
  *    reflejo de luz cruza el vidrio; al soltar vuelven a posarse.
  * 3. Capas (`[data-depth]`): elementos que se desplazan a otra velocidad (factor en el atributo, p. ej. `0.12`).
  */
@@ -66,7 +66,7 @@ export function mountDepth(): void {
 
   // ---- 2 · piezas con cuerpo ----
   if (reduced || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
-  const pieces = [...document.querySelectorAll<HTMLElement>('.piece__frame, .bench__piece')]
+  const pieces = [...document.querySelectorAll<HTMLElement>('.piece__frame')]
   for (const p of pieces) {
     p.classList.add('has-tilt')
     const glare = document.createElement('span')
@@ -104,4 +104,66 @@ export function mountDepth(): void {
       kick()
     })
   }
+}
+
+/* Pops de color (pop.css): marca las cursivas clave y enciende cada pop cuando entra en vista. */
+export function mountPop(): void {
+  document.querySelectorAll<HTMLElement>('.hero__title em, .prods__h em, .arch__h em, .close__h em').forEach((em) => {
+    em.dataset.pop = 'mark'
+  })
+  const targets = document.querySelectorAll<HTMLElement>('[data-pop], .prod__word, .close')
+  if (reduced || !('IntersectionObserver' in window)) {
+    targets.forEach((t) => t.classList.add('is-lit'))
+  } else {
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (!e.isIntersecting) continue
+          e.target.classList.add('is-lit')
+          io.unobserve(e.target)
+        }
+      },
+      { rootMargin: '0px 0px -18% 0px', threshold: 0.2 },
+    )
+    targets.forEach((t) => io.observe(t))
+  }
+  // el amanecer del cierre sigue al puntero con suavidad
+  const close = document.querySelector<HTMLElement>('.close')
+  if (!close || reduced || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  let raf = 0
+  close.addEventListener('pointermove', (e) => {
+    if (raf) return
+    raf = requestAnimationFrame(() => {
+      raf = 0
+      const r = close.getBoundingClientRect()
+      close.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 2 - 1) * 6}%`)
+      close.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 2 - 1) * 5}%`)
+    })
+  })
+}
+
+/* La barra: marca la sección en la que está el visitante (aria-current), para saber siempre dónde está. */
+export function mountNavLinks(): void {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav__links a')]
+  if (!links.length || !('IntersectionObserver' in window)) return
+  const map = new Map<Element, HTMLAnchorElement>()
+  for (const a of links) {
+    const id = a.getAttribute('href')!.slice(1)
+    const sec = id === 'contacto' ? document.getElementById('cierre') : document.getElementById(id)
+    if (sec) map.set(sec, a)
+  }
+  const io = new IntersectionObserver(
+    (es) => {
+      for (const e of es) {
+        const a = map.get(e.target)
+        if (!a) continue
+        if (e.isIntersecting) {
+          links.forEach((l) => l.removeAttribute('aria-current'))
+          a.setAttribute('aria-current', 'true')
+        } else if (a.getAttribute('aria-current')) a.removeAttribute('aria-current')
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  )
+  map.forEach((_, s) => io.observe(s))
 }

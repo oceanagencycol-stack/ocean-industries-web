@@ -1412,7 +1412,7 @@ html[lang^='zh'] :is(.chans, .foot__ch) .chans__mail {
 
 /* la portada dice en una línea qué es OCEAN y dónde trabaja (prueba de los cinco segundos) */
 .pc .hero__kick {
-  max-width: 62ch;
+  max-width: 72ch;
   margin: 0 0 clamp(16px, 2.6vh, 26px);
   font: 560 13px/1.45 var(--sans);
   letter-spacing: 0.01em;

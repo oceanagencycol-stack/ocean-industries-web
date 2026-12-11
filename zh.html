@@ -104,6 +104,7 @@
     <header class="nav" data-nav>
       <a class="nav__logo" href="/" aria-label="OCEAN 首页"><!--LOGO:nav__svg--></a>
       <div class="nav__end">
+        <nav class="nav__links" aria-label="栏目"><a href="#productos">我们做什么</a><a href="#trabajo">作品</a><a href="#lab">试一试</a><a href="#contacto">联系方式</a></nav>
         <nav class="langs" aria-label="语言"><a href="/" hreflang="es" lang="es" data-lang="es">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true">中文</a></nav>
         <a class="nav__tel" href="tel:+12028285095" data-contact aria-label="致电或发短信给 OCEAN（美国）：+1 202 828 5095">+1 (202) 828-5095</a>
         <a class="nav__cta" href="mailto:oceanagencycol@gmail.com?subject=OCEAN" data-contact>发邮件联系</a>
@@ -129,14 +130,18 @@
             <span class="ln"><span><em>不靠承诺。</em></span></span>
           </h1>
           <div class="hero__row">
-            <p class="hero__lede">接听、分类、预约的语音助手，以及量身定制的运营软件。完整收听一通测试电话。</p>
+            <p class="hero__lede">让你的企业自己运转起来：全天候接听电话和 WhatsApp 的 AI 前台，以及为你的业务量身定制、理顺运营的软件。</p>
             <a class="btn" href="#llamada" data-play>
               <span class="btn__lbl">收听通话</span>
               <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M4 2.2v9.6L11.4 7z" fill="currentColor" /></svg></span>
             </a>
           </div>
         </div>
-        <p class="hero__foot" aria-hidden="true"><span>迈阿密</span><i></i><span>卡塔赫纳</span></p>
+        <nav class="hero__ofer" aria-label="我们做什么">
+          <a class="ho" data-c="sea" href="#llamada" data-play><span class="ho__n">灯塔 Faro</span><span class="ho__h">AI 前台，全天候</span><span class="ho__go">收听一通电话 <i aria-hidden="true">→</i></span></a>
+          <a class="ho" data-c="sun" href="#productos"><span class="ho__n">Business OS</span><span class="ho__h">定制软件</span><span class="ho__go">查看包含内容 <i aria-hidden="true">→</i></span></a>
+          <a class="ho" data-c="ink" href="#trabajo"><span class="ho__n">网站与自动化</span><span class="ho__h">网站、内容与广告投放</span><span class="ho__go">查看作品 <i aria-hidden="true">→</i></span></a>
+        </nav>
       </section>
 
       <!-- 2 · La llamada: el símbolo se vuelve el teléfono y la voz, el horizonte -->
@@ -252,7 +257,7 @@
             <span class="ln"><span>可能性，</span></span>
             <span class="ln"><span><em>没有边界。</em></span></span>
           </h2>
-          <p class="lab__lede" data-fade style="--d: 0.3s">四个真实可用的工具，用示例数据运行。不是截图：直接上手。第一个你已经听过了： <a href="#llamada" data-play>那通电话</a>.</p>
+          <p class="lab__lede" data-fade style="--d: 0.3s">五个真实可用的工具，用示例数据运行。不是截图：直接上手。第一个你已经听过了： <a href="#llamada" data-play>那通电话</a>.</p>
         </header>
 
         <article class="bench" data-bench="wa" aria-labelledby="b1-h">
@@ -357,6 +362,29 @@
                 <p class="sheet__p" data-f="cal"></p>
                 <footer class="sheet__sign"><span></span><span>客户签名</span></footer>
               </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="bench" data-bench="flow" aria-labelledby="b5-h">
+          <div class="bench__txt">
+            <p class="bench__n">05</p>
+            <h3 id="b5-h" class="bench__h">自动化 <em>自己运转</em></h3>
+            <p class="bench__p">一条消息进来，系统完成其余的事：理解、记录、安排并通知。选一条消息，决定是否需要人工批准，然后一步步看它运行。</p>
+            <p class="bench__tag"><i></i>示例数据演示 · 模拟时间</p>
+            <p class="bench__next"><span>想接入你自己的工具吗？</span> <a href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-contact>预约会议 <span aria-hidden="true">→</span></a> <a href="mailto:oceanagencycol@gmail.com?subject=OCEAN" data-contact>或发邮件给我们</a></p>
+          </div>
+          <div class="bench__piece">
+            <div class="flow" data-flow>
+              <div class="flow__bar">
+                <div class="flow__pick" role="radiogroup" aria-label="输入消息" data-flow-pick></div>
+                <label class="flow__sw"><input type="checkbox" data-flow-human /><span>需要人工批准</span></label>
+              </div>
+              <ol class="flow__steps" data-flow-steps aria-live="polite"></ol>
+              <div class="flow__foot">
+                <button type="button" class="flow__run" data-flow-run><span>运行</span></button>
+                <p class="flow__meter"><span data-flow-time>0.0 秒</span> <em>从头到尾</em> · <span data-flow-clicks>0</span> <em>次团队点击</em></p>
+              </div>
             </div>
           </div>
         </article>
@@ -479,6 +507,11 @@
           <span class="ln"><span><em>系统运行。</em></span></span>
         </h2>
         <p class="close__lede" data-fade style="--d: 0.3s">回答四个问题并留下邮箱或微信，我们会在一个工作日内回复。也可以直接发邮件给我们。</p>
+        <ol class="steps" data-fade style="--d: 0.35s" aria-label="我们如何开始">
+          <li><b>1</b><span>你告诉我们想解决什么问题。</span></li>
+          <li><b>2</b><span>我们为你展示一个免费、可运行的演示。</span></li>
+          <li><b>3</b><span>我们与你一起上线，并每周持续改进。</span></li>
+        </ol>
         <form class="lead" id="contacto" data-lead method="get" action="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" data-fade style="--d: 0.4s" novalidate>
           <div class="lead__step" data-step="1">
             <label class="lead__f"><span class="lead__l">公司</span><input name="empresa" autocomplete="organization" required placeholder="你的公司名称" /></label>
