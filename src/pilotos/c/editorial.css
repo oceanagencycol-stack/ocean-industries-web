@@ -289,25 +289,25 @@ html.js:not(.rm) .pc .call__intro{bottom:clamp(70px,17vh,170px)}
 .pc .call__gate-overlay[hidden]{display:none!important}
 .pc .call__gate-overlay{
  position:absolute;inset:0;z-index:12;display:grid;place-items:center;isolation:isolate;
- background:radial-gradient(ellipse at 50% 44%,rgba(8,12,18,.84) 0%,rgba(12,16,23,.69) 45%,rgba(12,16,23,.54) 100%);
+ background:radial-gradient(ellipse at 50% 44%,rgba(15,20,27,.76) 0%,rgba(18,23,30,.65) 38%,rgba(22,27,34,.40) 100%);
  color:#fff;overflow:hidden;padding:clamp(24px,5vw,72px);
 }
-.pc .call__gate-center{width:min(100%,560px);text-align:center;display:grid;justify-items:center;gap:14px}
+.pc .call__gate-center{width:min(100%,520px);text-align:center;display:grid;justify-items:center;gap:11px}
 .pc .call__gate-kicker{margin:0;display:flex;align-items:center;gap:8px;font:550 11px/1.4 var(--sans);letter-spacing:.055em;color:#dce5ef}
 .pc .call__gate-kicker i{width:7px;height:7px;border-radius:50%;background:#63d4df;flex:none}
-.pc .call__gate-center h3{font:520 clamp(30px,4.1vw,60px)/1.06 var(--display);letter-spacing:-.05em;margin:0;color:#fff;text-wrap:balance}
+.pc .call__gate-center h3{font:500 clamp(28px,3.25vw,46px)/1.1 var(--display);letter-spacing:-.05em;margin:0;color:#fff;text-wrap:balance}
 .pc .call__gate-description{font:400 clamp(13px,1.35vw,16px)/1.5 var(--sans);max-width:38ch;margin:0;color:#eef1f5;text-wrap:balance}
-.pc .call__gate-play{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:17px 30px;max-width:100%;margin-top:8px;border-radius:999px;border:1px solid #fff;background:#fff;color:#101318;font:600 clamp(15px,1.25vw,18px)/1.25 var(--sans);cursor:pointer;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pc .call__gate-play{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:15px 27px;max-width:100%;margin-top:8px;border-radius:999px;border:1px solid #fff;background:#fff;color:#101318;font:600 clamp(15px,1.25vw,18px)/1.25 var(--sans);cursor:pointer;position:relative;box-shadow:0 6px 22px rgba(0,0,0,.12)}
 .pc .call__gate-play svg{width:24px;height:24px;flex:none}
-.pc .call__gate-play::after{content:'';position:absolute;inset:-6px;border:1px solid rgba(255,255,255,.7);border-radius:inherit;opacity:0;pointer-events:none;animation:faro-gate-pulse 2s ease-out 2}
-@keyframes faro-gate-pulse{0%{opacity:.45;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+.pc .call__gate-play::after{content:'';position:absolute;inset:-4px;border:1px solid rgba(255,255,255,.45);border-radius:inherit;opacity:0;pointer-events:none;animation:faro-gate-pulse 2s ease-out 1}
+@keyframes faro-gate-pulse{0%{opacity:.32;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
 .pc .call__gate-play:disabled{cursor:progress;opacity:.82}
 .pc .call__gate-play:disabled::after{animation:none}
 .pc .call__gate-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;font:400 11px/1.4 var(--sans);color:#dce5ef;margin:0;font-variant-numeric:tabular-nums}
 .pc .call__gate-meta span+span::before{content:'·';margin-right:8px}
 .pc .call__gate-feedback{max-width:38ch;margin:0;color:#fff;font:500 13px/1.4 var(--sans)}
 .pc .call__gate-feedback:empty{display:none}
-.pc .call__gate-skip{position:absolute;right:max(var(--gutter),env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 19px;border:1px solid rgba(255,255,255,.7);border-radius:999px;color:#fff;background:rgba(14,18,24,.72);text-decoration:none;font:550 14px/1.3 var(--sans)}
+.pc .call__gate-skip{position:absolute;right:max(var(--gutter),env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 17px;border:1px solid rgba(255,255,255,.52);border-radius:999px;color:#fff;background:rgba(14,18,24,.55);text-decoration:none;font:550 14px/1.3 var(--sans)}
 .pc .call__gate-skip svg{width:19px;height:19px}
 .pc .call__gate-overlay :is(button,a):focus-visible{outline:3px solid #80dcff;outline-offset:5px}
 @media(hover:hover){.pc .call__gate-play:hover{background:#e7f3ff}.pc .call__gate-skip:hover{background:#101318;border-color:#fff}}
@@ -316,8 +316,11 @@ html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__decision,
 html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__phonehit{visibility:hidden;pointer-events:none}
 html.rm .pc .call[data-call-gate][data-call-choice='choose'] .call__stage{min-height:max(530px,100svh);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 html.rm .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{width:100%}
-html.rm .pc .call__gate-center{gap:12px}
+html.rm .pc .call__gate-center{gap:10px}
 html.rm .pc .call__gate-play::after{animation:none}
-@media(max-width:760px){.pc .call__gate-overlay{padding:24px}.pc .call__gate-play{min-height:60px;padding:15px 23px}.pc .call__gate-skip{right:20px;bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:760px){.pc .call__gate-overlay{padding:24px}.pc .call__gate-play{min-height:56px;padding:14px 23px}.pc .call__gate-skip{right:20px;bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
 @media(max-height:600px){.pc .call__gate-center{gap:8px}.pc .call__gate-play{min-height:50px;margin-top:3px}.pc .call__gate-skip{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.pc .call__gate-play::after{animation:none!important}}
+
+/* Keep foreground copy readable over busy mobile backgrounds without a blur layer. */
+@media(max-width:760px){.pc .call__gate-overlay{background:radial-gradient(ellipse at 50% 46%,rgba(15,20,27,.78) 0%,rgba(18,23,30,.68) 43%,rgba(22,27,34,.44) 100%)}}
