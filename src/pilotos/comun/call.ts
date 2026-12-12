@@ -14,10 +14,10 @@ const data = LANG.startsWith('en') ? miami : cartagena
 const L10N = LANG.startsWith('zh') ? { listen: '收听通话', pause: '暂停通话' } : LANG.startsWith('en') ? { listen: 'Play the call', pause: 'Pause the call' } : { listen: 'Escuchar la llamada', pause: 'Pausar la llamada' }
 const CJK = LANG.startsWith('zh')
 const UI = CJK
-  ? {start:'播放演示',resume:'继续播放',pause:'暂停演示',replay:'重新播放',loading:'正在加载…',error:'无法播放音频，请重试。',language:'西班牙语音频 · 中文字幕'}
+  ? {start:'开始演示',resume:'继续播放',pause:'暂停演示',replay:'重新播放',loading:'正在加载…',error:'无法播放音频，请重试。',language:'西班牙语音频 · 中文字幕'}
   : LANG.startsWith('en')
-  ? {start:'Play demo',resume:'Resume demo',pause:'Pause demo',replay:'Play again',loading:'Loading…',error:'Audio could not play. Please try again.',language:'English audio'}
-  : {start:'Reproducir demo',resume:'Continuar demo',pause:'Pausar demo',replay:'Repetir demo',loading:'Cargando…',error:'No se pudo reproducir el audio. Inténtalo de nuevo.',language:'Audio en español'}
+  ? {start:'Start demo',resume:'Resume demo',pause:'Pause demo',replay:'Play again',loading:'Loading…',error:'Audio could not play. Please try again.',language:'English audio'}
+  : {start:'Iniciar demo',resume:'Continuar demo',pause:'Pausar demo',replay:'Repetir demo',loading:'Cargando…',error:'No se pudo reproducir el audio. Inténtalo de nuevo.',language:'Audio en español'}
 import { clamp, loop, onScroll, onTick, reduced, scrollToY, scrollY, stickyProgress } from './scroll'
 
 export type Who = 'ai' | 'caller' | null
@@ -79,8 +79,12 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   const mobileFeedback = mobile?.querySelector<HTMLElement>('[data-mobile-feedback]')
   const transcript = section.querySelector<HTMLButtonElement>('[data-call-transcript]')
   const compactMode = reduced && !!mobile
+  const gate = section.hasAttribute('data-call-gate')
+  let entered = !gate
+  const entryFeedback = section.querySelector<HTMLElement>('[data-call-entry-feedback]')
+  const setEntered = (value:boolean) => { entered=value; section.dataset.callChoice=value?'entered':'choose'; section.dispatchEvent(new Event('faro:layout')) }
   const skips = [...section.querySelectorAll<HTMLAnchorElement>('[data-call-skip]')]
-  const skipCopy = CJK ? ['跳过音频，继续','继续了解解决方案','隐藏通话记录'] : LANG.startsWith('en') ? ['Continue without listening','Continue to solutions','Hide transcript'] : ['Continuar sin escuchar','Continuar a soluciones','Ocultar transcripción']
+  const skipCopy = CJK ? ['跳过此部分','继续了解解决方案','隐藏通话记录'] : LANG.startsWith('en') ? ['Skip this section','Continue to solutions','Hide transcript'] : ['Saltar esta sección','Continuar a soluciones','Ocultar transcripción']
   const transcriptLabel = transcript?.textContent || ''
   transcript?.addEventListener('click',()=>{
     const open = section.classList.toggle('show-transcript')
@@ -114,7 +118,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
 
   const audio = new Audio()
   audio.preload = 'none'
-  audio.src = `/v17/demo/${CALL.audio}`
+  const audioSource = `/v17/demo/${CALL.audio}`
+  if(!gate)audio.src=audioSource
   let playing = false
   let pending = false
   let played = false
@@ -125,7 +130,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   let lastKey = ''
   let loadTimer = 0
   let lastPaint = -1
-  const message = (s:string) => { if(feedback)feedback.textContent=s; if(mobileFeedback)mobileFeedback.textContent=s }
+  const message = (s:string) => { if(feedback)feedback.textContent=s; if(mobileFeedback)mobileFeedback.textContent=s; if(entryFeedback)entryFeedback.textContent=s }
 
   const yFor = (tt: number) => {
     const top = section.getBoundingClientRect().top + scrollY()
@@ -156,7 +161,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   }
 
   function render() {
-    const phase: Phase = reduced ? 'call' : p < A ? 'intro' : p > 1 - B + 0.02 ? 'end' : t < CALL.lines[0].start - 0.15 ? 'ring' : 'call'
+    const phase: Phase = gate && !entered ? 'intro' : reduced ? 'call' : p < A ? 'intro' : p > 1 - B + 0.02 ? 'end' : t < CALL.lines[0].start - 0.15 ? 'ring' : 'call'
     let active = -1
     for (let i = 0; i < CALL.lines.length; i++) if (t >= CALL.lines[i].start - 0.12) active = i
     const env = envAt(t)
@@ -206,7 +211,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   }
 
   function fromScroll() {
-    if (playing || pending || compactMode) return
+    if (playing || pending || compactMode || !entered) return
     p = reduced ? 0 : stickyProgress(section)
     t = clamp((p - A) / (1 - A - B)) * D
     render()
@@ -237,6 +242,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     syncControls()
     loadTimer=window.setTimeout(()=>{if(request===playRequest&&pending){pause();message(UI.error)}},10000)
     try {
+      if(!audio.getAttribute('src')||audio.error){audio.src=audioSource}
       audio.currentTime = at
       // Start inside the actual click/tap gesture. No muted unlock or delayed second play.
       await audio.play()
@@ -253,6 +259,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     pending = false
     playing = true
     played = true
+    if(gate&&!entered)setEntered(true)
     t = at
     p = A + (t / D) * (1 - A - B)
     syncControls()
@@ -281,8 +288,9 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   for (const control of toggles) control.addEventListener('click', toggle)
   for(const skip of skips) skip.addEventListener('click', (e) => {
     e.preventDefault(); pause()
+    if(gate){played=false;finished=false;t=0;p=0;lastKey='';message('');section.classList.remove('show-transcript');transcript?.setAttribute('aria-expanded','false');if(transcript)transcript.textContent=transcriptLabel;setEntered(false);syncControls();render()}
     const target = document.getElementById('canales')
-    if (target) { history.replaceState(history.state,'','#canales'); scrollToY(target.getBoundingClientRect().top + scrollY(), true) }
+    if (target) { history.pushState(history.state,'','#canales'); scrollToY(target.getBoundingClientRect().top + scrollY(), true); const heading=target.querySelector<HTMLElement>('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})} }
   })
   for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, {passive:true})
   addEventListener('keydown', (e) => {
@@ -294,6 +302,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     e.preventDefault()
     e.stopImmediatePropagation()
     if (playing || pending) pause()
+    if(gate&&!entered){if(location.hash!=='#llamada')history.pushState(history.state,'','#llamada');scrollToY(section.getBoundingClientRect().top+scrollY(),true);section.querySelector<HTMLButtonElement>('.call__primary')?.focus({preventScroll:true});return}
     void play(0, true)
   }, true)
 
@@ -302,7 +311,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   else onTick(()=>{if(!playing||performance.now()-lastPaint<33)return;lastPaint=performance.now();updateAudio()})
   onScroll(fromScroll)
   section.dataset.callReady = ''
+  if(gate)setEntered(false)
   syncControls()
-  if(compactMode)render();else fromScroll()
+  if(compactMode||gate)render();else fromScroll()
   return { get state() { return { p, t, env: envAt(t), who: whoAt(t), playing } } }
 }

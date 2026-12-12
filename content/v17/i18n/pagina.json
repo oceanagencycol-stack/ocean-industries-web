@@ -377,7 +377,12 @@
     "Continuar sin escuchar": "Continue without listening",
     "Toca reproducir para escuchar la llamada. Puedes continuar cuando quieras.": "Tap play to hear the call. Continue whenever you like.",
     "Progreso de la llamada": "Call progress",
-    "Leer transcripción": "Read transcript"
+    "Leer transcripción": "Read transcript",
+    "Iniciar demo": "Start demo",
+    "Saltar esta sección": "Skip this section",
+    "Elige cómo continuar": "Choose how to continue",
+    "Toca aquí para iniciar la llamada o salta directamente a las soluciones.": "Tap here to start the call, or skip straight to the solutions.",
+    "Toca aquí para iniciar": "Tap here to start"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -756,6 +761,11 @@
     "Continuar sin escuchar": "跳过音频，继续",
     "Toca reproducir para escuchar la llamada. Puedes continuar cuando quieras.": "轻触播放收听通话，随时可以继续。",
     "Progreso de la llamada": "通话进度",
-    "Leer transcripción": "阅读通话记录"
+    "Leer transcripción": "阅读通话记录",
+    "Iniciar demo": "开始演示",
+    "Saltar esta sección": "跳过此部分",
+    "Elige cómo continuar": "请选择如何继续",
+    "Toca aquí para iniciar la llamada o salta directamente a las soluciones.": "轻触此处开始通话，或直接跳到解决方案。",
+    "Toca aquí para iniciar": "轻触此处开始"
   }
 }

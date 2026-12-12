@@ -260,3 +260,27 @@ html.lite .pc .call__intro,html.lite .pc .call__script{transition:none}
 html.lite .pc .call__primary{min-height:50px}
 html.js:not(.rm) .pc .call__stage:not([data-phase='intro']) .call__inline-next{visibility:hidden;pointer-events:none}
 @media(max-width:760px){html.rm .pc .call__start{align-items:center}html.rm .pc .call__intro{padding-top:0}html.rm .pc .call__h{font-size:clamp(22px,6vw,30px)}}
+
+/* Explicit entry: the cinematic runway exists only after the visitor starts it. */
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']){height:100svh;min-height:560px}
+html.js:not(.rm) .pc .call[data-call-gate][data-call-choice='entered']{height:420vh}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__stage{position:relative}
+.pc .call__decision{margin-top:clamp(16px,3vh,28px);padding:16px 0 0;border-top:1px solid var(--rule);max-width:540px}
+.pc .call__decision-label{margin:0 0 12px;font:550 11px/1.35 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pc .call[data-call-ready] .call__decision .call__start{margin:0;gap:10px 14px}
+.pc .call__decision .call__primary{min-height:52px;padding:12px 22px;font-size:15px}
+.pc .call__decision .call__inline-next{margin-top:10px;border:1px solid var(--rule);border-radius:999px;padding:10px 19px;min-height:48px;text-decoration:none;justify-content:center;background:var(--paper)}
+.pc .call__decision .call__inline-next:hover{border-color:var(--ink)}
+.pc .call__entry-feedback{font:500 12px/1.4 var(--sans);color:var(--ink);margin:10px 0 0}
+.pc .call__entry-feedback:empty{display:none}
+.pc .call__inline-next:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__shortcuts{display:none}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) :is(.call__script,.call__ring,.call__end,.cues,.call__deck){visibility:hidden}
+html.rm .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__mobile-status{display:none}
+html.rm .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__transcript-toggle{display:none}
+html.rm .pc .call[data-call-gate][data-call-choice='entered'] .call__entry-feedback{display:none}
+html.rm .pc .call__decision .call__inline-next{min-height:48px}
+html.rm .pc .call__decision .call__primary{min-height:52px}
+html.js:not(.rm) .pc .call__intro{bottom:clamp(70px,17vh,170px)}
+@media(min-width:761px) and (max-height:680px){html.js:not(.rm) .pc .call__intro{bottom:62px}.pc .call__decision{margin-top:12px;padding-top:10px}.pc .call__decision .call__primary{min-height:46px}.pc .call__decision .call__inline-next{min-height:44px;margin-top:6px}}
+@media(max-width:760px){.pc .call__decision{margin-top:18px}.pc .call__decision .call__start{align-items:center}.pc .call__decision .call__inline-next{width:100%;justify-content:space-between;margin-top:10px}.pc .call__decision .call__hint{margin-top:10px}}
