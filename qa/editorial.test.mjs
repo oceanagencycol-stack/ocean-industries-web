@@ -127,3 +127,5 @@ test('Faro centered overlay has localized start and skip, inert scene and no ext
  assert.match(css,/call__gate-overlay\[hidden\]/)
  for(const l of ['en','zh'])for(const k of ['Pulsa aquí para iniciar','Saltar','Inicia la experiencia.'])assert.ok(d[l][k])
 })
+
+test('media lifecycle stops playback on page navigation and releases intro gesture listeners',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(call,/addEventListener\('pagehide',stopPlayback\)/);assert.match(call,/viewport.observe\(section\)/);assert.match(call,/!section.contains\(link\)/);assert.match(intro,/gestures.abort\(\)/);assert.match(intro,/cancelAnimationFrame\(fadeFrame\)/);assert.match(lab,/onFailure:\(\)=>\{flat\(\);opt3d.disabled=false;opt3d.hidden=false\}/)})
