@@ -135,6 +135,10 @@ export function runIntro(onSheet: () => void): void {
   let raf = 0
   let watchdog = 0
   let stallTimer = 0
+  let startTimer = 0
+  const gestures = new AbortController()
+  let fadeFrame = 0
+  let fadeGeneration = 0
 
   // la marca de la intro, exactamente donde está la de la barra (al abrir, una se funde en la otra)
   const navLogo = document.querySelector<HTMLElement>('.nav__logo')
@@ -153,17 +157,20 @@ export function runIntro(onSheet: () => void): void {
     addEventListener('pointermove', (e) => {
       tx = (e.clientX / innerWidth - 0.5) * 2
       ty = (e.clientY / innerHeight - 0.5) * 2
-    }, { passive: true })
+    }, { passive: true, signal:gestures.signal })
 
   // ---- el sonido (solo tras tocar el botón): una pista ya mezclada, a tiempo con la película ----
   let audio: HTMLAudioElement | null = null
   let soundOn = false
   function fadeTo(a: HTMLAudioElement, v: number, ms: number) {
+    cancelAnimationFrame(fadeFrame)
+    const generation=++fadeGeneration
     const from = a.volume, t0 = performance.now()
     const step = () => {
+      if(generation!==fadeGeneration)return
       const k = Math.min(1, (performance.now() - t0) / ms)
       a.volume = from + (v - from) * k
-      if (k < 1) requestAnimationFrame(step)
+      if (k < 1) fadeFrame=requestAnimationFrame(step)
       else if (v === 0) a.pause()
     }
     step()
@@ -177,7 +184,7 @@ export function runIntro(onSheet: () => void): void {
       if (!audio) audio = new Audio('/v17/intro/audio/tema-blanco.m4a')
       audio.volume = 0
       audio.currentTime = Math.min(video.currentTime, T.dur)
-      audio.play().then(() => fadeTo(audio!, 0.8, 700)).catch(() => {})
+      audio.play().then(() => {if(!done&&soundOn)fadeTo(audio!,0.8,700);else if(done||!soundOn)audio?.pause()}).catch(() => {})
     } else if (audio) fadeTo(audio, 0, 400)
   })
 
@@ -212,7 +219,8 @@ export function runIntro(onSheet: () => void): void {
   function open(skipped: boolean) {
     if (done) return
     done = true
-    clearTimeout(watchdog);clearTimeout(stallTimer)
+    clearTimeout(watchdog);clearTimeout(stallTimer);clearTimeout(startTimer)
+    gestures.abort()
     cancelAnimationFrame(raf)
     // Release the page synchronously. An animation or failed media must never own scroll.
     lockScroll(false)
@@ -226,6 +234,7 @@ export function runIntro(onSheet: () => void): void {
       video.pause()
       video.removeAttribute('src')
       video.load()
+      fadeGeneration++;cancelAnimationFrame(fadeFrame)
       audio?.pause()
       removeEventListener('resize',placeLogo)
     }
@@ -256,13 +265,15 @@ export function runIntro(onSheet: () => void): void {
       open(true)
     }
   }
-  addEventListener('keydown', onKey)
+  addEventListener('keydown', onKey,{signal:gestures.signal})
   // la rueda o deslizar: quien quiere bajar, baja
   let wheel = 0
-  addEventListener('wheel', (e) => (wheel += Math.abs(e.deltaY)) > 120 && open(true), { passive: true })
+  addEventListener('wheel', (e) => (wheel += Math.abs(e.deltaY)) > 120 && open(true), { passive: true,signal:gestures.signal })
   let y0 = 0
-  addEventListener('touchstart', (e) => (y0 = e.touches[0].clientY), { passive: true })
-  addEventListener('touchmove', (e) => Math.abs(e.touches[0].clientY - y0) > 50 && open(true), { passive: true })
+  addEventListener('touchstart', (e) => (y0 = e.touches[0].clientY), { passive: true,signal:gestures.signal })
+  addEventListener('touchmove', (e) => Math.abs(e.touches[0].clientY - y0) > 50 && open(true), { passive: true,signal:gestures.signal })
+  addEventListener('pagehide',()=>open(true),{signal:gestures.signal})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)open(true)},{signal:gestures.signal})
 
   const start = () => {
     if(done)return
@@ -278,6 +289,6 @@ export function runIntro(onSheet: () => void): void {
   watchdog=window.setTimeout(()=>open(true),22000)
   video.play().catch(() => open(true)) // sin autoplay, la intro no detiene a nadie
   // red lenta: si en 3,5 s no arrancó, se abre la hoja
-  setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
+  startTimer=window.setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
   addEventListener('resize', placeLogo)
 }

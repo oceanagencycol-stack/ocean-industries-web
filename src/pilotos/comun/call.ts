@@ -320,7 +320,22 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   addEventListener('keydown', (e) => {
     if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key) && e.target === document.body) stopOnInput(e)
   })
-  document.addEventListener('visibilitychange', () => { if (document.hidden && (playing || pending)) pause() })
+  const stopPlayback = () => { if(playing || pending) pause() }
+  document.addEventListener('visibilitychange', () => { if(document.hidden)stopPlayback() })
+  addEventListener('pagehide',stopPlayback)
+  addEventListener('popstate',stopPlayback)
+  // A navigation link must not fight the cinematic auto-scroll or leave mobile audio playing elsewhere.
+  document.addEventListener('click',e=>{
+    if(!(e.target instanceof Element))return
+    const link=e.target.closest('a[href]')
+    if(link&&!section.contains(link)&&!link.hasAttribute('data-play'))stopPlayback()
+  },true)
+  if(compactMode&&'IntersectionObserver' in window){
+    const viewport=new IntersectionObserver(([entry])=>{
+      if(entry&&!entry.isIntersecting)stopPlayback()
+    })
+    viewport.observe(section)
+  }
   addEventListener('click', (e) => {
     if (!(e.target instanceof Element) || !e.target.closest('[data-play]')) return
     e.preventDefault()

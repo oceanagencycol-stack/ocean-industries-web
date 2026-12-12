@@ -125,7 +125,7 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
   let next:DeviceView|undefined
   try{
    stage.hidden=false
-   next=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:flat})
+   next=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:()=>{flat();opt3d.disabled=false;opt3d.hidden=false}})
    model=next;render()
    previous?.dispose()
    opt3d.hidden=true
