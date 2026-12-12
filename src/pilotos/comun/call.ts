@@ -82,7 +82,26 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   const gate = section.hasAttribute('data-call-gate')
   let entered = !gate
   const entryFeedback = section.querySelector<HTMLElement>('[data-call-entry-feedback]')
-  const setEntered = (value:boolean) => { entered=value; section.dataset.callChoice=value?'entered':'choose'; section.dispatchEvent(new Event('faro:layout')) }
+  const overlay = section.querySelector<HTMLElement>('[data-faro-overlay]')
+  const gatePlay = overlay?.querySelector<HTMLButtonElement>('[data-gate-play]')
+  const gateLabel = overlay?.querySelector<HTMLElement>('[data-gate-label]')
+  const gateFeedback = overlay?.querySelector<HTMLElement>('[data-gate-feedback]')
+  const gateDuration = overlay?.querySelector<HTMLElement>('[data-gate-duration]')
+  const gateLanguage = overlay?.querySelector<HTMLElement>('[data-gate-language]')
+  const covered = [...stage.children].filter((el):el is HTMLElement=>el instanceof HTMLElement && el!==overlay)
+  const gateStart = CJK ? '轻触这里开始' : LANG.startsWith('en') ? 'Tap here to start' : 'Pulsa aquí para iniciar'
+  const setEntered = (value:boolean) => {
+    const wasFocused = !!overlay?.contains(document.activeElement)
+    entered=value
+    section.dataset.callChoice=value?'entered':'choose'
+    if(overlay){
+      overlay.hidden=value
+      for(const el of covered)el.inert=!value
+      // The choice is local to this section, never a page-wide modal or scroll trap.
+      if(value&&wasFocused)(compactMode?section.querySelector<HTMLButtonElement>('.call__primary'):compact)?.focus({preventScroll:true})
+    }
+    section.dispatchEvent(new Event('faro:layout'))
+  }
   const skips = [...section.querySelectorAll<HTMLAnchorElement>('[data-call-skip]')]
   const skipCopy = CJK ? ['跳过此部分','继续了解解决方案','隐藏通话记录'] : LANG.startsWith('en') ? ['Skip this section','Continue to solutions','Hide transcript'] : ['Saltar esta sección','Continuar a soluciones','Ocultar transcripción']
   const transcriptLabel = transcript?.textContent || ''
@@ -130,7 +149,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
   let lastKey = ''
   let loadTimer = 0
   let lastPaint = -1
-  const message = (s:string) => { if(feedback)feedback.textContent=s; if(mobileFeedback)mobileFeedback.textContent=s; if(entryFeedback)entryFeedback.textContent=s }
+  const message = (s:string) => { if(feedback)feedback.textContent=s; if(mobileFeedback)mobileFeedback.textContent=s; if(entryFeedback)entryFeedback.textContent=s; if(gateFeedback)gateFeedback.textContent=s }
 
   const yFor = (tt: number) => {
     const top = section.getBoundingClientRect().top + scrollY()
@@ -142,6 +161,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
 
   if (duration) duration.textContent = fmt(D)
   if (language) language.textContent = UI.language
+  if (gateDuration) gateDuration.textContent=fmt(D)
+  if (gateLanguage) gateLanguage.textContent=UI.language
   function syncControls() {
     const state = pending ? 'loading' : playing ? 'playing' : finished ? 'ended' : played ? 'paused' : 'ready'
     if (stage.dataset.playback !== state) stage.dataset.playback = state
@@ -151,6 +172,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
       if (text && text.textContent !== label) text.textContent = label
       if (control.classList.contains('call__phonehit')) control.setAttribute('aria-label', label)
     }
+    if(gateLabel)gateLabel.textContent=pending?UI.loading:gateStart
+    if(gatePlay){gatePlay.disabled=pending;gatePlay.setAttribute('aria-busy',String(pending))}
     btn?.setAttribute('aria-pressed', String(playing))
     btn?.setAttribute('aria-label', playing ? L10N.pause : L10N.listen)
     section.classList.toggle('is-playing', playing)
@@ -292,6 +315,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     const target = document.getElementById('canales')
     if (target) { history.pushState(history.state,'','#canales'); scrollToY(target.getBoundingClientRect().top + scrollY(), true); const heading=target.querySelector<HTMLElement>('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})} }
   })
+  overlay?.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();overlay.querySelector<HTMLAnchorElement>('[data-call-skip]')?.click()}})
   for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, stopOnInput, {passive:true})
   addEventListener('keydown', (e) => {
     if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key) && e.target === document.body) stopOnInput(e)
@@ -302,7 +326,7 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     e.preventDefault()
     e.stopImmediatePropagation()
     if (playing || pending) pause()
-    if(gate&&!entered){if(location.hash!=='#llamada')history.pushState(history.state,'','#llamada');scrollToY(section.getBoundingClientRect().top+scrollY(),true);section.querySelector<HTMLButtonElement>('.call__primary')?.focus({preventScroll:true});return}
+    if(gate&&!entered){if(location.hash!=='#llamada')history.pushState(history.state,'','#llamada');scrollToY(section.getBoundingClientRect().top+scrollY(),true);(gatePlay??section.querySelector<HTMLButtonElement>('.call__primary'))?.focus({preventScroll:true});return}
     void play(0, true)
   }, true)
 

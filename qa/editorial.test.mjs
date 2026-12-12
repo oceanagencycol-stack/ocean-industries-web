@@ -113,3 +113,17 @@ test('mobile experience uses native audio time updates and opt-in 3D, with fail-
 test('intro never waits on cosmetic animation to unlock scroll',()=>{const intro=read('src/pilotos/c/intro.ts'),open=intro.slice(intro.indexOf('function open(skipped'),intro.indexOf("el.querySelector('[data-intro-skip]')"));assert.ok(open.indexOf('lockScroll(false)')<open.indexOf('sheet?.animate'));assert.match(open,/if\(skipped\)\{finish\(\);return\}/);assert.match(open,/cleanupTimer=window.setTimeout\(finish,1900\)/)})
 
 test('Faro entry requires a choice without trapping page scroll',()=>{const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css');assert.match(html,/data-call-gate/);assert.match(html,/Elige cómo continuar/);assert.match(html,/Saltar esta sección/);assert.match(call,/gate && !entered/);assert.match(call,/if\(!gate\)audio.src=audioSource/);assert.match(call,/if\(gate&&!entered\)setEntered\(true\)/);assert.match(call,/setEntered\(false\)/);assert.match(css,/data-call-choice='entered'/);assert.doesNotMatch(call,/lockScroll\(/);const d=JSON.parse(read('content/v17/i18n/pagina.json'));for(const l of ['en','zh'])for(const k of ['Iniciar demo','Saltar esta sección','Elige cómo continuar','Toca aquí para iniciar'])assert.ok(d[l][k])})
+
+test('Faro centered overlay has localized start and skip, inert scene and no extra blur',()=>{
+ const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css'),d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ assert.match(html,/data-faro-overlay role="group" aria-labelledby="faro-entry-title" hidden/)
+ assert.match(html,/data-gate-play/)
+ assert.match(html,/class="call__gate-skip" href="#canales" data-call-skip/)
+ assert.match(call,/overlay.hidden=value/)
+ assert.match(call,/el.inert=!value/)
+ assert.match(call,/gatePlay.disabled=pending/)
+ assert.match(call,/e.key==='Escape'/)
+ assert.match(css,/place-items:center/)
+ assert.match(css,/call__gate-overlay\[hidden\]/)
+ for(const l of ['en','zh'])for(const k of ['Pulsa aquí para iniciar','Saltar','Inicia la experiencia.'])assert.ok(d[l][k])
+})

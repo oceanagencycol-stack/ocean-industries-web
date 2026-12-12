@@ -382,7 +382,10 @@
     "Saltar esta sección": "Skip this section",
     "Elige cómo continuar": "Choose how to continue",
     "Toca aquí para iniciar la llamada o salta directamente a las soluciones.": "Tap here to start the call, or skip straight to the solutions.",
-    "Toca aquí para iniciar": "Tap here to start"
+    "Toca aquí para iniciar": "Tap here to start",
+    "Inicia la experiencia.": "Start the experience.",
+    "Escucha cómo Faro atiende una llamada de ejemplo.": "Hear how Faro handles a sample call.",
+    "Pulsa aquí para iniciar": "Tap here to start"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -766,6 +769,9 @@
     "Saltar esta sección": "跳过此部分",
     "Elige cómo continuar": "请选择如何继续",
     "Toca aquí para iniciar la llamada o salta directamente a las soluciones.": "轻触此处开始通话，或直接跳到解决方案。",
-    "Toca aquí para iniciar": "轻触此处开始"
+    "Toca aquí para iniciar": "轻触此处开始",
+    "Inicia la experiencia.": "开始体验。",
+    "Escucha cómo Faro atiende una llamada de ejemplo.": "听一段 Faro 处理来电的示例。",
+    "Pulsa aquí para iniciar": "轻触这里开始"
   }
 }
