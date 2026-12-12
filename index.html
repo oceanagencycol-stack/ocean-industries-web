@@ -165,21 +165,32 @@
         </article>
       </section>
 
-      <section class="call" id="llamada" data-k="call" aria-labelledby="call-h">
+      <section class="call" id="llamada" data-k="call" data-call-gate aria-labelledby="call-h">
         <div class="call__stage" data-stage data-phase="intro">
-          <nav class="call__shortcuts" aria-label="Controles de la llamada"><a href="#llamada" data-play>Escuchar <span aria-hidden="true">▶</span></a><a href="#canales" data-call-skip>Continuar <span aria-hidden="true">↓</span></a></nav>
+          <nav class="call__shortcuts" aria-label="Controles de la llamada"><button type="button" class="call__compactplay" data-call-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor"/></svg><span data-call-label>Iniciar demo</span></button><a href="#canales" data-call-skip><span data-skip-label>Saltar esta sección</span> <span aria-hidden="true">↓</span></a><p class="call__feedback" data-call-feedback role="status"></p></nav>
           <div class="call__intro">
             <p class="call__clock" aria-hidden="true">21<i>:</i>14</p>
             <p class="call__kick">Faro · Demostración de voz</p>
             <h2 id="call-h" class="call__h">Cartagena, de noche. <em>Suena el teléfono del hotel.</em></h2>
-            <p class="call__guide">Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo. Desplázate para seguir la conversación o continúa a las soluciones conectadas.</p>
+            <p class="call__guide">Escucha cómo Faro atiende, comprende y agenda en una llamada de ejemplo.</p>
+            <div class="call__decision" aria-label="Elige cómo continuar">
+              <p class="call__decision-label">Elige cómo continuar</p>
+              <div class="call__start"><button type="button" class="call__primary" data-call-toggle data-call-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor"/></svg><span data-call-label>Iniciar demo</span></button><span class="call__startmeta"><span data-call-duration></span><span data-call-language></span></span></div>
+            <a class="call__inline-next" href="#canales" data-call-skip><span data-skip-label>Saltar esta sección</span> <span aria-hidden="true">↓</span></a>
+              <p class="call__hint" data-call-hint>Toca aquí para iniciar la llamada o salta directamente a las soluciones.</p>
+              <p class="call__entry-feedback" data-call-entry-feedback role="status"></p>
+            </div>
+            <div class="call__mobile-status" data-call-mobile><p class="call__mobile-who" data-mobile-who></p><p class="call__mobile-text" data-mobile-text></p><progress data-mobile-progress max="1" value="0" aria-label="Progreso de la llamada"></progress><span data-mobile-time></span><p data-mobile-feedback role="status"></p></div>
+            <button class="call__transcript-toggle" type="button" data-call-transcript aria-controls="call-transcript" aria-expanded="false">Leer transcripción</button>
           </div>
+
+          <button type="button" class="call__phonehit" data-call-toggle data-call-start aria-label="Iniciar la demostración de voz"><span class="call__phonehint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor"/></svg><span>Toca aquí para iniciar</span></span></button>
 
           <div class="call__ring" aria-hidden="true">
             <p class="call__ringtxt">Llamada entrante <em>Hotel Casa Marea</em></p>
           </div>
 
-          <div class="call__script">
+          <div class="call__script" id="call-transcript">
             <!--LLAMADA-->
           </div>
 
@@ -203,6 +214,17 @@
             <span class="call__legend"><i class="is-ai"></i>Asistente de IA <i></i>Huésped</span>
           </div>
           <p class="call__note">Demo ficticia · voces OCEAN + IA</p>
+          <div class="call__gate-overlay" data-faro-overlay role="group" aria-labelledby="faro-entry-title" hidden>
+            <div class="call__gate-center">
+              <p class="call__gate-kicker"><i aria-hidden="true"></i><span>Faro · Demostración de voz</span></p>
+              <h3 id="faro-entry-title">Inicia la experiencia.</h3>
+              <p class="call__gate-description">Escucha cómo Faro atiende una llamada de ejemplo.</p>
+              <button type="button" class="call__gate-play" data-call-toggle data-gate-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 19 12 9 18.5Z" fill="currentColor"/></svg><span data-gate-label>Pulsa aquí para iniciar</span></button>
+              <p class="call__gate-meta"><span data-gate-duration></span><span data-gate-language></span></p>
+              <p class="call__gate-feedback" data-gate-feedback role="status"></p>
+            </div>
+            <a class="call__gate-skip" href="#canales" data-call-skip><span>Saltar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
         </div>
       </section>
 

@@ -1,4 +1,5 @@
 import { LANG } from './i18n'
+import { lite } from '../comun/scroll'
 import { advance, initial, intent, missions, steps, words, type Mission, type DemoState } from './gadget-demo'
 import type { DeviceView } from './gadget-model'
 import { mountGadgetDelivery } from './gadget-delivery'
@@ -116,7 +117,8 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
  }
  // A circular, interactive 2D view is available while the 3D chunk loads.
  flat()
- if(save&&!manual)return
+ const opt3d=btn(({es:'Activar vista 3D',en:'Enable 3D view',zh:'启用三维视图'})[LANG],()=>{opt3d.disabled=true;upgrade()},views)
+ opt3d.hidden=!(lite||save)
  const upgrade=()=>{if(disposed)return;modelObserver?.disconnect();void import('./gadget-model').then(({createDeviceView})=>{
   if(disposed)return
   const previous=model
@@ -126,10 +128,12 @@ export function mountGadgetLab(figure:HTMLElement, fallback:HTMLElement, launch:
    next=createDeviceView(stage,{...options,reduced,help:w.drag,onFailure:flat})
    model=next;render()
    previous?.dispose()
+   opt3d.hidden=true
    fallback.hidden=true;help.hidden=false;help.textContent=w.drag
    ;[front,back,rv,zi,zo].forEach(b=>b.hidden=false)
-  }catch{next?.dispose();model=previous;flat()}
- }).catch(()=>{/* 2D is already interactive; no obsolete drawing or blank frame. */})}
+  }catch{next?.dispose();model=previous;flat();opt3d.disabled=false;opt3d.hidden=false}
+ }).catch(()=>{opt3d.disabled=false;opt3d.hidden=false})}
+ if(lite||save)return
  if(manual||!('IntersectionObserver' in window)){upgrade();return}
  modelObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)upgrade()},{rootMargin:'120px 0px'})
  modelObserver.observe(figure)

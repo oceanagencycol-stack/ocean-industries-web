@@ -64,7 +64,7 @@ test('circular first paint replaces old rectangular art; flat demo precedes lazy
  const g=html.slice(html.indexOf('<figure class="og__dev"'),html.indexOf('</figure>',html.indexOf('<figure class="og__dev"')))
  assert.match(g,/class="dev og-preview"/);assert.doesNotMatch(g,/dev__lines|240 345/)
  const lab=read('src/pilotos/c/gadget-lab.ts')
- assert.ok(lab.indexOf('flat()\n if(save&&!manual)')<lab.indexOf("import('./gadget-model')"))
+ assert.ok(lab.indexOf('flat()\n const opt3d')<lab.indexOf("import('./gadget-model')"))
  assert.match(read('src/pilotos/c/gadget-model.ts'),/if\(first\)renderer.render/)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{
@@ -94,3 +94,36 @@ test('locale preferences honor explicit Spanish and exclude rejected languages',
 })
 
 test('Gadget view icons use accessible vector paths instead of font-dependent glyphs',()=>{const lab=read('src/pilotos/c/gadget-lab.ts');assert.match(lab,/vectorIcon\(rv/);assert.match(lab,/vectorIcon\(zi/);assert.match(lab,/vectorIcon\(zo/);assert.match(lab,/rv.setAttribute\('aria-label',w.resetView\)/)})
+
+test('Faro offers visible localized play controls and one gesture-driven audio state',()=>{
+ const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css')
+ assert.match(html,/class="call__primary" data-call-toggle data-call-start/)
+ assert.match(html,/class="call__phonehit" data-call-toggle/)
+ assert.match(html,/class="call__feedback" data-call-feedback role="status"/)
+ assert.match(call,/await audio.play\(\)/)
+ assert.doesNotMatch(call,/audio.muted = true/)
+ assert.match(call,/loop.hold\('faro-audio', playing && !compactMode\)/)
+ assert.match(call,/request !== playRequest/)
+ assert.match(css,/prefers-reduced-motion:reduce/)
+ const d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ for(const l of ['en','zh'])for(const k of ['Escuchar demo','Toca para iniciar','Activa el sonido y sigue la conversación automáticamente.'])assert.ok(d[l][k])
+})
+
+test('mobile experience uses native audio time updates and opt-in 3D, with fail-open introduction',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(html,/Saltar esta sección/);assert.match(call,/if\(compactMode\)audio.addEventListener\('timeupdate'/);assert.match(call,/10000/);assert.match(intro,/watchdog=window.setTimeout/);assert.match(intro,/video.addEventListener\('waiting'/);assert.match(lab,/if\(lite\|\|save\)return/);assert.match(read('src/pilotos/c/editorial.css'),/html.lite .draw\{display:none!important\}/)})
+test('intro never waits on cosmetic animation to unlock scroll',()=>{const intro=read('src/pilotos/c/intro.ts'),open=intro.slice(intro.indexOf('function open(skipped'),intro.indexOf("el.querySelector('[data-intro-skip]')"));assert.ok(open.indexOf('lockScroll(false)')<open.indexOf('sheet?.animate'));assert.match(open,/if\(skipped\)\{finish\(\);return\}/);assert.match(open,/cleanupTimer=window.setTimeout\(finish,1900\)/)})
+
+test('Faro entry requires a choice without trapping page scroll',()=>{const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css');assert.match(html,/data-call-gate/);assert.match(html,/Elige cómo continuar/);assert.match(html,/Saltar esta sección/);assert.match(call,/gate && !entered/);assert.match(call,/if\(!gate\)audio.src=audioSource/);assert.match(call,/if\(gate&&!entered\)setEntered\(true\)/);assert.match(call,/setEntered\(false\)/);assert.match(css,/data-call-choice='entered'/);assert.doesNotMatch(call,/lockScroll\(/);const d=JSON.parse(read('content/v17/i18n/pagina.json'));for(const l of ['en','zh'])for(const k of ['Iniciar demo','Saltar esta sección','Elige cómo continuar','Toca aquí para iniciar'])assert.ok(d[l][k])})
+
+test('Faro centered overlay has localized start and skip, inert scene and no extra blur',()=>{
+ const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css'),d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ assert.match(html,/data-faro-overlay role="group" aria-labelledby="faro-entry-title" hidden/)
+ assert.match(html,/data-gate-play/)
+ assert.match(html,/class="call__gate-skip" href="#canales" data-call-skip/)
+ assert.match(call,/overlay.hidden=value/)
+ assert.match(call,/el.inert=!value/)
+ assert.match(call,/gatePlay.disabled=pending/)
+ assert.match(call,/e.key==='Escape'/)
+ assert.match(css,/place-items:center/)
+ assert.match(css,/call__gate-overlay\[hidden\]/)
+ for(const l of ['en','zh'])for(const k of ['Pulsa aquí para iniciar','Saltar','Inicia la experiencia.'])assert.ok(d[l][k])
+})

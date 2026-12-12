@@ -186,3 +186,141 @@ html:not(.arch-on) .pc .isle--home .prodcard__in:focus-visible,.pc .editorial-ar
 .pc .skip:focus-visible{z-index:10000}
 .pc .editorial-history summary:focus-visible,.pc .og__modes button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pc .crew__list .mate__r{max-width:26ch}
+
+/* Faro: unmistakable play affordance, without changing the cinematic scene. */
+.pc .call__start,.pc .call__phonehit,.pc .call__compactplay,.pc .call__hint{display:none}
+.pc .call[data-call-ready] .call__start{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:22px}
+.pc .call[data-call-ready] .call__hint{display:block;margin:10px 0 0;color:var(--ink-2);font:400 12px/1.5 var(--sans)}
+.pc .call__primary,.pc .call__compactplay{font:550 14px/1.25 var(--sans);cursor:pointer;min-height:48px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);align-items:center;justify-content:center;gap:10px;padding:12px 20px;position:relative}
+.pc .call__primary{display:inline-flex;box-shadow:0 8px 22px -16px rgba(17,19,22,.55)}
+.pc .call[data-call-ready] .call__compactplay{display:inline-flex;min-height:44px;font-size:12px;padding:8px 14px;white-space:nowrap}
+.pc .call__primary svg,.pc .call__compactplay svg,.pc .call__phonehint svg{width:18px;height:18px;flex:none}
+.pc .call__startmeta{display:grid;gap:4px;color:var(--ink-2);font:400 11px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.pc .call__startmeta span:empty{display:none}
+.pc .call__shortcuts{align-items:center}
+.pc .call__feedback{position:absolute;right:0;top:100%;margin:8px 0 0;width:min(260px,80vw);text-align:right;font:500 12px/1.4 var(--sans);color:var(--ink);background:var(--paper)}
+.pc .call__feedback:empty{display:none}
+.pc .call :is(.call__primary,.call__compactplay,.call__phonehit,.play):focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.pc .call__primary::after{content:'';position:absolute;inset:-5px;border:1px solid var(--accent);border-radius:inherit;opacity:0;pointer-events:none}
+.pc .call__stage[data-phase='intro'][data-playback='ready'] .call__primary::after{animation:faro-invite 2.2s ease-out 2}
+@keyframes faro-invite{0%{opacity:.44;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.075)}}
+.pc .call.has-played .call__hint{visibility:hidden}
+.pc .call__stage[data-playback='playing'] .call__compactplay svg path{d:path('M7 5H10V19H7Z M14 5H17V19H14Z')}
+.pc .call__stage[data-playback='loading'] .call__compactplay svg{opacity:.5}
+html.js:not(.rm) .pc .call__stage:not([data-phase='intro']) :is(.call__primary,.call__phonehit){visibility:hidden;pointer-events:none}
+html.js:not(.rm) .pc .call__stage[data-phase='intro'] .call__deck{visibility:hidden;pointer-events:none}
+@media(min-width:761px) and (min-height:620px){
+ html.js:not(.rm) .pc .call[data-call-ready] .call__phonehit{display:block;position:absolute;left:74%;top:45vh;width:20.16vh;height:42vh;transform:translate(-50%,-50%);border:0;border-radius:3.6vh;background:transparent;color:var(--ink);cursor:pointer;z-index:3}
+ .pc .call__phonehint{position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;white-space:nowrap;font:500 12px/1.3 var(--sans)}
+ .pc .call__phonehint svg{width:15px;height:15px;color:var(--accent)}
+ .pc .call__phonehit:hover .call__phonehint{color:var(--accent)}
+}
+@media(min-width:761px){.pc .call__intro{bottom:23vh}.pc .call__clock{font-size:clamp(68px,min(10vw,17vh),164px)}}
+@media(max-width:760px){
+ .pc .call__intro{bottom:16vh}
+ .pc .call__clock{font-size:clamp(48px,12vw,76px);margin-bottom:8px}
+ .pc .call__h{font-size:clamp(20px,5.6vw,28px)}
+ .pc .call__guide{margin-top:9px;font-size:14px}
+ .pc .call[data-call-ready] .call__start{margin-top:12px;gap:8px 12px}
+ .pc .call__primary{min-height:46px;padding:10px 16px;font-size:13px}
+ .pc .call[data-call-ready] .call__hint{margin-top:6px;font-size:11px}
+ .pc .call__shortcuts{top:max(12px,env(safe-area-inset-top))}
+ .pc .call[data-call-ready] .call__compactplay{font-size:11px;padding:8px 10px}
+}
+@media(max-height:680px) and (min-width:761px){.pc .call__intro{bottom:16vh}.pc .call__clock{font-size:clamp(60px,13vh,110px)}.pc .call__guide{margin-top:10px}.pc .call[data-call-ready] .call__start{margin-top:12px}}
+html.rm .pc .call__intro{bottom:auto}
+@media(prefers-reduced-motion:reduce){.pc .call__primary::after{animation:none!important}}
+
+/* Mobile/low-power Faro: the same call, no scroll-linked timeline, no full-screen trap. */
+.pc .call__inline-next{display:inline-flex;min-height:44px;align-items:center;gap:8px;font:500 13px/1.3 var(--sans);color:var(--ink);text-underline-offset:4px}
+.pc .call__mobile-status,.pc .call__transcript-toggle{display:none}
+html.rm .pc .call__stage{min-height:0;overflow:visible;padding:clamp(30px,7vw,72px) var(--gutter)}
+html.rm .pc .call__shortcuts,html.rm .pc .call__deck,html.rm .pc .call__end{display:none}
+html.rm .pc .call__intro{position:relative;inset:auto;width:auto;max-width:700px;margin:0 auto}
+html.rm .pc .call__clock{font-size:clamp(55px,13vw,116px)}
+html.rm .pc .call__clock i{animation:none}
+html.rm .pc .call__note{position:static;margin:24px auto 0;max-width:700px}
+html.rm .pc .call[data-call-ready] .call__transcript-toggle{display:inline-flex;min-height:44px;align-items:center;border:0;background:none;color:var(--ink);padding:0;text-decoration:underline;text-underline-offset:4px;font:500 13px/1.4 var(--sans);cursor:pointer}
+html.rm .pc .call[data-call-ready]:not(.show-transcript) .call__script{display:none}
+html.rm .pc .call__script{max-width:700px;margin:22px auto 0;padding:20px 0;border-top:1px solid var(--rule)}
+html.rm .pc .call__script .line__txt{font:400 16px/1.55 var(--sans);letter-spacing:0}
+html.rm .pc .call__script .line{margin:0 0 18px}
+html.rm .pc .call[data-call-ready] .call__mobile-status{display:grid;gap:8px;margin:12px 0;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+html.rm .pc .call__mobile-status p{margin:0;line-height:1.45}
+html.rm .pc .call__mobile-who{font:550 12px/1.3 var(--sans);color:var(--accent)}
+html.rm .pc .call__mobile-text{font:500 18px/1.4 var(--sans)}
+html.rm .pc .call__mobile-status p:empty{display:none}
+html.rm .pc .call__mobile-status progress{width:100%;height:5px;accent-color:var(--accent)}
+html.rm .pc [data-mobile-time]{font:400 12px/1.4 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums}
+html.rm .pc .call__primary::after{animation:none!important}
+html.rm .pc .call.has-played .call__hint{display:none}
+html.lite .draw{display:none!important}
+html.lite .pc .orbe,html.lite .pc .piece__frame{animation:none!important;will-change:auto}
+html.lite .pc .call__intro,html.lite .pc .call__script{transition:none}
+html.lite .pc .call__primary{min-height:50px}
+html.js:not(.rm) .pc .call__stage:not([data-phase='intro']) .call__inline-next{visibility:hidden;pointer-events:none}
+@media(max-width:760px){html.rm .pc .call__start{align-items:center}html.rm .pc .call__intro{padding-top:0}html.rm .pc .call__h{font-size:clamp(22px,6vw,30px)}}
+
+/* Explicit entry: the cinematic runway exists only after the visitor starts it. */
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']){height:100svh;min-height:560px}
+html.js:not(.rm) .pc .call[data-call-gate][data-call-choice='entered']{height:420vh}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__stage{position:relative}
+.pc .call__decision{margin-top:clamp(16px,3vh,28px);padding:16px 0 0;border-top:1px solid var(--rule);max-width:540px}
+.pc .call__decision-label{margin:0 0 12px;font:550 11px/1.35 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pc .call[data-call-ready] .call__decision .call__start{margin:0;gap:10px 14px}
+.pc .call__decision .call__primary{min-height:52px;padding:12px 22px;font-size:15px}
+.pc .call__decision .call__inline-next{margin-top:10px;border:1px solid var(--rule);border-radius:999px;padding:10px 19px;min-height:48px;text-decoration:none;justify-content:center;background:var(--paper)}
+.pc .call__decision .call__inline-next:hover{border-color:var(--ink)}
+.pc .call__entry-feedback{font:500 12px/1.4 var(--sans);color:var(--ink);margin:10px 0 0}
+.pc .call__entry-feedback:empty{display:none}
+.pc .call__inline-next:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__shortcuts{display:none}
+html.js:not(.rm) .pc .call[data-call-gate]:not([data-call-choice='entered']) :is(.call__script,.call__ring,.call__end,.cues,.call__deck){visibility:hidden}
+html.rm .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__mobile-status{display:none}
+html.rm .pc .call[data-call-gate]:not([data-call-choice='entered']) .call__transcript-toggle{display:none}
+html.rm .pc .call[data-call-gate][data-call-choice='entered'] .call__entry-feedback{display:none}
+html.rm .pc .call__decision .call__inline-next{min-height:48px}
+html.rm .pc .call__decision .call__primary{min-height:52px}
+html.js:not(.rm) .pc .call__intro{bottom:clamp(70px,17vh,170px)}
+@media(min-width:761px) and (max-height:680px){html.js:not(.rm) .pc .call__intro{bottom:62px}.pc .call__decision{margin-top:12px;padding-top:10px}.pc .call__decision .call__primary{min-height:46px}.pc .call__decision .call__inline-next{min-height:44px;margin-top:6px}}
+@media(max-width:760px){.pc .call__decision{margin-top:18px}.pc .call__decision .call__start{align-items:center}.pc .call__decision .call__inline-next{width:100%;justify-content:space-between;margin-top:10px}.pc .call__decision .call__hint{margin-top:10px}}
+
+/* Faro entrance: full-scene dimming, central action, independent bottom-right skip. */
+.pc .call__gate-overlay[hidden]{display:none!important}
+.pc .call__gate-overlay{
+ position:absolute;inset:0;z-index:12;display:grid;place-items:center;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 44%,rgba(15,20,27,.76) 0%,rgba(18,23,30,.65) 38%,rgba(22,27,34,.40) 100%);
+ color:#fff;overflow:hidden;padding:clamp(24px,5vw,72px);
+}
+.pc .call__gate-center{width:min(100%,520px);text-align:center;display:grid;justify-items:center;gap:11px}
+.pc .call__gate-kicker{margin:0;display:flex;align-items:center;gap:8px;font:550 11px/1.4 var(--sans);letter-spacing:.055em;color:#dce5ef}
+.pc .call__gate-kicker i{width:7px;height:7px;border-radius:50%;background:#63d4df;flex:none}
+.pc .call__gate-center h3{font:500 clamp(28px,3.25vw,46px)/1.1 var(--display);letter-spacing:-.05em;margin:0;color:#fff;text-wrap:balance}
+.pc .call__gate-description{font:400 clamp(13px,1.35vw,16px)/1.5 var(--sans);max-width:38ch;margin:0;color:#eef1f5;text-wrap:balance}
+.pc .call__gate-play{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:15px 27px;max-width:100%;margin-top:8px;border-radius:999px;border:1px solid #fff;background:#fff;color:#101318;font:600 clamp(15px,1.25vw,18px)/1.25 var(--sans);cursor:pointer;position:relative;box-shadow:0 6px 22px rgba(0,0,0,.12)}
+.pc .call__gate-play svg{width:24px;height:24px;flex:none}
+.pc .call__gate-play::after{content:'';position:absolute;inset:-4px;border:1px solid rgba(255,255,255,.45);border-radius:inherit;opacity:0;pointer-events:none;animation:faro-gate-pulse 2s ease-out 1}
+@keyframes faro-gate-pulse{0%{opacity:.32;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+.pc .call__gate-play:disabled{cursor:progress;opacity:.82}
+.pc .call__gate-play:disabled::after{animation:none}
+.pc .call__gate-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;font:400 11px/1.4 var(--sans);color:#dce5ef;margin:0;font-variant-numeric:tabular-nums}
+.pc .call__gate-meta span+span::before{content:'·';margin-right:8px}
+.pc .call__gate-feedback{max-width:38ch;margin:0;color:#fff;font:500 13px/1.4 var(--sans)}
+.pc .call__gate-feedback:empty{display:none}
+.pc .call__gate-skip{position:absolute;right:max(var(--gutter),env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;min-height:48px;padding:11px 17px;border:1px solid rgba(255,255,255,.52);border-radius:999px;color:#fff;background:rgba(14,18,24,.55);text-decoration:none;font:550 14px/1.3 var(--sans)}
+.pc .call__gate-skip svg{width:19px;height:19px}
+.pc .call__gate-overlay :is(button,a):focus-visible{outline:3px solid #80dcff;outline-offset:5px}
+@media(hover:hover){.pc .call__gate-play:hover{background:#e7f3ff}.pc .call__gate-skip:hover{background:#101318;border-color:#fff}}
+/* A translucent layer, not a blur filter: no extra GPU compositing on phones. */
+html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__decision,
+html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__phonehit{visibility:hidden;pointer-events:none}
+html.rm .pc .call[data-call-gate][data-call-choice='choose'] .call__stage{min-height:max(530px,100svh);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+html.rm .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{width:100%}
+html.rm .pc .call__gate-center{gap:10px}
+html.rm .pc .call__gate-play::after{animation:none}
+@media(max-width:760px){.pc .call__gate-overlay{padding:24px}.pc .call__gate-play{min-height:56px;padding:14px 23px}.pc .call__gate-skip{right:20px;bottom:calc(90px + env(safe-area-inset-bottom,0px))}}
+@media(max-height:600px){.pc .call__gate-center{gap:8px}.pc .call__gate-play{min-height:50px;margin-top:3px}.pc .call__gate-skip{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.pc .call__gate-play::after{animation:none!important}}
+
+/* Keep foreground copy readable over busy mobile backgrounds without a blur layer. */
+@media(max-width:760px){.pc .call__gate-overlay{background:radial-gradient(ellipse at 50% 46%,rgba(15,20,27,.78) 0%,rgba(18,23,30,.68) 43%,rgba(22,27,34,.44) 100%)}}

@@ -16,6 +16,8 @@ export function mountEditorialLab():void {
  }
  root.classList.add('lab--compact')
  select(fromHistory())
+ // Hidden panels alter document height; restore direct anchors after the compact layout exists.
+ if(valid(location.hash))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'}))
  nav.addEventListener('click',e=>{
   const a=(e.target as Element).closest<HTMLAnchorElement>('a[href^="#demo-"]')
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return

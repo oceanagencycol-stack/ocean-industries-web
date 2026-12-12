@@ -31,12 +31,13 @@ import { mountDepth, mountNavLinks, mountPop } from './depth'
 import { mountFlow } from './flow'
 import { mountCanales } from './canales'
 import { mountContact } from './contacto'
-import { clamp, damp, initScroll, loop, onScroll, onTick, reduced, reveals, scrollY, smooth } from '../comun/scroll'
+import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
 const root = document.documentElement
 root.classList.add('js')
 if (reduced) root.classList.add('rm')
+if (lite) root.classList.add('lite')
 
 initScroll()
 reveals()
@@ -147,18 +148,18 @@ function stops(): [number, number, Key][] {
   const H = innerHeight
   const T = top(callEl)
   const Sp = Math.max(0, callEl.offsetHeight - H)
+  const gate = callEl.hasAttribute('data-call-gate') && callEl.dataset.callChoice !== 'entered'
+  const callStops: [number,number,Key][] = gate ? [[T,T+Math.max(0,callEl.offsetHeight-H*.65),'intro']] : [[T,T+0.05*Sp,'intro'],[T+0.08*Sp,T+0.095*Sp,'ring'],[T+0.115*Sp,T+0.89*Sp,'call'],[T+0.925*Sp,T+Sp,'end']]
   return [
     [0, H * 0.1, 'hero'],
     [Math.max(H * .6, top(prodA) - H * .55), Math.max(H * .6, T - H * .65), 'away'],
-    [T, T + 0.05 * Sp, 'intro'],
-    [T + 0.08 * Sp, T + 0.095 * Sp, 'ring'],
-    [T + 0.115 * Sp, T + 0.89 * Sp, 'call'],
-    [T + 0.925 * Sp, T + Sp, 'end'],
+    ...callStops,
     [Math.max(T + Sp, top(afterCall) - H * .25), top(closeEl) - H * .45, 'away'],
     [top(closeEl) - H * 0.05, 1e9, 'close'],
   ]
 }
 let STOPS = stops()
+callEl.addEventListener('faro:layout',()=>{STOPS=stops();loop.wake(500)})
 addEventListener('resize', () => {
   ST = hideProd(states())
   STOPS = stops()
@@ -244,6 +245,7 @@ let t0 = -1
 let sheetReady = false
 let lastKey = ''
 onTick((time, dt) => {
+  if (lite) return
   if (t0 < 0 && sheetReady) t0 = time
   const since = t0 < 0 ? 0 : time - t0
   aim(scrollY())
@@ -258,7 +260,7 @@ onTick((time, dt) => {
   const ringT = (time * 0.55) % 1
   const seaT = cur.sea > 0.01 && !reduced ? (time * 0.6).toFixed(2) : ''
   // lo que se mueve solo (sin scroll) retiene el bucle: el trazo de entrada, el timbre, la voz y el mar
-  loop.hold('draw', !reduced && ((sheetReady && since < 3.3) || cur.ring > 0.01 || (call?.playing ?? false) || Math.abs(voice - env) > 0.002 || (cur.sea > 0.01 && performance.now() - lastInput < 12000)))
+  loop.hold('draw', !reduced && ((sheetReady && since < 3.3) || (cur.ring > 0.01 && (call?.playing || performance.now()-lastInput<3000)) || (call?.playing ?? false) || Math.abs(voice - env) > 0.002 || (cur.sea > 0.01 && performance.now() - lastInput < 12000)))
   const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}|${seaT}`
   if (key === lastKey) return
   lastKey = key
@@ -352,6 +354,7 @@ const stageEl = $('[data-stage]')
 let fade = 1
 let fadeShown = -1
 onTick((_t, dt) => {
+  if (lite) return
   const pad = 16
   const bw = Math.max(cur.bw * (cur.bCard > 0.05 ? 1 : 0), cur.sh * ASPECT)
   const bh = Math.max(cur.bh * (cur.bCard > 0.05 ? 1 : 0), cur.sh)
@@ -448,6 +451,6 @@ document.addEventListener('pointerdown', e => { if(mobileNav?.open && !mobileNav
 
 mountCall(section, (s) => {
   call = s
-  inCall = s.p > 0.02 && s.p < 0.995
+  inCall = !reduced && s.p > 0.02 && s.p < 0.995
   nav.classList.toggle('is-away', inCall || navHidden)
 })

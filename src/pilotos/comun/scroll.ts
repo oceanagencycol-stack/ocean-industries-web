@@ -12,7 +12,10 @@ export function onTick(f: Tick, order: number = ORDER.update): () => void {
 }
 export { loop, ORDER }
 
-export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number })
+// Mobile-first static layout: no scroll hijacking, full-screen video or ambient GPU work.
+export const lite = document.body?.classList.contains('pc') && (matchMedia('(pointer: coarse)').matches || innerWidth <= 760 || Boolean(connection.connection?.saveData) || /^(slow-2g|2g|3g)$/.test(connection.connection?.effectiveType || '') || (connection.deviceMemory !== undefined && connection.deviceMemory <= 2))
+export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(lite)
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
 export const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
 
@@ -76,6 +79,7 @@ export function passProgress(el: HTMLElement): number {
 /** Revela [data-rise] y [data-fade] una vez, al entrar en vista (con red para lo que quedó arriba). */
 export function reveals(root: ParentNode = document): void {
   const els = [...root.querySelectorAll<HTMLElement>('[data-rise],[data-fade]')]
+  if (!('IntersectionObserver' in window)) { els.forEach(el=>el.classList.add('is-in')); return }
   const io = new IntersectionObserver(
     (es) => {
       for (const e of es) {
