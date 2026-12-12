@@ -50,15 +50,21 @@ const nav = $('[data-nav]')
 let inCall = false
 let navHidden = false
 let lastY = 0
+const updateNavHeight=()=>root.style.setProperty('--ocean-nav-height',`${Math.ceil(nav.getBoundingClientRect().height)}px`)
+updateNavHeight()
+if('ResizeObserver' in window)new ResizeObserver(updateNavHeight).observe(nav)
+else addEventListener('resize',updateNavHeight)
 onScroll(() => {
   const y = scrollY()
   if (Math.abs(y - lastY) < 6) return
-  navHidden = y > innerHeight * 0.6 && y > lastY
+  navHidden = y > innerHeight * 0.6 && y > lastY && !nav.contains(document.activeElement) && !nav.querySelector('details[open]')
   lastY = y
   nav.classList.toggle('is-away', inCall || navHidden)
   // con la página bajada, la barra lleva papel detrás: el texto nunca se cruza con los enlaces
   nav.classList.toggle('is-solid', y > 40)
 })
+
+nav.addEventListener('focusin',()=>{navHidden=false;nav.classList.remove('is-away')})
 
 // ---------------- la portada se va despacio ----------------
 const heroBody = $('[data-hero-body]')

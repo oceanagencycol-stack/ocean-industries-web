@@ -131,7 +131,11 @@ export function mountContact(): void {
     let formIn = false
     let footIn = false
     // el pie lleva el selector de idioma justo donde vive el dock: cuando el pie entra, el dock se va
-    const sync = () => dock.classList.toggle('is-away', formIn || footIn)
+    const sync = () => {
+      const away=formIn||footIn
+      dock.classList.toggle('is-away',away)
+      dock.inert=away
+    }
     const foot = document.querySelector('.foot')
     if (foot)
       new IntersectionObserver(([e]) => {
@@ -182,13 +186,13 @@ export function mountContact(): void {
   function check(): string {
     form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
     const miss: HTMLElement[] = []
-    for (const n of ['empresa', 'cargo']) if (!val(n)) miss.push(form!.querySelector(`[name="${n}"]`)!)
+    for (const n of ['empresa', 'cargo']) if (val(n).length<2 || val(n).length>120) miss.push(form!.querySelector(`[name="${n}"]`)!)
     const p = form!.querySelector<HTMLInputElement>('[name="problema"]')!
-    if (val('problema').length < 10) miss.push(p)
+    if (val('problema').length < 10 || val('problema').length > 1000) miss.push(p)
     if (!val('horizonte')) miss.push(form!.querySelector('.lead__when')!)
     const c = val('contacto')
     const cOk = c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) : c.length >= 5
-    if (ZH && !cOk) miss.push(form!.querySelector('[name="contacto"]')!)
+    if (ZH && (!cOk || c.length>160)) miss.push(form!.querySelector('[name="contacto"]')!)
     miss.forEach((m) => m.closest('.lead__f')?.classList.add('is-bad'))
     if (miss.length) {
       const f = miss[0]
@@ -216,7 +220,12 @@ export function mountContact(): void {
     })
     try {
       return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' })
-        .then((r) => r.ok)
+        .then(async (r) => {
+          if(!r.ok)return false
+          const result=await r.json()
+          // 202 can mean logging only, not delivery to the CRM.
+          return result.ok===true && result.queued===true
+        })
         .catch(() => false)
     } catch {
       return Promise.resolve(false)
@@ -251,7 +260,11 @@ export function mountContact(): void {
         btn.disabled = false
         btn.classList.remove('is-busy')
         if (!ok) {
-          err.textContent = t('errNet')
+          err.textContent = t('errNet')+' '
+          const fallback=document.createElement('a')
+          fallback.href=`mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
+          fallback.textContent=t('chMail')
+          err.append(fallback)
           return
         }
         doneH.innerHTML = `${t('doneZhH')} <em>${t('doneZhE')}</em>`

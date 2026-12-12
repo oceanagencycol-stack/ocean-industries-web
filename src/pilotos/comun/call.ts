@@ -337,12 +337,14 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
     viewport.observe(section)
   }
   addEventListener('click', (e) => {
-    if (!(e.target instanceof Element) || !e.target.closest('[data-play]')) return
+    if (!(e.target instanceof Element) || !e.target.closest('[data-play]') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     e.stopImmediatePropagation()
     if (playing || pending) pause()
-    if(gate&&!entered){if(location.hash!=='#llamada')history.pushState(history.state,'','#llamada');scrollToY(section.getBoundingClientRect().top+scrollY(),true);(gatePlay??section.querySelector<HTMLButtonElement>('.call__primary'))?.focus({preventScroll:true});return}
-    void play(0, true)
+    if(location.hash!=='#llamada')history.pushState(history.state,'','#llamada')
+    if(gate&&!entered){scrollToY(section.getBoundingClientRect().top+scrollY(),true);(gatePlay??section.querySelector<HTMLButtonElement>('.call__primary'))?.focus({preventScroll:true});return}
+    if(compactMode)section.scrollIntoView({block:'start',behavior:'instant'})
+    void play(played&&!finished?audio.currentTime:0, true)
   }, true)
 
   const updateAudio=()=>{if(!playing)return;t=audio.currentTime;p=A+(t/D)*(1-A-B);if(!reduced){const y=yFor(t);if(Math.abs(y-scrollY())>2)scrollToY(y,true)}render()}

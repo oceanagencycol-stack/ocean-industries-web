@@ -25,7 +25,7 @@
 .pc .editorial-history>p{font-size:13px;color:var(--ink-2);margin:8px 0}
 .pc .editorial-history .tl{margin-inline:0;margin-bottom:20px}
 .pc .prod__photo figcaption,.pc .ventana__note,.pc .intro__note{font-size:10px;font-weight:400;letter-spacing:.04em}
-.pc :is(#productos,#faro,#business-os,#canales,#lab,#trabajo,#innovacion,#equipo,#contacto,[id^="demo-"]){scroll-margin-top:76px}
+.pc :is(#productos,#faro,#business-os,#canales,#lab,#trabajo,#innovacion,#equipo,#contacto,[id^="demo-"]){scroll-margin-top:calc(var(--ocean-nav-height,76px) + 8px)}
 @media(max-width:900px){.pc .prod{min-height:0;padding-block:38px 48px}.pc .prod__photo{margin-top:22px}.pc .bench{min-height:0;padding-block:45px 64px}}
 @media(max-width:760px){.pc .prods__h{font-size:clamp(27px,7vw,43px)}.pc .call{height:340vh}.pc .call__shortcuts{top:max(16px,env(safe-area-inset-top));right:var(--gutter);gap:6px}.pc .call__shortcuts a{padding-inline:10px;font-size:11px}.pc .editorial-index a{font-size:11px;padding-inline:11px}.pc .bench__piece{min-width:0}.pc .bench__next{padding-bottom:12px}.pc .editorial-history{margin-bottom:20px}}
 html.rm .pc .call{height:auto}
@@ -324,3 +324,9 @@ html.rm .pc .call__gate-play::after{animation:none}
 
 /* Keep foreground copy readable over busy mobile backgrounds without a blur layer. */
 @media(max-width:760px){.pc .call__gate-overlay{background:radial-gradient(ellipse at 50% 46%,rgba(15,20,27,.78) 0%,rgba(18,23,30,.68) 43%,rgba(22,27,34,.44) 100%)}}
+
+/* Safe anchor clearance and compact navigation on short viewports. */
+.pc #cierre{scroll-margin-top:calc(var(--ocean-nav-height,76px) + 8px)}
+.pc .editorial-mobile-nav nav{max-height:calc(100dvh - var(--ocean-nav-height,76px) - 24px);overflow-y:auto;overscroll-behavior:contain}
+.pc .lead__err a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.pc .nav:focus-within{transform:none;opacity:1;pointer-events:auto}
