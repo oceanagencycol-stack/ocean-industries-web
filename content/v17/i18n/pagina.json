@@ -439,7 +439,17 @@
     "Correo electrónico (opcional)": "Email (optional)",
     "Si quieres que te contactemos antes de la cita, déjanos un correo.": "Leave an email if you want us to contact you before the meeting.",
     "Política de privacidad": "Privacy policy",
-    "Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.": "Your answers are ready. Open the calendar to confirm your meeting or send us the summary on WhatsApp."
+    "Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.": "Your answers are ready. Open the calendar to confirm your meeting or send us the summary on WhatsApp.",
+    "¿Cómo quieres empezar?": "How would you like to start?",
+    "Agendar demostración": "Book a demo",
+    "Solicitar cotización": "Request a quote",
+    "Solución de interés": "Solution of interest",
+    "Necesito orientación": "Help me choose",
+    "Agentes de IA y Faro": "AI agents and Faro",
+    "Software empresarial y Business OS": "Business software and Business OS",
+    "Automatización e integraciones": "Automation and integrations",
+    "Desarrollo web y plataformas": "Web development and platforms",
+    "Marketing y crecimiento": "Marketing and growth"
   },
   "zh": {
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
@@ -880,6 +890,16 @@
     "Correo electrónico (opcional)": "电子邮箱（选填）",
     "Si quieres que te contactemos antes de la cita, déjanos un correo.": "如希望我们在会议前联系你，请留下邮箱。",
     "Política de privacidad": "隐私政策",
-    "Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.": "你的回答已准备好。请打开日历确认会议，或通过 WhatsApp 发送摘要。"
+    "Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.": "你的回答已准备好。请打开日历确认会议，或通过 WhatsApp 发送摘要。",
+    "¿Cómo quieres empezar?": "你希望如何开始？",
+    "Agendar demostración": "预约演示",
+    "Solicitar cotización": "申请报价",
+    "Solución de interés": "感兴趣的解决方案",
+    "Necesito orientación": "需要建议",
+    "Agentes de IA y Faro": "AI 智能体和 Faro",
+    "Software empresarial y Business OS": "企业软件和 Business OS",
+    "Automatización e integraciones": "自动化和系统集成",
+    "Desarrollo web y plataformas": "网站和平台开发",
+    "Marketing y crecimiento": "营销和增长"
   }
 }
