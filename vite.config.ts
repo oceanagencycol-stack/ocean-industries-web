@@ -51,6 +51,12 @@ const PAGES = [
   'cartagena',
   'cartagena-en',
   'miami-es',
+  'agentes-ia',
+  'ai-agents',
+  'software-empresarial',
+  'business-software',
+  'marketing-crecimiento',
+  'growth-marketing',
   'privacidad',
   '404',
 ]
@@ -249,7 +255,7 @@ function preloadFonts(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html
         // el piloto C no usa Geist: precarga su propia letra (Syne y Fraunces)
-        const own = /(?:^|\/)(index|en|zh|miami|washington-dc|cartagena|404)\.html$/.test(ctx.filename)
+        const own = /(?:^|\/)(index|en|zh|miami|miami-es|washington-dc|cartagena|cartagena-en|agentes-ia|ai-agents|software-empresarial|business-software|marketing-crecimiento|growth-marketing|404)\.html$/.test(ctx.filename)
           ? [/syne-latin-wght-normal-[\w-]+\.woff2$/, /fraunces-latin-opsz-italic-[\w-]+\.woff2$/]
           : wanted
         const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))

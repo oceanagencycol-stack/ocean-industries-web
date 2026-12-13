@@ -410,12 +410,393 @@ const REG = [
   }
 ]
 
+REG.push(...[
+  {
+    "slug": "agentes-ia",
+    "market": "voice",
+    "topic": true,
+    "lang": "es",
+    "title": "Agentes de IA y recepción de voz | Ocean Industries",
+    "description": "Agentes de inteligencia artificial para atender llamadas y mensajes, clasificar solicitudes y conectar agenda y CRM con supervisión humana.",
+    "kick": "Ocean Industries · Soluciones",
+    "h1": "Agentes de IA que <em>conectan la atención.</em>",
+    "lede": "Un agente útil no se limita a responder preguntas. Debe comprender solicitudes, consultar datos autorizados, ejecutar acciones permitidas y derivar a una persona cuando corresponda. En Ocean diseñamos ese recorrido alrededor de Faro y las herramientas existentes de cada empresa.",
+    "servicesH": "Cómo lo <em>implementamos.</em>",
+    "services": [
+      [
+        "Atención entrante",
+        "Define horarios, idiomas, preguntas, respuestas verificadas y criterios de escalamiento."
+      ],
+      [
+        "Agenda y CRM",
+        "Consulta disponibilidad autorizada, registra oportunidades y confirma acciones según las reglas acordadas."
+      ],
+      [
+        "Control y calidad",
+        "Prueba escenarios reales, revisa errores y costos por conversación y mide las derivaciones."
+      ],
+      [
+        "Implementación",
+        "Diagnóstico, configuración, prueba de aceptación y activación gradual con un responsable humano."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Puede atender en inglés y español?",
+        "Sí, la configuración depende de los idiomas y recursos acordados. Las demos muestran ejemplos ficticios."
+      ],
+      [
+        "¿Puede hacer reservas o enviar documentos?",
+        "Solo cuando estén conectadas las herramientas necesarias y existan permisos y reglas de confirmación."
+      ],
+      [
+        "¿Cómo se mide el resultado?",
+        "Medimos atención, derivaciones, citas confirmadas, errores y costo por interacción. No garantizamos una tasa de conversión."
+      ]
+    ],
+    "worksH": "Explora la solución.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Escuchar ejemplo",
+        "kind": "Ejemplo / capacidades",
+        "line": "Conoce las demostraciones y capacidades disponibles en la web de Ocean.",
+        "href": "/#llamada",
+        "cta": "Escuchar ejemplo"
+      }
+    ],
+    "primary": [
+      "wa",
+      "Solicitar diagnóstico"
+    ],
+    "secondary": [
+      "cal",
+      "Reservar cita"
+    ]
+  },
+  {
+    "slug": "ai-agents",
+    "market": "voice",
+    "topic": true,
+    "lang": "en",
+    "title": "AI agents & voice reception | Ocean Industries",
+    "description": "Custom AI voice and messaging agents for customer intake, CRM, scheduling and authorized workflows with human escalation.",
+    "kick": "Ocean Industries · Solutions",
+    "h1": "AI agents that <em>connect customer service.</em>",
+    "lede": "A useful agent does more than answer questions. It understands requests, consults authorized data, performs permitted actions and hands off to people when needed. Ocean designs that workflow around Faro and each company's existing tools.",
+    "servicesH": "How we <em>implement it.</em>",
+    "services": [
+      [
+        "Inbound service",
+        "Define hours, languages, verified answers and escalation rules."
+      ],
+      [
+        "Scheduling and CRM",
+        "Consult authorized availability, record opportunities and confirm actions under agreed rules."
+      ],
+      [
+        "Quality and oversight",
+        "Test real scenarios and review errors, conversation costs and escalation."
+      ],
+      [
+        "Implementation",
+        "Discovery, configuration, acceptance testing and gradual rollout with a human owner."
+      ]
+    ],
+    "faq": [
+      [
+        "Can it speak English and Spanish?",
+        "Yes, subject to configuration and agreed resources. Demos use fictional businesses."
+      ],
+      [
+        "Can it book or send documents?",
+        "Only with the required integrations, permissions and confirmation rules."
+      ],
+      [
+        "How is performance measured?",
+        "Track answered requests, escalation, confirmed bookings, errors and interaction costs. Conversion is not guaranteed."
+      ]
+    ],
+    "worksH": "Explore the solution.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Hear an example",
+        "kind": "Example / capabilities",
+        "line": "Explore the demos and capabilities on the Ocean website.",
+        "href": "/en#llamada",
+        "cta": "Hear an example"
+      }
+    ],
+    "primary": [
+      "cal",
+      "Book discovery"
+    ],
+    "secondary": [
+      "tel",
+      "Call Ocean"
+    ]
+  },
+  {
+    "slug": "software-empresarial",
+    "market": "operations",
+    "topic": true,
+    "lang": "es",
+    "title": "Software empresarial a medida | Ocean Industries",
+    "description": "CRM, inventario, proyectos, documentos y automatización empresarial a medida. Sistematiza tu operación con Business OS e integraciones.",
+    "kick": "Ocean Industries · Soluciones",
+    "h1": "Software para <em>organizar tu empresa.</em>",
+    "lede": "Business OS es nuestro enfoque modular de ingeniería de operaciones. Diseñamos sistemas a medida para conectar datos y personas, reducir tareas repetitivas y dar visibilidad a los responsables, sin obligar a reemplazar todas las herramientas existentes.",
+    "servicesH": "Cómo lo <em>implementamos.</em>",
+    "services": [
+      [
+        "Inventario y compras",
+        "Registra movimientos, documentos y responsables; incorpora OCR con revisión de datos cuando corresponda."
+      ],
+      [
+        "CRM y proyectos",
+        "Centraliza oportunidades, tareas, cotizaciones y estados en módulos ajustados al negocio."
+      ],
+      [
+        "Integración y permisos",
+        "Evalúa APIs, roles, auditoría, migración y aislamiento de datos antes de implementar."
+      ],
+      [
+        "Entrega por etapas",
+        "Define una línea base, prioriza un flujo completo, prueba con usuarios y entrega documentación."
+      ]
+    ],
+    "faq": [
+      [
+        "¿Debo cambiar mi software actual?",
+        "No necesariamente. Primero revisamos qué conservar e integrar."
+      ],
+      [
+        "¿Se vende como un producto terminado?",
+        "Business OS es una solución configurable y a medida; los módulos y plazos se acuerdan por escrito."
+      ],
+      [
+        "¿Cuánto cuesta?",
+        "Depende de flujos, usuarios, integraciones, seguridad y soporte. Se cotiza después de un diagnóstico."
+      ]
+    ],
+    "worksH": "Explora la solución.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Probar el laboratorio",
+        "kind": "Ejemplo / capacidades",
+        "line": "Conoce las demostraciones y capacidades disponibles en la web de Ocean.",
+        "href": "/#lab",
+        "cta": "Probar el laboratorio"
+      }
+    ],
+    "primary": [
+      "wa",
+      "Solicitar diagnóstico"
+    ],
+    "secondary": [
+      "cal",
+      "Reservar cita"
+    ]
+  },
+  {
+    "slug": "business-software",
+    "market": "operations",
+    "topic": true,
+    "lang": "en",
+    "title": "Custom business software | Ocean Industries",
+    "description": "Custom operations software for inventory, CRM, projects, documents and workflow automation. Business OS and system integrations.",
+    "kick": "Ocean Industries · Solutions",
+    "h1": "Software to <em>organize your business.</em>",
+    "lede": "Business OS is Ocean's modular approach to operations engineering. We design custom systems that connect data and teams, reduce repetitive work and give managers visibility without requiring a wholesale replacement of existing tools.",
+    "servicesH": "How we <em>implement it.</em>",
+    "services": [
+      [
+        "Inventory and purchasing",
+        "Track stock movements, documents and owners; add OCR with review where appropriate."
+      ],
+      [
+        "CRM and projects",
+        "Connect opportunities, tasks, estimates and statuses in business-specific modules."
+      ],
+      [
+        "Integration and permissions",
+        "Assess APIs, roles, audit trails, migration and data isolation before implementation."
+      ],
+      [
+        "Phased delivery",
+        "Set a baseline, prioritize a complete workflow, test with users and provide documentation."
+      ]
+    ],
+    "faq": [
+      [
+        "Must we replace existing software?",
+        "Not necessarily. We assess what to keep and integrate first."
+      ],
+      [
+        "Is this an off-the-shelf product?",
+        "Business OS is a configurable custom solution; modules and timelines are scoped in writing."
+      ],
+      [
+        "What does it cost?",
+        "Scope depends on workflows, users, integrations, security and support. We quote after discovery."
+      ]
+    ],
+    "worksH": "Explore the solution.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Explore the LAB",
+        "kind": "Example / capabilities",
+        "line": "Explore the demos and capabilities on the Ocean website.",
+        "href": "/en#lab",
+        "cta": "Explore the LAB"
+      }
+    ],
+    "primary": [
+      "cal",
+      "Book discovery"
+    ],
+    "secondary": [
+      "tel",
+      "Call Ocean"
+    ]
+  },
+  {
+    "slug": "marketing-crecimiento",
+    "market": "growth",
+    "topic": true,
+    "lang": "es",
+    "title": "Marketing estratégico y crecimiento | Ocean Industries",
+    "description": "Marketing estratégico, contenido, producción y campañas conectados con CRM, seguimiento comercial y automatización para empresas.",
+    "kick": "Ocean Industries · Soluciones",
+    "h1": "Crecimiento comercial <em>conectado a tu operación.</em>",
+    "lede": "Ocean combina marketing estratégico y producción audiovisual con sistemas de captación, seguimiento y atención. El objetivo es que el esfuerzo comercial sea medible y que cada oportunidad tenga un proceso detrás. La ingeniería y la IA siguen siendo el núcleo de Ocean.",
+    "servicesH": "Cómo lo <em>implementamos.</em>",
+    "services": [
+      [
+        "Estrategia y captación",
+        "Define públicos, ofertas, canales y objetivos de negocio antes de invertir en pauta."
+      ],
+      [
+        "Producción y contenido",
+        "Desarrolla piezas audiovisuales, diseño y experiencias digitales según el alcance aprobado."
+      ],
+      [
+        "Conversión y CRM",
+        "Conecta formularios, llamadas y oportunidades al seguimiento comercial con permisos adecuados."
+      ],
+      [
+        "Medición",
+        "Distingue gasto publicitario, leads cualificados, citas, ventas atribuidas y rentabilidad."
+      ]
+    ],
+    "faq": [
+      [
+        "¿También gestionan publicidad y redes?",
+        "Sí, según el alcance contratado. La inversión publicitaria y los resultados se acuerdan y evalúan por separado."
+      ],
+      [
+        "¿Garantizan ventas?",
+        "No. Establecemos objetivos medibles y revisamos calidad, atribución y rendimiento."
+      ],
+      [
+        "¿Puedo contratar solo marketing?",
+        "Sí, sujeto a disponibilidad y alcance; no es obligatorio contratar un desarrollo de software."
+      ]
+    ],
+    "worksH": "Explora la solución.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Conocer las soluciones",
+        "kind": "Ejemplo / capacidades",
+        "line": "Conoce las demostraciones y capacidades disponibles en la web de Ocean.",
+        "href": "/#productos",
+        "cta": "Conocer las soluciones"
+      }
+    ],
+    "primary": [
+      "wa",
+      "Solicitar diagnóstico"
+    ],
+    "secondary": [
+      "cal",
+      "Reservar cita"
+    ]
+  },
+  {
+    "slug": "growth-marketing",
+    "market": "growth",
+    "topic": true,
+    "lang": "en",
+    "title": "Strategic marketing & growth | Ocean Industries",
+    "description": "Strategic marketing, content and campaigns connected to CRM, customer acquisition, sales follow-up and business automation.",
+    "kick": "Ocean Industries · Solutions",
+    "h1": "Commercial growth <em>connected to operations.</em>",
+    "lede": "Ocean combines strategic marketing and audiovisual production with acquisition, follow-up and customer service systems. The objective is measurable commercial work with a process behind each opportunity. Engineering and AI remain Ocean's core.",
+    "servicesH": "How we <em>implement it.</em>",
+    "services": [
+      [
+        "Strategy and acquisition",
+        "Define audiences, offers, channels and business goals before buying advertising."
+      ],
+      [
+        "Production and content",
+        "Create audiovisual assets, design and digital experiences within the approved scope."
+      ],
+      [
+        "Conversion and CRM",
+        "Connect forms, calls and opportunities to authorized sales workflows."
+      ],
+      [
+        "Measurement",
+        "Distinguish ad spend, qualified leads, appointments, attributed sales and profitability."
+      ]
+    ],
+    "faq": [
+      [
+        "Do you manage ads and social media?",
+        "Yes, within the contracted scope. Ad budgets and results are evaluated separately."
+      ],
+      [
+        "Do you guarantee sales?",
+        "No. We set measurable goals and review quality, attribution and performance."
+      ],
+      [
+        "Can we hire marketing alone?",
+        "Yes, subject to availability and scope; a software project is not required."
+      ]
+    ],
+    "worksH": "Explore the solution.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Explore our solutions",
+        "kind": "Example / capabilities",
+        "line": "Explore the demos and capabilities on the Ocean website.",
+        "href": "/en#productos",
+        "cta": "Explore our solutions"
+      }
+    ],
+    "primary": [
+      "cal",
+      "Book discovery"
+    ],
+    "secondary": [
+      "tel",
+      "Call Ocean"
+    ]
+  }
+])
 const UI = {
   es: { langs: 'Idioma', home: 'Inicio', visit: 'Visitar', channels: 'Hablemos.', other: 'Otros canales', faqH: 'Preguntas', call: 'Llamada o SMS (EE. UU.)', mail: 'Correo', priv: 'Privacidad', sea: 'De lo más alto <em>a lo más profundo.</em>', ai: 'Las capturas son de sitios en línea; las demostraciones usan negocios ficticios y voces generadas con IA.', also: 'OCEAN también en', book: 'Reservar cita', skip: 'Ir al contenido', waMsg: 'Hola OCEAN, vi su página de Cartagena y quiero conversar.' },
   en: { langs: 'Language', home: 'Home', visit: 'Visit', channels: 'Let’s talk.', other: 'Other channels', faqH: 'Questions', call: 'Call or text (US)', mail: 'Email', priv: 'Privacy', sea: 'From the highest <em>to the deepest.</em>', ai: 'Screenshots are of live sites; demos use fictitious businesses and AI-generated voices.', also: 'OCEAN also in', book: 'Book a call', skip: 'Skip to content', waMsg: 'Hi OCEAN, I saw your page and I would like to talk.' },
 }
 const HOME = { es: '/', en: '/en' }
 const REGION_NAME = { miami: 'Miami', 'miami-es': 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena', 'cartagena-en': 'Cartagena' }
+Object.assign(REGION_NAME,{"agentes-ia":"Agentes de IA y recepción de voz","ai-agents":"AI agents & voice reception","software-empresarial":"Software empresarial a medida","business-software":"Custom business software","marketing-crecimiento":"Marketing estratégico y crecimiento","growth-marketing":"Strategic marketing & growth"})
 const variants=r=>REG.filter(x=>x.market===r.market)
 const alternates=r=>variants(r).map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${E.site}/${x.slug}" />`).join('\n    ')
 
@@ -436,14 +817,15 @@ function regionPage(r) {
   const svcLd = {
     '@type': 'Service',
     '@id': `${E.site}${path}#service`,
-    name: r.title.replace(/ \| OCEAN$/, ''),
+    name: r.title.replace(/ \| (?:OCEAN|Ocean Industries)$/, ''),
     provider: { '@id': ORG_ID },
-    areaServed: E.areaServed.filter(x=>r.market==='miami'?['Miami','Florida'].includes(x.name):['Cartagena','Colombia'].includes(x.name)),
+    areaServed: r.topic ? E.areaServed : E.areaServed.filter(x=>r.market==='miami'?['Miami','Florida'].includes(x.name):['Cartagena','Colombia'].includes(x.name)),
     serviceType: r.services.map(([n]) => n),
   }
   const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OCEAN', item: `${E.site}${HOME[r.lang] === '/' ? '/' : HOME[r.lang]}` }, { '@type': 'ListItem', position: 2, name: REGION_NAME[r.slug], item: `${E.site}${path}` }] }
   const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : [svcLd, faqLd, crumbs] })
-  const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
+  const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&!x.topic&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
+  const topics=REG.filter(x=>x.topic&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>`<li><a href="/${x.slug}">${esc(REGION_NAME[x.slug])}</a></li>`).join('')
   const langNav=variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
   const chans = [
     ['wa', 'WhatsApp', E.whatsappText],
@@ -511,6 +893,7 @@ function regionPage(r) {
           .join('')}</ul>
       </section>
       `:''}
+      ${!r.noindex&&topics?`<section aria-labelledby="h-related"><h2 id="h-related">${r.lang==='es'?'Soluciones relacionadas':'Related solutions'}</h2><ul class="ln-related">${topics}</ul></section>`:''}
       <section class="ln-faq" aria-labelledby="h-faq">
         <h2 id="h-faq">${u.faqH}</h2>
         ${r.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ')}
@@ -589,6 +972,6 @@ Sitemap: ${S}/sitemap.xml
 const works=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&o.url)
 const channels=`- WhatsApp: ${E.whatsappHref}\n- US phone: ${E.phoneUSText}\n- Email: ${E.email}\n- Booking: ${E.booking}`
 const regions=REG.filter(r=>!r.noindex).map(r=>`- [${r.title}](${S}/${r.slug}): ${r.description}`).join('\n')
-const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
+const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
 out('public/llms.txt',summary)
-out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Regional questions\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea).join('\n')}\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)
+out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Questions by market and solution\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea).join('\n')}\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)
