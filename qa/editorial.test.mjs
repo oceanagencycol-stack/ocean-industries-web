@@ -131,3 +131,11 @@ test('Faro centered overlay has localized start and skip, inert scene and no ext
 test('media lifecycle stops playback on page navigation and releases intro gesture listeners',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(call,/addEventListener\('pagehide',stopPlayback\)/);assert.match(call,/viewport.observe\(section\)/);assert.match(call,/!section.contains\(link\)/);assert.match(intro,/gestures.abort\(\)/);assert.match(intro,/cancelAnimationFrame\(fadeFrame\)/);assert.match(lab,/onFailure:\(\)=>\{flat\(\);opt3d.disabled=false;opt3d.hidden=false\}/)})
 
 test('polish: CRM confirmation requires actual handoff and anchor clearance follows header',()=>{const contact=read('src/pilotos/c/contacto.ts'),main=read('src/pilotos/c/main.ts'),css=read('src/pilotos/c/editorial.css'),call=read('src/pilotos/comun/call.ts');assert.match(contact,/result.ok===true && result.queued===true/);assert.match(contact,/err.append\(fallback\)/);assert.match(main,/ResizeObserver\(updateNavHeight\)/);assert.match(css,/scroll-margin-top:calc\(var\(--ocean-nav-height/);assert.match(call,/played&&!finished\?audio.currentTime:0/);assert.match(contact,/dock.inert=away/)})
+
+
+test('Intro first paint has no unprepared caption or unpositioned SVG',()=>{
+ const css=read('src/pilotos/c/intro.css'),stage=read('src/pilotos/c/c.css'),intro=read('src/pilotos/c/intro.ts'),main=read('src/pilotos/c/main.ts');
+ const cap=css.match(/\.intro__cap\s*\{([^}]+)\}/)[1];assert.match(cap,/opacity:\s*0/);assert.match(cap,/visibility:\s*hidden/);
+ assert.match(css,/\.intro\.is-playing \.intro__cap\.is-on/);assert.doesNotMatch(intro,/caps\.forEach\(letters\)|function letters\(/);assert.doesNotMatch(css,/\.intro__cap \.ch|\.intro__cap \.w/);assert.doesNotMatch(css,/\.intro__logo\s*\{[^}]*animation:/);
+ assert.match(stage,/\.draw__svg:not\(\[data-draw-ready\]\)\s*\{ visibility: hidden/);assert.match(main,/if \(sheetReady\) svg\.setAttribute\('data-draw-ready'/);assert.match(main,/runIntro\(\(\) => \{ sheetReady = true; loop\.wake\(3500\)/);
+});
