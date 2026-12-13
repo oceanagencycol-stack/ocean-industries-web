@@ -1,7 +1,7 @@
 /* Editorial preview. Keep original design tokens, typography, assets and demos. */
 .pc .prods{padding-top:clamp(66px,11vh,120px)}
 .pc .prods__h{font-size:clamp(30px,4.3vw,70px);max-width:24ch;margin-bottom:clamp(20px,4vh,48px)}
-.pc .prod{min-height:min(76svh,780px);padding-block:clamp(28px,5vh,65px)}
+.pc .prod{min-height:0;padding-block:clamp(44px,7vh,88px)}
 .pc .prod+.prod{border-top:1px solid var(--rule)}
 .pc .prod__word{font-size:clamp(60px,min(9vw,16vh),146px)}
 .pc .editorial-link{display:inline-flex;align-items:center;gap:16px;align-self:flex-start;margin-top:24px;padding:10px 0;min-height:44px;color:var(--ink);font:550 14px/1.4 var(--sans);text-decoration:none;border-bottom:1px solid var(--rule)}
@@ -26,7 +26,7 @@
 .pc .editorial-history .tl{margin-inline:0;margin-bottom:20px}
 .pc .prod__photo figcaption,.pc .ventana__note,.pc .intro__note{font-size:10px;font-weight:400;letter-spacing:.04em}
 .pc :is(#productos,#faro,#business-os,#canales,#lab,#trabajo,#innovacion,#equipo,#founder-credentials-h,#contacto,[id^="demo-"]){scroll-margin-top:calc(var(--ocean-nav-height,76px) + 8px)}
-@media(max-width:900px){.pc .prod{min-height:0;padding-block:38px 48px}.pc .prod__photo{margin-top:22px}.pc .bench{min-height:0;padding-block:45px 64px}}
+@media(max-width:900px){.pc .prod{min-height:0;padding-block:38px 48px} .pc .prod__photo{margin-top:0}.pc .bench{min-height:0;padding-block:45px 64px}}
 @media(max-width:760px){.pc .prods__h{font-size:clamp(27px,7vw,43px)}.pc .call{height:340vh}.pc .call__shortcuts{top:max(16px,env(safe-area-inset-top));right:var(--gutter);gap:6px}.pc .call__shortcuts a{padding-inline:10px;font-size:11px}.pc .editorial-index a{font-size:11px;padding-inline:11px}.pc .bench__piece{min-width:0}.pc .bench__next{padding-bottom:12px}.pc .editorial-history{margin-bottom:20px}}
 html.rm .pc .call{height:auto}
 html.rm .pc .call__shortcuts{position:static;margin-bottom:28px;justify-content:flex-end}
@@ -385,3 +385,13 @@ html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{visibi
 .pc .call__gate-play span{min-width:0;overflow-wrap:anywhere;text-align:center}
 @media(max-width:760px){.pc .call__gate-overlay{padding:24px 20px calc(86px + env(safe-area-inset-bottom,0px));gap:14px}}
 @media(max-height:600px){.pc .call__gate-overlay{padding-top:18px;padding-bottom:68px;gap:10px}}
+
+/* Keep product and navigation bands in one normal document flow. */
+.pc .prod__copy .prod__word{font-size:clamp(52px,min(8vw,14vh),132px);overflow-wrap:anywhere}
+.pc .prod__copy .prod__word .ln>span{max-width:100%;white-space:normal}
+.pc .prod__copy :is(.prod__txt,.prod__for){max-width:100%;overflow-wrap:anywhere}
+.pc .prod__copy .editorial-link{max-width:100%;overflow-wrap:anywhere}
+.pc .prods>.solution-links,.pc .prods>.market-links{margin-inline:0}
+.pc .prods>.solution-links{margin-top:clamp(24px,4vh,48px)}
+.pc .prods>.ocean-institution{margin-inline:0}
+@media(max-width:900px){.pc .prod__copy .prod__word{font-size:clamp(48px,12vw,100px)}}
