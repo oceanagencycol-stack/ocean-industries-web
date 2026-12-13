@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
-import { obrasHtml } from './src/pilotos/c/build/obras'
+import { obrasHtml, evidenceHtml } from './src/pilotos/c/build/obras'
 import { E, grafo, ldScript } from './tools/v17/entidad.mjs'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
@@ -16,7 +16,7 @@ function pilotObras(): Plugin {
     transformIndexHtml(html) {
       if (!html.includes('<!--OBRAS-->')) return html
       const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
-      return html.replace('<!--OBRAS-->', obrasHtml(ROOT, lang))
+      return html.replace('<!--OBRAS-->', obrasHtml(ROOT, lang)).replace('<!--EVIDENCE-->', evidenceHtml(ROOT, lang))
     },
   }
 }
