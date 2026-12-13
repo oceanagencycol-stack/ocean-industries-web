@@ -174,12 +174,23 @@ export function mountContact(): void {
   }
   // The native fallback is retained; JS uses accessible field-level validation.
   form.noValidate = true
+  const intent = form.querySelector<HTMLElement>('[data-lead-intent]')!
+  const service = form.querySelector<HTMLElement>('[data-lead-service]')!
+  const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+  const defaultSubmit = submitBtn.querySelector('.btn__lbl')!.textContent!
+  const defaultLabel = contact?.querySelector('[data-contact-label]')?.textContent || t('optionalContact')
+  for (const el of [intent,service]) { el.hidden=false; el.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select').forEach(x=>x.disabled=false) }
+  const quote = () => val('intencion') === 'quote'
+  const serviceText = () => service.querySelector<HTMLSelectElement>('select')?.selectedOptions[0]?.textContent?.trim() || ''
+  const intentText = () => intent.querySelector('input:checked + span')?.textContent?.trim() || ''
+  const syncIntent = () => { if(contactInput) contactInput.required = ZH || quote(); if(contact)contact.querySelector('[data-contact-label]')!.textContent = quote()?t('quoteContact'):defaultLabel; submitBtn.querySelector('.btn__lbl')!.textContent=quote()?t('quoteSend'):defaultSubmit }
+  intent.addEventListener('change',syncIntent);syncIntent()
 
   const summary = () =>
     `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}` +
-    (val('contacto') ? ` · ${t('fContact')}: ${val('contacto')}` : '')
+    ` · ${t('fIntent')}: ${intentText()} · ${t('fService')}: ${serviceText()}` + (val('contacto') ? ` · ${t('fContact')}: ${val('contacto')}` : '')
   const waText = () =>
-    `${t('waHello')}\n${t('fCompany')}: ${val('empresa')}\n${t('fRole')}: ${val('cargo')}\n${t('fProblem')}: ${val('problema')}\n${t('fWhen')}: ${val('horizonte')}`
+    `${t('waHello')}\n${t('fCompany')}: ${val('empresa')}\n${t('fRole')}: ${val('cargo')}\n${t('fProblem')}: ${val('problema')}\n${t('fWhen')}: ${val('horizonte')}\n${t('fIntent')}: ${intentText()}\n${t('fService')}: ${serviceText()}`
 
   // WhatsApp del formulario: lleva lo que ya se haya escrito
   form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) =>
@@ -198,7 +209,7 @@ export function mountContact(): void {
     if (!val('horizonte')) miss.push(form!.querySelector('.lead__when')!)
     const c = val('contacto')
     const cOk = c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) : c.length >= 5
-    if ((ZH && !c) || (c && (!cOk || c.length>160 || (!ZH && !c.includes('@'))))) miss.push(form!.querySelector('[name="contacto"]')!)
+    if (((ZH || quote()) && !c) || (c && (!cOk || c.length>160 || (!ZH && !c.includes('@'))))) miss.push(form!.querySelector('[name="contacto"]')!)
     miss.forEach((m) => { m.closest('.lead__f')?.classList.add('is-bad'); m.setAttribute('aria-invalid','true') })
     if (miss.length) {
       const f = miss[0]
@@ -216,6 +227,8 @@ export function mountContact(): void {
   function sendLead(): Promise<boolean> {
     const body = JSON.stringify({
       contacto: val('contacto'),
+      intencion: val('intencion'),
+      servicio: val('servicio'),
       empresa: val('empresa'),
       cargo: val('cargo'),
       problema: val('problema'),
@@ -240,6 +253,10 @@ export function mountContact(): void {
   const doneH = form.querySelector<HTMLElement>('.lead__doneh')!
   const doneT = form.querySelector<HTMLElement>('.lead__donet')!
   const calBtn = form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!
+  const receipt = form.querySelector<HTMLElement>('[data-lead-receipt]')!
+  let submitting=false
+  let generation=0
+  const defaultDoneH=doneH.innerHTML, defaultDoneT=doneT.textContent!, defaultCalLabel=calBtn.querySelector('.btn__lbl')!.textContent!
   const show2 = () =>
     requestAnimationFrame(() => {
       form.dataset.leadState = 'done'
@@ -249,6 +266,8 @@ export function mountContact(): void {
     })
 
   form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    if(submitting || form.dataset.leadState==='done')return
     const m = check()
     if (m) {
       e.preventDefault()
@@ -257,13 +276,19 @@ export function mountContact(): void {
     }
     err.textContent = ''
     notes.value = summary()
-    if (ZH) {
+    const ticket=++generation
+    submitting=true
+    receipt.hidden=true
+    submitBtn.disabled=true
+    if (ZH || quote()) {
       // chino: se registra aquí mismo y la respuesta llega por correo (o WeChat); el paso 2 ofrece escribirnos
       e.preventDefault()
-      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+      const btn = submitBtn
       btn.disabled = true
       btn.classList.add('is-busy')
       void sendLead().then((ok) => {
+        if(ticket!==generation)return
+        submitting=false
         btn.disabled = false
         btn.classList.remove('is-busy')
         if (!ok) {
@@ -274,8 +299,8 @@ export function mountContact(): void {
           err.append(fallback)
           return
         }
-        doneH.innerHTML = `${t('doneZhH')} <em>${t('doneZhE')}</em>`
-        doneT.textContent = t('doneZhT')
+        doneH.textContent = t('quoteDone')
+        doneT.textContent = quote()?t('quoteNext'):t('doneZhT')
         calBtn.href = `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
         calBtn.removeAttribute('target')
         calBtn.querySelector('.btn__lbl')!.textContent = t('chMail')
@@ -285,17 +310,19 @@ export function mountContact(): void {
       return
     }
     e.preventDefault()
-    void sendLead()
+    void sendLead().then(ok=>{if(ticket!==generation)return;submitting=false;submitBtn.disabled=false;receipt.hidden=false;receipt.textContent=t(ok?'receiptOk':'receiptFail')})
     // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
     const url = new URL(form.action)
     // Only business context goes into the calendar URL; optional contact stays in the lead payload.
-    url.searchParams.set('notes', `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}`)
+    url.searchParams.set('notes', `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')} · ${t('fService')}: ${serviceText()}`)
     form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!.href = url.toString()
     form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) => (a.href = `${WA}?text=${encodeURIComponent(waText())}`))
     window.open(url.toString(), '_blank', 'noopener,noreferrer')
     show2()
   })
   form.querySelector('[data-lead-edit]')?.addEventListener('click', () => {
+    generation++;submitting=false;submitBtn.disabled=false;receipt.hidden=true
+    doneH.innerHTML=defaultDoneH;doneT.textContent=defaultDoneT;calBtn.querySelector('.btn__lbl')!.textContent=defaultCalLabel;calBtn.href=CAL;calBtn.target='_blank'
     step2.hidden = true
     step1.hidden = false
     form.dataset.leadState = 'edit'
