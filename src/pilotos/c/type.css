@@ -208,21 +208,22 @@ body.pc :is(*, *::placeholder, *::before, *::after) {
   color: var(--ink-2);
 }
 
-/* fotos de producto en lugar del dibujo (10-dic) */
+/* Product photography is a real grid item, never an absolute overlay.
+   Reveal animations own transform; layout must not use it for alignment. */
 .pc .prod {
   position: relative;
   max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(26px, 4vw, 72px);
 }
-.pc .prod > :not(.prod__photo) {
-  max-width: min(42vw, 600px);
-}
+.pc .prod__copy { min-width: 0; max-width: 100%; }
 .pc .prod__photo {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: min(48vw, 820px);
+  position: relative;
+  width: 100%;
+  min-width: 0;
   margin: 0;
-  transform: translateY(-50%);
 }
 .pc .prod__photo img {
   display: block;
@@ -233,17 +234,9 @@ body.pc :is(*, *::placeholder, *::before, *::after) {
 }
 .pc .prod__photo figcaption {
   margin-top: 10px;
-  font: 400 11.5px/1 var(--sans);
+  font: 400 11.5px/1.4 var(--sans);
   color: var(--ink-3);
 }
 @media (max-width: 900px) {
-  .pc .prod > :not(.prod__photo) {
-    max-width: none;
-  }
-  .pc .prod__photo {
-    position: static;
-    width: 100%;
-    margin-top: 28px;
-    transform: none;
-  }
+  .pc .prod { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
