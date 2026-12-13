@@ -17,6 +17,8 @@ const LIMITS = {
   horizonte: [2, 60],
 }
 const LANGS = new Set(['es', 'en', 'zh'])
+const INTENTS = new Set(['demo','quote'])
+const SERVICES = new Set(['explore','ai','software','automation','web','growth'])
 
 // la confirmación en el idioma del cliente, con los canales oficiales (Juan, 10-dic-2026)
 const MENSAJE = {
@@ -80,14 +82,20 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
   }
   const lang = LANGS.has(b.lang) ? b.lang : 'es'
   // el contacto (correo o WeChat) es opcional, salvo en chino: ahí la agenda y WhatsApp pueden no abrir
+  const intencion = b.intencion === undefined ? 'demo' : clean(b.intencion)
+  const servicio = b.servicio === undefined ? 'explore' : clean(b.servicio)
+  if(!INTENTS.has(intencion))bad.push('intencion')
+  if(!SERVICES.has(servicio))bad.push('servicio')
   const contacto = clean(b.contacto)
   const contactoOk = contacto.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contacto) : contacto.length >= 5
-  if (contacto.length > 160 || (contacto && !contactoOk) || (lang === 'zh' && !contacto)) bad.push('contacto')
+  if (contacto.length > 160 || (contacto && !contactoOk) || ((lang === 'zh' || intencion === 'quote') && !contacto) || (lang !== 'zh' && contacto && !contacto.includes('@'))) bad.push('contacto')
   if (bad.length) return { status: 422, json: { ok: false, error: 'fields', fields: bad } }
 
   const payload = {
     ...lead,
     contacto: contacto || null,
+    intencion,
+    servicio,
     lang,
     pagina: clean(b.pagina).slice(0, 200),
     pais: clean(req.headers['x-vercel-ip-country']).slice(0, 2) || null,
