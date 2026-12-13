@@ -139,3 +139,10 @@ test('Intro first paint has no unprepared caption or unpositioned SVG',()=>{
  assert.match(css,/\.intro\.is-playing \.intro__cap\.is-on/);assert.doesNotMatch(intro,/caps\.forEach\(letters\)|function letters\(/);assert.doesNotMatch(css,/\.intro__cap \.ch|\.intro__cap \.w/);assert.doesNotMatch(css,/\.intro__logo\s*\{[^}]*animation:/);
  assert.match(stage,/\.draw__svg:not\(\[data-draw-ready\]\)\s*\{ visibility: hidden/);assert.match(main,/if \(sheetReady\) svg\.setAttribute\('data-draw-ready'/);assert.match(main,/runIntro\(\(\) => \{ sheetReady = true; loop\.wake\(3500\)/);
 });
+
+test('Hero art and copy occupy disjoint layout cells; Faro entry hides covered copy',()=>{
+ const css=read('src/pilotos/c/editorial.css'),main=read('src/pilotos/c/main.ts');
+ for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.equal((h.match(/data-hero-art/g)||[]).length,1);assert.match(h,/<div class="hero__copy">/);assert.match(h,/data-hero-art aria-hidden="true"/)}
+ assert.match(css,/grid-template-columns:minmax\(0,1.8fr\) minmax\(0,1fr\)/);assert.match(css,/\.hero__art\{grid-row:1/);assert.match(main,/heroArt\.getBoundingClientRect\(\)/);assert.match(main,/observer\.observe\(heroArt\)/);assert.doesNotMatch(main,/el\.closest\('\.hero'\) && scrollY\(\) < innerHeight/);assert.match(main,/fade = hit \? 0 :/);
+ assert.match(css,/data-call-choice='choose'\] \.call__intro\{visibility:hidden!important;opacity:0!important/);assert.match(css,/\.call__gate-skip\{position:relative;inset:auto/);
+});
