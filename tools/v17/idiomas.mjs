@@ -45,7 +45,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     const k = decodeURIComponent(enc)
     return D[k] ? pre + encodeURIComponent(D[k]) : m
   })
-  if(lang==='en')h=h.replace('href="/cartagena">Cartagena','href="/cartagena-en">Cartagena').replace('href="/miami-es">Miami','href="/miami">Miami')
+  if(lang==='en')h=h.replaceAll('href="/cartagena"','href="/cartagena-en"').replaceAll('href="/miami-es"','href="/miami"')
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
   // canónico y og:url de cada idioma
