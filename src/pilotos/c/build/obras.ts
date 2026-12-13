@@ -158,3 +158,11 @@ export function obrasHtml(root: string, lang: Lang = 'es'): string {
     `<p class="isle__line">${esc(casa.linea)}</p><p class="isle__coord" aria-hidden="true">${coordIn('3°27′ N · 76°32′ O', LG)}</p></div></li>`
   return `<ol class="isles" data-isles>${items}${home}</ol>`
 }
+
+/** Approved public work: readable, indexable scope, with live links and no invented ROI. */
+export function evidenceHtml(root:string,lang:Lang='es'):string {
+  const O=loadObras(root,lang)
+  const labels={es:['Alcance de los proyectos','Conoce qué se diseñó y desarrolló en cada proyecto. Los enlaces permiten explorar su presencia pública. No representan cifras de retorno comercial.','Ver sitio del proyecto'],en:['Project scope','Explore what was designed and developed in each project. Links show the public-facing work, not commercial return figures.','View project site'],zh:['项目范围','了解每个项目的设计与开发内容。链接展示公开项目，并不代表商业回报数据。','查看项目网站']}[lang]
+  const items=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&/^https:\\/\\//.test(o.url)&&o.ficha).map(o=>'<li><h4>'+esc(o.nombre)+'</h4><p>'+esc(o.tipo)+'</p><p>'+esc(o.ficha)+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+labels[2]+' <span aria-hidden="true">↗</span></a></li>').join('')
+  return '<details class="project-evidence"><summary>'+labels[0]+' <span aria-hidden="true">+</span></summary><p>'+labels[1]+'</p><ul>'+items+'</ul></details>'
+}
