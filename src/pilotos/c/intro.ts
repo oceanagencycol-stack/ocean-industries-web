@@ -73,6 +73,7 @@ export function runIntro(onSheet: () => void): void {
   // quien llega a una sección (enlace con #, cambio de idioma) va directo a ella, sin intro
   const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || lite || saveData || slow || seen || location.hash.length > 1))
   if (skip) {
+    performance.mark('ocean:intro-bypassed')
     found?.remove()
     onSheet()
     return
@@ -84,6 +85,13 @@ export function runIntro(onSheet: () => void): void {
 
   const root = document.documentElement
   root.classList.add('intro-on')
+  performance.mark('ocean:intro-start')
+  // Keep underlying links out of the focus order while the movie owns the viewport.
+  const blocked = [...document.body.children].filter((n): n is HTMLElement => n instanceof HTMLElement && n!==el && !n.matches('script,style,noscript') && !n.inert)
+  blocked.forEach(n=>n.inert=true)
+  el.setAttribute('role','dialog')
+  el.setAttribute('aria-modal','true')
+  el.querySelector<HTMLButtonElement>('[data-intro-skip]')?.focus({preventScroll:true})
   scrollTo(0, 0)
   lockScroll(true)
 
@@ -194,12 +202,17 @@ export function runIntro(onSheet: () => void): void {
     // Release the page synchronously. An animation or failed media must never own scroll.
     lockScroll(false)
     root.classList.remove('intro-on')
+    performance.mark(skipped?'ocean:intro-skipped':'ocean:intro-film-ended')
+    blocked.forEach(n=>n.inert=false)
+    el.removeAttribute('aria-modal')
+    if(el.contains(document.activeElement))document.querySelector<HTMLElement>('main')?.focus({preventScroll:true})
     onSheet()
     let cleaned = false
     const finish = () => {
       if(cleaned)return
       cleaned=true
       el.remove()
+      performance.mark('ocean:intro-released')
       video.pause()
       video.removeAttribute('src')
       video.load()
@@ -229,6 +242,10 @@ export function runIntro(onSheet: () => void): void {
 
   el.querySelector('[data-intro-skip]')!.addEventListener('click', () => open(true))
   const onKey = (e: KeyboardEvent) => {
+    if(e.key==='Tab'){
+      const controls=[...el.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')];const first=controls[0],last=controls[controls.length-1];
+      if(first&&last&&((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last))){e.preventDefault();(e.shiftKey?last:first).focus();return}
+    }
     if (e.key === 'Escape' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
       if (e.key === ' ' && (e.target as HTMLElement)?.closest?.('button')) return
       open(true)
@@ -247,6 +264,7 @@ export function runIntro(onSheet: () => void): void {
   const start = () => {
     if(done)return
     el.classList.add('is-playing')
+    performance.mark('ocean:intro-playing')
     last = performance.now()
     raf = requestAnimationFrame(tick)
   }
