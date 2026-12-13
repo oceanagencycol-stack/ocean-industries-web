@@ -6,7 +6,7 @@
  * la portada (el símbolo se dibuja). Película de 4 tomas Kling 4 entre 5 cuadros clave Seedream (ElevenLabs), armada por
  * `tools/v17/intro-blanco.py`; banda sonora original y efectos de ElevenLabs en una sola pista (`tema-blanco.m4a`).
  *
- * Coreografía (segundos del máster, ver `T`): dos rótulos en tinta que suben desde su máscara letra a letra, un
+ * Coreografía (segundos del máster, ver `T`): dos rótulos en tinta que suben desde su máscara como frases completas, un
  * altímetro de una sola línea (km → m → profundidad) a la derecha, el aire del cuadro que se acerca (paralaje del
  * puntero), y al final la luz del fondo que se abre en círculo.
  *
@@ -61,35 +61,6 @@ function fmtAlt(m: number): string {
   return `−${Math.round(-m)} m`
 }
 
-/** parte un rótulo en letras con su retardo (la máscara sube letra a letra) */
-function letters(el: HTMLElement) {
-  const walk = (n: Node) => {
-    if (n.nodeType === 3) {
-      const txt = n.textContent || ''
-      const frag = document.createDocumentFragment()
-      for (const w of txt.split(/(\s+)/)) {
-        if (!w) continue
-        if (/^\s+$/.test(w)) {
-          frag.append(document.createTextNode(' '))
-          continue
-        }
-        const word = document.createElement('span')
-        word.className = 'w'
-        for (const ch of w) {
-          const c = document.createElement('span')
-          c.className = 'ch'
-          c.textContent = ch
-          word.append(c)
-        }
-        frag.append(word)
-      }
-      n.parentNode!.replaceChild(frag, n)
-    } else [...n.childNodes].forEach(walk)
-  }
-  walk(el)
-  el.querySelectorAll<HTMLElement>('.ch').forEach((c, i) => c.style.setProperty('--i', String(i)))
-}
-
 export function runIntro(onSheet: () => void): void {
   const found = document.querySelector<HTMLElement>('[data-intro]')
   const q = new URLSearchParams(location.search)
@@ -122,7 +93,6 @@ export function runIntro(onSheet: () => void): void {
   const altEl = el.querySelector<HTMLElement>('[data-alt]')
   const altTick = el.querySelector<HTMLElement>('[data-alt-tick]')
   const caps = [...el.querySelectorAll<HTMLElement>('[data-cap]')]
-  caps.forEach(letters)
   const capRange: Record<string, readonly [number, number]> = { a: T.capA, b: T.capB }
   const soundBtn = el.querySelector<HTMLButtonElement>('[data-intro-sound]')!
   const soundLbl = el.querySelector<HTMLElement>('[data-sound-lbl]')!
@@ -200,7 +170,6 @@ export function runIntro(onSheet: () => void): void {
     for (const c of caps) {
       const [a, b] = capRange[c.dataset.cap!] || [0, 0]
       c.classList.toggle('is-on', s >= a && s < b)
-      c.classList.toggle('is-gone', s >= b)
     }
     if (altEl) altEl.textContent = fmtAlt(altAt(s * (T.dur / D)))
     if (altTick) altTick.style.transform = `translateY(${((s / D) * 100).toFixed(2)}%)`
