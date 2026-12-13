@@ -346,3 +346,42 @@ html.rm .pc .call__gate-play::after{animation:none}
 .pc .institution__pillar:focus-visible,.pc .institution__markets a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .pc .institution__pillar{min-width:0;overflow-wrap:anywhere}
 .pc .founder__facts>div{min-width:0}
+
+/* Layout collision prevention: the artwork owns a measured grid cell, never the text column. */
+.pc .hero{height:auto;min-height:100svh;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(24px,4vh,48px);padding:calc(var(--ocean-nav-height,76px) + clamp(28px,5vh,68px)) var(--gutter) 22px}
+.pc .hero__body{position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,76px);min-width:0;will-change:opacity}
+.pc .hero__copy{min-width:0;max-width:100%;position:relative}
+.pc .hero__title{font-size:clamp(34px,min(4.75vw,8.6vh),88px);line-height:1.04;max-width:100%;overflow-wrap:anywhere;text-wrap:pretty}
+.pc .hero__title .ln>span{max-width:100%;white-space:normal}
+.pc .hero__title em{display:inline;white-space:normal}
+.pc .hero__row{align-items:flex-start;flex-wrap:wrap;justify-content:flex-start;gap:18px 24px;margin-top:clamp(20px,3.3vh,36px)}
+.pc .hero__lede{max-width:48ch;flex:1 1 260px;min-width:0}
+.pc .hero__row .btn{flex:0 1 auto;max-width:100%}
+.pc .hero__art{display:grid;place-items:center;min-width:0;width:100%;height:clamp(180px,40vh,440px);pointer-events:none}
+.pc .hero__fallback{display:block;width:min(85%,340px);height:auto;max-height:100%;color:var(--ink)}
+html.js:not(.lite):not(.rm) .pc .hero__fallback{visibility:hidden}
+.pc .hero__ofer{position:relative;inset:auto;margin:0 230px 0 0;min-width:0}
+.pc .ho{min-width:0;grid-template-columns:minmax(0,1fr);grid-template-areas:'n' 'h' 'go'}
+.pc .ho__go{white-space:normal;line-height:1.35}
+@media(max-width:1080px){.pc .hero__ofer{margin-right:0}.pc .hero__body{gap:24px}.pc .hero__row{gap:16px}}
+@media(max-width:760px){
+ .pc .hero{padding-top:calc(var(--ocean-nav-height,76px) + 24px);padding-bottom:76px;gap:24px}
+ .pc .hero__body{grid-template-columns:minmax(0,1fr);gap:20px;align-content:start}
+ .pc .hero__art{grid-row:1;height:clamp(98px,17svh,160px)}
+ .pc .hero__copy{grid-row:2}
+ .pc .hero__title{font-size:clamp(29px,8.2vw,54px);line-height:1.06}
+ .pc .hero__row{flex-direction:column;align-items:flex-start}
+ .pc .hero__lede{flex:auto;max-width:100%}
+ .pc .hero__ofer{margin:0;right:auto;max-width:100%}
+ .pc .ho,.pc .ho+.ho{grid-template-areas:'n' 'h';grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:680px) and (min-width:761px){.pc .hero{padding-top:calc(var(--ocean-nav-height,76px) + 24px);gap:22px}.pc .hero__art{height:clamp(160px,38vh,300px)}.pc .hero__title{font-size:clamp(32px,min(4.5vw,8.4vh),76px)}}
+/* The Faro entry is its own visual state; inert alone does not hide competing copy. */
+html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{visibility:hidden!important;opacity:0!important;pointer-events:none;transition:none!important}
+.pc .call__gate-overlay{grid-template-rows:minmax(0,1fr) auto;gap:20px;padding:clamp(24px,4vw,56px) var(--gutter) calc(88px + env(safe-area-inset-bottom,0px));overflow:auto;background:radial-gradient(ellipse at 50% 44%,rgba(15,20,27,.86) 0%,rgba(18,23,30,.76) 45%,rgba(22,27,34,.52) 100%)}
+.pc .call__gate-center{min-width:0;max-width:100%;align-self:center}
+.pc .call__gate-center h3{max-width:100%;overflow-wrap:anywhere}
+.pc .call__gate-skip{position:relative;inset:auto;justify-self:end;align-self:end}
+.pc .call__gate-play span{min-width:0;overflow-wrap:anywhere;text-align:center}
+@media(max-width:760px){.pc .call__gate-overlay{padding:24px 20px calc(86px + env(safe-area-inset-bottom,0px));gap:14px}}
+@media(max-height:600px){.pc .call__gate-overlay{padding-top:18px;padding-bottom:68px;gap:10px}}
