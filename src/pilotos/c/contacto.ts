@@ -224,7 +224,9 @@ export function mountContact(): void {
    * respuesta: la agenda se abre igual (paso 2) y, si la red falla, el resumen sigue en las notas de Cal.com y en
    * WhatsApp. keepalive deja terminar el envío aunque la pestaña cambie.
    */
+  let leadReference = ''
   function sendLead(): Promise<boolean> {
+    leadReference = ''
     const body = JSON.stringify({
       contacto: val('contacto'),
       intencion: val('intencion'),
@@ -243,6 +245,7 @@ export function mountContact(): void {
           if(!r.ok)return false
           const result=await r.json()
           // 202 can mean logging only, not delivery to the CRM.
+          if(result.ok===true && result.queued===true && typeof result.referencia==='string' && /^[a-f0-9-]{36}$/i.test(result.referencia))leadReference=result.referencia
           return result.ok===true && result.queued===true
         })
         .catch(() => false)
@@ -300,6 +303,8 @@ export function mountContact(): void {
           err.append(fallback)
           return
         }
+        receipt.hidden = !leadReference
+        receipt.textContent = leadReference ? t('receiptReference')+': '+leadReference : ''
         doneH.textContent = t('quoteDone')
         doneT.textContent = quote()?t('quoteNext'):t('doneZhT')
         calBtn.href = `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
@@ -311,7 +316,7 @@ export function mountContact(): void {
       return
     }
     e.preventDefault()
-    void sendLead().then(ok=>{if(ticket!==generation)return;submitting=false;submitBtn.disabled=false;receipt.hidden=false;receipt.textContent=t(ok?'receiptOk':'receiptFail')})
+    void sendLead().then(ok=>{if(ticket!==generation)return;submitting=false;submitBtn.disabled=false;receipt.hidden=false;receipt.textContent=t(ok?'receiptOk':'receiptFail')+(ok&&leadReference?' '+t('receiptReference')+': '+leadReference:'')})
     // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
     const url = new URL(form.action)
     // Only business context goes into the calendar URL; optional contact stays in the lead payload.
