@@ -59,12 +59,16 @@
     "CRM development",
     "Web development",
     "Immersive websites",
-    "SEO and AI search optimization"
+    "SEO and AI search optimization",
+    "Strategic marketing",
+    "Audiovisual production",
+    "Business process improvement",
+    "Customer acquisition workflows"
   ],
   "def": {
-    "es": "Ocean Industries (OCEAN) es una empresa de ingeniería de software e inteligencia artificial con base en Cali, Colombia. Desarrolla software empresarial a medida, agentes de voz y WhatsApp, CRM, automatización e integraciones para empresas de Cartagena y Miami y el sur de Florida. Faro y Business OS son soluciones configurables; Ocean Gadget es un prototipo. Atención remota en español e inglés, reuniones presenciales por acuerdo.",
-    "en": "Ocean Industries (OCEAN) is a software and AI engineering company based in Cali, Colombia. It builds custom business software, voice and WhatsApp agents, CRM, automation and integrations for businesses in Cartagena, Miami and South Florida. Faro and Business OS are configurable solutions; Ocean Gadget is a prototype. Remote delivery in English and Spanish, with on-site meetings by arrangement.",
-    "zh": "Ocean Industries（OCEAN）是一家位于哥伦比亚卡利的软件与人工智能工程公司，为卡塔赫纳、迈阿密及南佛罗里达的企业开发定制软件、语音与 WhatsApp 智能体、CRM、自动化和系统集成。Faro 和 Business OS 为可配置解决方案，Ocean Gadget 为原型。提供西班牙语和英语远程服务，现场会议需事先安排。"
+    "es": "Ocean Industries (OCEAN) es una empresa de ingeniería de software e inteligencia artificial con base en Cali, Colombia. Desarrolla software empresarial a medida, agentes de voz y WhatsApp, CRM, automatización e integraciones para empresas de Cartagena y Miami y el sur de Florida. Faro y Business OS son soluciones configurables; Ocean Gadget es un prototipo. Atención remota en español e inglés, reuniones presenciales por acuerdo. Ayuda a las empresas a crecer, sistematizar y automatizar procesos internos y externos. El marketing estratégico y la producción audiovisual complementan su núcleo de ingeniería.",
+    "en": "Ocean Industries (OCEAN) is a software and AI engineering company based in Cali, Colombia. It builds custom business software, voice and WhatsApp agents, CRM, automation and integrations for businesses in Cartagena, Miami and South Florida. Faro and Business OS are configurable solutions; Ocean Gadget is a prototype. Remote delivery in English and Spanish, with on-site meetings by arrangement. It helps businesses grow, systemize and automate internal and external processes. Strategic marketing and audiovisual production complement its engineering core.",
+    "zh": "Ocean Industries（OCEAN）是一家位于哥伦比亚卡利的软件与人工智能工程公司，为卡塔赫纳、迈阿密及南佛罗里达的企业开发定制软件、语音与 WhatsApp 智能体、CRM、自动化和系统集成。Faro 和 Business OS 为可配置解决方案，Ocean Gadget 为原型。提供西班牙语和英语远程服务，现场会议需事先安排。 帮助企业增长、系统化并自动化内部和外部流程。战略营销与视听制作是其工程核心业务的补充。"
   },
   "services": {
     "es": [
@@ -83,6 +87,10 @@
       [
         "Desarrollo web y plataformas",
         "Sitios, tiendas y plataformas rápidas, en varios idiomas, con pagos, agenda y SEO técnico y para buscadores de IA."
+      ],
+      [
+        "Marketing estratégico y producción audiovisual",
+        "Estrategia, contenidos, campañas y producción audiovisual como apoyo al crecimiento comercial, conectados a procesos medibles. El núcleo de Ocean es ingeniería, software e IA."
       ]
     ],
     "en": [
@@ -101,6 +109,10 @@
       [
         "Web development and platforms",
         "Fast, multilingual sites, stores and platforms with payments, booking and technical and AI-search SEO."
+      ],
+      [
+        "Strategic marketing and audiovisual production",
+        "Strategy, content, campaigns and audiovisual production support commercial growth, linked to measurable workflows. Ocean's core is engineering, software and AI."
       ]
     ],
     "zh": [
@@ -119,6 +131,10 @@
       [
         "网站与平台开发",
         "快速、多语言的网站、商店与平台，含支付、预约，以及技术 SEO 与 AI 搜索优化。"
+      ],
+      [
+        "战略营销与视听制作",
+        "战略、内容、广告活动和视听制作支持商业增长，并与可衡量的流程连接。Ocean 的核心是工程、软件与人工智能。"
       ]
     ]
   }

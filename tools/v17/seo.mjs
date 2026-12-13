@@ -42,7 +42,7 @@ const REG = [
     "description": "Custom AI agents, voice receptionists, CRM and business automation for Miami and South Florida. Explore bilingual demos and implementation options.",
     "kick": "Miami / South Florida · Software & AI engineering",
     "h1": "AI and custom software for <em>Miami businesses.</em>",
-    "lede": "Ocean Industries is a software and AI engineering company based in Cali, Colombia. We serve Miami and South Florida remotely in English and Spanish, with on-site meetings by arrangement. Our focus is software that connects customer calls, quotes, schedules and business operations.",
+    "lede": "Ocean Industries is a software and AI engineering company based in Cali, Colombia. We serve Miami and South Florida remotely in English and Spanish, with on-site meetings by arrangement. Our focus is software that connects customer calls, quotes, schedules and business operations. We also offer strategic marketing and audiovisual production to support customer acquisition, communication and growth, connected to commercial workflows.",
     "servicesH": "Solutions by <em>industry.</em>",
     "services": [
       [
@@ -60,6 +60,10 @@ const REG = [
       [
         "Bilingual websites and customer portals",
         "Build a fast website or self-service portal connected to your business systems, with accessible content in English and Spanish."
+      ],
+      [
+        "Strategic marketing and audiovisual production",
+        "Content, campaigns and production to strengthen the brand and generate opportunities, connected to measurement and sales follow-up."
       ]
     ],
     "faq": [
@@ -82,6 +86,10 @@ const REG = [
       [
         "Do you work in Spanish?",
         "Yes. Discovery, software interfaces and configured voice agents can be delivered in English and Spanish."
+      ],
+      [
+        "Does Ocean also offer marketing?",
+        "Yes. Strategic marketing, content, campaigns and audiovisual production complement our core software, AI and automation work. Commercial outcomes are not guaranteed."
       ]
     ],
     "worksH": "Try the software.",
@@ -122,7 +130,7 @@ const REG = [
     "description": "Software a la medida, agentes de voz bilingües, CRM y automatización para empresas de Miami y el sur de Florida. Conoce las demos de Ocean.",
     "kick": "Miami / sur de Florida · Ingeniería de software e IA",
     "h1": "Software e inteligencia artificial para <em>empresas de Miami.</em>",
-    "lede": "Ocean Industries desarrolla software empresarial desde Cali, Colombia, con atención remota en español e inglés para Miami y el sur de Florida. Las reuniones presenciales se coordinan según el proyecto. Diseñamos sistemas que conectan las llamadas, cotizaciones, citas y operaciones.",
+    "lede": "Ocean Industries desarrolla software empresarial desde Cali, Colombia, con atención remota en español e inglés para Miami y el sur de Florida. Las reuniones presenciales se coordinan según el proyecto. Diseñamos sistemas que conectan las llamadas, cotizaciones, citas y operaciones. También ofrecemos marketing estratégico y producción audiovisual para apoyar la captación, la comunicación y el crecimiento, integrados con los procesos comerciales.",
     "servicesH": "Soluciones por <em>industria.</em>",
     "services": [
       [
@@ -140,6 +148,10 @@ const REG = [
       [
         "Webs y portales bilingües",
         "Experiencias digitales conectadas al CRM y al proceso comercial, con contenido accesible en español e inglés."
+      ],
+      [
+        "Marketing estratégico y producción audiovisual",
+        "Contenido, campañas y producción para fortalecer la marca y generar oportunidades, conectados a métricas y seguimiento comercial."
       ]
     ],
     "faq": [
@@ -154,6 +166,10 @@ const REG = [
       [
         "¿Cuánto cuesta un sistema?",
         "El alcance, las integraciones y el soporte se cotizan por escrito después de un diagnóstico."
+      ],
+      [
+        "¿Ocean también ofrece marketing?",
+        "Sí. Ofrecemos marketing estratégico, contenido, campañas y producción audiovisual como complemento de nuestro núcleo de software, IA y automatización. No garantizamos resultados comerciales."
       ]
     ],
     "worksH": "Prueba el software.",
@@ -194,7 +210,7 @@ const REG = [
     "description": "Ingeniería de software, agentes de IA para hoteles, CRM, WhatsApp y automatización en Cartagena. Explora demos de Ocean y solicita un diagnóstico.",
     "kick": "Cartagena de Indias / Colombia · Ingeniería de software e IA",
     "h1": "Software a la medida e IA para <em>Cartagena.</em>",
-    "lede": "Ocean Industries desarrolla software y agentes de inteligencia artificial para empresas de Cartagena de Indias. Trabajamos desde Cali, con atención remota y reuniones presenciales coordinadas. Nos enfocamos en hotelería, turismo, restaurantes, distribución y operaciones empresariales.",
+    "lede": "Ocean Industries desarrolla software y agentes de inteligencia artificial para empresas de Cartagena de Indias. Trabajamos desde Cali, con atención remota y reuniones presenciales coordinadas. Nos enfocamos en hotelería, turismo, restaurantes, distribución y operaciones empresariales. También ofrecemos marketing estratégico y producción audiovisual para apoyar la captación, la comunicación y el crecimiento, integrados con los procesos comerciales.",
     "servicesH": "Soluciones por <em>industria.</em>",
     "services": [
       [
@@ -212,6 +228,10 @@ const REG = [
       [
         "Experiencias digitales para restaurantes",
         "Menús web, accesos QR o NFC y portales conectados a las herramientas existentes, según alcance."
+      ],
+      [
+        "Marketing estratégico y producción audiovisual",
+        "Contenido, campañas y producción para fortalecer la marca y generar oportunidades, conectados a métricas y seguimiento comercial."
       ]
     ],
     "faq": [
@@ -234,6 +254,10 @@ const REG = [
       [
         "¿Atienden a huéspedes extranjeros?",
         "Podemos configurar agentes y experiencias en español e inglés."
+      ],
+      [
+        "¿Ocean también ofrece marketing?",
+        "Sí. Ofrecemos marketing estratégico, contenido, campañas y producción audiovisual como complemento de nuestro núcleo de software, IA y automatización. No garantizamos resultados comerciales."
       ]
     ],
     "worksH": "Prueba el software.",
@@ -274,7 +298,7 @@ const REG = [
     "description": "Custom software, bilingual AI receptionists, WhatsApp and CRM integration for Cartagena hotels, tour operators and local businesses.",
     "kick": "Cartagena de Indias / Colombia · Software & AI engineering",
     "h1": "Bilingual AI and software for <em>Cartagena businesses.</em>",
-    "lede": "Ocean Industries works with businesses in Cartagena de Indias from its base in Cali, Colombia. We build custom systems for hotels, tourism, restaurants and operations teams; on-site meetings can be arranged as needed.",
+    "lede": "Ocean Industries works with businesses in Cartagena de Indias from its base in Cali, Colombia. We build custom systems for hotels, tourism, restaurants and operations teams; on-site meetings can be arranged as needed. We also offer strategic marketing and audiovisual production to support customer acquisition, communication and growth, connected to commercial workflows.",
     "servicesH": "Solutions by <em>industry.</em>",
     "services": [
       [
@@ -292,6 +316,10 @@ const REG = [
       [
         "Digital guest experiences",
         "Build multilingual web portals, QR and NFC entry points and integrations for hospitality."
+      ],
+      [
+        "Strategic marketing and audiovisual production",
+        "Content, campaigns and production to strengthen the brand and generate opportunities, connected to measurement and sales follow-up."
       ]
     ],
     "faq": [
@@ -306,6 +334,10 @@ const REG = [
       [
         "What does implementation cost?",
         "We provide a written scope and quote after discovery."
+      ],
+      [
+        "Does Ocean also offer marketing?",
+        "Yes. Strategic marketing, content, campaigns and audiovisual production complement our core software, AI and automation work. Commercial outcomes are not guaranteed."
       ]
     ],
     "worksH": "Try the software.",
