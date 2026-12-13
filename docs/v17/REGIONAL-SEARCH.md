@@ -4,3 +4,5 @@ Preview only, based on site polish b496f5d. Cartagena ES/EN and Miami EN/ES: dis
 Business positioning clarification by Juan: Ocean helps companies grow, systemize and automate internal and external processes. Software, AI and engineering remain the core; strategic marketing and audiovisual production remain available complementary commercial services. No outcome guarantees. Updated across ES/EN/ZH home, regional content, entity and AI text.
 
 Institutional scale refinement: a compact capability overview (engineering, AI, growth, innovation), international vision from Colombia, market links and founder leadership statement. No claim of world ranking, physical offices or headcount. Three languages, no new heavy media or dependencies.
+
+Founder authority: expanded the existing founder block with attributed career context, prior agency experience and international background. Four-region expansion vision is aspirational; market priorities remain unchanged. No new media/dependencies. Numerical revenue claims and specific electoral outcomes excluded pending evidence reconciliation. Translation and regional tests extended.
