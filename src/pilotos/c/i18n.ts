@@ -41,6 +41,7 @@ const D = {
   optionalContact: { es: 'Correo electrónico (opcional)', en: 'Email (optional)', zh: '邮箱或微信（必填）' },
   quoteDone: { es: 'Solicitud recibida.', en: 'Request received.', zh: '已收到申请。' },
   quoteNext: { es: 'Revisaremos el alcance para preparar una propuesta. Aún no se ha emitido una cotización.', en: 'We will review the scope to prepare a proposal. A quote has not yet been issued.', zh: '我们将评估范围并准备方案，目前尚未出具报价。' },
+  receiptReference: { es: 'Referencia de solicitud', en: 'Request reference', zh: '申请编号' },
   receiptOk: { es: 'Solicitud enviada al sistema comercial.', en: 'Request sent to our sales system.', zh: '申请已发送至销售系统。' },
   receiptFail: { es: 'No pudimos confirmar el registro. Puedes continuar por la agenda o WhatsApp.', en: 'We could not confirm registration. You can continue via the calendar or WhatsApp.', zh: '暂时无法确认登记，请通过邮箱联系我们。' },
   // los canales
