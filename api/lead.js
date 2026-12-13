@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 // /api/lead.js — Vercel Function (Node, sin dependencias)
 // El registro de clientes de la web v17: el formulario del cierre (cuatro respuestas) llega aquí antes de abrir la
 // agenda. Valida, filtra robots (campo trampa), limita por IP y por tamaño, y reenvía en JSON al webhook de n8n
@@ -91,8 +92,10 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
   if (contacto.length > 160 || (contacto && !contactoOk) || ((lang === 'zh' || intencion === 'quote') && !contacto) || (lang !== 'zh' && contacto && !contacto.includes('@'))) bad.push('contacto')
   if (bad.length) return { status: 422, json: { ok: false, error: 'fields', fields: bad } }
 
+  const referencia = randomUUID()
   const payload = {
     ...lead,
+    referencia,
     contacto: contacto || null,
     intencion,
     servicio,
@@ -118,7 +121,8 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
       signal: ctrl.signal,
     })
     if (!r.ok) throw new Error(`webhook ${r.status}`)
-    return { status: 202, json: { ok: true, queued: true, mensaje: MENSAJE[lang] } }
+    console.info('[lead] handoff accepted', JSON.stringify({ referencia, intencion, servicio }))
+    return { status: 202, json: { ok: true, queued: true, referencia, mensaje: MENSAJE[lang] } }
   } catch (e) {
     // el cliente sigue a la agenda de todos modos: el lead queda en el log para recuperarlo
     console.error('[lead] el webhook falló; registro en el log', String(e && e.message), JSON.stringify(payload))
