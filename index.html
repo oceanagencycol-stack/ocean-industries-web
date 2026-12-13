@@ -559,6 +559,8 @@
         <form class="lead" id="contacto" data-lead method="get" action="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" aria-labelledby="lead-title" aria-describedby="lead-privacy">
           <header class="lead__head"><p class="lead__eyebrow"><span aria-hidden="true"></span> Conversación inicial</p><h3 id="lead-title">Diseñemos tu próxima solución.</h3><p>Describe tu necesidad y elige cuándo conversar con nuestro equipo.</p><p class="lead__progress"><span>01</span> Tu proyecto <i aria-hidden="true"></i><span>02</span> Siguiente paso</p></header>
           <div class="lead__step" data-step="1">
+            <fieldset class="lead__f lead__f--wide lead__when lead__intent" data-lead-intent hidden><legend class="lead__l">¿Cómo quieres empezar?</legend><label><input type="radio" name="intencion" value="demo" checked disabled /><span>Agendar demostración</span></label><label><input type="radio" name="intencion" value="quote" disabled /><span>Solicitar cotización</span></label></fieldset>
+            <label class="lead__f lead__f--wide" data-lead-service hidden><span class="lead__l">Solución de interés</span><select name="servicio" disabled><option value="explore">Necesito orientación</option><option value="ai">Agentes de IA y Faro</option><option value="software">Software empresarial y Business OS</option><option value="automation">Automatización e integraciones</option><option value="web">Desarrollo web y plataformas</option><option value="growth">Marketing y crecimiento</option></select></label>
             <label class="lead__f"><span class="lead__l">Empresa</span><input name="empresa" autocomplete="organization" required minlength="2" maxlength="120" placeholder="Nombre de tu empresa" /></label>
             <label class="lead__f"><span class="lead__l">Tu cargo</span><input name="cargo" autocomplete="organization-title" required minlength="2" maxlength="120" placeholder="Ej.: gerente de operaciones" /></label>
             <label class="lead__f lead__f--wide"><span class="lead__l">¿Qué quieres resolver?</span><textarea name="problema" required minlength="10" maxlength="1000" rows="4" placeholder="Ej.: de noche nadie contesta las reservas" aria-describedby="lead-problem-hint"></textarea><small id="lead-problem-hint">Describe el objetivo, el proceso actual o el problema que quieres resolver.</small></label>
@@ -587,6 +589,7 @@
           </div>
           <div class="lead__done" data-step="2" hidden>
             <p class="lead__doneh" tabindex="-1">Listo. <em>Elige el día y la hora.</em></p>
+            <p class="lead__receipt" data-lead-receipt role="status" hidden></p>
             <p class="lead__donet">Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.</p>
             <div class="lead__act">
               <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-lead-cal data-contact><span class="btn__lbl">Abrir la agenda</span><span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></a>
