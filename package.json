@@ -15,7 +15,7 @@
     "test:regional": "node --test qa/regional-search.test.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",
