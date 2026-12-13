@@ -74,7 +74,7 @@ export function mountDepth(): void {
     glare.setAttribute('aria-hidden', 'true')
     p.append(glare)
     let raf = 0
-    let tx = 0, ty = 0, x = 0, y = 0, on = false
+    let tx = 0, ty = 0, x = 0, y = 0
     const step = () => {
       x += (tx - x) * 0.14
       y += (ty - y) * 0.14
@@ -82,12 +82,11 @@ export function mountDepth(): void {
       p.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`)
       p.style.setProperty('--gx', `${((x + 1) * 50).toFixed(1)}%`)
       p.style.setProperty('--gy', `${((y + 1) * 50).toFixed(1)}%`)
-      if (on || Math.abs(x) + Math.abs(y) > 0.002) raf = requestAnimationFrame(step)
+      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.002) raf = requestAnimationFrame(step)
       else raf = 0
     }
     const kick = () => !raf && (raf = requestAnimationFrame(step))
     p.addEventListener('pointerenter', () => {
-      on = true
       p.classList.add('is-tilt')
       kick()
     })
@@ -98,7 +97,6 @@ export function mountDepth(): void {
       kick()
     })
     p.addEventListener('pointerleave', () => {
-      on = false
       tx = ty = 0
       p.classList.remove('is-tilt')
       kick()
