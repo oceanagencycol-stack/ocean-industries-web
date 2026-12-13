@@ -177,7 +177,7 @@ export function mountContact(): void {
   const intent = form.querySelector<HTMLElement>('[data-lead-intent]')!
   const service = form.querySelector<HTMLElement>('[data-lead-service]')!
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
-  const defaultSubmit = submitBtn.querySelector('.btn__lbl')!.textContent!
+  const defaultSubmit = ZH ? t('sendRequest') : submitBtn.querySelector('.btn__lbl')!.textContent!
   const defaultLabel = contact?.querySelector('[data-contact-label]')?.textContent || t('optionalContact')
   for (const el of [intent,service]) { el.hidden=false; el.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select').forEach(x=>x.disabled=false) }
   const quote = () => val('intencion') === 'quote'
@@ -206,7 +206,7 @@ export function mountContact(): void {
     for (const n of ['empresa', 'cargo']) if (val(n).length<2 || val(n).length>120) miss.push(form!.querySelector(`[name="${n}"]`)!)
     const p = form!.querySelector<HTMLTextAreaElement>('[name="problema"]')!
     if (val('problema').length < 10 || val('problema').length > 1000) miss.push(p)
-    if (!val('horizonte')) miss.push(form!.querySelector('.lead__when')!)
+    if (!val('horizonte')) miss.push(form!.querySelector('.lead__when:not(.lead__intent)')!)
     const c = val('contacto')
     const cOk = c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) : c.length >= 5
     if (((ZH || quote()) && !c) || (c && (!cOk || c.length>160 || (!ZH && !c.includes('@'))))) miss.push(form!.querySelector('[name="contacto"]')!)
@@ -260,6 +260,7 @@ export function mountContact(): void {
   const show2 = () =>
     requestAnimationFrame(() => {
       form.dataset.leadState = 'done'
+      form.scrollIntoView({block:'start',behavior:'instant'})
       step1.hidden = true
       step2.hidden = false
       doneH.focus({preventScroll:true})
