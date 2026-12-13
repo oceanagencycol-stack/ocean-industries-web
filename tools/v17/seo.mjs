@@ -826,7 +826,7 @@ function regionPage(r) {
   const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : [svcLd, faqLd, crumbs] })
   const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&!x.topic&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
   const topics=REG.filter(x=>x.topic&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>`<li><a href="/${x.slug}">${esc(REGION_NAME[x.slug])}</a></li>`).join('')
-  const langNav=variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
+  const langNav=(r.noindex?`<a href="/?lang=es" hreflang="es" lang="es" data-lang="es">ES</a>`:``)+variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
   const chans = [
     ['wa', 'WhatsApp', E.whatsappText],
     ['tel', u.call, E.phoneUSText],
@@ -862,7 +862,7 @@ function regionPage(r) {
   <body>
     <a class="skip" href="#main">${u.skip}</a>
     <header class="ln-nav">
-      <a class="ln-nav__logo" href="${HOME[r.lang]}" aria-label="OCEAN, ${u.home}"><!--LOGO:ln-nav__svg--></a>
+      <a class="ln-nav__logo" href="${r.lang==='es'?'/?lang=es':HOME[r.lang]}" aria-label="OCEAN, ${u.home}"><!--LOGO:ln-nav__svg--></a>
       <div class="ln-nav__end">
         <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
         <a class="ln-nav__cta" href="${chHref(r.secondary[0], r.lang)}"${ext(r.secondary[0])}>${r.secondary[1]}</a>
@@ -907,10 +907,11 @@ function regionPage(r) {
     <footer class="ln-foot">
       <p class="ln-sea" aria-hidden="true">${u.sea}</p>
       <p>© 2026 ${E.legalName}</p>
-      <p>${u.also} ${others}</p>
+      ${others?`<p>${u.also} ${others}</p>`:'' }
+      <p><a href="${r.lang==='es'?'/?lang=es':'/en'}#founder-credentials-h">${r.lang==='es'?'Conoce nuestra trayectoria':'Explore our leadership'}</a></p>
       <p><a href="/privacidad">${u.priv}</a></p>
       <p>${u.ai}</p>
-      <nav class="ln-langs" aria-label="${u.langs}"><a href="/" hreflang="es" lang="es" data-lang="es">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+      <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
     </footer>
   </body>
 </html>
@@ -972,6 +973,6 @@ Sitemap: ${S}/sitemap.xml
 const works=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&o.url)
 const channels=`- WhatsApp: ${E.whatsappHref}\n- US phone: ${E.phoneUSText}\n- Email: ${E.email}\n- Booking: ${E.booking}`
 const regions=REG.filter(r=>!r.noindex).map(r=>`- [${r.title}](${S}/${r.slug}): ${r.description}`).join('\n')
-const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
+const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Founder and leadership\n- ${E.founder} (Juan Cuero), founder and CEO. [Executive profile in English](${S}/en#founder-credentials-h) · [Trayectoria en español](${S}/#founder-credentials-h) · [中文](${S}/zh#founder-credentials-h).\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
 out('public/llms.txt',summary)
 out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Questions by market and solution\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea).join('\n')}\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)
