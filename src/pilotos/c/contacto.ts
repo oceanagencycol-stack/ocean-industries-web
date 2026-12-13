@@ -227,6 +227,7 @@ export function mountContact(): void {
   let leadReference = ''
   function sendLead(): Promise<boolean> {
     leadReference = ''
+    const requestGeneration = generation
     const body = JSON.stringify({
       contacto: val('contacto'),
       intencion: val('intencion'),
@@ -245,7 +246,7 @@ export function mountContact(): void {
           if(!r.ok)return false
           const result=await r.json()
           // 202 can mean logging only, not delivery to the CRM.
-          if(result.ok===true && result.queued===true && typeof result.referencia==='string' && /^[a-f0-9-]{36}$/i.test(result.referencia))leadReference=result.referencia
+          if(requestGeneration===generation && result.ok===true && result.queued===true && typeof result.referencia==='string' && /^[a-f0-9-]{36}$/i.test(result.referencia))leadReference=result.referencia
           return result.ok===true && result.queued===true
         })
         .catch(() => false)
