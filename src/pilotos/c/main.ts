@@ -267,7 +267,7 @@ onTick((time, dt) => {
   const seaT = cur.sea > 0.01 && !reduced ? (time * 0.6).toFixed(2) : ''
   // lo que se mueve solo (sin scroll) retiene el bucle: el trazo de entrada, el timbre, la voz y el mar
   loop.hold('draw', !reduced && ((sheetReady && since < 3.3) || (cur.ring > 0.01 && (call?.playing || performance.now()-lastInput<3000)) || (call?.playing ?? false) || Math.abs(voice - env) > 0.002 || (cur.sea > 0.01 && performance.now() - lastInput < 12000)))
-  const key = `${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}|${seaT}`
+  const key = `${sheetReady}|${KEYS.map((k) => cur[k].toFixed(2)).join()}|${sDraw.toFixed(3)}|${sFill.toFixed(3)}|${ct.toFixed(2)}|${voice.toFixed(3)}|${cur.ring > 0.01 ? ringT.toFixed(3) : ''}|${seaT}`
   if (key === lastKey) return
   lastKey = key
 
@@ -351,6 +351,7 @@ onTick((time, dt) => {
     hAi.setAttribute('d', '')
   }
   svg.style.setProperty('--voice', voice.toFixed(3))
+  if (sheetReady) svg.setAttribute('data-draw-ready', '')
 })
 
 // ---------------- el dibujo cede el paso: si un texto cruza las piezas, las piezas se aclaran ----------------
@@ -409,7 +410,7 @@ function placeCues() {
   cueEls.forEach((li, i) => li.style.setProperty('--x', `${(xs[i] - Math.max(0, over) * (i / Math.max(1, xs.length - 1))).toFixed(1)}px`))
 }
 placeCues()
-runIntro(() => (sheetReady = true))
+runIntro(() => { sheetReady = true; loop.wake(3500) })
 mountContact()
 // el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
 // y quien cambia de idioma a mitad de camino sigue en la misma sección (no vuelve a la portada)
