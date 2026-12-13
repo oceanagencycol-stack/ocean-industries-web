@@ -134,6 +134,7 @@
               <span class="btn__lbl">Explorar soluciones</span>
               <span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 7h8M7 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
             </a>
+            <a class="hero__contact" href="#contacto">Hablemos de tu proyecto <span aria-hidden="true">↗</span></a>
           </div>
           </div>
           <div class="hero__art" data-hero-art aria-hidden="true"><!--SIMBOLO:hero__fallback--></div>
@@ -549,17 +550,18 @@
           <span class="ln"><span>Conoce nuestras</span></span>
           <span class="ln"><span><em>soluciones.</em></span></span>
         </h2>
-        <p class="close__lede" data-fade style="--d: 0.3s">Cuatro respuestas y eliges un horario. Si prefieres, escríbenos por WhatsApp.</p>
+        <p class="close__lede" data-fade style="--d: 0.3s">Cuéntanos qué necesita tu empresa. Preparamos una demostración adaptada a tu proyecto.</p>
         <ol class="steps" data-fade style="--d: 0.35s" aria-label="Así empezamos">
           <li><b>1</b><span>Nos cuentas qué quieres resolver.</span></li>
           <li><b>2</b><span>Te mostramos una demostración adaptada a tu negocio.</span></li>
           <li><b>3</b><span>Definimos el alcance, la implementación y el seguimiento.</span></li>
         </ol>
-        <form class="lead" id="contacto" data-lead method="get" action="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" data-fade style="--d: 0.4s" novalidate>
+        <form class="lead" id="contacto" data-lead method="get" action="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" aria-labelledby="lead-title" aria-describedby="lead-privacy">
+          <header class="lead__head"><p class="lead__eyebrow"><span aria-hidden="true"></span> Conversación inicial</p><h3 id="lead-title">Diseñemos tu próxima solución.</h3><p>Describe tu necesidad y elige cuándo conversar con nuestro equipo.</p><p class="lead__progress"><span>01</span> Tu proyecto <i aria-hidden="true"></i><span>02</span> Siguiente paso</p></header>
           <div class="lead__step" data-step="1">
-            <label class="lead__f"><span class="lead__l">Empresa</span><input name="empresa" autocomplete="organization" required placeholder="Nombre de tu empresa" /></label>
-            <label class="lead__f"><span class="lead__l">Tu cargo</span><input name="cargo" autocomplete="organization-title" required placeholder="Ej.: gerente de operaciones" /></label>
-            <label class="lead__f lead__f--wide"><span class="lead__l">¿Qué quieres resolver?</span><input name="problema" required minlength="10" placeholder="Ej.: de noche nadie contesta las reservas" /></label>
+            <label class="lead__f"><span class="lead__l">Empresa</span><input name="empresa" autocomplete="organization" required minlength="2" maxlength="120" placeholder="Nombre de tu empresa" /></label>
+            <label class="lead__f"><span class="lead__l">Tu cargo</span><input name="cargo" autocomplete="organization-title" required minlength="2" maxlength="120" placeholder="Ej.: gerente de operaciones" /></label>
+            <label class="lead__f lead__f--wide"><span class="lead__l">¿Qué quieres resolver?</span><textarea name="problema" required minlength="10" maxlength="1000" rows="4" placeholder="Ej.: de noche nadie contesta las reservas" aria-describedby="lead-problem-hint"></textarea><small id="lead-problem-hint">Describe el objetivo, el proceso actual o el problema que quieres resolver.</small></label>
             <fieldset class="lead__f lead__f--wide lead__when">
               <legend class="lead__l">¿Cuándo te gustaría implementarlo?</legend>
               <label><input type="radio" name="horizonte" value="Este mes" required /><span>Este mes</span></label>
@@ -567,7 +569,7 @@
               <label><input type="radio" name="horizonte" value="En 3 a 6 meses" /><span>En 3 a 6 meses</span></label>
               <label><input type="radio" name="horizonte" value="Estoy explorando" /><span>Estoy explorando</span></label>
             </fieldset>
-            <label class="lead__f lead__f--wide lead__contact" data-only-zh hidden><span class="lead__l">Tu correo o WeChat</span><input name="contacto" autocomplete="email" placeholder="nombre@empresa.com" /></label>
+            <label class="lead__f lead__f--wide lead__contact" data-lead-contact hidden><span class="lead__l" data-contact-label>Correo electrónico (opcional)</span><input name="contacto" type="email" autocomplete="email" maxlength="160" disabled placeholder="nombre@empresa.com" /><small>Si quieres que te contactemos antes de la cita, déjanos un correo.</small></label>
             <input type="hidden" name="notes" data-notes />
             <label class="lead__hp" aria-hidden="true">Deja este campo vacío<input name="sitio" tabindex="-1" autocomplete="off" /></label>
             <p class="lead__err" data-lead-err role="alert"></p>
@@ -575,7 +577,7 @@
               <button class="btn" type="submit" data-contact><span class="btn__lbl">Continuar a la agenda</span><span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></button>
               <a class="link" href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20quiero%20ver%20una%20demostraci%C3%B3n." target="_blank" rel="noopener" data-wa data-lead-wa data-contact>Escríbenos por WhatsApp</a>
             </div>
-            <p class="lead__priv">Usamos estas respuestas solo para preparar tu demostración.</p>
+            <p class="lead__priv" id="lead-privacy">Usamos estas respuestas solo para preparar tu demostración. <a href="/privacidad">Política de privacidad</a></p>
             <ul class="chans" aria-label="Otros canales">
               <li class="chans__wa"><a href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20quiero%20ver%20una%20demostraci%C3%B3n." target="_blank" rel="noopener" data-wa data-contact><b>WhatsApp</b><span>+57 312 276 6853</span></a></li>
               <li class="chans__tel"><a href="tel:+12028285095" data-contact><b>Llamada o SMS (EE. UU.)</b><span>+1 (202) 828-5095</span></a></li>
@@ -584,8 +586,8 @@
             <!--CONTACTO_ZH-->
           </div>
           <div class="lead__done" data-step="2" hidden>
-            <p class="lead__doneh">Listo. <em>Elige el día y la hora.</em></p>
-            <p class="lead__donet">La agenda se abrió en otra pestaña con tus respuestas. Si no la ves, ábrela aquí o envíanos el resumen por WhatsApp.</p>
+            <p class="lead__doneh" tabindex="-1">Listo. <em>Elige el día y la hora.</em></p>
+            <p class="lead__donet">Tus respuestas están preparadas. Abre la agenda para confirmar tu cita o envíanos el resumen por WhatsApp.</p>
             <div class="lead__act">
               <a class="btn" href="https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita" target="_blank" rel="noopener" data-lead-cal data-contact><span class="btn__lbl">Abrir la agenda</span><span class="btn__ico" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span></a>
               <a class="link" href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20quiero%20ver%20una%20demostraci%C3%B3n." target="_blank" rel="noopener" data-wa data-lead-wa data-contact>Enviar por WhatsApp</a>
