@@ -68,10 +68,10 @@ nav.addEventListener('focusin',()=>{navHidden=false;nav.classList.remove('is-awa
 
 // ---------------- la portada se va despacio ----------------
 const heroBody = $('[data-hero-body]')
+const heroArt = $('[data-hero-art]')
 onScroll(() => {
   if (reduced) return
   const p = clamp(scrollY() / innerHeight)
-  heroBody.style.transform = `translate3d(0, ${(-p * 14).toFixed(2)}vh, 0)`
   heroBody.style.opacity = clamp(1 - p * 2.2).toFixed(3)
 })
 
@@ -96,12 +96,18 @@ function states() {
     ...o,
   })
   const phone = (x: number, y: number, h: number) => ({ bx: x, by: y, bw: h * 0.48, bh: h, br: h * 0.085 })
+  // The initial symbol fits a real layout cell, independently of language and font metrics.
+  const art = heroArt.getBoundingClientRect()
+  const artX = art.left + art.width / 2
+  const artY = art.top + scrollY() + art.height / 2
+  const artH = Math.max(0, Math.min(art.height * 0.82, art.width * 0.82 / ASPECT, H * 0.40))
+  const hero = base({ sx: artX, sy: artY, sh: artH, sDraw: reduced ? 0 : 1, sFill: reduced ? 0 : 1, ...phone(artX, artY, Math.max(1, artH * 0.65)) })
   if (ph) {
     const p1 = phone(cx, H * 0.27, H * 0.3)
     const p2 = phone(cx, H * 0.21, H * 0.23)
     return {
       // más arriba y más chico (10-dic): debajo viven el titular, la frase y la franja de la oferta
-      hero: base({ sx: cx, sy: H * 0.2, sh: H * 0.19, ...phone(cx, H * 0.2, H * 0.16) }),
+      hero,
       intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1 }),
       ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.045, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
       call: base({ ...p2, sx: cx, sy: p2.by, sh: H * 0.035, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
@@ -120,7 +126,7 @@ function states() {
   const pa = phone(cx, H * 0.45, H * 0.44)
   const sw = Math.min(W * 0.38, H * 0.72)
   return {
-    hero: base({ sx: W * 0.73, sy: H * 0.31, sh: H * 0.36, ...phone(W * 0.72, H * 0.33, H * 0.3) }),
+    hero,
     intro: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.07, bLine: 1, bCard: 1 }),
     ring: base({ ...p1, sx: cx, sy: p1.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, ring: 1 }),
     call: base({ ...p2, sx: p2.bx, sy: p2.by, sh: H * 0.052, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hDraw: 1, amp: 1 }),
@@ -171,9 +177,12 @@ addEventListener('resize', () => {
   STOPS = stops()
   placeCues()
 })
-document.fonts?.ready.then(() => (STOPS = stops()))
+document.fonts?.ready.then(() => { ST = hideProd(states()); STOPS = stops(); loop.wake(500) })
 // Dynamic sections (Gadget results, history and images) change subsequent scroll positions.
-if ('ResizeObserver' in window) new ResizeObserver(() => { STOPS = stops(); loop.wake(500) }).observe($('main'))
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(() => { ST = hideProd(states()); STOPS = stops(); loop.wake(500) })
+  observer.observe($('main')); observer.observe(heroArt)
+}
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const cur = {} as S
@@ -356,7 +365,7 @@ onTick((time, dt) => {
 
 // ---------------- el dibujo cede el paso: si un texto cruza las piezas, las piezas se aclaran ----------------
 // los renglones (no las cajas enteras): un titular de bloque ocupa todo el ancho aunque su texto no llegue
-const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__lede, .hero__row .btn, .lead__l, .lead__f input:not([type=radio]), .lead__when label, .lead__act > *, .lead__priv, .mate__n, .mate__r, .mate__pic, .crew .kick, .ocean-institution h2, .institution__lede, .institution__pillar strong, .institution__pillar p, .institution__regions, .institution__vision > p, .founder__h, .founder__mission, .founder__credentials h4, .founder__credentials p, .founder__facts dt, .founder__facts dd')
+const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__kick, .hero__lede, .hero__row .btn, .lead__l, .lead__f input:not([type=radio]), .lead__when label, .lead__act > *, .lead__priv, .mate__n, .mate__r, .mate__pic, .crew .kick, .ocean-institution h2, .institution__lede, .institution__pillar strong, .institution__pillar p, .institution__regions, .institution__vision > p, .founder__h, .founder__mission, .founder__credentials h4, .founder__credentials p, .founder__facts dt, .founder__facts dd')
 const stageEl = $('[data-stage]')
 let fade = 1
 let fadeShown = -1
@@ -372,17 +381,17 @@ onTick((_t, dt) => {
   let hit = false
   for (const el of readers) {
     const r = el.getBoundingClientRect()
-    if (r.bottom < 0 || r.top > innerHeight) continue
+    if (r.bottom < 0 || r.top > innerHeight || getComputedStyle(el).visibility === 'hidden') continue
     if (el.closest('.call__end') && stageEl.dataset.phase !== 'end') continue
     // solo cuenta el texto de verdad (la caja del renglón, no el bloque entero)
     if (r.right > ox0 && r.left < ox1 && r.bottom > oy0 && r.top < oy1) {
-      if (el.closest('.hero') && scrollY() < innerHeight * 0.05) continue
       hit = true
       break
     }
   }
-  fade = damp(fade, hit ? 0.1 : 1, hit ? 9 : 4, dt)
-  loop.hold('fade', Math.abs(fade - (hit ? 0.1 : 1)) > 0.004)
+  // Never let a decorative symbol compete with actual text, even during the first scroll frame.
+  fade = hit ? 0 : damp(fade, 1, 4, dt)
+  loop.hold('fade', Math.abs(fade - (hit ? 0 : 1)) > 0.004)
   const f = Math.round(fade * 100) / 100
   if (f !== fadeShown) {
     fadeShown = f
