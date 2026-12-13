@@ -61,6 +61,8 @@ body.pc {
   height: 100%;
   overflow: visible;
 }
+/* Never paint the unpositioned SVG from the initial HTML. */
+.draw__svg:not([data-draw-ready]) { visibility: hidden; }
 .draw__grain {
   position: absolute;
   inset: 0;
