@@ -125,9 +125,8 @@ export function mountContact(): void {
   const close = document.querySelector<HTMLElement>('#cierre')
   if (dock && form) {
     // el dock se va cuando el formulario ocupa la pantalla (ya hay tres formas de contacto a la vista)
-    const act = form.querySelector('.lead__act')!
+    const act = form
     // se retira con un respiro: primero termina de entrar el formulario, después se va el dock
-    let t = 0
     let formIn = false
     let footIn = false
     // el pie lleva el selector de idioma justo donde vive el dock: cuando el pie entra, el dock se va
@@ -144,12 +143,11 @@ export function mountContact(): void {
       }).observe(foot)
     const io = new IntersectionObserver(
       ([e]) => {
-        clearTimeout(t)
-        formIn = e.intersectionRatio > 0.98
-        if (formIn) t = window.setTimeout(() => sync(), 1300)
+        formIn = e.isIntersecting
+        if (formIn) sync()
         else sync()
       },
-      { threshold: [0, 0.98, 1] },
+      { threshold: [0, 0.05] },
     )
     io.observe(act)
   }
@@ -167,8 +165,15 @@ export function mountContact(): void {
   const val = (n: string) => (new FormData(form).get(n) as string | null)?.trim() || ''
   // en chino la agenda y WhatsApp pueden no abrir: el formulario pide un correo o WeChat y se queda en la página
   const ZH = LANG === 'zh'
-  const contact = form.querySelector<HTMLElement>('[data-only-zh]')
-  if (contact) contact.hidden = !ZH
+  const contact = form.querySelector<HTMLElement>('[data-lead-contact]')
+  const contactInput = form.querySelector<HTMLInputElement>('[name="contacto"]')
+  if (contact && contactInput) {
+    contact.hidden = false
+    contactInput.disabled = false
+    if (ZH) { contactInput.type = 'text'; contactInput.required = true; contact.querySelector('[data-contact-label]')!.textContent = t('fContact')+'（邮箱或微信，必填）'; contact.querySelector('small')!.textContent = '请留下可联系的邮箱或微信。' }
+  }
+  // The native fallback is retained; JS uses accessible field-level validation.
+  form.noValidate = true
 
   const summary = () =>
     `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}` +
@@ -185,18 +190,19 @@ export function mountContact(): void {
 
   function check(): string {
     form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
+    form!.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))
     const miss: HTMLElement[] = []
     for (const n of ['empresa', 'cargo']) if (val(n).length<2 || val(n).length>120) miss.push(form!.querySelector(`[name="${n}"]`)!)
-    const p = form!.querySelector<HTMLInputElement>('[name="problema"]')!
+    const p = form!.querySelector<HTMLTextAreaElement>('[name="problema"]')!
     if (val('problema').length < 10 || val('problema').length > 1000) miss.push(p)
     if (!val('horizonte')) miss.push(form!.querySelector('.lead__when')!)
     const c = val('contacto')
     const cOk = c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) : c.length >= 5
-    if (ZH && (!cOk || c.length>160)) miss.push(form!.querySelector('[name="contacto"]')!)
-    miss.forEach((m) => m.closest('.lead__f')?.classList.add('is-bad'))
+    if ((ZH && !c) || (c && (!cOk || c.length>160 || (!ZH && !c.includes('@'))))) miss.push(form!.querySelector('[name="contacto"]')!)
+    miss.forEach((m) => { m.closest('.lead__f')?.classList.add('is-bad'); m.setAttribute('aria-invalid','true') })
     if (miss.length) {
       const f = miss[0]
-      ;(f.matches('input') ? f : f.querySelector('input'))?.focus()
+      ;(f.matches('input,textarea') ? f : f.querySelector('input'))?.focus()
       return miss.length === 1 && miss[0] === p && val('problema') ? t('errShort') : t('errCheck')
     }
     return ''
@@ -236,9 +242,10 @@ export function mountContact(): void {
   const calBtn = form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!
   const show2 = () =>
     requestAnimationFrame(() => {
+      form.dataset.leadState = 'done'
       step1.hidden = true
       step2.hidden = false
-      calBtn.focus()
+      doneH.focus({preventScroll:true})
     })
 
   form.addEventListener('submit', (e) => {
@@ -277,18 +284,21 @@ export function mountContact(): void {
       })
       return
     }
+    e.preventDefault()
     void sendLead()
     // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
     const url = new URL(form.action)
-    url.searchParams.set('notes', summary())
+    // Only business context goes into the calendar URL; optional contact stays in the lead payload.
+    url.searchParams.set('notes', `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}`)
     form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!.href = url.toString()
     form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) => (a.href = `${WA}?text=${encodeURIComponent(waText())}`))
-    // el envío nativo (GET a Cal.com) sigue su curso; el paso 2 aparece al siguiente cuadro
+    window.open(url.toString(), '_blank', 'noopener,noreferrer')
     show2()
   })
   form.querySelector('[data-lead-edit]')?.addEventListener('click', () => {
     step2.hidden = true
     step1.hidden = false
+    form.dataset.leadState = 'edit'
     form.querySelector<HTMLInputElement>('[name="empresa"]')?.focus()
   })
 }
