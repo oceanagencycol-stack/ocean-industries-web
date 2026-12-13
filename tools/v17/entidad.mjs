@@ -25,7 +25,7 @@ export function orgNode(lang = 'es') {
     logo: `${E.site}/icon-512.png`,
     image: `${E.site}/og.jpg`,
     description: E.def[lang],
-    founder: { '@type': 'Person', name: E.founder, jobTitle: 'Founder and CEO' },
+    founder: { '@type': 'Person', '@id': `${E.site}/#juan-cuero`, name: E.founder, alternateName: 'Juan Cuero', jobTitle: { es: 'Fundador y CEO', en: 'Founder and CEO', zh: '创始人兼首席执行官' }[lang], url: `${E.site}${lang === 'es' ? '/' : '/' + lang}#founder-credentials-h` },
     address: { '@type': 'PostalAddress', addressLocality: E.base.city, addressRegion: E.base.region, addressCountry: E.base.country },
     telephone: E.phoneUS,
     email: E.email,
