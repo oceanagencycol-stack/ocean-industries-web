@@ -1,4 +1,4 @@
-/* La intro de C · Blanco (v2): la película en luz, rótulos en tinta letra a letra, un altímetro de una línea y la luz
+/* La intro de C · Blanco (v2): la película en luz, rótulos completos en tinta, un altímetro de una línea y la luz
    del fondo que se abre en círculo y es la hoja. */
 .intro {
   position: fixed;
@@ -86,9 +86,8 @@ html.rm .intro {
   width: 100%;
   height: auto;
 }
-html.js:not(.rm) .intro__logo {
-  animation: c-soft 1.4s var(--calm) 0.4s both;
-}
+/* Stable wordmark from first paint; no JS-triggered hide/reappear. */
+.intro__logo { opacity: 1; }
 .intro__cta {
   position: absolute;
   right: var(--gutter);
@@ -100,7 +99,7 @@ html.js:not(.rm) .intro__logo {
   border-bottom: 1px solid currentColor;
 }
 
-/* los rótulos: tinta, letra a letra desde su máscara; se van subiendo y desenfocándose */
+/* Rótulos completos: ocultos hasta el instante correcto de la película. */
 .intro__cap {
   position: absolute;
   left: var(--gutter);
@@ -115,7 +114,18 @@ html.js:not(.rm) .intro__logo {
   color: var(--ink);
   text-shadow: 0 0 60px rgba(244, 242, 236, 0.75), 0 0 18px rgba(244, 242, 236, 0.45);
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.55s ease, transform 0.8s var(--calm), visibility 0s linear 0.55s;
 }
+.intro.is-playing .intro__cap.is-on {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.65s ease, transform 0.9s var(--calm), visibility 0s;
+}
+.intro.is-playing.is-opening .intro__cap { opacity: 0; }
 .intro__cap--a {
   top: clamp(96px, 17vh, 170px);
 }
@@ -129,29 +139,6 @@ html.js:not(.rm) .intro__logo {
   font-weight: 380;
   letter-spacing: -0.035em;
 }
-.intro__cap .w {
-  display: inline-block;
-  overflow: hidden;
-  padding: 0.04em 0 0.14em;
-  vertical-align: top;
-}
-.intro__cap .ch {
-  display: inline-block;
-  transform: translateY(108%) rotate(6deg);
-  transform-origin: 0 100%;
-  transition: transform 0.6s cubic-bezier(0.7, 0, 0.84, 0) calc(var(--i) * 12ms), filter 0.6s, opacity 0.6s;
-}
-.intro__cap.is-on .ch {
-  transform: none;
-  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 34ms);
-}
-.intro__cap.is-gone .ch {
-  transform: translateY(-40%);
-  opacity: 0;
-  filter: blur(8px);
-  transition: transform 1s var(--calm) calc(var(--i) * 10ms), opacity 0.8s calc(var(--i) * 10ms), filter 1s;
-}
-
 /* el altímetro: una sola línea vertical con su marca y una cifra en cursiva (no es un tablero) */
 .intro__alt {
   position: absolute;
