@@ -35,102 +35,347 @@ const WA = (txt) => `${E.whatsappHref}?text=${encodeURIComponent(txt)}`
 // ---------------------------------------------------------------- las regiones
 const REG = [
   {
-    slug: 'miami',
-    lang: 'en',
-    title: 'Custom software & AI agents in Miami, FL | OCEAN',
-    description: 'AI-native software and engineering for Miami and South Florida businesses: custom software, AI receptionists, automation. Call or text +1 (202) 828-5095.',
-    kick: 'Miami · South Florida · AI-native software and engineering company',
-    h1: 'Custom software and AI agents for <em>Miami businesses.</em>',
-    lede: 'OCEAN is a software and engineering company. We build the system behind a busy Miami business: Business OS keeps quotes, jobs and clients in one place; Faro, our AI receptionist, answers every call, even after hours; and automations connect the tools you already use. Web and marketing complete the system. We are based in Cali, Colombia, work on Eastern time or one hour behind it, in English and Spanish.',
-    primary: ['tel', 'Call or text +1 (202) 828-5095'],
-    secondary: ['cal', 'Book a call'],
-    servicesH: 'What we build for <em>South Florida.</em>',
-    services: [
-      ['Business OS: custom software', 'Clients, jobs, permits, documents and follow-ups in one system instead of five apps and a spreadsheet.'],
-      ['Faro: AI receptionist for home services', 'HVAC, roofing, garage doors and property services: Faro answers the call, sorts the urgency, books the visit and texts the customer. Your team only confirms.'],
-      ['Quoting and automation', 'A live quoter with your prices and materials, including Miami-Dade hurricane options, and automations that connect your CRM, payments, calendar and messages.'],
-      ['Web and systematic marketing', 'Supporting the system: a fast bilingual website, content and paid social wired to the CRM, so every lead is answered and measured.'],
+    "slug": "miami",
+    "market": "miami",
+    "lang": "en",
+    "title": "AI agents & custom software in Miami | Ocean Industries",
+    "description": "Custom AI agents, voice receptionists, CRM and business automation for Miami and South Florida. Explore bilingual demos and implementation options.",
+    "kick": "Miami / South Florida · Software & AI engineering",
+    "h1": "AI and custom software for <em>Miami businesses.</em>",
+    "lede": "Ocean Industries is a software and AI engineering company based in Cali, Colombia. We serve Miami and South Florida remotely in English and Spanish, with on-site meetings by arrangement. Our focus is software that connects customer calls, quotes, schedules and business operations.",
+    "servicesH": "Solutions by <em>industry.</em>",
+    "services": [
+      [
+        "AI receptionists for HVAC and garage doors",
+        "Faro can qualify incoming calls, collect job details and schedule service when connected to your approved calendar. Configure escalation to your team."
+      ],
+      [
+        "Custom CRM and field service software",
+        "Track customers, estimates, dispatch, work orders and follow-up. Integrations depend on your existing systems and approved access."
+      ],
+      [
+        "Construction operations and inventory",
+        "Build workflows for materials, purchase receipts, job costs and project reporting, with roles and audit history."
+      ],
+      [
+        "Bilingual websites and customer portals",
+        "Build a fast website or self-service portal connected to your business systems, with accessible content in English and Spanish."
+      ]
     ],
-    worksH: 'Software you can try, <em>and work in Florida.</em>',
-    works: [
-      { demo: true, name: 'Faro test call: an HVAC company in Miami', kind: 'Demo · fictitious business, AI voices', line: 'A customer calls at night because the AC stopped. Faro answers, sorts the priority, books the technician and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
-      { demo: true, name: 'The live quoter', kind: 'Demo · sample rates', line: 'A Miami contractor changes the job, the area or the material and the total recalculates instantly.', href: '/en#lab', cta: 'Try it', img: null },
-      { id: 'alma' },
+    "faq": [
+      [
+        "Is Ocean Industries an AI company in Miami?",
+        "Ocean serves Miami and South Florida remotely from Colombia. It does not claim a physical Miami office. Project meetings can be arranged."
+      ],
+      [
+        "Can an AI receptionist handle after-hours service requests?",
+        "Yes, when the configured phone, availability and escalation rules support the use case. The website includes a fictional HVAC call to demonstrate the workflow."
+      ],
+      [
+        "Do you integrate with my existing CRM?",
+        "We assess the API, permissions and workflow before quoting; integration availability is confirmed in the scope."
+      ],
+      [
+        "How much does custom software cost?",
+        "Pricing depends on scope, integrations, security and support. We provide a written proposal after a discovery call."
+      ],
+      [
+        "Do you work in Spanish?",
+        "Yes. Discovery, software interfaces and configured voice agents can be delivered in English and Spanish."
+      ]
     ],
-    faq: [
-      ['What kind of company is OCEAN?', 'An AI-native software and engineering company: we build custom software, AI agents, automations and integrations. Websites and systematic marketing complete the system.'],
-      ['Do you work with Miami businesses if you are based in Colombia?', 'Yes. OCEAN is based in Cali, Colombia, and works remotely with businesses in Miami and South Florida, in English and Spanish, on Eastern time or one hour behind it. Call or text us at +1 (202) 828-5095.'],
-      ['What does Faro do on a call?', 'Faro answers, understands what the caller needs, books the appointment and leaves the follow-up ready for your team. When it does not know something, it hands the conversation to a person.'],
-      ['Can it speak Spanish with my customers?', 'Yes. Faro and the systems we build work in English and Spanish, which matters in Miami.'],
-      ['How do we start?', 'Book a call or call or text +1 (202) 828-5095. We show you the system working on an example like yours before anything is built for you.'],
+    "worksH": "Try the software.",
+    "works": [
+      {
+        "demo": true,
+        "name": "After-hours HVAC call",
+        "kind": "Demo · sample data",
+        "line": "Hear how a fictional service business handles a call and schedules a visit.",
+        "href": "/en#llamada",
+        "cta": "Hear the call",
+        "img": null
+      },
+      {
+        "demo": true,
+        "name": "Interactive estimate",
+        "kind": "Demo · sample data",
+        "line": "Change sample inputs and see the estimate recalculate.",
+        "href": "/en#demo-quote",
+        "cta": "Try the LAB",
+        "img": null
+      }
     ],
+    "primary": [
+      "tel",
+      "Call +1 (202) 828-5095"
+    ],
+    "secondary": [
+      "cal",
+      "Book a call"
+    ]
   },
   {
-    slug: 'washington-dc',
-    lang: 'en',
-    title: 'AI-native software engineering in Washington, D.C. | OCEAN',
-    description: 'OCEAN, an AI-native software and engineering company: custom software, AI agents and automation for businesses in Washington, D.C., Maryland and Virginia.',
-    kick: 'Washington, D.C. · Maryland · Virginia · AI-native software and engineering company',
-    h1: 'Software engineering and AI for the <em>Washington, D.C. area.</em>',
-    lede: 'OCEAN is a software and engineering company: custom software, AI agents, automations and integrations. From Capitol Hill to Maryland and Virginia we have also built the websites that front those systems: a business leader, a technology firm, a home you can walk through in 3D and a jewelry store. We are based in Cali, Colombia, and work in English and Spanish.',
-    primary: ['tel', 'Call or text +1 (202) 828-5095'],
-    secondary: ['cal', 'Book a call'],
-    servicesH: 'What we build <em>in the D.C. area.</em>',
-    services: [
-      ['Business OS: custom software', 'CRM, projects, documents and automations in one system, with AI where it saves time.'],
-      ['Faro: AI receptionist', 'Answers calls and messages, books the meeting and leaves the follow-up ready. Your team only confirms.'],
-      ['Automation and integrations', 'Your CRM, payments, calendar, email and spreadsheets connected into one system that runs on its own.'],
-      ['Immersive websites and marketing', 'Supporting the system: sites with film, 3D and sound that still load fast and rank, plus content and paid media wired to the CRM.'],
+    "slug": "miami-es",
+    "market": "miami",
+    "lang": "es",
+    "title": "Agentes de IA y software en Miami | Ocean Industries",
+    "description": "Software a la medida, agentes de voz bilingües, CRM y automatización para empresas de Miami y el sur de Florida. Conoce las demos de Ocean.",
+    "kick": "Miami / sur de Florida · Ingeniería de software e IA",
+    "h1": "Software e inteligencia artificial para <em>empresas de Miami.</em>",
+    "lede": "Ocean Industries desarrolla software empresarial desde Cali, Colombia, con atención remota en español e inglés para Miami y el sur de Florida. Las reuniones presenciales se coordinan según el proyecto. Diseñamos sistemas que conectan las llamadas, cotizaciones, citas y operaciones.",
+    "servicesH": "Soluciones por <em>industria.</em>",
+    "services": [
+      [
+        "Recepción con IA para servicios del hogar",
+        "Faro puede clasificar solicitudes de HVAC, puertas de garaje y mantenimiento y agendar visitas según las reglas de tu negocio."
+      ],
+      [
+        "CRM y gestión de servicios",
+        "Centraliza clientes, cotizaciones, órdenes de trabajo y seguimiento. Evaluamos las integraciones antes de acordar el alcance."
+      ],
+      [
+        "Software para construcción",
+        "Inventario, recibos de compra, costos por proyecto y permisos de acceso, según las necesidades de cada operación."
+      ],
+      [
+        "Webs y portales bilingües",
+        "Experiencias digitales conectadas al CRM y al proceso comercial, con contenido accesible en español e inglés."
+      ]
     ],
-    worksH: 'Software you can try, <em>and work in the D.C. area.</em>',
-    works: [
-      { demo: true, name: 'The client board (Business OS)', kind: 'Demo · fictitious companies', line: 'Every conversation becomes a card. Drag it to “Won” and the project, the deposit invoice and the team notice are created automatically.', href: '/en#lab', cta: 'Try it', img: null },
-      { demo: true, name: 'Faro test call', kind: 'Demo · fictitious business, AI voices', line: 'A full call, start to finish: Faro answers, understands, books and confirms by text.', href: '/en#llamada', cta: 'Hear the call', img: null },
-      { id: 'humberto' },
-      { id: 'qora' },
-      { id: 'casa332' },
-      { id: 'wangara' },
+    "faq": [
+      [
+        "¿Ocean tiene oficina en Miami?",
+        "No afirmamos tener una oficina física en Miami. Atendemos desde Colombia y coordinamos reuniones según el proyecto."
+      ],
+      [
+        "¿Pueden atender llamadas en inglés y español?",
+        "Sí, mediante agentes configurados para esos idiomas, con reglas de atención y escalamiento."
+      ],
+      [
+        "¿Cuánto cuesta un sistema?",
+        "El alcance, las integraciones y el soporte se cotizan por escrito después de un diagnóstico."
+      ]
     ],
-    faq: [
-      ['What kind of company is OCEAN?', 'An AI-native software and engineering company: we build custom software, AI agents, automations and integrations. Websites and systematic marketing complete the system.'],
-      ['Have you worked with businesses in Washington, D.C.?', 'Yes. Humberto Garcés’s personal site, the site of Qora (a technology and engineering firm in Washington, D.C.), the 332 4th Street SE walkthrough on Capitol Hill and the Wangara jewelry store are OCEAN developments in production.'],
-      ['Do you serve Maryland and Virginia too?', 'Yes. We work with businesses across the D.C. metro area, remotely, in English and Spanish.'],
-      ['Can an immersive website still rank on Google and AI search?', 'Yes. We build content-first: real HTML, one H1, structured data and fast loading, with the film and 3D on top.'],
-      ['How do we start?', 'Book a call or call or text +1 (202) 828-5095. We show you a working example before anything is built for you.'],
+    "worksH": "Prueba el software.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Cotizador interactivo",
+        "kind": "Demo · datos ficticios",
+        "line": "Cambia las variables de ejemplo y comprueba el cálculo.",
+        "href": "/#demo-quote",
+        "cta": "Probar LAB",
+        "img": null
+      },
+      {
+        "demo": true,
+        "name": "Recepción de voz",
+        "kind": "Demo · audio en inglés",
+        "line": "Escucha una llamada de ejemplo de HVAC en Miami.",
+        "href": "/en#llamada",
+        "cta": "Escuchar demo",
+        "img": null
+      }
     ],
+    "primary": [
+      "wa",
+      "Escríbenos por WhatsApp"
+    ],
+    "secondary": [
+      "cal",
+      "Reservar cita"
+    ]
   },
   {
-    slug: 'cartagena',
-    lang: 'es',
-    title: 'Software a la medida e IA para empresas en Cartagena | OCEAN',
-    description: 'OCEAN, empresa de software e ingeniería nativa en IA: software a la medida, agentes de IA para hoteles y automatización para empresas de Cartagena y Colombia.',
-    kick: 'Cartagena · Colombia · Empresa de software e ingeniería nativa en IA',
-    h1: 'Software a la medida e IA para <em>empresas de Cartagena.</em>',
-    lede: 'OCEAN es una empresa de software e ingeniería. Para hoteles, operadores turísticos, distribuidoras y constructoras construimos el sistema que atiende de noche y ordena la operación: agentes de IA, software a la medida y automatizaciones. La web y el marketing completan el sistema. Tenemos base en Cali y trabajamos con Cartagena en español y en inglés.',
-    primary: ['wa', 'Escríbenos por WhatsApp'],
-    secondary: ['cal', 'Reservar cita'],
-    servicesH: 'Lo que construimos <em>para Cartagena.</em>',
-    services: [
-      ['Business OS: software a la medida', 'Inventario, proyectos, clientes, documentos y automatizaciones en un solo sistema para distribuidoras y constructoras.'],
-      ['Faro: agentes de IA para hoteles', 'Atiende reservas, traslados y preguntas a cualquier hora, por teléfono o WhatsApp, en español y en inglés; agenda y avisa a recepción. Tu equipo solo confirma.'],
-      ['Automatización e integraciones', 'Conectamos CRM, pagos, WhatsApp, agenda, correo y hojas de cálculo en un sistema que trabaja solo.'],
-      ['Web y marketing sistemático', 'Completan el sistema: web rápida en varios idiomas, contenido y pauta conectados al CRM, cada conversación medida hasta la venta.'],
+    "slug": "cartagena",
+    "market": "cartagena",
+    "lang": "es",
+    "title": "Software e IA para Cartagena | Ocean Industries",
+    "description": "Ingeniería de software, agentes de IA para hoteles, CRM, WhatsApp y automatización en Cartagena. Explora demos de Ocean y solicita un diagnóstico.",
+    "kick": "Cartagena de Indias / Colombia · Ingeniería de software e IA",
+    "h1": "Software a la medida e IA para <em>Cartagena.</em>",
+    "lede": "Ocean Industries desarrolla software y agentes de inteligencia artificial para empresas de Cartagena de Indias. Trabajamos desde Cali, con atención remota y reuniones presenciales coordinadas. Nos enfocamos en hotelería, turismo, restaurantes, distribución y operaciones empresariales.",
+    "servicesH": "Soluciones por <em>industria.</em>",
+    "services": [
+      [
+        "Recepción con IA para hoteles",
+        "Faro puede recibir consultas de reservas, traslados y servicios, conectar agendas autorizadas y escalar a recepción. La demo utiliza un hotel ficticio."
+      ],
+      [
+        "WhatsApp y CRM para turismo",
+        "Organiza solicitudes, registra oportunidades y automatiza respuestas aprobadas en español e inglés."
+      ],
+      [
+        "Software para inventario y construcción",
+        "Control de compras, documentos, existencias, proyectos y permisos en un sistema adaptado a tu empresa."
+      ],
+      [
+        "Experiencias digitales para restaurantes",
+        "Menús web, accesos QR o NFC y portales conectados a las herramientas existentes, según alcance."
+      ]
     ],
-    worksH: 'Software que puedes probar <em>y trabajo en Colombia.</em>',
-    works: [
-      { demo: true, name: 'La llamada de prueba: un hotel en Cartagena', kind: 'Demo · negocio ficticio, voces con IA', line: 'Una huésped llama de noche: su vuelo llega tarde. Faro encuentra la reserva, agenda el traslado y le confirma por WhatsApp.', href: '/#llamada', cta: 'Escuchar la llamada', img: null },
-      { id: 'metiq' },
-      { id: 'naidiko' },
-      { id: 'renace' },
+    "faq": [
+      [
+        "¿Ocean desarrolla software en Cartagena?",
+        "Sí, atendemos empresas de Cartagena de forma remota desde Colombia y coordinamos reuniones presenciales cuando el proyecto lo requiere. No afirmamos tener una oficina local."
+      ],
+      [
+        "¿Qué hace Faro para un hotel?",
+        "Puede contestar y clasificar consultas, gestionar citas o solicitudes si las integraciones lo permiten, y pasar la atención a una persona."
+      ],
+      [
+        "¿Se puede conectar a WhatsApp o a un CRM?",
+        "Sí, previa revisión de las APIs, permisos y requisitos de protección de datos."
+      ],
+      [
+        "¿Cuánto cuesta implementar inteligencia artificial?",
+        "Depende de los procesos, integraciones y soporte. Ocean entrega un alcance y una cotización por escrito después del diagnóstico."
+      ],
+      [
+        "¿Atienden a huéspedes extranjeros?",
+        "Podemos configurar agentes y experiencias en español e inglés."
+      ]
     ],
-    faq: [
-      ['¿Qué tipo de empresa es OCEAN?', 'Una empresa de software e ingeniería nativa en IA: construimos software a la medida, agentes de IA, automatizaciones e integraciones. La web y el marketing sistemático completan el sistema.'],
-      ['¿Trabajan con empresas en Cartagena?', 'Sí. OCEAN tiene base en Cali y trabaja con hoteles, operadores turísticos, distribuidoras y constructoras de Cartagena, en remoto y en español o inglés. Escríbenos por WhatsApp al +57 312 276 6853.'],
-      ['¿Qué hace Faro en un hotel?', 'Atiende la llamada o el mensaje, entiende si es una reserva, un traslado o una duda, agenda y avisa a recepción. Cuando no sabe algo, pasa la conversación a una persona.'],
-      ['¿Atiende a huéspedes extranjeros?', 'Sí. Faro y los sistemas que construimos trabajan en español y en inglés.'],
-      ['¿Cómo empezamos?', 'Escríbenos por WhatsApp o reserva una cita. Te mostramos el sistema funcionando con un ejemplo como el tuyo antes de construir nada para ti.'],
+    "worksH": "Prueba el software.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Recepción de hotel",
+        "kind": "Demo · datos ficticios",
+        "line": "Una huésped llama de noche y solicita apoyo con su llegada.",
+        "href": "/?lang=es#llamada",
+        "cta": "Escuchar demo",
+        "img": null
+      },
+      {
+        "demo": true,
+        "name": "Agente de WhatsApp",
+        "kind": "Demo · datos ficticios",
+        "line": "Prueba respuestas de un hotel ficticio en el laboratorio.",
+        "href": "/?lang=es#lab",
+        "cta": "Probar LAB",
+        "img": null
+      }
     ],
+    "primary": [
+      "wa",
+      "Escríbenos por WhatsApp"
+    ],
+    "secondary": [
+      "cal",
+      "Reservar cita"
+    ]
   },
+  {
+    "slug": "cartagena-en",
+    "market": "cartagena",
+    "lang": "en",
+    "title": "AI software for Cartagena hotels | Ocean Industries",
+    "description": "Custom software, bilingual AI receptionists, WhatsApp and CRM integration for Cartagena hotels, tour operators and local businesses.",
+    "kick": "Cartagena de Indias / Colombia · Software & AI engineering",
+    "h1": "Bilingual AI and software for <em>Cartagena businesses.</em>",
+    "lede": "Ocean Industries works with businesses in Cartagena de Indias from its base in Cali, Colombia. We build custom systems for hotels, tourism, restaurants and operations teams; on-site meetings can be arranged as needed.",
+    "servicesH": "Solutions by <em>industry.</em>",
+    "services": [
+      [
+        "AI hotel reception",
+        "Configure voice reception for booking inquiries, arrivals and service requests, with human escalation and authorized integrations."
+      ],
+      [
+        "WhatsApp and guest workflows",
+        "Connect approved guest communications to CRM and team workflows, in English and Spanish."
+      ],
+      [
+        "Inventory and operations software",
+        "Manage stock, purchases, projects and documents with access controls."
+      ],
+      [
+        "Digital guest experiences",
+        "Build multilingual web portals, QR and NFC entry points and integrations for hospitality."
+      ]
+    ],
+    "faq": [
+      [
+        "Do you have a Cartagena office?",
+        "We serve Cartagena remotely from Colombia, with in-person meetings by arrangement. We do not claim a local office."
+      ],
+      [
+        "Can the assistant serve international guests?",
+        "It can be configured in Spanish and English, subject to the agreed workflow and integrations."
+      ],
+      [
+        "What does implementation cost?",
+        "We provide a written scope and quote after discovery."
+      ]
+    ],
+    "worksH": "Try the software.",
+    "works": [
+      {
+        "demo": true,
+        "name": "Cartagena hotel voice example",
+        "kind": "Demo · Spanish audio",
+        "line": "Hear a fictional hotel call; this example is in Spanish.",
+        "href": "/?lang=es#llamada",
+        "cta": "Hear the example",
+        "img": null
+      },
+      {
+        "demo": true,
+        "name": "Customer workflow",
+        "kind": "Demo · sample data",
+        "line": "Explore example business workflows in the LAB.",
+        "href": "/en#lab",
+        "cta": "Explore LAB",
+        "img": null
+      }
+    ],
+    "primary": [
+      "tel",
+      "Call +1 (202) 828-5095"
+    ],
+    "secondary": [
+      "cal",
+      "Book a call"
+    ]
+  },
+  {
+    "slug": "washington-dc",
+    "market": "washington-dc",
+    "lang": "en",
+    "title": "Washington, D.C. availability | Ocean Industries",
+    "description": "Information about Ocean Industries and project availability in the Washington, D.C. metropolitan area. Local commercial availability is not confirmed.",
+    "kick": "Washington, D.C. / DMV · Availability information",
+    "h1": "Washington, D.C. <em>project availability.</em>",
+    "lede": "Ocean Industries is a software and AI engineering company based in Colombia. Commercial availability for new direct projects in Washington, D.C., Maryland and Virginia is subject to review. No local office or direct local service availability is represented here.",
+    "servicesH": "Solutions by <em>industry.</em>",
+    "services": [
+      [
+        "Software engineering capabilities",
+        "See Ocean’s general software engineering and AI demonstrations on the main website. Availability for the DMV area is not confirmed."
+      ]
+    ],
+    "faq": [
+      [
+        "Does Ocean have a Washington, D.C. office?",
+        "No local office is claimed."
+      ],
+      [
+        "Are new direct projects available in Washington, D.C.?",
+        "Availability is subject to review. This page does not constitute a local offer."
+      ]
+    ],
+    "worksH": "Try the software.",
+    "works": [],
+    "primary": [
+      "home",
+      "Explore Ocean"
+    ],
+    "secondary": [
+      "home",
+      "Company website"
+    ],
+    "noindex": true
+  }
 ]
 
 const UI = {
@@ -138,10 +383,12 @@ const UI = {
   en: { langs: 'Language', home: 'Home', visit: 'Visit', channels: 'Let’s talk.', other: 'Other channels', faqH: 'Questions', call: 'Call or text (US)', mail: 'Email', priv: 'Privacy', sea: 'From the highest <em>to the deepest.</em>', ai: 'Screenshots are of live sites; demos use fictitious businesses and AI-generated voices.', also: 'OCEAN also in', book: 'Book a call', skip: 'Skip to content', waMsg: 'Hi OCEAN, I saw your page and I would like to talk.' },
 }
 const HOME = { es: '/', en: '/en' }
-const REGION_NAME = { miami: 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena' }
+const REGION_NAME = { miami: 'Miami', 'miami-es': 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena', 'cartagena-en': 'Cartagena' }
+const variants=r=>REG.filter(x=>x.market===r.market)
+const alternates=r=>variants(r).map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${E.site}/${x.slug}" />`).join('\n    ')
 
 function chHref(kind, lang) {
-  return { tel: `tel:${E.phoneUSHref}`, sms: `sms:${E.phoneUSHref}`, cal: E.booking, wa: WA(UI[lang].waMsg), mail: `mailto:${E.email}` }[kind]
+  return { home: HOME[lang], tel: `tel:${E.phoneUSHref}`, sms: `sms:${E.phoneUSHref}`, cal: E.booking, wa: WA(UI[lang].waMsg), mail: `mailto:${E.email}` }[kind]
 }
 const ext = (k) => (k === 'cal' || k === 'wa' ? ' target="_blank" rel="noopener"' : '')
 
@@ -159,12 +406,13 @@ function regionPage(r) {
     '@id': `${E.site}${path}#service`,
     name: r.title.replace(/ \| OCEAN$/, ''),
     provider: { '@id': ORG_ID },
-    areaServed: { miami: E.areaServed.slice(0, 2), 'washington-dc': E.areaServed.slice(2, 5), cartagena: E.areaServed.slice(5) }[r.slug],
+    areaServed: E.areaServed.filter(x=>r.market==='miami'?['Miami','Florida'].includes(x.name):['Cartagena','Colombia'].includes(x.name)),
     serviceType: r.services.map(([n]) => n),
   }
   const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OCEAN', item: `${E.site}${HOME[r.lang] === '/' ? '/' : HOME[r.lang]}` }, { '@type': 'ListItem', position: 2, name: REGION_NAME[r.slug], item: `${E.site}${path}` }] }
-  const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: [svcLd, faqLd, crumbs] })
-  const others = REG.filter((x) => x.slug !== r.slug).map((x) => `<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
+  const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : [svcLd, faqLd, crumbs] })
+  const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
+  const langNav=variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
   const chans = [
     ['wa', 'WhatsApp', E.whatsappText],
     ['tel', u.call, E.phoneUSText],
@@ -178,8 +426,9 @@ function regionPage(r) {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${esc(r.title)}</title>
     <meta name="description" content="${esc(r.description)}" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="robots" content="${r.noindex?'noindex, follow':'index, follow, max-image-preview:large, max-snippet:-1'}" />
     <link rel="canonical" href="__SITE_URL__${path}" />
+    ${r.noindex?'':alternates(r)}
     <meta name="theme-color" content="#F4F2EC" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -201,7 +450,7 @@ function regionPage(r) {
     <header class="ln-nav">
       <a class="ln-nav__logo" href="${HOME[r.lang]}" aria-label="OCEAN, ${u.home}"><!--LOGO:ln-nav__svg--></a>
       <div class="ln-nav__end">
-        <nav class="ln-langs" aria-label="${u.langs}"><a href="/" hreflang="es" lang="es" data-lang="es"${r.lang === 'es' ? ' aria-current="true"' : ''}>ES</a><a href="/en" hreflang="en" lang="en" data-lang="en"${r.lang === 'en' ? ' aria-current="true"' : ''}>EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+        <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
         <a class="ln-nav__cta" href="${chHref(r.secondary[0], r.lang)}"${ext(r.secondary[0])}>${r.secondary[1]}</a>
       </div>
     </header>
@@ -219,24 +468,26 @@ function regionPage(r) {
         <h2 id="h-svc">${r.servicesH}</h2>
         <ul class="ln-grid">${r.services.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
       </section>
-      <section aria-labelledby="h-work">
+      ${works.length?`<section aria-labelledby="h-work">
         <h2 id="h-work">${r.worksH}</h2>
         <ul class="ln-works">${works
           .map(
             (w) =>
-              `<li class="ln-work">${w.demo ? `<figure class="ln-fig--demo" aria-hidden="true"><svg viewBox="0 0 320 200"><path d="M24 120H296" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M40 120c8-30 14 22 22 0s12-38 20 0 10 26 18 0 14-44 22 0 10 18 18 0" fill="none" stroke="#1951fc" stroke-width="1.6" stroke-linecap="round"/><path d="M150 120c8-20 12 16 20 0s12-30 20 0 10 20 18 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="276" cy="120" r="4" fill="#1951fc"/></svg><span>${r.lang === 'en' ? 'Live demo' : 'Demo en vivo'}</span></figure>` : ''}${w.img ? `<figure><img src="/v17/trabajo/${w.img}-640.webp" srcset="/v17/trabajo/${w.img}-640.webp 640w, /v17/trabajo/${w.img}.webp 1200w" sizes="(max-width: 760px) 92vw, 30vw" width="1200" height="750" alt="${esc((r.lang === 'en' ? 'Home page of ' : 'Portada de ') + w.name)}" loading="lazy" decoding="async" /></figure>` : ''}` +
+              `<li class="ln-work">${w.demo ? `<figure class="ln-fig--demo" aria-hidden="true"><svg viewBox="0 0 320 200"><path d="M24 120H296" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M40 120c8-30 14 22 22 0s12-38 20 0 10 26 18 0 14-44 22 0 10 18 18 0" fill="none" stroke="#1951fc" stroke-width="1.6" stroke-linecap="round"/><path d="M150 120c8-20 12 16 20 0s12-30 20 0 10 20 18 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="276" cy="120" r="4" fill="#1951fc"/></svg><span>${r.lang === 'en' ? 'Interactive example' : 'Ejemplo interactivo'}</span></figure>` : ''}${w.img ? `<figure><img src="/v17/trabajo/${w.img}-640.webp" srcset="/v17/trabajo/${w.img}-640.webp 640w, /v17/trabajo/${w.img}.webp 1200w" sizes="(max-width: 760px) 92vw, 30vw" width="1200" height="750" alt="${esc((r.lang === 'en' ? 'Home page of ' : 'Portada de ') + w.name)}" loading="lazy" decoding="async" /></figure>` : ''}` +
               `<h3>${esc(w.name)}</h3><p class="k">${esc(w.kind)}</p><p>${esc(w.line)}</p><a href="${esc(w.href)}"${w.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(w.cta)}</a></li>`,
           )
           .join('')}</ul>
       </section>
+      `:''}
       <section class="ln-faq" aria-labelledby="h-faq">
         <h2 id="h-faq">${u.faqH}</h2>
         ${r.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ')}
       </section>
-      <section aria-labelledby="h-ch">
+      ${r.noindex?'':`<section aria-labelledby="h-ch">
         <h2 id="h-ch">${u.channels}</h2>
         <ul class="ln-ch">${chans.map(([k, b, s]) => `<li><a href="${chHref(k, r.lang)}"${ext(k)}><b>${b}</b><span>${s}</span></a></li>`).join('')}<li><a href="${E.booking}" target="_blank" rel="noopener"><b>${u.book}</b><span>Cal.com</span></a></li></ul>
       </section>
+      `}
     </main>
     <footer class="ln-foot">
       <p class="ln-sea" aria-hidden="true">${u.sea}</p>
@@ -268,7 +519,7 @@ out(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${['/', '/en', '/zh'].map(home).join('\n')}
-${REG.map((r) => plain(`/${r.slug}`)).join('\n')}
+${REG.filter(r=>!r.noindex).map(r=>`  <url><loc>${S}/${r.slug}</loc><lastmod>${E.updated}</lastmod>${variants(r).map(x=>`<xhtml:link rel="alternate" hreflang="${x.lang}" href="${S}/${x.slug}"/>`).join('')}</url>`).join('\n')}
 ${plain('/privacidad')}
 </urlset>
 `,
@@ -302,106 +553,10 @@ Sitemap: ${S}/sitemap.xml
 `,
 )
 
-// ---------------------------------------------------------------- llms.txt y llms-full.txt
-const works = O.islas.filter((o) => o.aprobado === 'si')
-const worksEn = works.map((o) => ({ ...o, ...(T.en[o.id] || {}) }))
-const channels = `- WhatsApp (Colombia): ${E.whatsappText} — ${E.whatsappHref}
-- Call or text (US): ${E.phoneUSText} — tel:${E.phoneUSHref}
-- Email: ${E.email} (primary channel for China)
-- Book a call: ${E.booking}`
-const langs = `- Español: ${S}/
-- English: ${S}/en
-- 中文（简体）: ${S}/zh
-- Miami (EN): ${S}/miami · Washington, D.C. (EN): ${S}/washington-dc · Cartagena (ES): ${S}/cartagena`
-const svcEn = E.services.en.map(([n, d]) => `- ${n}: ${d}`).join('\n')
-const svcEs = E.services.es.map(([n, d]) => `- ${n}: ${d}`).join('\n')
-const workLines = worksEn.map((o) => `- [${o.nombre}](${o.url}): ${o.tipo}${o.lugar ? `, ${o.lugar}` : ''}. ${o.linea}`).join('\n')
-const prods = O.casa.productos.map((p) => `- ${p.nombre}: ${(T.en.productos?.[p.id]?.linea) || p.linea}`).join('\n')
-
-out(
-  'public/llms.txt',
-  `# OCEAN
-
-> ${E.def.en}
-
-> ${E.def.es}
-
-## Services
-${svcEn}
-
-## Regions served
-- Miami and South Florida (US): ${S}/miami
-- Washington, D.C. metro: DC, Maryland and Virginia (US): ${S}/washington-dc
-- Cartagena and the rest of Colombia: ${S}/cartagena
-- Base: Cali, Colombia. OCEAN works remotely, in English and Spanish; it does not have offices in the regions it serves.
-
-## Work in production
-${workLines}
-
-## Founder
-- ${E.founder}, founder and CEO of OCEAN (Cali, Colombia).
-
-## Channels
-${channels}
-
-## Language versions
-${langs}
-
-## Optional
-- [Full text for AI assistants](${S}/llms-full.txt)
-`,
-)
-
-out(
-  'public/llms-full.txt',
-  `# OCEAN — full entity profile (updated ${E.updated})
-
-## Who OCEAN is
-${E.def.en}
-
-${E.def.es}
-
-${E.def.zh}
-
-- Brand: OCEAN (registered trademark). Legal name: ${E.legalName}.
-- Category: AI-native agency for software solutions, development and systematic marketing.
-- Base: Cali, Colombia. Serves Miami and South Florida, the Washington, D.C. metro area (DC, Maryland, Virginia) and Cartagena and the rest of Colombia, remotely, in English and Spanish (Chinese for written contact).
-- Founder and CEO: ${E.founder}.
-- Team by role: agentic and web development, project management, content and editing, customer care, operations (partner), and an intern.
-
-## Services (English)
-${svcEn}
-
-## Servicios (español)
-${svcEs}
-
-## Products made in-house
-${prods}
-
-## Live demos on the site (sample data, fictitious businesses)
-- Faro test calls: a hotel in Cartagena (Spanish) and an HVAC company in Miami (English) — ${S}/#llamada and ${S}/en#llamada
-- OCEAN LAB: a WhatsApp agent, a drag-and-drop client board, a live quoter and a document that builds itself — ${S}/#lab
-
-## Work in production
-${worksEn.map((o) => `### ${o.nombre}\n- ${o.tipo}${o.lugar ? ` · ${o.lugar}` : ''}\n- ${o.linea}\n- ${o.ficha || ''}\n- Live: ${o.url}`).join('\n\n')}
-
-## Regions
-### Miami and South Florida
-AI receptionists for home services, HVAC, contractors and property services; live quoting (including Miami-Dade hurricane options); Business OS; bilingual websites and systematic marketing. Page: ${S}/miami
-### Washington, D.C., Maryland and Virginia
-Immersive websites that still rank, AI receptionists, Business OS and systematic marketing. Work in the area: Humberto Garcés, Qora, 332 4th Street SE, Wangara. Page: ${S}/washington-dc
-### Cartagena and Colombia
-Faro for hotels and tour operators, WhatsApp agents, Business OS for distributors and builders, and systematic marketing. Page: ${S}/cartagena
-
-## Channels
-${channels}
-- WeChat: coming soon.
-
-## Language versions
-${langs}
-
-## Honesty notes
-- The intro film on the website was created with AI. Work pieces are screenshots of live sites. Demo calls use fictitious businesses and AI-generated voices; demo data is sample data.
-- OCEAN does not publish prices, client metrics or testimonials that have not been approved.
-`,
-)
+// Public entity facts only; demos are labelled and unapproved work is never exported.
+const works=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&o.url)
+const channels=`- WhatsApp: ${E.whatsappHref}\n- US phone: ${E.phoneUSText}\n- Email: ${E.email}\n- Booking: ${E.booking}`
+const regions=REG.filter(r=>!r.noindex).map(r=>`- [${r.title}](${S}/${r.slug}): ${r.description}`).join('\n')
+const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
+out('public/llms.txt',summary)
+out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Regional questions\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea).join('\n')}\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)

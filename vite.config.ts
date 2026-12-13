@@ -49,6 +49,8 @@ const PAGES = [
   'miami',
   'washington-dc',
   'cartagena',
+  'cartagena-en',
+  'miami-es',
   'privacidad',
   '404',
 ]

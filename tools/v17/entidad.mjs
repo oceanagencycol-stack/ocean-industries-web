@@ -15,7 +15,7 @@ const LANG_NAME = { es: 'es', en: 'en', zh: 'zh-Hans' }
 
 export function orgNode(lang = 'es') {
   return {
-    '@type': ['Organization', 'ProfessionalService'],
+    '@type': 'Organization',
     '@id': ORG_ID,
     name: E.name,
     alternateName: 'OCEAN Industries',

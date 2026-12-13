@@ -14,7 +14,7 @@ const ROOTS = {
 }
 const ZH = new Set(['CN', 'TW', 'HK', 'SG', 'MO'])
 const ES = new Set(['CO', 'MX', 'ES', 'AR', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR', 'GQ'])
-const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|whatsapp|telegram|slack|discord|linkedin|preview|lighthouse|headless|ia_archiver|gptbot|claudebot|perplexity|bytespider/i
+const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|whatsapp|telegram|slack|discord|linkedin|preview|lighthouse|headless|ia_archiver|gptbot|chatgpt-user|claude-user|claudebot|perplexity|bytespider/i
 
 /** el idioma preferido según Accept-Language (con su peso q) */
 export function fromAcceptLanguage(h) {
