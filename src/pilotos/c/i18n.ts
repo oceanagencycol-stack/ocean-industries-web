@@ -35,6 +35,7 @@ const D = {
   doneZhT: { es: 'Te respondemos al correo o WeChat que dejaste. Si quieres adelantar, escríbenos tú.', en: 'We will reply to the email or WeChat you left. To get ahead, write to us.', zh: '我们会通过你留下的邮箱或微信回复。想更快沟通，也可以直接给我们发邮件。' },
   fService: { es: 'Solución', en: 'Solution', zh: '解决方案' },
   fIntent: { es: 'Solicitud', en: 'Request', zh: '申请' },
+  sendRequest: { es: 'Enviar solicitud', en: 'Send request', zh: '提交申请' },
   quoteSend: { es: 'Enviar solicitud de cotización', en: 'Send quote request', zh: '提交报价申请' },
   quoteContact: { es: 'Correo electrónico (obligatorio para cotizar)', en: 'Email (required for a quote)', zh: '电子邮箱或微信（必填）' },
   optionalContact: { es: 'Correo electrónico (opcional)', en: 'Email (optional)', zh: '邮箱或微信（必填）' },
