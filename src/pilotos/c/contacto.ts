@@ -133,7 +133,7 @@ export function mountContact(): void {
     const sync = () => {
       const away=formIn||footIn
       dock.classList.toggle('is-away',away)
-      dock.inert=away
+      dock.inert=away||dock.classList.contains('is-yield')
     }
     const foot = document.querySelector('.foot')
     if (foot)
@@ -338,40 +338,86 @@ export function mountContact(): void {
 }
 
 /**
- * El dock cede el paso: mide su caja contra los titulares y botones a la vista; si se tocan (con aire), la agenda se
- * recoge en un círculo (`is-compact`) y vuelve cuando el texto se va. Se mide al hacer scroll y cada 300 ms.
+ * El dock cede el paso (14-dic, como la v12 con la telemetría): en cada cuadro con scroll (a lo sumo cada 90 ms) y una
+ * vez por segundo en reposo mide la zona del dock (con 16 px de aire) contra lo que hay debajo: cualquier línea de texto
+ * visible o control que recibe el clic (`elementsFromPoint`, saltando el dock). Si la zona completa toca algo, la agenda
+ * se recoge en un círculo (`is-compact`); si aun así toca, queda solo ese círculo (`is-mini`, sin «+») y si ni eso cabe, el dock se retira (`is-yield`) y vuelve cuando el texto
+ * pasa. `qa/dock-choques.cjs` lo prueba en cinco tamaños y tres idiomas.
  */
-const OBST =
-  'h1 .ln > span, h2 .ln > span, .bench__h, .isle__name, .isle__act > *, .prod__word .ln > span, .prod__name, .call__endh .ln > span, .founder__h, .og__h, .mate__n, .hero__row .btn, .close__lede, .lead__act > *, .tl__v b, .og__modes button'
+const CTL = 'a[href],button,input,select,textarea,summary,label,[role="button"],[tabindex]:not([tabindex="-1"])'
 function dockYield(dock: HTMLElement): void {
   const cal = dock.querySelector<HTMLElement>('.dock__cal')
   if (!cal) return
+  const AIR = 16
   let fullW = 0
   let raf = 0
+  let last = 0
+  const range = document.createRange()
+  const textHits = (el: Element, z: DOMRect | { left: number; right: number; top: number; bottom: number }) => {
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3 || !(n as Text).data.trim()) continue
+      range.selectNodeContents(n)
+      for (const r of range.getClientRects())
+        if (r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom) return true
+    }
+    return false
+  }
+  const blocked = (z: { left: number; right: number; top: number; bottom: number }) => {
+    const seen = new Set<Element>()
+    for (let y = z.top + 2; y <= z.bottom - 2; y += 11)
+      for (let x = z.left + 2; x <= z.right - 2; x += 18) {
+        const top = document.elementsFromPoint(x, y).find((e) => !dock.contains(e))
+        if (!top || seen.has(top) || top === document.documentElement || top === document.body) continue
+        seen.add(top)
+        if (top.closest('[aria-hidden="true"]')) continue
+        if (top.closest(CTL)) return true
+        if (textHits(top, z)) return true
+      }
+    return false
+  }
   const check = () => {
     raf = 0
+    last = performance.now()
     if (dock.classList.contains('is-away')) return
-    const compact = dock.classList.contains('is-compact')
-    const r = dock.getBoundingClientRect()
-    if (!compact) fullW = r.width
-    const air = 14
-    const box = { l: r.right - (fullW || r.width) - air, r: r.right + air, t: r.top - air, b: r.bottom + air }
-    let hit = false
-    for (const el of document.querySelectorAll<HTMLElement>(OBST)) {
-      const o = el.getBoundingClientRect()
-      if (o.bottom < box.t || o.top > box.b || o.width === 0) continue
-      if (o.right > box.l && o.left < box.r) {
-        // solo lo que se ve (no lo que está escondido o transparente)
-        const cs = getComputedStyle(el)
-        if (cs.visibility === 'hidden' || +cs.opacity < 0.05) continue
-        hit = true
-        break
-      }
-    }
-    if (hit !== compact) dock.classList.toggle('is-compact', hit)
+    // la caja de referencia se toma sin el desplazamiento de la salida (al retirarse baja 14 px)
+    const live = dock.getBoundingClientRect()
+    const r = { right: live.right, bottom: live.bottom - (dock.classList.contains('is-yield') ? 14 : 0), width: live.width }
+    if (!dock.classList.contains('is-compact') && r.width) fullW = r.width
+    const more = dock.querySelector<HTMLElement>('.dock__more')?.getBoundingClientRect().width || 48
+    const compactW = more + 8 + 48
+    const zone = (w: number) => ({ left: r.right - w - AIR, right: r.right + AIR, top: r.bottom - 48 - AIR, bottom: r.bottom + AIR })
+    const full = blocked(zone(fullW || r.width))
+    const compact = full && blocked(zone(compactW))
+    const mini = compact && blocked(zone(48))
+    dock.classList.toggle('is-compact', full)
+    dock.classList.toggle('is-mini', compact && !mini)
+    dock.classList.toggle('is-yield', mini)
+    dock.inert = mini || dock.classList.contains('is-away')
   }
-  const ask = () => (raf ||= requestAnimationFrame(check))
+  const ask = () => {
+    if (raf) return
+    const wait = 90 - (performance.now() - last)
+    if (wait > 0) {
+      raf = window.setTimeout(() => {
+        raf = 0
+        ask()
+      }, wait)
+      return
+    }
+    raf = requestAnimationFrame(check)
+  }
   addEventListener('scroll', ask, { passive: true })
+  // al parar, lo que entra con su animación se mide otra vez a los 350 y 800 ms (sin esperar al pulso de 1 s)
+  let settle = 0
+  const afterStop = () => {
+    ask()
+    clearTimeout(settle)
+    settle = window.setTimeout(() => {
+      check()
+      settle = window.setTimeout(check, 450)
+    }, 350)
+  }
+  addEventListener('scrollend', afterStop, { passive: true })
   addEventListener('resize', ask)
   // lo que entra solo (las animaciones de entrada) se mide una vez por segundo, sin pedir cuadros
   setInterval(() => !document.hidden && check(), 1000)

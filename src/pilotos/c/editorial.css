@@ -185,7 +185,7 @@ html:not(.arch-on) .pc .isle--home .prodcard__in:focus-visible,.pc .editorial-ar
 .pc #contenido:focus{outline:none}
 .pc .skip:focus-visible{z-index:10000}
 .pc .editorial-history summary:focus-visible,.pc .og__modes button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pc .crew__list .mate__r{max-width:26ch}
+
 
 /* Faro: unmistakable play affordance, without changing the cinematic scene. */
 .pc .call__start,.pc .call__phonehit,.pc .call__compactplay,.pc .call__hint{display:none}
@@ -386,6 +386,39 @@ html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{visibi
 @media(max-width:760px){.pc .call__gate-overlay{padding:24px 20px calc(86px + env(safe-area-inset-bottom,0px));gap:14px}}
 @media(max-height:600px){.pc .call__gate-overlay{padding-top:18px;padding-bottom:68px;gap:10px}}
 
+/* Faro entrance (14-dic): paper and real light instead of a grey scrim; the call screen is already ringing before play. */
+.pc .call__gate-overlay{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'copy phone' 'skip skip';column-gap:clamp(32px,7vw,120px);padding-inline:max(var(--gutter),calc((100% - 1180px)/2));color:var(--ink);background:radial-gradient(ellipse 60% 70% at 72% 42%,#fffdf8 0%,rgba(255,253,248,0) 70%),linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.pc .call__gate-center{grid-area:copy;justify-items:start;text-align:left;width:min(100%,560px);gap:14px}
+.pc .call__gate-kicker{color:var(--ink-2)}
+.pc .call__gate-kicker i{background:var(--accent)}
+.pc .call__gate-center h3{color:var(--ink);font-size:clamp(34px,4.4vw,64px);line-height:1.02}
+.pc .call__gate-description{color:var(--ink-2);text-wrap:pretty}
+.pc .call__gate-play{background:var(--ink);border-color:var(--ink);color:var(--paper);box-shadow:0 18px 40px -22px rgba(17,19,22,.7)}
+.pc .call__gate-play::after{border-color:rgba(17,19,22,.35)}
+.pc .call__gate-meta{color:var(--ink-2);justify-content:flex-start}
+.pc .call__gate-feedback{color:var(--ink)}
+.pc .call__gate-skip{grid-area:skip;color:var(--ink);background:transparent;border-color:var(--rule)}
+.pc .call__gate-overlay :is(button,a):focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+@media(hover:hover){.pc .call__gate-play:hover{background:#000}.pc .call__gate-skip:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}}
+.pc .call__gate-phone{grid-area:phone;align-self:center;width:clamp(190px,17vw,250px);aspect-ratio:9/18.5;padding:9px;border-radius:42px;background:#16181c;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 50px 80px -40px rgba(42,36,24,.55),0 18px 30px -18px rgba(17,19,22,.45);transform:rotate(-2deg)}
+.pc .gp__screen{height:100%;border-radius:34px;display:grid;grid-template-rows:auto auto auto 1fr auto;justify-items:center;padding:16% 10% 12%;color:#fff;background:radial-gradient(ellipse 120% 70% at 50% 0%,#2a3a52 0%,#121820 62%,#0c0f14 100%);text-align:center}
+.pc .gp__time{margin:0;font:500 12px/1 var(--sans);letter-spacing:.04em;opacity:.7;font-variant-numeric:tabular-nums}
+.pc .gp__state{margin:22% 0 6px;font:400 12px/1.3 var(--sans);opacity:.72}
+.pc .gp__who{margin:0;font:500 clamp(18px,1.6vw,22px)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.pc .gp__wave{align-self:center;display:flex;align-items:center;gap:3px;height:44px;width:100%;justify-content:center}
+.pc .gp__wave i{width:3px;height:var(--h);border-radius:3px;background:linear-gradient(180deg,#9fd8ff,#5b8cff);opacity:.85;transform-origin:50% 50%}
+.pc .gp__keys{display:flex;gap:28%;width:100%;justify-content:center}
+.pc .gp__keys b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%}
+.pc .gp__no{background:#e5484d}
+.pc .gp__yes{background:#30a46c;color:#fff}
+.pc .gp__yes svg{width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){.pc .gp__wave i{animation:gp-wave 1.4s ease-in-out 8 alternate;animation-delay:calc(var(--h) * -.02s)}.pc .gp__yes{animation:gp-ring 1.4s ease-in-out 6}}
+@keyframes gp-wave{to{transform:scaleY(.45)}}
+@keyframes gp-ring{0%,60%,100%{transform:none}70%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}90%{transform:rotate(-6deg)}}
+@media(max-width:760px){.pc .call__gate-overlay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:'phone' 'copy' 'skip';row-gap:20px;align-content:center;padding-top:calc(var(--ocean-nav-height,76px) + 8px)}.pc .call__gate-phone{justify-self:start;width:clamp(120px,34vw,150px);border-radius:30px;padding:6px;transform:none}.pc .gp__screen{border-radius:25px}.pc .gp__state{margin-top:14%;font-size:10px}.pc .gp__who{font-size:13px}.pc .gp__time{font-size:10px}.pc .gp__wave{height:30px;gap:2px}.pc .gp__wave i{width:2px}.pc .gp__keys b{width:28px;height:28px}.pc .gp__yes svg{width:14px;height:14px}.pc .call__gate-center{align-self:start}}
+@media(max-width:760px) and (max-height:700px){.pc .call__gate-phone{display:none}}
+@media(min-width:761px) and (max-height:620px){.pc .call__gate-phone{width:clamp(150px,30vh,200px)}}
+
 /* Keep product and navigation bands in one normal document flow. */
 .pc .prod__copy .prod__word{font-size:clamp(52px,min(8vw,14vh),132px);overflow-wrap:anywhere}
 .pc .prod__copy .prod__word .ln>span{max-width:100%;white-space:normal}
@@ -457,3 +490,13 @@ html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{visibi
 .pc .project-evidence li{min-width:0;border-top:1px solid var(--rule);padding:22px 0;overflow-wrap:anywhere}
 .pc .project-evidence h4{font:550 20px/1.3 var(--sans);margin:0 0 8px}.pc .project-evidence li p{font:400 14px/1.55 var(--sans);color:var(--ink-2);margin:0 0 10px}.pc .project-evidence li a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:500 13px/1.4 var(--sans);text-underline-offset:4px}
 @media(max-width:760px){.pc .project-evidence ul{grid-template-columns:minmax(0,1fr)}}
+
+/* Phone strip under the hero (14-dic): a calm list with hairlines instead of a cut-off row of boxed chips. */
+@media(max-width:760px){
+ .pc .hero__ofer{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible;scroll-snap-type:none;border-top:1px solid var(--rule)}
+ .pc .ho,.pc .ho+.ho{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n go' 'h go';align-items:center;gap:5px 16px;min-height:64px;padding:13px 2px 12px 0;margin:0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
+ .pc .ho__n{font-size:14px}
+ .pc .ho__h{font-size:15.5px;line-height:1.35;text-wrap:pretty}
+ .pc .ho__go{display:block;font-size:0;line-height:0}
+ .pc .ho__go i{font-size:19px;line-height:1;color:var(--ink-2)}
+}

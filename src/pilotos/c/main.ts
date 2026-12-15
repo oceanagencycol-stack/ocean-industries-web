@@ -365,7 +365,7 @@ onTick((time, dt) => {
 
 // ---------------- el dibujo cede el paso: si un texto cruza las piezas, las piezas se aclaran ----------------
 // los renglones (no las cajas enteras): un titular de bloque ocupa todo el ancho aunque su texto no llegue
-const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__kick, .hero__lede, .hero__row .btn, .hero__contact, .lead, .lead__l, .lead__f input:not([type=radio]), .lead__f textarea, .lead__when label, .lead__act > *, .lead__priv, .mate__n, .mate__r, .mate__pic, .crew .kick, .ocean-institution h2, .institution__lede, .institution__pillar strong, .institution__pillar p, .institution__regions, .institution__vision > p, .founder__h, .founder__mission, .founder__credentials h4, .founder__credentials p, .founder__facts dt, .founder__facts dd')
+const readers = $$('.call__endh .ln > span, .prods__h .ln > span, .prod__name, .prod__word .ln > span, .prod__txt, .prod__for, .close__h .ln > span, .close__lede, .close__act > *, .hero__title .ln > span, .hero__kick, .hero__lede, .hero__row .btn, .hero__contact, .lead, .lead__l, .lead__f input:not([type=radio]), .lead__f textarea, .lead__when label, .lead__act > *, .lead__priv, .mate__n, .mate__r, .crew .kick, .ocean-institution h2, .institution__lede, .institution__pillar strong, .institution__pillar p, .institution__regions, .institution__vision > p, .founder__h, .founder__mission, .founder__credentials h4, .founder__credentials p, .founder__facts dt, .founder__facts dd')
 const stageEl = $('[data-stage]')
 let fade = 1
 let fadeShown = -1
