@@ -40,14 +40,13 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
           const ctl = 'a[href], button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])'
           for (const el of document.querySelectorAll(ctl)) {
             if (dock.contains(el) || !shown(el)) continue
-            const o = el.getBoundingClientRect()
-            if (o.width < 2 || o.height < 2) continue
-            for (const d of boxes) {
+            if (el.getBoundingClientRect().width < 2) continue
+            for (const o of el.getClientRects()) for (const d of boxes) {
               const l = Math.max(o.left, d.left - AIR), rr = Math.min(o.right, d.right + AIR)
               const t = Math.max(o.top, d.top - AIR), bb = Math.min(o.bottom, d.bottom + AIR)
               if (rr - l < 2 || bb - t < 2) continue
               const f = under((l + rr) / 2, (t + bb) / 2)
-              if (f && (el === f || el.contains(f) || f.contains(el)))
+              if (f && (el === f || el.contains(f))) // recibe el clic justo ahí
                 out.add('control ' + (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 30))
             }
           }

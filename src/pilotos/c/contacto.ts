@@ -353,19 +353,30 @@ function dockYield(dock: HTMLElement): void {
   let raf = 0
   let last = 0
   const range = document.createRange()
-  const textHits = (el: Element, z: DOMRect | { left: number; right: number; top: number; bottom: number }) => {
+  type Box = { left: number; right: number; top: number; bottom: number }
+  const meets = (r: Box, z: Box) => r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom
+  // el texto de `el` (y, bajando solo por las cajas que tocan la zona, el de sus hijos: así se ve también el texto que
+  // no recibe el puntero, como los titulares con pointer-events: none)
+  const textHits = (el: Element, z: Box, depth = 0): boolean => {
     for (const n of el.childNodes) {
-      if (n.nodeType !== 3 || !(n as Text).data.trim()) continue
-      range.selectNodeContents(n)
-      for (const r of range.getClientRects())
-        if (r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom) return true
+      if (n.nodeType === 3) {
+        if (!(n as Text).data.trim()) continue
+        range.selectNodeContents(n)
+        for (const r of range.getClientRects()) if (meets(r, z)) return true
+      } else if (n instanceof HTMLElement && depth < 6 && !dock.contains(n) && n.getAttribute('aria-hidden') !== 'true') {
+        if (meets(n.getBoundingClientRect(), z) && n.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false && textHits(n, z, depth + 1))
+          return true
+      }
     }
     return false
   }
-  const blocked = (z: { left: number; right: number; top: number; bottom: number }) => {
+  const blocked = (z: Box) => {
     const seen = new Set<Element>()
-    for (let y = z.top + 2; y <= z.bottom - 2; y += 11)
-      for (let x = z.left + 2; x <= z.right - 2; x += 18) {
+    const xs: number[] = []
+    for (let x = z.left + 1; x < z.right - 1; x += 12) xs.push(x)
+    xs.push(z.right - 1)
+    for (let y = z.top + 1; y <= z.bottom - 1; y += 10)
+      for (const x of xs) {
         const top = document.elementsFromPoint(x, y).find((e) => !dock.contains(e))
         if (!top || seen.has(top) || top === document.documentElement || top === document.body) continue
         seen.add(top)
@@ -421,5 +432,7 @@ function dockYield(dock: HTMLElement): void {
   addEventListener('resize', ask)
   // lo que entra solo (las animaciones de entrada, la vista 3D que monta tarde) se mide cada medio segundo, sin pedir cuadros
   setInterval(() => !document.hidden && check(), 500)
+  // lo que se monta tarde (la vista 3D del gadget, las fichas) pide una medida en cuanto entra al documento
+  new MutationObserver(ask).observe(document.body, { childList: true, subtree: true })
   ask()
 }
