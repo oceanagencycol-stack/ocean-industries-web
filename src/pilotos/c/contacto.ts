@@ -338,8 +338,8 @@ export function mountContact(): void {
 }
 
 /**
- * El dock cede el paso (14-dic, como la v12 con la telemetría): en cada cuadro con scroll (a lo sumo cada 90 ms) y una
- * vez por segundo en reposo mide la zona del dock (con 16 px de aire) contra lo que hay debajo: cualquier línea de texto
+ * El dock cede el paso (14-dic, como la v12 con la telemetría): en cada cuadro con scroll (a lo sumo cada 90 ms) y cada
+ * medio segundo en reposo mide la zona del dock (con 16 px de aire) contra lo que hay debajo: cualquier línea de texto
  * visible o control que recibe el clic (`elementsFromPoint`, saltando el dock). Si la zona completa toca algo, la agenda
  * se recoge en un círculo (`is-compact`); si aun así toca, queda solo ese círculo (`is-mini`, sin «+») y si ni eso cabe, el dock se retira (`is-yield`) y vuelve cuando el texto
  * pasa. `qa/dock-choques.cjs` lo prueba en cinco tamaños y tres idiomas.
@@ -415,11 +415,11 @@ function dockYield(dock: HTMLElement): void {
     settle = window.setTimeout(() => {
       check()
       settle = window.setTimeout(check, 450)
-    }, 350)
+    }, 300)
   }
   addEventListener('scrollend', afterStop, { passive: true })
   addEventListener('resize', ask)
-  // lo que entra solo (las animaciones de entrada) se mide una vez por segundo, sin pedir cuadros
-  setInterval(() => !document.hidden && check(), 1000)
+  // lo que entra solo (las animaciones de entrada, la vista 3D que monta tarde) se mide cada medio segundo, sin pedir cuadros
+  setInterval(() => !document.hidden && check(), 500)
   ask()
 }

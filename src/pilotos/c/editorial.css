@@ -500,3 +500,7 @@ html.js .pc .call[data-call-gate][data-call-choice='choose'] .call__intro{visibi
  .pc .ho__go{display:block;font-size:0;line-height:0}
  .pc .ho__go i{font-size:19px;line-height:1;color:var(--ink-2)}
 }
+
+/* Detail pass (14-dic): no widows in headings, no orphans in body copy. */
+.pc :is(h2,h3,h4,.ln>span){text-wrap:balance}
+.pc :is(p,li,dd){text-wrap:pretty}

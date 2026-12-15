@@ -23,7 +23,7 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
       const hits = []
       for (let y = 0; y < H - h * 0.25; y += Math.round(h / 2)) {
         await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
-        await p.waitForTimeout(700)
+        await p.waitForTimeout(1200) // lo que entra con su animación y el medio segundo que tarda el dock en ceder
         const r = await p.evaluate((AIR) => {
           const dock = document.querySelector('.dock')
           if (!dock) return []
