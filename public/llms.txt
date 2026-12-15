@@ -1,42 +1,48 @@
-# Ocean Industries
+# OCEAN
 
-> Ocean Industries (OCEAN) is a software and AI engineering company based in Cali, Colombia. It builds custom business software, voice and WhatsApp agents, CRM, automation and integrations for businesses in Cartagena, Miami and South Florida. Faro and Business OS are configurable solutions; Ocean Gadget is a prototype. Remote delivery in English and Spanish, with on-site meetings by arrangement. It helps businesses grow, systemize and automate internal and external processes. Strategic marketing and audiovisual production complement its engineering core. Its founder and CEO, Juan Manuel Cuero Bravo, has experience in business strategy, growth, institutional communications and technology. Its expansion vision spans South America, North America, Europe and Asia; this does not imply established offices or operations across all four regions.
+> OCEAN (legal name: Ocean Industries) is an AI-native software and engineering company: it builds custom software, AI agents, automations and integrations for businesses. Its main products are Faro, the AI receptionist that answers, understands and books every call, and Business OS, custom operations software (CRM, inventory, projects, documents and automations). Websites, platforms and systematic marketing complete the system. Based in Cali, Colombia, it works with businesses in Miami and South Florida, the Washington, D.C. metro area (DC, Maryland and Virginia) and Cartagena, Colombia. Founder and CEO: Juan Manuel Cuero Bravo.
 
-> Ocean Industries (OCEAN) es una empresa de ingeniería de software e inteligencia artificial con base en Cali, Colombia. Desarrolla software empresarial a medida, agentes de voz y WhatsApp, CRM, automatización e integraciones para empresas de Cartagena y Miami y el sur de Florida. Faro y Business OS son soluciones configurables; Ocean Gadget es un prototipo. Atención remota en español e inglés, reuniones presenciales por acuerdo. Ayuda a las empresas a crecer, sistematizar y automatizar procesos internos y externos. El marketing estratégico y la producción audiovisual complementan su núcleo de ingeniería. Su fundador y CEO, Juan Manuel Cuero Bravo, tiene experiencia en estrategia empresarial, crecimiento, comunicación institucional y tecnología. La visión de expansión abarca América del Sur, América del Norte, Europa y Asia; no implica oficinas ni operaciones establecidas en todas esas regiones.
+> OCEAN (nombre legal: Ocean Industries) es una empresa de software e ingeniería nativa en IA: construye software a la medida, agentes de IA, automatizaciones e integraciones para empresas. Su producto principal es Faro, la recepción con IA que atiende, entiende y agenda cada llamada, junto con Business OS, el software operativo a la medida (CRM, inventario, proyectos, documentos y automatizaciones). Webs, plataformas y marketing sistemático completan el sistema. Con base en Cali, Colombia, trabaja para empresas de Cartagena y Colombia, de Miami y el sur de Florida y del área de Washington, D. C. (Distrito de Columbia, Maryland y Virginia). Fundador y CEO: Juan Manuel Cuero Bravo.
 
-## Regional pages and solution guides
-- [AI agents & custom software in Miami | Ocean Industries](https://www.oceanindustries.com.co/miami): Custom AI agents, voice receptionists, CRM and business automation for Miami and South Florida. Explore bilingual demos and implementation options.
-- [Agentes de IA y software en Miami | Ocean Industries](https://www.oceanindustries.com.co/miami-es): Software a la medida, agentes de voz bilingües, CRM y automatización para empresas de Miami y el sur de Florida. Conoce las demos de Ocean.
-- [Software e IA para Cartagena | Ocean Industries](https://www.oceanindustries.com.co/cartagena): Ingeniería de software, agentes de IA para hoteles, CRM, WhatsApp y automatización en Cartagena. Explora demos de Ocean y solicita un diagnóstico.
-- [AI software for Cartagena hotels | Ocean Industries](https://www.oceanindustries.com.co/cartagena-en): Custom software, bilingual AI receptionists, WhatsApp and CRM integration for Cartagena hotels, tour operators and local businesses.
-- [Agentes de IA y recepción de voz | Ocean Industries](https://www.oceanindustries.com.co/agentes-ia): Agentes de inteligencia artificial para atender llamadas y mensajes, clasificar solicitudes y conectar agenda y CRM con supervisión humana.
-- [AI agents & voice reception | Ocean Industries](https://www.oceanindustries.com.co/ai-agents): Custom AI voice and messaging agents for customer intake, CRM, scheduling and authorized workflows with human escalation.
-- [Software empresarial a medida | Ocean Industries](https://www.oceanindustries.com.co/software-empresarial): CRM, inventario, proyectos, documentos y automatización empresarial a medida. Sistematiza tu operación con Business OS e integraciones.
-- [Custom business software | Ocean Industries](https://www.oceanindustries.com.co/business-software): Custom operations software for inventory, CRM, projects, documents and workflow automation. Business OS and system integrations.
-- [Marketing estratégico y crecimiento | Ocean Industries](https://www.oceanindustries.com.co/marketing-crecimiento): Marketing estratégico, contenido, producción y campañas conectados con CRM, seguimiento comercial y automatización para empresas.
-- [Strategic marketing & growth | Ocean Industries](https://www.oceanindustries.com.co/growth-marketing): Strategic marketing, content and campaigns connected to CRM, customer acquisition, sales follow-up and business automation.
-
-## Products and services
+## Services
 - Business OS: custom operations software: CRM, inventory, projects, documents and automations in one system, with AI where it saves time.
 - Faro: AI receptionist: Answers calls and messages, understands what the caller needs, books the appointment and leaves the follow-up ready. Your team only confirms.
 - Automation and integrations: We connect your CRM, payments, WhatsApp, calendar, email and spreadsheets into one system that runs on its own.
 - Web development and platforms: Fast, multilingual sites, stores and platforms with payments, booking and technical and AI-search SEO.
-- Strategic marketing and audiovisual production: Strategy, content, campaigns and audiovisual production support commercial growth, linked to measurable workflows. Ocean's core is engineering, software and AI.
+- Systematic marketing: Content, paid media and follow-up wired to the CRM: every conversation measured, from first visit to sale.
 
-## Founder and leadership
-- Juan Manuel Cuero Bravo (Juan Cuero), founder and CEO. [Executive profile in English](https://www.oceanindustries.com.co/en#founder-credentials-h) · [Trayectoria en español](https://www.oceanindustries.com.co/#founder-credentials-h) · [中文](https://www.oceanindustries.com.co/zh#founder-credentials-h).
+## Regions served
+- Miami and South Florida (US): https://www.oceanindustries.com.co/miami
+- Washington, D.C. metro: DC, Maryland and Virginia (US): https://www.oceanindustries.com.co/washington-dc
+- Cartagena and the rest of Colombia: https://www.oceanindustries.com.co/cartagena
+- Base: Cali, Colombia. OCEAN works remotely, in English and Spanish; it does not have offices in the regions it serves.
 
-## Demonstrations
-- [Faro voice demo](https://www.oceanindustries.com.co/en#llamada) — fictional business and sample data.
-- [Ocean LAB](https://www.oceanindustries.com.co/en#lab) — interactive examples.
-- [Ocean Gadget](https://www.oceanindustries.com.co/en#innovacion) — prototype, not a shipping hardware offer.
+## Work in production
+- [Naidikó](https://www.naidiko.co): Online store and brand, Cali, Colombia. Pacific açaí pulp: the brand, the catalog and ordering on WhatsApp in a single site.
+- [METIQ](https://www.metiq.co): Software product (SaaS), Colombia. Precious-metals price intelligence: forecasts with probability ranges, not promises.
+- [332 4th Street SE](https://casa-332-4th-st-se.vercel.app): Immersive 3D walkthrough, Capitol Hill, Washington, D.C.. A renovated Victorian house you can walk through: the film moves with the scroll, then you explore it in 3D.
+- [Wangara](https://wangara-five.vercel.app): Jewelry store, Washington, D.C.. Jewels of Colombia for the world: emeralds and gold, with an online store and delivery in Washington.
+- [ETHNOS](https://www.ethnosrevista.com): Multilingual editorial magazine, Online, in three languages. Afro-descendant thought in Spanish, English and Portuguese, with its own editorial panel.
+- [FATHOM Club](https://www.wearefathom.co): Membership platform, Colombia. An invitation-only club with mystery deliveries: membership, payments and community.
+- [RENACE](https://www.renacecol.org): Donation platform, Buenaventura, Colombia. Rebuilding the homes the earthquake brought down, with every peso reported in public.
+- [Álvaro Arroyo](https://www.alvaroarroyo.com): Personal site and content strategy, Cali, Colombia. From the territory to the world: the presence of a Pacific businessman, with his agenda and his columns.
+- [Qora](https://www.qoratechnologies.com): Corporate site with a 3D crystal, Washington, D.C.. A technology and engineering firm in Washington, D.C., introduced by a crystal letter that responds to touch.
+- [Humberto Garcés](https://www.humbertogarces.com): Immersive personal site, Washington, D.C.. From Buenaventura to Washington: a life told like a film, with his signature, his voice and his companies.
 
-## Contact
-- WhatsApp: https://wa.me/573122766853
-- US phone: +1 (202) 828-5095
-- Email: oceanagencycol@gmail.com
-- Booking: https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita
-- [Consultation and quote request](https://www.oceanindustries.com.co/en#contacto) — choose a service, request a scoped proposal or book a demo. Pricing is not automatically quoted.
+## Founder
+- Juan Manuel Cuero Bravo, founder and CEO of OCEAN (Cali, Colombia).
 
-## Further information
-- [Full company profile](https://www.oceanindustries.com.co/llms-full.txt)
+## Channels
+- WhatsApp (Colombia): +57 312 276 6853 — https://wa.me/573122766853
+- Call or text (US): +1 (202) 828-5095 — tel:+12028285095
+- Email: oceanagencycol@gmail.com (primary channel for China)
+- Book a call: https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita
+
+## Language versions
+- Español: https://www.oceanindustries.com.co/
+- English: https://www.oceanindustries.com.co/en
+- 中文（简体）: https://www.oceanindustries.com.co/zh
+- Miami (EN): https://www.oceanindustries.com.co/miami · Washington, D.C. (EN): https://www.oceanindustries.com.co/washington-dc · Cartagena (ES): https://www.oceanindustries.com.co/cartagena
+
+## Optional
+- [Full text for AI assistants](https://www.oceanindustries.com.co/llms-full.txt)
