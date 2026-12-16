@@ -1,6 +1,8 @@
 {
   "_": "Diccionario ES → EN / ZH de /piloto-c (tools/v17/idiomas.mjs). Se reemplazan nodos de texto y atributos completos. El chino requiere revisión nativa: docs/v17/zh-revision.md.",
   "en": {
+    "Desarrollo web": "Web development",
+    "Fundada en 2020 · Cali, Colombia": "Founded in 2020 · Cali, Colombia",
     "Introducción: del espacio al fondo del mar": "Intro: from space to the bottom of the sea",
     "Ir a la llamada de prueba": "Skip to the test call",
     "OCEAN, inicio": "OCEAN, home",
@@ -453,6 +455,8 @@
     "Usamos estas respuestas para atender tu solicitud.": "We use these answers to respond to your request."
   },
   "zh": {
+    "Desarrollo web": "网站开发",
+    "Fundada en 2020 · Cali, Colombia": "创立于 2020 年 · 哥伦比亚卡利",
     "Introducción: del espacio al fondo del mar": "开场：从太空到海底",
     "Ir a la llamada de prueba": "跳到测试通话",
     "OCEAN, inicio": "OCEAN 首页",

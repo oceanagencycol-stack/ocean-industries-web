@@ -27,7 +27,6 @@ const moved = process.argv.includes('--moved')
   ? JSON.parse(readFileSync(resolve(ROOT, 'vercel.json'), 'utf8'))
       .redirects.map((r) => r.source)
       .filter((s) => !s.includes(':') && !/piloto|index\.html/.test(s))
-      .concat(['agentes-de-ia', 'desarrollo-de-software-a-la-medida', 'automatizacion-de-procesos', 'desarrollo-web', 'contenido-y-pauta'].map((s) => `/servicios/${s}`))
       .map((p) => `https://${HOST}${p}`)
   : []
 const urlList = [...new Set([...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ...moved])]

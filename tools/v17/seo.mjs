@@ -790,13 +790,151 @@ REG.push(...[
     ]
   }
 ])
+
+// Desarrollo web: equivalente de la antigua /servicios/desarrollo-web, que Google ya mostraba (vercel.json la redirige aquí)
+REG.push(...[{
+  "slug": "desarrollo-web",
+  "market": "web",
+  "topic": true,
+  "lang": "es",
+  "title": "Desarrollo web y tiendas en línea | Ocean Industries",
+  "description": "Sitios web, tiendas en línea y plataformas rápidas, en varios idiomas, conectadas a WhatsApp, pagos, agenda y CRM, con SEO técnico y para IA.",
+  "kick": "Ocean Industries · Soluciones",
+  "h1": "Desarrollo web <em>conectado a tu negocio.</em>",
+  "lede": "Ocean diseña y desarrolla sitios web, tiendas en línea y plataformas a la medida. Una web útil explica lo que vendes, carga rápido en el celular y lleva cada consulta a un canal que tu equipo sí atiende: WhatsApp, agenda, pagos o CRM. Trabajamos desde Cali, Colombia, en español e inglés.",
+  "servicesH": "Qué <em>construimos.</em>",
+  "services": [
+    [
+      "Sitios web de empresa",
+      "Páginas claras y rápidas, con un camino directo a la conversación: WhatsApp, agenda o formulario."
+    ],
+    [
+      "Tiendas en línea",
+      "Catálogo, pedidos y pagos en línea, o pedido por WhatsApp cuando así vende el negocio. La pasarela se define en el alcance."
+    ],
+    [
+      "Plataformas y portales",
+      "Membresías, donaciones, paneles editoriales y portales de clientes, con usuarios y permisos."
+    ],
+    [
+      "SEO técnico y para IA",
+      "Estructura, datos estructurados, idiomas y velocidad para que los buscadores y los asistentes de IA entiendan tu sitio."
+    ]
+  ],
+  "faq": [
+    [
+      "¿Cuánto cuesta una página web?",
+      "Depende del número de páginas, los idiomas, la tienda y las integraciones. Entregamos el alcance y la cotización por escrito después de un diagnóstico."
+    ],
+    [
+      "¿Pueden rehacer mi web actual sin perder lo que ya tengo en Google?",
+      "Sí. Revisamos las páginas que ya aparecen en buscadores y redirigimos cada dirección antigua a su equivalente. No garantizamos posiciones."
+    ],
+    [
+      "¿Se puede conectar con WhatsApp, pagos o mi CRM?",
+      "Sí, previa revisión de las APIs, los permisos y la protección de datos."
+    ],
+    [
+      "¿Incluye SEO?",
+      "Incluye la base técnica. El contenido continuo y las campañas se acuerdan aparte."
+    ]
+  ],
+  "worksH": "Trabajos <em>en línea.</em>",
+  "works": [
+    {
+      "id": "naidiko"
+    },
+    {
+      "id": "ethnos"
+    },
+    {
+      "id": "renace"
+    }
+  ],
+  "primary": [
+    "wa",
+    "Solicitar diagnóstico"
+  ],
+  "secondary": [
+    "cal",
+    "Reservar cita"
+  ]
+},
+{
+  "slug": "web-development",
+  "market": "web",
+  "topic": true,
+  "lang": "en",
+  "title": "Web development & online stores | Ocean Industries",
+  "description": "Fast, multilingual websites, online stores and platforms connected to WhatsApp, payments, booking and CRM, with technical and AI-search SEO.",
+  "kick": "Ocean Industries · Solutions",
+  "h1": "Web development <em>connected to your business.</em>",
+  "lede": "Ocean designs and builds custom websites, online stores and platforms. A useful site explains what you sell, loads fast on a phone and sends every inquiry to a channel your team actually answers: WhatsApp, booking, payments or CRM. We work from Cali, Colombia, in English and Spanish.",
+  "servicesH": "What we <em>build.</em>",
+  "services": [
+    [
+      "Business websites",
+      "Clear, fast pages with a direct path to a conversation: WhatsApp, booking or a form."
+    ],
+    [
+      "Online stores",
+      "Catalog, orders and online payments, or ordering on WhatsApp when that is how the business sells. The payment gateway is defined in the scope."
+    ],
+    [
+      "Platforms and portals",
+      "Memberships, donations, editorial panels and customer portals, with users and permissions."
+    ],
+    [
+      "Technical and AI-search SEO",
+      "Structure, structured data, languages and speed so search engines and AI assistants understand your site."
+    ]
+  ],
+  "faq": [
+    [
+      "How much does a website cost?",
+      "It depends on the number of pages, languages, store features and integrations. We provide a written scope and quote after discovery."
+    ],
+    [
+      "Can you rebuild my site without losing what already ranks?",
+      "Yes. We review the pages search engines already show and redirect each old address to its equivalent. Rankings are not guaranteed."
+    ],
+    [
+      "Can it connect to WhatsApp, payments or my CRM?",
+      "Yes, after reviewing APIs, permissions and data protection."
+    ],
+    [
+      "Is SEO included?",
+      "The technical foundation is included. Ongoing content and campaigns are agreed separately."
+    ]
+  ],
+  "worksH": "Work <em>online.</em>",
+  "works": [
+    {
+      "id": "naidiko"
+    },
+    {
+      "id": "ethnos"
+    },
+    {
+      "id": "renace"
+    }
+  ],
+  "primary": [
+    "cal",
+    "Book discovery"
+  ],
+  "secondary": [
+    "tel",
+    "Call Ocean"
+  ]
+}])
 const UI = {
   es: { langs: 'Idioma', home: 'Inicio', visit: 'Visitar', channels: 'Hablemos.', other: 'Otros canales', faqH: 'Preguntas', call: 'Llamada o SMS (EE. UU.)', mail: 'Correo', priv: 'Privacidad', sea: 'De lo más alto <em>a lo más profundo.</em>', ai: 'Las capturas son de sitios en línea; las demostraciones usan negocios ficticios y voces generadas con IA.', also: 'OCEAN también en', book: 'Reservar cita', skip: 'Ir al contenido', waMsg: 'Hola OCEAN, vi su página de Cartagena y quiero conversar.' },
   en: { langs: 'Language', home: 'Home', visit: 'Visit', channels: 'Let’s talk.', other: 'Other channels', faqH: 'Questions', call: 'Call or text (US)', mail: 'Email', priv: 'Privacy', sea: 'From the highest <em>to the deepest.</em>', ai: 'Screenshots are of live sites; demos use fictitious businesses and AI-generated voices.', also: 'OCEAN also in', book: 'Book a call', skip: 'Skip to content', waMsg: 'Hi OCEAN, I saw your page and I would like to talk.' },
 }
 const HOME = { es: '/', en: '/en' }
 const REGION_NAME = { miami: 'Miami', 'miami-es': 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena', 'cartagena-en': 'Cartagena' }
-Object.assign(REGION_NAME,{"agentes-ia":"Agentes de IA y recepción de voz","ai-agents":"AI agents & voice reception","software-empresarial":"Software empresarial a medida","business-software":"Custom business software","marketing-crecimiento":"Marketing estratégico y crecimiento","growth-marketing":"Strategic marketing & growth"})
+Object.assign(REGION_NAME,{"agentes-ia":"Agentes de IA y recepción de voz","ai-agents":"AI agents & voice reception","software-empresarial":"Software empresarial a medida","business-software":"Custom business software","marketing-crecimiento":"Marketing estratégico y crecimiento","growth-marketing":"Strategic marketing & growth","desarrollo-web":"Desarrollo web y tiendas en línea","web-development":"Web development & online stores"})
 const variants=r=>REG.filter(x=>x.market===r.market)
 const alternates=r=>variants(r).map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${E.site}/${x.slug}" />`).join('\n    ')
 
@@ -907,6 +1045,7 @@ function regionPage(r) {
     <footer class="ln-foot">
       <p class="ln-sea" aria-hidden="true">${u.sea}</p>
       <p>© 2026 ${E.legalName}</p>
+      <p>${r.lang==='es'?'Fundada en':'Founded in'} ${E.founded} · ${E.base.city}, Colombia</p>
       ${others?`<p>${u.also} ${others}</p>`:'' }
       <p><a href="${r.lang==='es'?'/?lang=es':'/en'}#founder-credentials-h">${r.lang==='es'?'Conoce nuestra trayectoria':'Explore our leadership'}</a></p>
       <p><a href="/privacidad">${u.priv}</a></p>
@@ -973,6 +1112,6 @@ Sitemap: ${S}/sitemap.xml
 const works=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&o.url)
 const channels=`- WhatsApp: ${E.whatsappHref}\n- US phone: ${E.phoneUSText}\n- Email: ${E.email}\n- Booking: ${E.booking}`
 const regions=REG.filter(r=>!r.noindex).map(r=>`- [${r.title}](${S}/${r.slug}): ${r.description}`).join('\n')
-const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Founder and leadership\n- ${E.founder} (Juan Cuero), founder and CEO. [Executive profile in English](${S}/en#founder-credentials-h) · [Trayectoria en español](${S}/#founder-credentials-h) · [中文](${S}/zh#founder-credentials-h).\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n- [Consultation and quote request](${S}/en#contacto) — choose a service, request a scoped proposal or book a demo. Pricing is not automatically quoted.\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
+const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Company facts\n- Legal name: ${E.legalName} · Brand: ${E.name}\n- Founded: ${E.founded} · Fundada en ${E.founded}\n- Base: ${E.base.city}, Colombia\n- Languages: Spanish and English\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Founder and leadership\n- ${E.founder} (Juan Cuero), founder and CEO. [Executive profile in English](${S}/en#founder-credentials-h) · [Trayectoria en español](${S}/#founder-credentials-h) · [中文](${S}/zh#founder-credentials-h).\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n- [Consultation and quote request](${S}/en#contacto) — choose a service, request a scoped proposal or book a demo. Pricing is not automatically quoted.\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
 out('public/llms.txt',summary)
 out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Questions by market and solution\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea+' '+o.ficha).join('\n')}\n\nThese are approved project descriptions, not independently verified commercial outcomes.\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)

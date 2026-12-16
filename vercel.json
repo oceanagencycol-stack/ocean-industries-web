@@ -150,13 +150,38 @@
       "statusCode": 301
     },
     {
+      "source": "/servicios/agentes-de-ia",
+      "destination": "/agentes-ia",
+      "statusCode": 301
+    },
+    {
+      "source": "/servicios/desarrollo-de-software-a-la-medida",
+      "destination": "/software-empresarial",
+      "statusCode": 301
+    },
+    {
+      "source": "/servicios/automatizacion-de-procesos",
+      "destination": "/software-empresarial",
+      "statusCode": 301
+    },
+    {
+      "source": "/servicios/desarrollo-web",
+      "destination": "/desarrollo-web",
+      "statusCode": 301
+    },
+    {
+      "source": "/servicios/contenido-y-pauta",
+      "destination": "/marketing-crecimiento",
+      "statusCode": 301
+    },
+    {
       "source": "/servicios",
-      "destination": "/",
+      "destination": "/#soluciones",
       "statusCode": 301
     },
     {
       "source": "/servicios/:slug*",
-      "destination": "/",
+      "destination": "/#soluciones",
       "statusCode": 301
     },
     {

@@ -55,6 +55,8 @@ const PAGES = [
   'ai-agents',
   'software-empresarial',
   'business-software',
+  'desarrollo-web',
+  'web-development',
   'marketing-crecimiento',
   'growth-marketing',
   'privacidad',

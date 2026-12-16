@@ -20,6 +20,7 @@ export function orgNode(lang = 'es') {
     name: E.name,
     alternateName: 'OCEAN Industries',
     legalName: E.legalName,
+    foundingDate: E.founded,
     brand: { '@type': 'Brand', name: E.name },
     url: `${E.site}/`,
     logo: `${E.site}/icon-512.png`,
