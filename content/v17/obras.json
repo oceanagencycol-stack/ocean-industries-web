@@ -63,7 +63,7 @@
     },
     {
       "id": "ethnos",
-      "aprobado": "si",
+      "aprobado": "no",
       "nombre": "ETHNOS",
       "tipo": "Revista editorial multilingüe",
       "lugar": "En línea, en tres idiomas",
@@ -74,7 +74,7 @@
       "dominio": "ethnosrevista.com",
       "img": "ethnos",
       "vivo": true,
-      "nota": "Aprobada. La pieza editorial más fina (serif, ritmo, tres idiomas) y con panel propio: muestra producto, no solo portada."
+      "nota": "Fuera de la web desde el 16-dic-2026 por decisión de Juan (antes aprobada, 10-dic)."
     },
     {
       "id": "fathom",

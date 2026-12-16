@@ -27,8 +27,6 @@ test('Solo trabajos aprobados y en línea; sin precios, plazos ni resultados pro
   for (const slug of PAGINAS) {
     const h = read(slug + '.html')
     for (const [, u] of h.matchAll(/<li class="ln-work">(?:(?!<\/li>).)*<a href="(https:[^"]+)"/g)) assert.ok(aprobados.includes(u), `${slug}: ${u}`)
-    // ETHNOS: cuenta en cobro (dic-2026); no se usa en páginas comerciales nuevas hasta que Juan decida
-    assert.doesNotMatch(h, /ethnos/i, slug)
     assert.doesNotMatch(texto(h), /48 horas|48 hours|USD|COP|\$\s?\d|\d+\s?%/, slug)
   }
 })
@@ -47,4 +45,9 @@ test('La empresa: par ES/EN como AboutPage, enlazada desde las tres portadas y c
 test('La entidad se distingue de otras empresas de nombre parecido en datos y archivos para IA', () => {
   for (const slug of PAGINAS) assert.match(grafoDe(read(slug + '.html'))[0].disambiguatingDescription, /Cali/, slug)
   assert.match(read('public/llms.txt'), /Disambiguation: Software and artificial/)
+})
+
+test('Un trabajo retirado no queda en ninguna página ni en los archivos para IA', () => {
+  // ETHNOS salió de la web el 16-dic-2026 por decisión de Juan
+  for (const f of [...PAGINAS.map((s) => s + '.html'), 'index.html', 'en.html', 'zh.html', 'public/llms.txt', 'public/llms-full.txt', 'public/sitemap.xml']) assert.doesNotMatch(read(f), /ethnos/i, f)
 })

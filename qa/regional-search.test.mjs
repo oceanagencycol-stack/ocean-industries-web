@@ -20,4 +20,4 @@ test('Authority navigation preserves profile visibility, exact locale and consis
  const css=read('src/pilotos/c/editorial.css');assert.match(css,/#founder-credentials-h,#contacto/);assert.match(read('src/pilotos/c/main.ts'),/\.founder__credentials p/);assert.match(read('public/llms.txt'),/## Founder and leadership/);
 });
 
- test('AI-readable profile includes approved work descriptions and scoped proposal route',()=>{const s=read('public/llms.txt'),full=read('public/llms-full.txt');assert.match(s,/Consultation and quote request/);assert.match(full,/approved project descriptions/);assert.match(full,/ETHNOS/);assert.match(full,/panel para que el equipo editorial publique/);assert.doesNotMatch(full,/\[Qora\]|\[Wangara\]/)});
+ test('AI-readable profile includes approved work descriptions and scoped proposal route',()=>{const s=read('public/llms.txt'),full=read('public/llms-full.txt');assert.match(s,/Consultation and quote request/);assert.match(full,/approved project descriptions/);assert.match(full,/FATHOM Club/);assert.match(full,/suscripción con pagos locales/);assert.doesNotMatch(full,/\[Qora\]|\[Wangara\]|ETHNOS/)});
