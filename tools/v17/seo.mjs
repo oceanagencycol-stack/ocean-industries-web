@@ -846,7 +846,7 @@ REG.push(...[{
       "id": "naidiko"
     },
     {
-      "id": "ethnos"
+      "id": "fathom"
     },
     {
       "id": "renace"
@@ -914,7 +914,7 @@ REG.push(...[{
       "id": "naidiko"
     },
     {
-      "id": "ethnos"
+      "id": "fathom"
     },
     {
       "id": "renace"

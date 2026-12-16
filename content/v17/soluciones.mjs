@@ -67,7 +67,7 @@ export const EXTRA = {
       ['¿De quién son los datos y el sistema?', 'Los datos son de tu empresa. La propiedad del código y las licencias se definen por escrito en el contrato, antes de empezar.'],
       ['¿Conviene un software a la medida o uno ya hecho?', 'Si una herramienta existente resuelve bien el proceso, lo decimos y la integramos. Lo hecho a la medida tiene sentido cuando tu forma de operar no cabe en ella o cuando pagas varias que no se hablan.'],
     ],
-    works: ['ethnos', 'fathom'],
+    works: ['renace', 'fathom'],
     worksH: 'Plataformas <em>en línea.</em>',
   },
   'business-software': {
@@ -88,7 +88,7 @@ export const EXTRA = {
       ['Who owns the data and the system?', 'The data belongs to your company. Code ownership and licenses are defined in writing in the contract, before work starts.'],
       ['Should I buy existing software or build my own?', 'If an existing tool handles the process well, we say so and integrate it. Custom software makes sense when the way you operate does not fit it, or when you pay for several tools that do not talk to each other.'],
     ],
-    works: ['ethnos', 'fathom'],
+    works: ['renace', 'fathom'],
     worksH: 'Platforms <em>online.</em>',
   },
   'marketing-crecimiento': {
@@ -138,7 +138,7 @@ export const EXTRA = {
       ['Desarrollo y conexión', 'Programamos, conectamos pagos, agenda o CRM y revisamos velocidad y accesibilidad.'],
       ['Publicación', 'Cuidamos las direcciones antiguas, avisamos a los buscadores y te enseñamos a administrar el sitio.'],
     ],
-    faq: [['¿Puedo editar el contenido yo mismo?', 'Sí, cuando el alcance incluye un panel de edición. ETHNOS, por ejemplo, publica sus ediciones desde su propio panel.']],
+    faq: [['¿Puedo editar el contenido yo mismo?', 'Sí, cuando el alcance incluye un panel de edición. Te enseñamos a usarlo antes de la entrega.']],
   },
   'web-development': {
     steps: [
@@ -147,11 +147,11 @@ export const EXTRA = {
       ['Build and connect', 'We develop, connect payments, booking or CRM, and check speed and accessibility.'],
       ['Launch', 'We take care of old addresses, notify search engines and show you how to manage the site.'],
     ],
-    faq: [['Can I edit the content myself?', 'Yes, when the scope includes an editing panel. ETHNOS, for example, publishes its issues from its own panel.']],
+    faq: [['Can I edit the content myself?', 'Yes, when the scope includes an editing panel. We show you how to use it before delivery.']],
   },
 }
 
-const empresa = (o) => ({ market: 'company', topic: true, about: true, works: [{ id: 'ethnos' }, { id: 'fathom' }, { id: 'arroyo' }], ...o })
+const empresa = (o) => ({ market: 'company', topic: true, about: true, works: [{ id: 'fathom' }, { id: 'arroyo' }, { id: 'naidiko' }], ...o })
 
 /** Qué es OCEAN: la página que responde «quiénes son» para personas, buscadores y asistentes de IA */
 export const EMPRESA = [

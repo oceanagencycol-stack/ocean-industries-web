@@ -27,6 +27,8 @@ test('Solo trabajos aprobados y en línea; sin precios, plazos ni resultados pro
   for (const slug of PAGINAS) {
     const h = read(slug + '.html')
     for (const [, u] of h.matchAll(/<li class="ln-work">(?:(?!<\/li>).)*<a href="(https:[^"]+)"/g)) assert.ok(aprobados.includes(u), `${slug}: ${u}`)
+    // ETHNOS: cuenta en cobro (dic-2026); no se usa en páginas comerciales nuevas hasta que Juan decida
+    assert.doesNotMatch(h, /ethnos/i, slug)
     assert.doesNotMatch(texto(h), /48 horas|48 hours|USD|COP|\$\s?\d|\d+\s?%/, slug)
   }
 })
