@@ -59,6 +59,8 @@ const PAGES = [
   'web-development',
   'marketing-crecimiento',
   'growth-marketing',
+  'sobre-ocean',
+  'about-ocean',
   'privacidad',
   '404',
 ]

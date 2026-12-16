@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { E, grafo, ldScript, ORG_ID } from './entidad.mjs'
+import { ampliar, EMPRESA } from '../../content/v17/soluciones.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const O = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/obras.json'), 'utf8'))
@@ -928,6 +929,8 @@ REG.push(...[{
     "Call Ocean"
   ]
 }])
+// casos de uso, forma de trabajo, más preguntas y trabajos de cada solución, y la página de la empresa
+REG.splice(0, REG.length, ...ampliar(REG), ...EMPRESA)
 const UI = {
   es: { langs: 'Idioma', home: 'Inicio', visit: 'Visitar', channels: 'Hablemos.', other: 'Otros canales', faqH: 'Preguntas', call: 'Llamada o SMS (EE. UU.)', mail: 'Correo', priv: 'Privacidad', sea: 'De lo más alto <em>a lo más profundo.</em>', ai: 'Las capturas son de sitios en línea; las demostraciones usan negocios ficticios y voces generadas con IA.', also: 'OCEAN también en', book: 'Reservar cita', skip: 'Ir al contenido', waMsg: 'Hola OCEAN, vi su página de Cartagena y quiero conversar.' },
   en: { langs: 'Language', home: 'Home', visit: 'Visit', channels: 'Let’s talk.', other: 'Other channels', faqH: 'Questions', call: 'Call or text (US)', mail: 'Email', priv: 'Privacy', sea: 'From the highest <em>to the deepest.</em>', ai: 'Screenshots are of live sites; demos use fictitious businesses and AI-generated voices.', also: 'OCEAN also in', book: 'Book a call', skip: 'Skip to content', waMsg: 'Hi OCEAN, I saw your page and I would like to talk.' },
@@ -935,6 +938,7 @@ const UI = {
 const HOME = { es: '/', en: '/en' }
 const REGION_NAME = { miami: 'Miami', 'miami-es': 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena', 'cartagena-en': 'Cartagena' }
 Object.assign(REGION_NAME,{"agentes-ia":"Agentes de IA y recepción de voz","ai-agents":"AI agents & voice reception","software-empresarial":"Software empresarial a medida","business-software":"Custom business software","marketing-crecimiento":"Marketing estratégico y crecimiento","growth-marketing":"Strategic marketing & growth","desarrollo-web":"Desarrollo web y tiendas en línea","web-development":"Web development & online stores"})
+for (const r of EMPRESA) REGION_NAME[r.slug] = r.name
 const variants=r=>REG.filter(x=>x.market===r.market)
 const alternates=r=>variants(r).map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${E.site}/${x.slug}" />`).join('\n    ')
 
@@ -961,9 +965,9 @@ function regionPage(r) {
     serviceType: r.services.map(([n]) => n),
   }
   const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OCEAN', item: `${E.site}${HOME[r.lang] === '/' ? '/' : HOME[r.lang]}` }, { '@type': 'ListItem', position: 2, name: REGION_NAME[r.slug], item: `${E.site}${path}` }] }
-  const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : [svcLd, faqLd, crumbs] })
+  const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : r.about ? [faqLd, crumbs] : [svcLd, faqLd, crumbs], type: r.about ? 'AboutPage' : 'WebPage' })
   const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&!x.topic&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
-  const topics=REG.filter(x=>x.topic&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>`<li><a href="/${x.slug}">${esc(REGION_NAME[x.slug])}</a></li>`).join('')
+  const topics=REG.filter(x=>x.topic&&!x.about&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>`<li><a href="/${x.slug}">${esc(REGION_NAME[x.slug])}</a></li>`).join('')
   const langNav=(r.noindex?`<a href="/?lang=es" hreflang="es" lang="es" data-lang="es">ES</a>`:``)+variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
   const chans = [
     ['wa', 'WhatsApp', E.whatsappText],
@@ -1020,7 +1024,15 @@ function regionPage(r) {
         <h2 id="h-svc">${r.servicesH}</h2>
         <ul class="ln-grid">${r.services.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
       </section>
-      ${works.length?`<section aria-labelledby="h-work">
+      ${r.uses ? `<section aria-labelledby="h-uses">
+        <h2 id="h-uses">${r.usesH}</h2>
+        <ul class="ln-grid">${r.uses.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
+      </section>
+      ` : ''}${r.steps ? `<section aria-labelledby="h-steps">
+        <h2 id="h-steps">${r.stepsH}</h2>
+        <ol class="ln-grid ln-steps">${r.steps.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
+      </section>
+      ` : ''}${works.length?`<section aria-labelledby="h-work">
         <h2 id="h-work">${r.worksH}</h2>
         <ul class="ln-works">${works
           .map(
@@ -1031,7 +1043,7 @@ function regionPage(r) {
           .join('')}</ul>
       </section>
       `:''}
-      ${!r.noindex&&topics?`<section aria-labelledby="h-related"><h2 id="h-related">${r.lang==='es'?'Soluciones relacionadas':'Related solutions'}</h2><ul class="ln-related">${topics}</ul></section>`:''}
+      ${!r.noindex&&topics?`<section aria-labelledby="h-related"><h2 id="h-related">${r.about?(r.lang==='es'?'Soluciones':'Solutions'):r.lang==='es'?'Soluciones relacionadas':'Related solutions'}</h2><ul class="ln-related">${topics}</ul></section>`:''}
       <section class="ln-faq" aria-labelledby="h-faq">
         <h2 id="h-faq">${u.faqH}</h2>
         ${r.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ')}
@@ -1047,6 +1059,7 @@ function regionPage(r) {
       <p>© 2026 ${E.legalName}</p>
       <p>${r.lang==='es'?'Fundada en':'Founded in'} ${E.founded} · ${E.base.city}, Colombia</p>
       ${others?`<p>${u.also} ${others}</p>`:'' }
+      ${r.about ? '' : `<p><a href="${r.lang === 'es' ? '/sobre-ocean' : '/about-ocean'}">${r.lang === 'es' ? 'Qué es OCEAN' : 'About OCEAN'}</a></p>`}
       <p><a href="${r.lang==='es'?'/?lang=es':'/en'}#founder-credentials-h">${r.lang==='es'?'Conoce nuestra trayectoria':'Explore our leadership'}</a></p>
       <p><a href="/privacidad">${u.priv}</a></p>
       <p>${u.ai}</p>
@@ -1112,6 +1125,6 @@ Sitemap: ${S}/sitemap.xml
 const works=O.islas.filter(o=>o.aprobado==='si'&&o.vivo&&o.url)
 const channels=`- WhatsApp: ${E.whatsappHref}\n- US phone: ${E.phoneUSText}\n- Email: ${E.email}\n- Booking: ${E.booking}`
 const regions=REG.filter(r=>!r.noindex).map(r=>`- [${r.title}](${S}/${r.slug}): ${r.description}`).join('\n')
-const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Company facts\n- Legal name: ${E.legalName} · Brand: ${E.name}\n- Founded: ${E.founded} · Fundada en ${E.founded}\n- Base: ${E.base.city}, Colombia\n- Languages: Spanish and English\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Founder and leadership\n- ${E.founder} (Juan Cuero), founder and CEO. [Executive profile in English](${S}/en#founder-credentials-h) · [Trayectoria en español](${S}/#founder-credentials-h) · [中文](${S}/zh#founder-credentials-h).\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n- [Consultation and quote request](${S}/en#contacto) — choose a service, request a scoped proposal or book a demo. Pricing is not automatically quoted.\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
+const summary=`# Ocean Industries\n\n> ${E.def.en}\n\n> ${E.def.es}\n\n## Company facts\n- Legal name: ${E.legalName} · Brand: ${E.name}\n- Founded: ${E.founded} · Fundada en ${E.founded}\n- Base: ${E.base.city}, Colombia\n- Languages: Spanish and English\n- Disambiguation: ${E.disambiguation.en}\n- Para no confundirla: ${E.disambiguation.es}\n\n## Regional pages and solution guides\n${regions}\n\n## Products and services\n${E.services.en.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Founder and leadership\n- ${E.founder} (Juan Cuero), founder and CEO. [Executive profile in English](${S}/en#founder-credentials-h) · [Trayectoria en español](${S}/#founder-credentials-h) · [中文](${S}/zh#founder-credentials-h).\n\n## Demonstrations\n- [Faro voice demo](${S}/en#llamada) — fictional business and sample data.\n- [Ocean LAB](${S}/en#lab) — interactive examples.\n- [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.\n\n## Contact\n${channels}\n- [Consultation and quote request](${S}/en#contacto) — choose a service, request a scoped proposal or book a demo. Pricing is not automatically quoted.\n\n## Further information\n- [Full company profile](${S}/llms-full.txt)\n`
 out('public/llms.txt',summary)
 out('public/llms-full.txt',summary+`\n## Spanish services\n${E.services.es.map(([n,d])=>'- '+n+': '+d).join('\n')}\n\n## Questions by market and solution\n${REG.filter(r=>!r.noindex).map(r=>'### '+r.title+'\n'+r.faq.map(([q,a])=>q+'\n'+a).join('\n\n')).join('\n\n')}\n\n## Published portfolio examples\n${works.map(o=>'- ['+o.nombre+']('+o.url+'): '+o.tipo+'. '+o.linea+' '+o.ficha).join('\n')}\n\nThese are approved project descriptions, not independently verified commercial outcomes.\n\n## Scope\nNo physical office is claimed in Miami or Cartagena. Prices and integration availability are confirmed in writing. Demos are not client testimonials or measured outcomes.\n`)

@@ -47,6 +47,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   })
   if(lang==='en')h=h.replaceAll('href="/cartagena"','href="/cartagena-en"').replaceAll('href="/miami-es"','href="/miami"')
   if(lang==='en')h=h.replaceAll('href="/agentes-ia"','href="/ai-agents"').replaceAll('href="/software-empresarial"','href="/business-software"').replaceAll('href="/marketing-crecimiento"','href="/growth-marketing"').replaceAll('href="/desarrollo-web"','href="/web-development"')
+  h = h.replaceAll('href="/sobre-ocean"', 'href="/about-ocean"')
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
   // canónico y og:url de cada idioma

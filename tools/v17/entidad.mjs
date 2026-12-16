@@ -26,6 +26,7 @@ export function orgNode(lang = 'es') {
     logo: `${E.site}/icon-512.png`,
     image: `${E.site}/og.jpg`,
     description: E.def[lang],
+    disambiguatingDescription: E.disambiguation[lang],
     founder: { '@type': 'Person', '@id': `${E.site}/#juan-cuero`, name: E.founder, alternateName: 'Juan Cuero', jobTitle: { es: 'Fundador y CEO', en: 'Founder and CEO', zh: '创始人兼首席执行官' }[lang], url: `${E.site}${lang === 'es' ? '/' : '/' + lang}#founder-credentials-h` },
     address: { '@type': 'PostalAddress', addressLocality: E.base.city, addressRegion: E.base.region, addressCountry: E.base.country },
     telephone: E.phoneUS,
@@ -47,13 +48,13 @@ export function orgNode(lang = 'es') {
 }
 
 /** el grafo de una página: la organización, el sitio y la página (y lo que se agregue: FAQPage, Service, migas) */
-export function grafo({ lang = 'es', path = '/', title, description, extra = [] }) {
+export function grafo({ lang = 'es', path = '/', title, description, extra = [], type = 'WebPage' }) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       orgNode(lang),
       { '@type': 'WebSite', '@id': `${E.site}/#web`, url: `${E.site}/`, name: E.name, publisher: { '@id': ORG_ID }, inLanguage: ['es', 'en', 'zh-Hans'] },
-      { '@type': 'WebPage', '@id': `${E.site}${path}#page`, url: `${E.site}${path}`, name: title, description, inLanguage: LANG_NAME[lang], isPartOf: { '@id': `${E.site}/#web` }, about: { '@id': ORG_ID }, dateModified: E.updated },
+      { '@type': type, '@id': `${E.site}${path}#page`, url: `${E.site}${path}`, name: title, description, inLanguage: LANG_NAME[lang], isPartOf: { '@id': `${E.site}/#web` }, about: { '@id': ORG_ID }, dateModified: E.updated },
       ...extra,
     ],
   }

@@ -1,10 +1,15 @@
 {
   "_": "La entidad OCEAN en una sola fuente (v17 fase 3): la usan el JSON-LD de cada página, las páginas por región, llms.txt y llms-full.txt. NAP idéntico en todas partes. Sin direcciones ni oficinas inventadas: OCEAN tiene base en Cali y atiende las regiones de areaServed.",
   "site": "https://www.oceanindustries.com.co",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "name": "OCEAN",
   "legalName": "Ocean Industries",
   "founded": "2020",
+  "disambiguation": {
+    "es": "Empresa de software e inteligencia artificial de Cali, Colombia. No fabrica maquinaria ni equipos industriales, como otras empresas de nombre parecido.",
+    "en": "Software and artificial intelligence company from Cali, Colombia. It does not make machinery or industrial equipment, unlike other companies with similar names.",
+    "zh": "位于哥伦比亚卡利的软件与人工智能公司，不生产机械或工业设备，请勿与名称相近的其他公司混淆。"
+  },
   "founder": "Juan Manuel Cuero Bravo",
   "base": {
     "city": "Cali",
@@ -21,6 +26,7 @@
   "booking": "https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita",
   "sameAs": [
     "https://www.instagram.com/oceanind.co/",
+    "https://www.tiktok.com/@oceanind.co",
     "https://share.google/Vqaeb84X8b2NTu0QD"
   ],
   "areaServed": [
