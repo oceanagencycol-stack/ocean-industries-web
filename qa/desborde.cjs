@@ -1,14 +1,15 @@
 /**
- * Nada se sale de la pantalla ni se corta: las 21 páginas a trece anchos (320 a 2560 px).
+ * Nada se sale de la pantalla ni se corta: todas las páginas a trece anchos (320 a 2560 px).
  *   NODE_PATH=$(npm root -g) node qa/desborde.cjs http://localhost:4175  → «nada se sale»
  */
 const { chromium } = require('playwright')
 const base = (process.argv[2] || 'http://localhost:4175').replace(/\/$/, '')
-const PAGINAS = ['/?lang=es&nointro=1', '/en?nointro=1', '/zh?nointro=1', '/agentes-ia', '/ai-agents', '/software-empresarial', '/business-software', '/desarrollo-web', '/web-development', '/marketing-crecimiento', '/growth-marketing', '/miami', '/miami-es', '/cartagena', '/cartagena-en', '/washington-dc', '/sobre-ocean', '/about-ocean', '/privacidad', '/privacy', '/404.html']
 const ANCHOS = [320, 360, 390, 430, 600, 768, 820, 1024, 1080, 1210, 1440, 1920, 2560]
 // lo que se recorta a propósito (dibujos, tableros, carruseles, lo escondido para lectores de pantalla)
-const APARTE = '[aria-hidden="true"],.sr,.lead__hp,.ln-trampa,.editorial-index,.intro,[hidden],.arch__stage,.dev,.og-preview,.crm,.ventana,.dock,.skip,.ln-vis'
+const APARTE = '[aria-hidden="true"],.sr,.ln-grupo label b,.ln-tabla thead,.ln-avance__x,.lead__hp,.ln-trampa,.editorial-index,.intro,[hidden],.arch__stage,.dev,.og-preview,.crm,.ventana,.dock,.skip,.ln-vis'
 ;(async () => {
+  const { PAGINAS: internas } = await import('../content/paginas/index.mjs')
+  const PAGINAS = ['/?lang=es&nointro=1', '/en?nointro=1', '/zh?nointro=1', ...internas.map((p) => '/' + p.slug), '/privacidad', '/privacy', '/404.html']
   const b = await chromium.launch()
   const p = await (await b.newContext({ locale: 'es-CO', reducedMotion: 'reduce' })).newPage()
   const errores = new Set()

@@ -1,22 +1,28 @@
 # CLAUDE.md — ocean-industries-web
 
-## Estado actual: v18 (24-dic-2026), la v17 «Blanco» pulida
+## Estado actual: v19 (24-dic-2026), la v18 con contenido y datos para buscadores e IA
 Lee esto primero; lo que sigue más abajo es la historia (v5–v17) y conserva reglas de marca y de honestidad que siguen vigentes.
-Detalle, datos y pendientes: `docs/v18/NOTAS.md`.
+Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO) y `docs/v18/NOTAS.md` (diseño, contacto, medición).
 
 - **Comunicación con Juan en español.** Contenido de la web en español (fuente), inglés y chino. Producción (`main`) solo con visto
   bueno explícito; el trabajo va en una rama y Vercel arma la vista previa.
 - **Letra**: Unbounded (titulares; la segunda voz en peso 300) y Lexend (texto). Sin cursivas ni rótulos en mayúsculas con aire. Papel
   `#F4F2EC`, tinta `#111316`; azul `#1951FC` solo para la voz de la IA; `--sea` y `--sun` como acentos chicos.
 - **Dónde se cambia cada cosa**: portada en `index.html` + `src/pilotos/c/` + `src/v18/pulido.css`; traducciones en
-  `content/v17/i18n/pagina.json` (el build falla si falta una); páginas internas en `tools/v17/seo.mjs`, `content/v17/soluciones.mjs`
-  (contenido) y `tools/v18/` (plantilla); trabajos en `content/v17/obras.json` (solo salen los `aprobado: si`).
+  `content/v17/i18n/pagina.json` (el build falla si falta una); **páginas internas en `content/paginas/`** (un archivo por tema, español e
+  inglés; las reglas están en `index.mjs`) con plantilla en `tools/v18/pagina.mjs` y `bloques.mjs`; trabajos en
+  `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`.
+- **Una cifra o una norma de afuera lleva fuente y fecha de revisión** (`content/paginas/comun.mjs`). Sin precios, plazos ni
+  resultados prometidos.
+- **Las fechas de las páginas** salen de `content/paginas/fechas.json`: `npm run paginas` lo actualiza solo cuando cambia un texto; se
+  sube con el cambio.
 - **No edites ni subas lo generado** (`en.html`, `zh.html`, las páginas internas, `privacidad.html`, `404.html`, `sitemap.xml`,
   `llms*.txt`…): `npm run paginas` lo arma y corre solo antes de `dev` y `build`.
 - **Contacto**: `/api/lead` → `LEAD_WEBHOOK_URL` → CRM. No se rompe el contrato (comentario inicial de `api/lead.js`) y nunca se le dice
   «recibido» a la persona sin entrega confirmada. No se hacen envíos reales de prueba.
 - **Antes de subir**: `npm run build` (corre todas las pruebas y revisa lo que se va a publicar). Con el preview arriba:
-  `qa/formularios.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`.
+  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`. Si cambia un titular,
+  `NODE_PATH=$(npm root -g) npm run og` rehace las imágenes para compartir.
 - La CSP solo permite lo que la web usa. Wompi, los reels y el chat de versiones viejas ya no están: si vuelven, hay que abrirla.
 
 ---

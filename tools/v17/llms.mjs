@@ -55,7 +55,7 @@ ${obras.map((o) => `- [${o.nombre}](${o.url}): ${o.tipo}. ${o.linea}`).join('\n'
 
 ## Demonstrations
 - [Faro voice demo](${S}/en#llamada) — fictional business and sample data.
-- [Ocean LAB](${S}/en#lab) — six interactive examples with sample data.
+- [Ocean LAB](${S}/en#lab) — five tools you can use with sample data: WhatsApp agent, CRM, quoter, documents and automation.
 - [Ocean Gadget](${S}/en#innovacion) — prototype, not a shipping hardware offer.
 
 ## Contact

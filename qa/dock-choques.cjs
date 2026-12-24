@@ -1,6 +1,6 @@
 // Recorre la home cada media pantalla y cuenta las veces que el dock flotante («+» y el canal principal) queda encima
 // de un texto visible o de un control que recibe el clic (lo comprueba elementsFromPoint: lo que hay debajo del dock).
-// Uso: node qa/dock-choques.cjs http://localhost:4175/ [es|en|zh ...] — termina en «el dock no tapa nada».
+// Uso: node qa/dock-choques.cjs http://localhost:4175/ [es|en|zh|agentes-ia|soluciones ...] — termina en «el dock no tapa nada».
 const { chromium } = require('playwright')
 const base = (process.argv[2] || 'http://localhost:4175/').replace(/\/?$/, '/')
 const langs = process.argv.slice(3).length ? process.argv.slice(3) : ['es', 'en', 'zh']
@@ -16,8 +16,8 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
       const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'no-preference' })
       const errs = []
       p.on('pageerror', (e) => errs.push(String(e)))
-      let res = await p.goto(base + path[lang] + '?nointro=1', { waitUntil: 'load' })
-      if (res && res.status() === 404) await p.goto(base + path[lang] + '.html?nointro=1', { waitUntil: 'load' })
+      let res = await p.goto(base + (path[lang] ?? lang) + '?nointro=1', { waitUntil: 'load' })
+      if (res && res.status() === 404) await p.goto(base + (path[lang] ?? lang) + '.html?nointro=1', { waitUntil: 'load' })
       await p.waitForTimeout(1200)
       const H = await p.evaluate(() => document.documentElement.scrollHeight)
       const hits = []

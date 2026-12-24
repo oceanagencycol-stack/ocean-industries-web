@@ -8,7 +8,7 @@ const fs = require('node:fs'), path = require('node:path')
 const RAIZ = path.resolve(__dirname, '..'), DIST = RAIZ + '/dist', O = 'https://www.oceanindustries.com.co'
 const CAB = Object.fromEntries(JSON.parse(fs.readFileSync(RAIZ + '/vercel.json')).headers.find((h) => h.source === '/(.*)').headers.map((h) => [h.key, h.value]))
 const MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json', ico: 'image/x-icon', mp4: 'video/mp4', m4a: 'audio/mp4', json: 'application/json' }
-const PAGINAS = ['/?lang=es&nointro=1', '/en?nointro=1', '/zh?nointro=1', '/agentes-ia', '/miami', '/sobre-ocean', '/privacidad', '/404']
+const PAGINAS = ['/?lang=es&nointro=1', '/en?nointro=1', '/zh?nointro=1', '/agentes-ia', '/miami', '/guia-probar-agente-ia', '/proyectos', '/soluciones', '/sobre-ocean', '/privacidad', '/404']
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   let mal = 0

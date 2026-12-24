@@ -11,7 +11,7 @@ export const MARKETING = [
     name: 'Marketing estratégico',
     title: 'Marketing estratégico y crecimiento | Ocean Industries',
     description: 'Marketing estratégico, contenido, video y campañas conectados con CRM y seguimiento comercial. Qué incluye, qué cambia el presupuesto y cómo se mide.',
-    h1: 'Crecimiento comercial <em>conectado a tu operación.</em>',
+    h1: 'Marketing estratégico <em>conectado a tu operación.</em>',
     lede: 'OCEAN combina estrategia, contenido y producción audiovisual con los sistemas que reciben y siguen a cada cliente. Así se sabe de qué canal llegó un contacto, quién lo atendió y en qué quedó. La ingeniería y la IA siguen siendo el centro de lo que hacemos.',
     datos: [
       ['Hacemos', 'Estrategia, contenido, video y campañas'],
@@ -67,7 +67,7 @@ export const MARKETING = [
     name: 'Strategic marketing',
     title: 'Strategic marketing & growth | Ocean Industries',
     description: 'Strategic marketing, content, video and campaigns connected to your CRM and sales follow-up. What it includes, what changes the budget and how it is measured.',
-    h1: 'Commercial growth <em>connected to operations.</em>',
+    h1: 'Strategic marketing <em>connected to your operations.</em>',
     lede: 'OCEAN combines strategy, content and audiovisual production with the systems that receive and follow every customer. You know which channel a contact came from, who handled it and where it stands. Engineering and AI remain the center of what we do.',
     datos: [
       ['We do', 'Strategy, content, video and campaigns'],
