@@ -13,8 +13,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { E, grafo, ldScript, ORG_ID } from './entidad.mjs'
+import { E, grafo, ORG_ID } from './entidad.mjs'
 import { ampliar, EMPRESA } from '../../content/v17/soluciones.mjs'
+import { pagina } from '../v18/pagina.mjs'
+import { paginasLegales } from '../v18/legales.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const O = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/obras.json'), 'utf8'))
@@ -25,13 +27,11 @@ const out = (rel, text) => {
   writeFileSync(p, text)
   console.log('[seo] ' + rel)
 }
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const isla = (id, lang) => {
   const o = O.islas.find((x) => x.id === id)
   if (!o) throw new Error(`[seo] obra ${id} no existe`)
   return lang === 'es' ? o : { ...o, ...(T[lang]?.[id] || {}) }
 }
-const WA = (txt) => `${E.whatsappHref}?text=${encodeURIComponent(txt)}`
 
 // ---------------------------------------------------------------- las regiones
 const REG = [
@@ -931,10 +931,6 @@ REG.push(...[{
 }])
 // casos de uso, forma de trabajo, más preguntas y trabajos de cada solución, y la página de la empresa
 REG.splice(0, REG.length, ...ampliar(REG), ...EMPRESA)
-const UI = {
-  es: { langs: 'Idioma', home: 'Inicio', visit: 'Visitar', channels: 'Hablemos.', other: 'Otros canales', faqH: 'Preguntas', call: 'Llamada o SMS (EE. UU.)', mail: 'Correo', priv: 'Privacidad', sea: 'De lo más alto <em>a lo más profundo.</em>', ai: 'Las capturas son de sitios en línea; las demostraciones usan negocios ficticios y voces generadas con IA.', also: 'OCEAN también en', book: 'Reservar cita', skip: 'Ir al contenido', waMsg: 'Hola OCEAN, vi su página de Cartagena y quiero conversar.' },
-  en: { langs: 'Language', home: 'Home', visit: 'Visit', channels: 'Let’s talk.', other: 'Other channels', faqH: 'Questions', call: 'Call or text (US)', mail: 'Email', priv: 'Privacy', sea: 'From the highest <em>to the deepest.</em>', ai: 'Screenshots are of live sites; demos use fictitious businesses and AI-generated voices.', also: 'OCEAN also in', book: 'Book a call', skip: 'Skip to content', waMsg: 'Hi OCEAN, I saw your page and I would like to talk.' },
-}
 const HOME = { es: '/', en: '/en' }
 const REGION_NAME = { miami: 'Miami', 'miami-es': 'Miami', 'washington-dc': 'Washington, D.C.', cartagena: 'Cartagena', 'cartagena-en': 'Cartagena' }
 Object.assign(REGION_NAME,{"agentes-ia":"Agentes de IA y recepción de voz","ai-agents":"AI agents & voice reception","software-empresarial":"Software empresarial a medida","business-software":"Custom business software","marketing-crecimiento":"Marketing estratégico y crecimiento","growth-marketing":"Strategic marketing & growth","desarrollo-web":"Desarrollo web y tiendas en línea","web-development":"Web development & online stores"})
@@ -942,19 +938,9 @@ for (const r of EMPRESA) REGION_NAME[r.slug] = r.name
 const variants=r=>REG.filter(x=>x.market===r.market)
 const alternates=r=>variants(r).map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${E.site}/${x.slug}" />`).join('\n    ')
 
-function chHref(kind, lang) {
-  return { home: HOME[lang], tel: `tel:${E.phoneUSHref}`, sms: `sms:${E.phoneUSHref}`, cal: E.booking, wa: WA(UI[lang].waMsg), mail: `mailto:${E.email}` }[kind]
-}
-const ext = (k) => (k === 'cal' || k === 'wa' ? ' target="_blank" rel="noopener"' : '')
-
+/** una página: aquí se arman los datos (JSON-LD, idiomas, relacionadas); la plantilla vive en tools/v18/pagina.mjs */
 function regionPage(r) {
-  const u = UI[r.lang]
   const path = `/${r.slug}`
-  const works = r.works.map((w) => {
-    if (w.demo) return { ...w }
-    const o = isla(w.id, r.lang)
-    return { name: o.nombre, kind: [o.tipo, o.lugar].filter(Boolean).join(' · '), line: o.linea, href: o.url, cta: `${u.visit} ${o.dominio} ↗`, img: o.img, ext: true }
-  })
   const faqLd = { '@type': 'FAQPage', '@id': `${E.site}${path}#faq`, mainEntity: r.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   const svcLd = {
     '@type': 'Service',
@@ -964,115 +950,14 @@ function regionPage(r) {
     areaServed: r.topic ? E.areaServed : E.areaServed.filter(x=>r.market==='miami'?['Miami','Florida'].includes(x.name):['Cartagena','Colombia'].includes(x.name)),
     serviceType: r.services.map(([n]) => n),
   }
-  const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OCEAN', item: `${E.site}${HOME[r.lang] === '/' ? '/' : HOME[r.lang]}` }, { '@type': 'ListItem', position: 2, name: REGION_NAME[r.slug], item: `${E.site}${path}` }] }
+  const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'OCEAN', item: `${E.site}${HOME[r.lang]}` }, { '@type': 'ListItem', position: 2, name: REGION_NAME[r.slug], item: `${E.site}${path}` }] }
   const ld = grafo({ lang: r.lang, path, title: r.title, description: r.description, extra: r.noindex ? [crumbs] : r.about ? [faqLd, crumbs] : [svcLd, faqLd, crumbs], type: r.about ? 'AboutPage' : 'WebPage' })
-  const others = REG.filter(x=>x.market!==r.market&&!x.noindex&&!x.topic&&x.lang===r.lang).map(x=>`<a href="/${x.slug}">${REGION_NAME[x.slug]}</a>`).join(' · ')
-  const topics=REG.filter(x=>x.topic&&!x.about&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>`<li><a href="/${x.slug}">${esc(REGION_NAME[x.slug])}</a></li>`).join('')
+  const topics = REG.filter(x=>x.topic&&!x.about&&!x.noindex&&x.lang===r.lang&&x.market!==r.market).map(x=>[`/${x.slug}`, REGION_NAME[x.slug]])
   const langNav=(r.noindex?`<a href="/?lang=es" hreflang="es" lang="es" data-lang="es">ES</a>`:``)+variants(r).map(x=>`<a href="/${x.slug}" hreflang="${x.lang}" lang="${x.lang}" data-lang="${x.lang}"${x.lang===r.lang?' aria-current="true"':''}>${x.lang.toUpperCase()}</a>`).join('')+`<a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a>`
-  const chans = [
-    ['wa', 'WhatsApp', E.whatsappText],
-    ['tel', u.call, E.phoneUSText],
-    ['mail', u.mail, E.email],
-  ].sort((a, b) => (a[0] === r.primary[0] ? -1 : b[0] === r.primary[0] ? 1 : 0))
-  const html = `<!doctype html>
-<!-- generado por tools/v17/seo.mjs: no editar a mano -->
-<html lang="${r.lang}">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>${esc(r.title)}</title>
-    <meta name="description" content="${esc(r.description)}" />
-    <meta name="robots" content="${r.noindex?'noindex, follow':'index, follow, max-image-preview:large, max-snippet:-1'}" />
-    <link rel="canonical" href="__SITE_URL__${path}" />
-    ${r.noindex?'':alternates(r)}
-    <meta name="theme-color" content="#F4F2EC" />
-    <meta name="color-scheme" content="light" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="OCEAN" />
-    <meta property="og:url" content="__SITE_URL__${path}" />
-    <meta property="og:title" content="${esc(r.title)}" />
-    <meta property="og:description" content="${esc(r.description)}" />
-    <meta property="og:image" content="__SITE_URL__/og.jpg" />
-    <meta property="og:locale" content="${r.lang === 'en' ? 'en_US' : 'es_CO'}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    ${ldScript(ld)}
-    <script type="module" src="/src/v17/lite.ts"></script>
-  </head>
-  <body>
-    <a class="skip" href="#main">${u.skip}</a>
-    <header class="ln-nav">
-      <a class="ln-nav__logo" href="${r.lang==='es'?'/?lang=es':HOME[r.lang]}" aria-label="OCEAN, ${u.home}"><!--LOGO:ln-nav__svg--></a>
-      <div class="ln-nav__end">
-        <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
-        <a class="ln-nav__cta" href="${chHref(r.secondary[0], r.lang)}"${ext(r.secondary[0])}>${r.secondary[1]}</a>
-      </div>
-    </header>
-    <main id="main">
-      <div class="ln-hero">
-        <p class="ln-kick">${r.kick}</p>
-        <h1>${r.h1}</h1>
-        <p class="ln-lede">${esc(r.lede)}</p>
-        <div class="ln-act">
-          <a class="btn" href="${chHref(r.primary[0], r.lang)}"${ext(r.primary[0])}>${r.primary[1]} <i aria-hidden="true">→</i></a>
-          <a class="link" href="${chHref(r.secondary[0], r.lang)}"${ext(r.secondary[0])}>${r.secondary[1]}</a>
-        </div>
-      </div>
-      <section aria-labelledby="h-svc">
-        <h2 id="h-svc">${r.servicesH}</h2>
-        <ul class="ln-grid">${r.services.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
-      </section>
-      ${r.uses ? `<section aria-labelledby="h-uses">
-        <h2 id="h-uses">${r.usesH}</h2>
-        <ul class="ln-grid">${r.uses.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
-      </section>
-      ` : ''}${r.steps ? `<section aria-labelledby="h-steps">
-        <h2 id="h-steps">${r.stepsH}</h2>
-        <ol class="ln-grid ln-steps">${r.steps.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</ol>
-      </section>
-      ` : ''}${works.length?`<section aria-labelledby="h-work">
-        <h2 id="h-work">${r.worksH}</h2>
-        <ul class="ln-works">${works
-          .map(
-            (w) =>
-              `<li class="ln-work">${w.demo ? `<figure class="ln-fig--demo" aria-hidden="true"><svg viewBox="0 0 320 200"><path d="M24 120H296" stroke="currentColor" stroke-width="1.2" opacity=".35"/><path d="M40 120c8-30 14 22 22 0s12-38 20 0 10 26 18 0 14-44 22 0 10 18 18 0" fill="none" stroke="#1951fc" stroke-width="1.6" stroke-linecap="round"/><path d="M150 120c8-20 12 16 20 0s12-30 20 0 10 20 18 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="276" cy="120" r="4" fill="#1951fc"/></svg><span>${r.lang === 'en' ? 'Interactive example' : 'Ejemplo interactivo'}</span></figure>` : ''}${w.img ? `<figure><img src="/v17/trabajo/${w.img}-640.webp" srcset="/v17/trabajo/${w.img}-640.webp 640w, /v17/trabajo/${w.img}.webp 1200w" sizes="(max-width: 760px) 92vw, 30vw" width="1200" height="750" alt="${esc((r.lang === 'en' ? 'Home page of ' : 'Portada de ') + w.name)}" loading="lazy" decoding="async" /></figure>` : ''}` +
-              `<h3>${esc(w.name)}</h3><p class="k">${esc(w.kind)}</p><p>${esc(w.line)}</p><a href="${esc(w.href)}"${w.ext ? ' target="_blank" rel="noopener"' : ''}>${esc(w.cta)}</a></li>`,
-          )
-          .join('')}</ul>
-      </section>
-      `:''}
-      ${!r.noindex&&topics?`<section aria-labelledby="h-related"><h2 id="h-related">${r.about?(r.lang==='es'?'Soluciones':'Solutions'):r.lang==='es'?'Soluciones relacionadas':'Related solutions'}</h2><ul class="ln-related">${topics}</ul></section>`:''}
-      <section class="ln-faq" aria-labelledby="h-faq">
-        <h2 id="h-faq">${u.faqH}</h2>
-        ${r.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ')}
-      </section>
-      ${r.noindex?'':`<section aria-labelledby="h-ch">
-        <h2 id="h-ch">${u.channels}</h2>
-        <ul class="ln-ch">${chans.map(([k, b, s]) => `<li><a href="${chHref(k, r.lang)}"${ext(k)}><b>${b}</b><span>${s}</span></a></li>`).join('')}<li><a href="${E.booking}" target="_blank" rel="noopener"><b>${u.book}</b><span>Cal.com</span></a></li></ul>
-      </section>
-      `}
-    </main>
-    <footer class="ln-foot">
-      <p class="ln-sea" aria-hidden="true">${u.sea}</p>
-      <p>© 2026 ${E.legalName}</p>
-      <p>${r.lang==='es'?'Fundada en':'Founded in'} ${E.founded} · ${E.base.city}, Colombia</p>
-      ${others?`<p>${u.also} ${others}</p>`:'' }
-      ${r.about ? '' : `<p><a href="${r.lang === 'es' ? '/sobre-ocean' : '/about-ocean'}">${r.lang === 'es' ? 'Qué es OCEAN' : 'About OCEAN'}</a></p>`}
-      <p><a href="${r.lang==='es'?'/?lang=es':'/en'}#founder-credentials-h">${r.lang==='es'?'Conoce nuestra trayectoria':'Explore our leadership'}</a></p>
-      <p><a href="/privacidad">${u.priv}</a></p>
-      <p>${u.ai}</p>
-      <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
-    </footer>
-  </body>
-</html>
-`
-  if (r.title.length > 60) throw new Error(`[seo] título largo (${r.title.length}): ${r.title}`)
-  if (r.description.length > 165) throw new Error(`[seo] descripción larga (${r.description.length}): ${r.slug}`)
-  out(`${r.slug}.html`, html)
+  out(`${r.slug}.html`, pagina(r, { ld, alternates: alternates(r), langNav, topics, obra: (id) => isla(id, r.lang) }))
 }
 REG.forEach(regionPage)
+paginasLegales(out)
 
 // ---------------------------------------------------------------- sitemap y robots
 const S = E.site
@@ -1081,14 +966,13 @@ const home = (loc) =>
   `  <url><loc>${S}${loc}</loc><lastmod>${E.updated}</lastmod>` +
   [alt, altEn, altZh, ['x-default', '/']].map(([hl, p]) => `<xhtml:link rel="alternate" hreflang="${hl}" href="${S}${p}"/>`).join('') +
   '</url>'
-const plain = (loc) => `  <url><loc>${S}${loc}</loc><lastmod>${E.updated}</lastmod></url>`
 out(
   'public/sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${['/', '/en', '/zh'].map(home).join('\n')}
 ${REG.filter(r=>!r.noindex).map(r=>`  <url><loc>${S}/${r.slug}</loc><lastmod>${E.updated}</lastmod>${variants(r).map(x=>`<xhtml:link rel="alternate" hreflang="${x.lang}" href="${S}/${x.slug}"/>`).join('')}</url>`).join('\n')}
-${plain('/privacidad')}
+${['/privacidad', '/privacy'].map((x) => `  <url><loc>${S}${x}</loc><lastmod>${E.updated}</lastmod><xhtml:link rel="alternate" hreflang="es" href="${S}/privacidad"/><xhtml:link rel="alternate" hreflang="en" href="${S}/privacy"/></url>`).join('\n')}
 </urlset>
 `,
 )

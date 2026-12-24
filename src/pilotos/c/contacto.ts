@@ -5,11 +5,16 @@
  *  - El dock (abajo a la derecha): el canal principal del idioma (ES WhatsApp · EN reservar y luego llamar o SMS ·
  *    ZH correo, con el hueco de WeChat) y un botón «+» que abre los demás. El mensaje de WhatsApp cambia según la
  *    sección que se ve. Se retira donde el contacto ya está a la vista (el formulario, el pie) y durante la intro.
- *  - El formulario de cuatro respuestas: valida en el navegador, registra al cliente en /api/lead (→ CRM), abre la
- *    agenda de Cal.com con las respuestas en las notas y deja el paso 2 (abrir la agenda o mandar el resumen por
- *    WhatsApp). Sin JS, el formulario va a Cal.com.
+ *  - El formulario (v18): qué necesitas, qué quieres resolver, la empresa y un WhatsApp o correo para responder; el cargo
+ *    y el plazo son opcionales. Valida en el navegador con el mismo criterio del servidor, registra en /api/lead (→ CRM) y,
+ *    según el botón, abre la agenda de Cal.com con las respuestas en las notas o deja la cotización pedida en la página.
+ *    Sin JS, el formulario va a Cal.com.
  */
 import { LANG, t } from './i18n'
+import { leerContacto } from '../../v18/contacto-valida.js'
+import { enviarLead } from '../../v18/enviar'
+import { track } from '../../v18/medir'
+import { dockYield } from '../../v18/dock-cede'
 
 const WA = 'https://wa.me/573122766853'
 const CAL = 'https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita'
@@ -122,10 +127,8 @@ function buildDock(dock: HTMLElement): void {
 export function mountContact(): void {
   const dock = document.querySelector<HTMLElement>('[data-dock-bar]')
   const form = document.querySelector<HTMLFormElement>('[data-lead]')
-  const close = document.querySelector<HTMLElement>('#cierre')
   if (dock && form) {
     // el dock se va cuando el formulario ocupa la pantalla (ya hay tres formas de contacto a la vista)
-    const act = form
     // se retira con un respiro: primero termina de entrar el formulario, después se va el dock
     let formIn = false
     let footIn = false
@@ -144,14 +147,12 @@ export function mountContact(): void {
     const io = new IntersectionObserver(
       ([e]) => {
         formIn = e.isIntersecting
-        if (formIn) sync()
-        else sync()
+        sync()
       },
       { threshold: [0, 0.05] },
     )
-    io.observe(act)
+    io.observe(form)
   }
-  void close
   if (dock) {
     buildDock(dock)
     dockYield(dock)
@@ -163,104 +164,116 @@ export function mountContact(): void {
   const step1 = form.querySelector<HTMLElement>('[data-step="1"]')!
   const step2 = form.querySelector<HTMLElement>('[data-step="2"]')!
   const val = (n: string) => (new FormData(form).get(n) as string | null)?.trim() || ''
-  // en chino la agenda y WhatsApp pueden no abrir: el formulario pide un correo o WeChat y se queda en la página
+  // en chino la agenda y WhatsApp pueden no abrir: la solicitud se registra y se queda en la página
   const ZH = LANG === 'zh'
-  const contact = form.querySelector<HTMLElement>('[data-lead-contact]')
-  const contactInput = form.querySelector<HTMLInputElement>('[name="contacto"]')
-  if (contact && contactInput) {
-    contact.hidden = false
-    contactInput.disabled = false
-    if (ZH) { contactInput.type = 'text'; contactInput.required = true; contact.querySelector('[data-contact-label]')!.textContent = t('fContact')+'（邮箱或微信，必填）'; contact.querySelector('small')!.textContent = '请留下可联系的邮箱或微信。' }
-  }
   // The native fallback is retained; JS uses accessible field-level validation.
   form.noValidate = true
-  const intent = form.querySelector<HTMLElement>('[data-lead-intent]')!
+
+  // lo que solo sirve con JS se enciende aquí: sin JS el formulario va directo a la agenda, que pide sus propios datos
+  const contact = form.querySelector<HTMLElement>('[data-lead-contact]')!
+  const contactInput = form.querySelector<HTMLInputElement>('[name="contacto"]')!
   const service = form.querySelector<HTMLElement>('[data-lead-service]')!
+  const quoteBtn = form.querySelector<HTMLButtonElement>('[data-lead-quote]')!
   const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
-  const defaultSubmit = ZH ? t('sendRequest') : submitBtn.querySelector('.btn__lbl')!.textContent!
-  const defaultLabel = contact?.querySelector('[data-contact-label]')?.textContent || t('optionalContact')
-  for (const el of [intent,service]) { el.hidden=false; el.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select').forEach(x=>x.disabled=false) }
-  const quote = () => val('intencion') === 'quote'
-  const serviceText = () => service.querySelector<HTMLSelectElement>('select')?.selectedOptions[0]?.textContent?.trim() || ''
-  const intentText = () => intent.querySelector('input:checked + span')?.textContent?.trim() || ''
-  const syncIntent = () => { if(contactInput) contactInput.required = ZH || quote(); if(contact)contact.querySelector('[data-contact-label]')!.textContent = quote()?t('quoteContact'):defaultLabel; submitBtn.querySelector('.btn__lbl')!.textContent=quote()?t('quoteSend'):defaultSubmit }
-  intent.addEventListener('change',syncIntent);syncIntent()
+  contact.hidden = service.hidden = quoteBtn.hidden = false
+  contactInput.disabled = false
+  contactInput.required = true
+  service.querySelectorAll<HTMLInputElement>('input').forEach((x) => (x.disabled = false))
 
-  const summary = () =>
-    `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')}` +
-    ` · ${t('fIntent')}: ${intentText()} · ${t('fService')}: ${serviceText()}` + (val('contacto') ? ` · ${t('fContact')}: ${val('contacto')}` : '')
-  const waText = () =>
-    `${t('waHello')}\n${t('fCompany')}: ${val('empresa')}\n${t('fRole')}: ${val('cargo')}\n${t('fProblem')}: ${val('problema')}\n${t('fWhen')}: ${val('horizonte')}\n${t('fIntent')}: ${intentText()}\n${t('fService')}: ${serviceText()}`
+  /** la solución elegida antes de llegar aquí (una ficha, una página interna con ?servicio=) queda marcada */
+  const pick = (v: string | undefined | null) => {
+    const r = v && service.querySelector<HTMLInputElement>(`input[value="${CSS.escape(v)}"]`)
+    if (r) r.checked = true
+  }
+  pick(new URLSearchParams(location.search).get('servicio'))
+  document.addEventListener('click', (e) => pick((e.target as Element | null)?.closest?.<HTMLElement>('[data-servicio]')?.dataset.servicio))
 
+  let intencion: 'demo' | 'quote' = 'demo'
+  const quote = () => intencion === 'quote'
+  const serviceText = () => service.querySelector('input:checked + span')?.textContent?.trim() || ''
+  /** las respuestas en palabras, solo las que la persona llenó. `conContacto`: nunca en la dirección de la agenda */
+  const pieces = (conContacto: boolean): [string, string][] =>
+    ([
+      [t('fService'), serviceText()],
+      [t('fProblem'), val('problema')],
+      [t('fCompany'), val('empresa')],
+      [t('fRole'), val('cargo')],
+      [t('fWhen'), val('horizonte')],
+      [t('fContact'), conContacto ? val('contacto') : ''],
+    ] as [string, string][]).filter(([, v]) => v)
+  const summary = (conContacto = true) => pieces(conContacto).map(([k, v]) => `${k}: ${v}`).join(' · ')
+  const waText = () => [t(quote() ? 'waQuote' : 'waHello'), ...pieces(false).map(([k, v]) => `${k}: ${v}`)].join('\n')
+  const waLinks = [...form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]')]
+  const syncWa = () => (val('empresa') || val('problema')) && waLinks.forEach((a) => (a.href = waHref(waText())))
   // WhatsApp del formulario: lleva lo que ya se haya escrito
-  form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) =>
-    a.addEventListener('click', () => {
-      if (val('empresa') || val('problema')) a.href = `${WA}?text=${encodeURIComponent(waText())}`
-    }),
-  )
+  waLinks.forEach((a) => a.addEventListener('click', syncWa))
 
-  function check(): string {
-    form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
-    form!.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'))
-    const miss: HTMLElement[] = []
-    for (const n of ['empresa', 'cargo']) if (val(n).length<2 || val(n).length>120) miss.push(form!.querySelector(`[name="${n}"]`)!)
-    const p = form!.querySelector<HTMLTextAreaElement>('[name="problema"]')!
-    if (val('problema').length < 10 || val('problema').length > 1000) miss.push(p)
-    if (!val('horizonte')) miss.push(form!.querySelector('.lead__when:not(.lead__intent)')!)
-    const c = val('contacto')
-    const cOk = c.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) : c.length >= 5
-    if (((ZH || quote()) && !c) || (c && (!cOk || c.length>160 || (!ZH && !c.includes('@'))))) miss.push(form!.querySelector('[name="contacto"]')!)
-    miss.forEach((m) => { m.closest('.lead__f')?.classList.add('is-bad'); m.setAttribute('aria-invalid','true') })
-    if (miss.length) {
-      const f = miss[0]
-      ;(f.matches('input,textarea') ? f : f.querySelector('input'))?.focus()
-      return miss.length === 1 && miss[0] === p && val('problema') ? t('errShort') : t('errCheck')
+  let started = false
+  form.addEventListener('input', (e) => {
+    if (!started) {
+      started = true
+      track('form_start', { formulario: 'portada' })
     }
+    // el campo corregido deja de estar en rojo apenas vuelve a estar bien, sin esperar al envío
+    const f = (e.target as HTMLElement).closest<HTMLInputElement>('[aria-invalid]')
+    if (f && !bad(f.name)) {
+      f.removeAttribute('aria-invalid')
+      f.closest('.lead__f')?.classList.remove('is-bad')
+      if (!form.querySelector('[aria-invalid]')) err.textContent = ''
+    }
+  })
+
+  /** ¿qué le falta a este campo? '' si está bien */
+  function bad(n: string): '' | 'errCheck' | 'errShort' | 'errContact' {
+    const v = val(n)
+    if (n === 'empresa') return v.length < 2 || v.length > 120 ? 'errCheck' : ''
+    if (n === 'cargo') return v.length > 120 ? 'errCheck' : ''
+    if (n === 'problema') return !v ? 'errCheck' : v.length < 10 ? 'errShort' : v.length > 1000 ? 'errCheck' : ''
+    if (n === 'contacto') return leerContacto(v, LANG).ok ? '' : 'errContact'
     return ''
   }
+  function check(): string {
+    form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
+    form!.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'))
+    const miss = ['problema', 'empresa', 'contacto', 'cargo'].map((n) => [n, bad(n)] as const).filter(([, m]) => m)
+    if (!miss.length) return ''
+    for (const [n] of miss) {
+      const m = form!.querySelector<HTMLElement>(`[name="${n}"]`)!
+      m.closest('.lead__f')?.classList.add('is-bad')
+      m.setAttribute('aria-invalid','true')
+    }
+    form!.querySelector<HTMLElement>(`[name="${miss[0][0]}"]`)!.focus()
+    track('form_error', { motivo: 'campos', campos: miss.map(([n]) => n).join(',') })
+    // si solo falta una cosa se dice cuál; si faltan varias, el aviso general (cada campo queda marcado)
+    return t(miss.length === 1 ? (miss[0][1] as 'errCheck') : 'errCheck')
+  }
 
-  /**
-   * El registro de clientes: las respuestas van a /api/lead (→ n8n → CRM) sin frenar al cliente. No se espera la
-   * respuesta: la agenda se abre igual (paso 2) y, si la red falla, el resumen sigue en las notas de Cal.com y en
-   * WhatsApp. keepalive deja terminar el envío aunque la pestaña cambie.
-   */
   let leadReference = ''
-  function sendLead(): Promise<boolean> {
+  /** el registro: /api/lead (→ n8n → CRM). `generation` descarta la respuesta de un envío que la persona ya cambió */
+  async function sendLead(): Promise<boolean> {
     leadReference = ''
     const requestGeneration = generation
-    const body = JSON.stringify({
+    const result = await enviarLead({
       contacto: val('contacto'),
-      intencion: val('intencion'),
-      servicio: val('servicio'),
+      intencion,
+      servicio: val('servicio') || 'explore',
       empresa: val('empresa'),
       cargo: val('cargo'),
       problema: val('problema'),
       horizonte: val('horizonte'),
       sitio: val('sitio'),
-      lang: document.documentElement.lang.slice(0, 2),
-      pagina: location.pathname,
     })
-    try {
-      return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' })
-        .then(async (r) => {
-          if(!r.ok)return false
-          const result=await r.json()
-          // 202 can mean logging only, not delivery to the CRM.
-          if(requestGeneration===generation && result.ok===true && result.queued===true && typeof result.referencia==='string' && /^[a-f0-9-]{36}$/i.test(result.referencia))leadReference=result.referencia
-          return result.ok===true && result.queued===true
-        })
-        .catch(() => false)
-    } catch {
-      return Promise.resolve(false)
-    }
+    if (requestGeneration === generation) leadReference = result.referencia
+    return result.ok
   }
   const doneH = form.querySelector<HTMLElement>('.lead__doneh')!
   const doneT = form.querySelector<HTMLElement>('.lead__donet')!
   const calBtn = form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!
+  const calLbl = calBtn.querySelector<HTMLElement>('.btn__lbl')!
   const receipt = form.querySelector<HTMLElement>('[data-lead-receipt]')!
   let submitting=false
   let generation=0
-  const defaultDoneH=doneH.innerHTML, defaultDoneT=doneT.textContent!, defaultCalLabel=calBtn.querySelector('.btn__lbl')!.textContent!
+  const defaultDoneH=doneH.innerHTML, defaultDoneT=doneT.textContent!, defaultCalLabel=calLbl.textContent!
   const show2 = () =>
     requestAnimationFrame(() => {
       form.dataset.leadState = 'done'
@@ -269,38 +282,40 @@ export function mountContact(): void {
       step2.hidden = false
       doneH.focus({preventScroll:true})
     })
+  const busy = (on: boolean) => {
+    submitting = on
+    submitBtn.disabled = quoteBtn.disabled = on
+    submitBtn.classList.toggle('is-busy', on && !quote())
+    quoteBtn.classList.toggle('is-busy', on && quote())
+  }
+  const mailHref = () => `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
 
   form.addEventListener('submit', (e) => {
     e.preventDefault()
     if(submitting || form.dataset.leadState==='done')return
+    intencion = (e.submitter as HTMLButtonElement | null)?.value === 'quote' ? 'quote' : 'demo'
     const m = check()
     if (m) {
-      e.preventDefault()
       err.textContent = m
       return
     }
     err.textContent = ''
-    notes.value = summary()
+    notes.value = summary(false)
     const ticket=++generation
-    submitting=true
     receipt.hidden=true
-    submitBtn.disabled=true
+    busy(true)
     if (ZH || quote()) {
-      // chino: se registra aquí mismo y la respuesta llega por correo (o WeChat); el paso 2 ofrece escribirnos
-      e.preventDefault()
-      const btn = submitBtn
-      btn.disabled = true
-      btn.classList.add('is-busy')
+      // cotización, y en chino siempre: se registra aquí mismo y la respuesta llega por el canal que dejó la persona
       void sendLead().then((ok) => {
         if(ticket!==generation)return
-        submitting=false
-        btn.disabled = false
-        btn.classList.remove('is-busy')
+        busy(false)
         if (!ok) {
+          // nunca se dice «recibido» sin serlo: lo escrito queda en el formulario y se ofrece otra forma de enviarlo
           err.textContent = t('errNet')+' '
           const fallback=document.createElement('a')
-          fallback.href=`mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
-          fallback.textContent=t('chMail')
+          fallback.href=ZH ? mailHref() : waHref(waText())
+          if(!ZH){fallback.target='_blank';fallback.rel='noopener'}
+          fallback.textContent=ZH ? t('chMail') : t('errNetWa')
           err.append(fallback)
           return
         }
@@ -308,131 +323,33 @@ export function mountContact(): void {
         receipt.textContent = leadReference ? t('receiptReference')+': '+leadReference : ''
         doneH.textContent = t('quoteDone')
         doneT.textContent = quote()?t('quoteNext'):t('doneZhT')
-        calBtn.href = `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(summary())}`
-        calBtn.removeAttribute('target')
-        calBtn.querySelector('.btn__lbl')!.textContent = t('chMail')
-        form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) => (a.href = `${WA}?text=${encodeURIComponent(waText())}`))
+        if (ZH) {
+          calBtn.href = mailHref()
+          calBtn.removeAttribute('target')
+          calLbl.textContent = t('chMail')
+        } else calLbl.textContent = t('quoteCal')
+        syncWa()
         show2()
       })
       return
     }
-    e.preventDefault()
-    void sendLead().then(ok=>{if(ticket!==generation)return;submitting=false;submitBtn.disabled=false;receipt.hidden=false;receipt.textContent=t(ok?'receiptOk':'receiptFail')+(ok&&leadReference?' '+t('receiptReference')+': '+leadReference:'')})
-    // la agenda se abre en otra pestaña (target=_blank) con las respuestas; aquí queda el paso 2
+    void sendLead().then(ok=>{if(ticket!==generation)return;busy(false);receipt.hidden=false;receipt.classList.toggle('is-fail',!ok);receipt.textContent=t(ok?'receiptOk':'receiptFail')+(ok&&leadReference?' '+t('receiptReference')+': '+leadReference:'')})
+    // la agenda se abre en otra pestaña con las respuestas en las notas; aquí queda el paso 2.
+    // Only business context goes into the calendar URL; the contact stays in the lead payload.
     const url = new URL(form.action)
-    // Only business context goes into the calendar URL; optional contact stays in the lead payload.
-    url.searchParams.set('notes', `${t('fCompany')}: ${val('empresa')} · ${t('fRole')}: ${val('cargo')} · ${t('fProblem')}: ${val('problema')} · ${t('fWhen')}: ${val('horizonte')} · ${t('fService')}: ${serviceText()}`)
-    form.querySelector<HTMLAnchorElement>('[data-lead-cal]')!.href = url.toString()
-    form.querySelectorAll<HTMLAnchorElement>('[data-lead-wa]').forEach((a) => (a.href = `${WA}?text=${encodeURIComponent(waText())}`))
+    url.searchParams.set('notes', summary(false))
+    calBtn.href = url.toString()
+    syncWa()
+    track('booking_interaction', { source: 'formulario' })
     window.open(url.toString(), '_blank', 'noopener,noreferrer')
     show2()
   })
   form.querySelector('[data-lead-edit]')?.addEventListener('click', () => {
-    generation++;submitting=false;submitBtn.disabled=false;receipt.hidden=true
-    doneH.innerHTML=defaultDoneH;doneT.textContent=defaultDoneT;calBtn.querySelector('.btn__lbl')!.textContent=defaultCalLabel;calBtn.href=CAL;calBtn.target='_blank'
+    generation++;busy(false);receipt.hidden=true
+    doneH.innerHTML=defaultDoneH;doneT.textContent=defaultDoneT;calLbl.textContent=defaultCalLabel;calBtn.href=CAL;calBtn.target='_blank'
     step2.hidden = true
     step1.hidden = false
     form.dataset.leadState = 'edit'
-    form.querySelector<HTMLInputElement>('[name="empresa"]')?.focus()
+    form.querySelector<HTMLTextAreaElement>('[name="problema"]')?.focus()
   })
-}
-
-/**
- * El dock cede el paso (14-dic, como la v12 con la telemetría): en cada cuadro con scroll (a lo sumo cada 90 ms) y cada
- * medio segundo en reposo mide la zona del dock (con 16 px de aire) contra lo que hay debajo: cualquier línea de texto
- * visible o control que recibe el clic (`elementsFromPoint`, saltando el dock). Si la zona completa toca algo, la agenda
- * se recoge en un círculo (`is-compact`); si aun así toca, queda solo ese círculo (`is-mini`, sin «+») y si ni eso cabe, el dock se retira (`is-yield`) y vuelve cuando el texto
- * pasa. `qa/dock-choques.cjs` lo prueba en cinco tamaños y tres idiomas.
- */
-const CTL = 'a[href],button,input,select,textarea,summary,label,[role="button"],[tabindex]:not([tabindex="-1"])'
-function dockYield(dock: HTMLElement): void {
-  const cal = dock.querySelector<HTMLElement>('.dock__cal')
-  if (!cal) return
-  const AIR = 16
-  let fullW = 0
-  let raf = 0
-  let last = 0
-  const range = document.createRange()
-  type Box = { left: number; right: number; top: number; bottom: number }
-  const meets = (r: Box, z: Box) => r.right > z.left && r.left < z.right && r.bottom > z.top && r.top < z.bottom
-  // el texto de `el` (y, bajando solo por las cajas que tocan la zona, el de sus hijos: así se ve también el texto que
-  // no recibe el puntero, como los titulares con pointer-events: none)
-  const textHits = (el: Element, z: Box, depth = 0): boolean => {
-    for (const n of el.childNodes) {
-      if (n.nodeType === 3) {
-        if (!(n as Text).data.trim()) continue
-        range.selectNodeContents(n)
-        for (const r of range.getClientRects()) if (meets(r, z)) return true
-      } else if (n instanceof HTMLElement && depth < 6 && !dock.contains(n) && n.getAttribute('aria-hidden') !== 'true') {
-        if (meets(n.getBoundingClientRect(), z) && n.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false && textHits(n, z, depth + 1))
-          return true
-      }
-    }
-    return false
-  }
-  const blocked = (z: Box) => {
-    const seen = new Set<Element>()
-    const xs: number[] = []
-    for (let x = z.left + 1; x < z.right - 1; x += 12) xs.push(x)
-    xs.push(z.right - 1)
-    for (let y = z.top + 1; y <= z.bottom - 1; y += 10)
-      for (const x of xs) {
-        const top = document.elementsFromPoint(x, y).find((e) => !dock.contains(e))
-        if (!top || seen.has(top) || top === document.documentElement || top === document.body) continue
-        seen.add(top)
-        if (top.closest('[aria-hidden="true"]')) continue
-        if (top.closest(CTL)) return true
-        if (textHits(top, z)) return true
-      }
-    return false
-  }
-  const check = () => {
-    raf = 0
-    last = performance.now()
-    if (dock.classList.contains('is-away')) return
-    // la caja de referencia se toma sin el desplazamiento de la salida (al retirarse baja 14 px)
-    const live = dock.getBoundingClientRect()
-    const r = { right: live.right, bottom: live.bottom - (dock.classList.contains('is-yield') ? 14 : 0), width: live.width }
-    if (!dock.classList.contains('is-compact') && r.width) fullW = r.width
-    const more = dock.querySelector<HTMLElement>('.dock__more')?.getBoundingClientRect().width || 48
-    const compactW = more + 8 + 48
-    const zone = (w: number) => ({ left: r.right - w - AIR, right: r.right + AIR, top: r.bottom - 48 - AIR, bottom: r.bottom + AIR })
-    const full = blocked(zone(fullW || r.width))
-    const compact = full && blocked(zone(compactW))
-    const mini = compact && blocked(zone(48))
-    dock.classList.toggle('is-compact', full)
-    dock.classList.toggle('is-mini', compact && !mini)
-    dock.classList.toggle('is-yield', mini)
-    dock.inert = mini || dock.classList.contains('is-away')
-  }
-  const ask = () => {
-    if (raf) return
-    const wait = 90 - (performance.now() - last)
-    if (wait > 0) {
-      raf = window.setTimeout(() => {
-        raf = 0
-        ask()
-      }, wait)
-      return
-    }
-    raf = requestAnimationFrame(check)
-  }
-  addEventListener('scroll', ask, { passive: true })
-  // al parar, lo que entra con su animación se mide otra vez a los 350 y 800 ms (sin esperar al pulso de 1 s)
-  let settle = 0
-  const afterStop = () => {
-    ask()
-    clearTimeout(settle)
-    settle = window.setTimeout(() => {
-      check()
-      settle = window.setTimeout(check, 450)
-    }, 300)
-  }
-  addEventListener('scrollend', afterStop, { passive: true })
-  addEventListener('resize', ask)
-  // lo que entra solo (las animaciones de entrada, la vista 3D que monta tarde) se mide cada medio segundo, sin pedir cuadros
-  setInterval(() => !document.hidden && check(), 500)
-  // lo que se monta tarde (la vista 3D del gadget, las fichas) pide una medida en cuanto entra al documento
-  new MutationObserver(ask).observe(document.body, { childList: true, subtree: true })
-  ask()
 }

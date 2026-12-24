@@ -71,8 +71,10 @@ export function runIntro(onSheet: () => void): void {
     seen = sessionStorage.getItem(KEY) === '1'
   } catch {}
   // quien llega a una sección (enlace con #, cambio de idioma) va directo a ella, sin intro
-  const skip = !found || q.has('nointro') || (!q.has('intro') && (reduced || lite || saveData || slow || seen || location.hash.length > 1))
+  // el arranque de la página (index.html, data-ocean-boot) ya decidió antes de pintar: si no toca, la intro está oculta
+  const skip = !found || document.documentElement.classList.contains('no-intro') || q.has('nointro') || (!q.has('intro') && (reduced || lite || saveData || slow || seen || location.hash.length > 1))
   if (skip) {
+    document.documentElement.classList.remove('intro-on')
     performance.mark('ocean:intro-bypassed')
     found?.remove()
     onSheet()

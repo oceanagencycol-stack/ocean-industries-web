@@ -7,8 +7,8 @@
 @import '@fontsource-variable/lexend/wght.css';
 
 :root {
-  --display: 'Unbounded Variable', 'Syne Variable', ui-sans-serif, sans-serif;
-  --sans: 'Lexend Variable', 'Syne Variable', ui-sans-serif, sans-serif;
+  --display: 'Unbounded Variable', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
 }
 body.pc {
   font-family: var(--sans);

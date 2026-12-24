@@ -3,6 +3,7 @@
  * Transiciones coreografiadas: la portada se hunde bajo un velo mientras la recepción se abre como una ventana; la
  * llamada termina en un fundido; el agua se enciende al llegar al cierre.
  */
+import '../comun/letra-piloto.css'
 import '../comun/base.css'
 import './a.css'
 import { clamp, initScroll, onScroll, passProgress, reduced, reveals, scrollY, smooth } from '../comun/scroll'

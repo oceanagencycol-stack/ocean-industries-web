@@ -48,6 +48,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   if(lang==='en')h=h.replaceAll('href="/cartagena"','href="/cartagena-en"').replaceAll('href="/miami-es"','href="/miami"')
   if(lang==='en')h=h.replaceAll('href="/agentes-ia"','href="/ai-agents"').replaceAll('href="/software-empresarial"','href="/business-software"').replaceAll('href="/marketing-crecimiento"','href="/growth-marketing"').replaceAll('href="/desarrollo-web"','href="/web-development"')
   h = h.replaceAll('href="/sobre-ocean"', 'href="/about-ocean"')
+  h = h.replaceAll('href="/privacidad"', 'href="/privacy"')
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
   // canónico y og:url de cada idioma
@@ -55,7 +56,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   h = h.replace('<meta property="og:url" content="__SITE_URL__/" />', `<meta property="og:url" content="__SITE_URL__/${lang}" />`)
   h = h.replaceAll(' aria-current="true">ES</a>', '>ES</a>')
   h = h.replaceAll(`data-lang="${lang}">`, `data-lang="${lang}" aria-current="true">`)
-  h = h.replace('<meta name="color-scheme" content="light" />', `<meta name="color-scheme" content="light" />\n    <meta property="og:locale" content="${meta.og}" />`)
+  if (!h.includes(`<meta property="og:locale" content="${meta.og}" />`)) throw new Error(`[idiomas] ${lang}: falta og:locale ${meta.og}`)
   if (lang === 'zh') {
     h = h.replace(
       '<!--CONTACTO_ZH-->',

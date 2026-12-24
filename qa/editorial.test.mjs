@@ -130,7 +130,7 @@ test('Faro centered overlay has localized start and skip, inert scene and no ext
 
 test('media lifecycle stops playback on page navigation and releases intro gesture listeners',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(call,/addEventListener\('pagehide',stopPlayback\)/);assert.match(call,/viewport.observe\(section\)/);assert.match(call,/!section.contains\(link\)/);assert.match(intro,/gestures.abort\(\)/);assert.match(intro,/cancelAnimationFrame\(fadeFrame\)/);assert.match(lab,/onFailure:\(\)=>\{flat\(\);opt3d.disabled=false;opt3d.hidden=false\}/)})
 
-test('polish: CRM confirmation requires actual handoff and anchor clearance follows header',()=>{const contact=read('src/pilotos/c/contacto.ts'),main=read('src/pilotos/c/main.ts'),css=read('src/pilotos/c/editorial.css'),call=read('src/pilotos/comun/call.ts');assert.match(contact,/result.ok===true && result.queued===true/);assert.match(contact,/err.append\(fallback\)/);assert.match(main,/ResizeObserver\(updateNavHeight\)/);assert.match(css,/scroll-margin-top:calc\(var\(--ocean-nav-height/);assert.match(call,/played&&!finished\?audio.currentTime:0/);assert.match(contact,/dock.inert=away/)})
+test('polish: CRM confirmation requires actual handoff and anchor clearance follows header',()=>{const contact=read('src/pilotos/c/contacto.ts'),main=read('src/pilotos/c/main.ts'),css=read('src/pilotos/c/editorial.css'),call=read('src/pilotos/comun/call.ts');assert.match(read('src/v18/enviar.ts'),/result\.ok === true && result\.queued === true/);assert.match(contact,/result\.ok/);assert.match(contact,/err.append\(fallback\)/);assert.match(main,/ResizeObserver\(updateNavHeight\)/);assert.match(css,/scroll-margin-top:calc\(var\(--ocean-nav-height/);assert.match(call,/played&&!finished\?audio.currentTime:0/);assert.match(contact,/dock.inert=away/)})
 
 
 test('Intro first paint has no unprepared caption or unpositioned SVG',()=>{
@@ -150,10 +150,10 @@ test('Hero art and copy occupy disjoint layout cells; Faro entry hides covered c
 
 test('Product photography participates in normal grid flow and cannot cover the navigation bands',()=>{const t=read('src/pilotos/c/type.css'),c=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);const products=[...h.matchAll(/<article class="prod"[^>]*>[\s\S]*?<\/article>/g)];assert.equal(products.length,2);for(const [p] of products){assert.match(p,/<div class="prod__copy">[\s\S]*?<\/div>\s*<figure class="prod__photo"/);assert.match(p,/width="1600" height="900"/)}assert.ok(h.indexOf('class="solution-links"')>h.indexOf('id="business-os"'))}assert.match(t,/grid-template-columns: minmax\(0, .95fr\) minmax\(0, 1.05fr\)/);const photo=t.match(/\.pc \.prod__photo \{([^}]+)\}/)[1];assert.doesNotMatch(photo,/position:\s*absolute|translateY/);assert.match(c,/\.pc \.prods>\.solution-links\{margin-top:/)});
 
-test('Consultation form is visible without reveal animation, localized, and retains its lead contract',()=>{const c=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.match(h,/class="hero__contact" href="#contacto"/);assert.match(h,/aria-labelledby="lead-title" aria-describedby="lead-privacy"/);assert.match(h,/<textarea name="problema" required minlength="10" maxlength="1000"/);assert.match(h,/data-lead-contact hidden/);assert.match(h,/name="contacto" type="email" autocomplete="email" maxlength="160" disabled/);assert.match(h,/id="lead-privacy"/)}assert.match(c,/form.noValidate = true/);assert.match(c,/contactInput.required = true/);assert.match(c,/setAttribute\('aria-invalid','true'\)/);assert.match(c,/window.open\(url.toString\(\), '_blank', 'noopener,noreferrer'\)/);assert.match(css,/\.lead__f textarea\{resize:vertical/);assert.match(css,/\.lead__when label:has\(input:checked\)/);assert.match(css,/\.lead__contact\[hidden\]/);assert.match(read('src/pilotos/c/main.ts'),/r.width === 0 \|\| r.height === 0/)});
+test('Consultation form is visible without reveal animation, localized, and retains its lead contract',()=>{const c=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.match(h,/class="hero__contact" href="#contacto"/);assert.match(h,/aria-labelledby="lead-title" aria-describedby="lead-privacy"/);assert.match(h,/<textarea name="problema" required minlength="10" maxlength="1000"/);assert.match(h,/data-lead-contact hidden/);assert.match(h,/name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled/);assert.match(h,/id="lead-privacy"/)}assert.match(c,/form.noValidate = true/);assert.match(c,/contactInput.required = true/);assert.match(c,/setAttribute\('aria-invalid','true'\)/);assert.match(c,/window.open\(url.toString\(\), '_blank', 'noopener,noreferrer'\)/);assert.match(css,/\.lead__f textarea\{resize:vertical/);assert.match(css,/\.lead__when label:has\(input:checked\)/);assert.match(css,/\.lead__contact\[hidden\]/);assert.match(read('src/pilotos/c/main.ts'),/r.width === 0 \|\| r.height === 0/)});
 
 
-test('Commercial intake supports a quote without opening a calendar and validates optional metadata server-side',async()=>{const c=read('src/pilotos/c/contacto.ts');assert.match(c,/if \(ZH \|\| quote\(\)\)/);assert.match(c,/if\(submitting \|\| form.dataset.leadState==='done'\)return/);assert.match(c,/receipt.textContent=t\(ok\?'receiptOk':'receiptFail'\)/);for(const f of ['index.html','en.html','zh.html']){const h=read(f);assert.match(h,/name="intencion" value="quote"/);assert.match(h,/name="servicio" disabled/)}const {handleLead}=await import('../api/lead.js');const body={empresa:'QA Company',cargo:'Manager',problema:'Testing business scope',horizonte:'This month',lang:'en',intencion:'quote',servicio:'software',contacto:'test@example.invalid'};const req=b=>({method:'POST',headers:{'content-type':'application/json'},ip:'qa-quote',size:600,body:b});let payload;const hook=async(_u,o)=>{payload=JSON.parse(o.body);return {ok:true}};const env={LEAD_WEBHOOK_URL:'https://example.invalid/mock'};assert.equal((await handleLead(req(body),env,hook)).json.queued,true);assert.equal(payload.intencion,'quote');assert.equal(payload.servicio,'software');assert.equal((await handleLead(req({...body,contacto:''}),env,hook)).status,422);assert.equal((await handleLead(req({...body,servicio:'invalid'}),env,hook)).status,422);const legacy={...body};delete legacy.intencion;delete legacy.servicio;assert.equal((await handleLead(req(legacy),env,hook)).json.queued,true);assert.equal(payload.intencion,'demo')});
+test('Commercial intake supports a quote without opening a calendar and validates optional metadata server-side',async()=>{const c=read('src/pilotos/c/contacto.ts');assert.match(c,/if \(ZH \|\| quote\(\)\)/);assert.match(c,/if\(submitting \|\| form.dataset.leadState==='done'\)return/);assert.match(c,/receipt.textContent=t\(ok\?'receiptOk':'receiptFail'\)/);for(const f of ['index.html','en.html','zh.html']){const h=read(f);assert.match(h,/name="intencion" value="quote"/);assert.match(h,/name="servicio" value="explore" checked disabled/);assert.match(h,/value="demo" data-contact/);assert.doesNotMatch(h,/name="cargo"[^>]*required|name="horizonte"[^>]*required/)}const {handleLead}=await import('../api/lead.js');const body={empresa:'QA Company',cargo:'Manager',problema:'Testing business scope',horizonte:'This month',lang:'en',intencion:'quote',servicio:'software',contacto:'test@example.invalid'};const req=b=>({method:'POST',headers:{'content-type':'application/json'},ip:'qa-quote',size:600,body:b});let payload;const hook=async(_u,o)=>{payload=JSON.parse(o.body);return {ok:true}};const env={LEAD_WEBHOOK_URL:'https://example.invalid/mock'};assert.equal((await handleLead(req(body),env,hook)).json.queued,true);assert.equal(payload.intencion,'quote');assert.equal(payload.servicio,'software');assert.equal((await handleLead(req({...body,contacto:''}),env,hook)).status,422);assert.equal((await handleLead(req({...body,servicio:'invalid'}),env,hook)).status,422);const legacy={...body};delete legacy.intencion;delete legacy.servicio;assert.equal((await handleLead(req(legacy),env,hook)).json.queued,true);assert.equal(payload.intencion,'demo')});
 test('Font preload matches current typography and hover rendering settles',()=>{const v=read('vite.config.ts'),d=read('src/pilotos/c/depth.ts');assert.match(v,/unbounded-latin-wght-normal/);assert.match(v,/lexend-latin-wght-normal/);assert.doesNotMatch(d,/if \(on \|\| Math.abs/);assert.match(d,/Math.abs\(tx - x\) \+ Math.abs\(ty - y\)/)});
 
 
@@ -161,11 +161,41 @@ test('Intro has bounded focus and local performance marks; lead handoff carries 
 
 test('Project evidence index is generated only from approved public work',()=>{const source=read('src/pilotos/c/build/obras.ts');assert.match(source,/export function evidenceHtml/);assert.match(source,/o.aprobado==='si'&&o.vivo/);assert.match(source,/project-evidence/);for(const f of ['index.html','en.html','zh.html'])assert.match(read(f),/<!--EVIDENCE-->/);assert.match(read('vite.config.ts'),/evidenceHtml\(ROOT, lang\)/)});
 test('dec14: dock yields to any visible text or control; team is a typographic roster; Faro gate shows a ringing phone',()=>{
- const contact=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/c.css')
- assert.match(contact,/elementsFromPoint/);assert.match(contact,/is-yield/);assert.match(contact,/is-mini/);assert.match(contact,/const AIR = 16/)
+ const contact=read('src/v18/dock-cede.ts'),css=read('src/pilotos/c/c.css')
+ assert.match(read('src/pilotos/c/contacto.ts'),/dockYield\(dock\)/);assert.match(contact,/elementsFromPoint/);assert.match(contact,/is-yield/);assert.match(contact,/is-mini/);assert.match(contact,/const AIR = 16/)
  assert.match(css,/\.dock\.is-yield/)
  const crew=html.match(/<ul class="crew__list">[\s\S]*?<\/ul>/)[0]
  assert.doesNotMatch(crew,/mate__pic/)
  const gate=html.slice(html.indexOf('data-faro-overlay'),html.indexOf('data-call-skip',html.indexOf('data-faro-overlay')))
  assert.match(gate,/class="call__gate-phone" aria-hidden="true"/)
+})
+
+test('v18: a lead always leaves a way to reply, validated by the same rule in browser and server',async()=>{
+ const contact=read('src/pilotos/c/contacto.ts'),api=read('api/lead.js')
+ assert.match(contact,/leerContacto\(v, LANG\)\.ok/);assert.match(api,/from '\.\.\/src\/v18\/contacto-valida\.js'/)
+ const {leerContacto}=await import('../src/v18/contacto-valida.js')
+ assert.equal(leerContacto('300 123 4567','es').telefono,'+573001234567');assert.equal(leerContacto('ana@empresa.com','es').tipo,'correo');assert.equal(leerContacto('hola','es').ok,false)
+ // el contacto nunca va en la dirección de la agenda
+ assert.match(contact,/searchParams\.set\('notes', summary\(false\)\)/)
+})
+test('v18: the first screen is decided before painting and never waits for a script that does not arrive',()=>{
+ const boot=html.match(/<script data-ocean-boot>([\s\S]*?)<\/script>/)[1]
+ assert.match(boot,/no-intro/);assert.match(boot,/oceanReady/);assert.ok(html.indexOf('data-ocean-boot')<html.indexOf('<body'))
+ assert.match(read('src/pilotos/c/main.ts'),/oceanReady = true/);assert.match(read('src/v18/pulido.css'),/html\.no-intro \.intro \{/)
+})
+test('v18: phones keep light motion, and people who ask for stillness get none',()=>{
+ const e=read('src/v18/entradas.ts'),css=read('src/v18/pulido.css')
+ assert.match(e,/!lite \|\| calm/);assert.match(css,/html\.lite:not\(\.calm\)/)
+ // el estado escondido solo existe cuando el código ya corre
+ assert.doesNotMatch(css,/html\.lite[^{]*\{[^}]*opacity: 0;/)
+})
+test('v18: accent lines in headings use the light display face, never the text face',()=>{
+ assert.match(read('src/v18/pulido.css'),/\.ln > span > em \{\n  font-family: var\(--display\);\n  font-weight: 300;/)
+})
+test('v18: measuring needs the real domain, no privacy signal, and never carries personal data',()=>{
+ const m=read('src/v18/medir.ts')
+ assert.match(m,/oceanindustries\\\.com\\\.co/);assert.match(m,/globalPrivacyControl !== true/);assert.match(m,/doNotTrack !== '1'/);assert.match(m,/has\('qa'\)/)
+ assert.match(m,/ad_storage: 'denied'/);assert.match(m,/region: EEE/)
+ const sends=[...(m+read('src/v18/enviar.ts')+read('src/pilotos/c/contacto.ts')).matchAll(/track\('[a-z_]+', (\{[^}]*\})/g)].map(x=>x[1]).join(' ')
+ assert.doesNotMatch(sends,/empresa|contacto:|problema|correo|telefono/)
 })

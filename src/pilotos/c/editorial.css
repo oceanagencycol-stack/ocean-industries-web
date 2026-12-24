@@ -117,7 +117,7 @@ html:not(.arch-on) .pc .isle--home .prodcard{grid-column:span 3;min-width:0;bord
 html:not(.arch-on) .pc .isle--home .prodcard:nth-child(n+5){grid-column:span 4}
 html:not(.arch-on) .pc .isle--home .prodcard__in{position:relative;display:flex;flex-direction:column;gap:7px;height:100%;min-height:104px;padding:15px 20px 15px 0;background:none;border-radius:0;box-shadow:none}
 html:not(.arch-on) .pc .isle--home .prodcard__mock{display:none}
-html:not(.arch-on) .pc .isle--home .prodcard__in::after{content:'↗';position:absolute;right:0;top:15px;font:400 14px/1 var(--sans);color:var(--ink-3)}
+html:not(.arch-on) .pc .isle--home .prodcard__in::after{content:'↗︎';position:absolute;right:0;top:15px;font:400 14px/1 var(--sans);color:var(--ink-3)}
 html:not(.arch-on) .pc .isle--home .prodcard__name{font:550 16px/1.3 var(--display);overflow-wrap:anywhere}
 html:not(.arch-on) .pc .isle--home .prodcard__line{font:350 12.5px/1.5 var(--sans)}
 html:not(.arch-on) .pc .isle--home .prodcard__in:hover .prodcard__name{color:var(--accent)}

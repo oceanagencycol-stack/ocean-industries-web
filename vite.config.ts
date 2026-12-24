@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
@@ -62,10 +62,16 @@ const PAGES = [
   'sobre-ocean',
   'about-ocean',
   'privacidad',
+  'privacy',
   '404',
 ]
 
-/** Páginas de desarrollo (noindex, fuera del sitemap): la intro v3 sola, sobre el espacio de M1a. */
+/**
+ * Páginas de desarrollo (pilotos y mundos viejos). Fuera de cualquier build salvo que se pidan con OCEAN_DEV_PAGES=1:
+ * hasta el 24-dic entraban en las vistas previas y cambiaban el reparto del CSS (el estilo oscuro de los pilotos llegaba
+ * tarde, con el Gadget, y ponía blanco el texto sobre el papel). Una vista previa debe ser idéntica a producción.
+ * En `vite` (desarrollo) se abren igual por su nombre. `qa/dist.test.mjs` vigila que no vuelva a pasar.
+ */
 const DEV_PAGES = ['dev-intro', 'dev-world', 'dev-v6-roca', 'piloto-a', 'piloto-b'] as const
 
 /** Identificador del build (va en un <meta>: sirve para saber qué versión está viendo alguien). */
@@ -249,23 +255,53 @@ function pilotCall(): Plugin {
   }
 }
 
-/** Precarga la fuente de la primera pantalla (Geist variable, latín): sin esto el titular se dibuja con otra y salta. */
+/** Los comentarios del código son notas de trabajo: no se publican (se leían en «ver código fuente»). */
+function sinComentarios(): Plugin {
+  return {
+    name: 'ocean-sin-comentarios',
+    apply: 'build',
+    transformIndexHtml: { order: 'post', handler: (html) => html.replace(/[ \t]*<!--(?!\[if)[\s\S]*?-->[ \t]*\n?/g, '') },
+  }
+}
+
+/** «↗» sin más puede salir como emoji (un cuadro azul) en el iPhone: el selector de variante la deja en trazo, como texto. */
+function flechaDeTexto(): Plugin {
+  return { name: 'ocean-flecha-de-texto', transformIndexHtml: { order: 'post', handler: (html) => html.replace(/↗(?!\uFE0E)/g, '↗\uFE0E') } }
+}
+
+/** Precarga las dos letras de la casa (Unbounded y Lexend, latín): sin esto el titular se dibuja con otra y salta. */
 function preloadFonts(): Plugin {
-  const wanted = [/geist-latin-wght-normal-[\w-]+\.woff2$/]
+  const wanted = [/unbounded-latin-wght-normal-[\w-]+\.woff2$/, /lexend-latin-wght-normal-[\w-]+\.woff2$/]
   return {
     name: 'ocean-preload-fonts',
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
-        if (!ctx.bundle) return html
-        // Preload the actual current display/body faces, not the superseded typography.
-        const own = /(?:^|\/)(index|en|zh|miami|miami-es|washington-dc|cartagena|cartagena-en|agentes-ia|ai-agents|software-empresarial|business-software|marketing-crecimiento|growth-marketing|404)\.html$/.test(ctx.filename)
-          ? [/unbounded-latin-wght-normal-[\w-]+\.woff2$/, /lexend-latin-wght-normal-[\w-]+\.woff2$/]
-          : wanted
-        const files = Object.keys(ctx.bundle).filter((f) => own.some((re) => re.test(f)))
+        if (!ctx.bundle || DEV_PAGES.some((d) => ctx.filename.endsWith(`${d}.html`))) return html
+        const files = Object.keys(ctx.bundle).filter((f) => wanted.some((re) => re.test(f)))
         const links = files.map((f) => `<link rel="preload" href="/${f}" as="font" type="font/woff2" crossorigin>`).join('\n    ')
         return links ? html.replace('</title>', `</title>\n    ${links}`) : html
       },
+    },
+  }
+}
+
+/**
+ * Lo que no está aprobado tampoco se sirve: las capturas de trabajos sin aprobar (o retirados, como ETHNOS) no llegan a la
+ * carpeta publicada, aunque alguien adivine la dirección. Al aprobar un trabajo en obras.json, su imagen vuelve sola.
+ */
+function soloAprobados(): Plugin {
+  let salida = ''
+  return {
+    name: 'ocean-solo-aprobados',
+    apply: 'build',
+    configResolved(c) {
+      salida = resolve(c.root, c.build.outDir)
+    },
+    closeBundle() {
+      const { islas } = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/obras.json'), 'utf8')) as { islas: { aprobado?: string; img?: string }[] }
+      const siguen = new Set(islas.filter((o) => o.aprobado === 'si').map((o) => o.img))
+      for (const o of islas) if (o.img && !siguen.has(o.img)) for (const f of [`${o.img}.webp`, `${o.img}-640.webp`]) rmSync(resolve(salida, 'v17/trabajo', f), { force: true })
     },
   }
 }
@@ -375,7 +411,7 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devApiMocks(), pilotCall(), pilotObras(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), devIntroPage()],
+  plugins: [devApiMocks(), pilotCall(), pilotObras(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), soloAprobados(), flechaDeTexto(), sinComentarios(), devIntroPage()],
   server: { port: 5175 },
   build: {
     target: 'es2022',
@@ -383,9 +419,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 900,
     rolldownOptions: {
-      // Páginas de desarrollo (noindex) solo en las vistas previas; nunca en producción
       input: Object.fromEntries(
-        [...PAGES, ...(process.env.VERCEL_ENV === 'production' ? [] : DEV_PAGES)].map((p) => [p === 'index' ? 'main' : p.replace('/', '-'), resolve(ROOT, `${p}.html`)]),
+        [...PAGES, ...(process.env.OCEAN_DEV_PAGES === '1' && process.env.VERCEL_ENV !== 'production' ? DEV_PAGES : [])].map((p) => [p === 'index' ? 'main' : p.replace('/', '-'), resolve(ROOT, `${p}.html`)]),
       ),
     },
   },

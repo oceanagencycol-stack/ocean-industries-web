@@ -3,18 +3,24 @@
  *
  * Solo actúa en la raíz de cada árbol de idiomas y solo si no hay cookie `ocean-lang` (el selector manual la pone y
  * se respeta para siempre). Nunca redirige a bots: los buscadores ven cada URL tal cual (hreflang hace el resto).
+ * Tampoco redirige a quien no manda Accept-Language: todo navegador lo manda, así que sin él no hay una persona (la
+ * inspección de Search Console, los monitores, los lectores de enlaces). Hasta el 24-dic esos veían «/» como una
+ * redirección a /en solo por conectarse desde EE. UU.
  * Orden: Accept-Language → país (`x-vercel-ip-country`) → español. Redirección 307.
  *
  * Árbol (v17 fase 3, lanzamiento): / (es), /en y /zh. /piloto-c redirige a / (vercel.json).
  */
-export const config = { matcher: ['/'] }
+// Node.js: el runtime «edge» quedó obsoleto en Vercel (aviso del build de producción del 20-dic-2026)
+export const config = { runtime: 'nodejs', matcher: ['/'] }
 
 const ROOTS = {
   '/': { es: null, en: '/en', zh: '/zh' },
 }
 const ZH = new Set(['CN', 'TW', 'HK', 'SG', 'MO'])
 const ES = new Set(['CO', 'MX', 'ES', 'AR', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR', 'GQ'])
-const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|whatsapp|telegram|slack|discord|linkedin|preview|lighthouse|headless|ia_archiver|gptbot|chatgpt-user|claude-user|claudebot|perplexity|bytespider/i
+// Los rastreadores de LinkedIn, Slack, Telegram, Pinterest o Discord se anuncian con «bot»; sus aplicaciones («LinkedInApp»,
+// «Telegram-Android») son personas y sí reciben su idioma. «WhatsApp/…» es solo el lector que arma la vista del enlace.
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-external|embedly|whatsapp|slack-imgproxy|lighthouse|headless|ia_archiver|inspectiontool|googleother|google-extended|mediapartners|feedfetcher|chatgpt-user|oai-search|claude-user|perplexity|cohere|mistralai|uptime|monitor|n8n/i
 
 /** el idioma preferido según Accept-Language (con su peso q) */
 export function fromAcceptLanguage(h) {
@@ -53,6 +59,7 @@ export default function middleware(request) {
   if (url.searchParams.get('lang') === 'es') return
   const h = request.headers
   if (BOT.test(h.get('user-agent') || '')) return
+  if (!h.get('accept-language')) return
   if (/(?:^|;\s*)ocean-lang=/.test(h.get('cookie') || '')) return
   const lang = pickLang(h)
   const to = root[lang]

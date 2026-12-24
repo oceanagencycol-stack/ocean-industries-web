@@ -1,22 +1,33 @@
 import { randomUUID } from 'node:crypto'
+import { leerContacto } from '../src/v18/contacto-valida.js'
 // /api/lead.js — Vercel Function (Node, sin dependencias)
-// El registro de clientes de la web v17: el formulario del cierre (cuatro respuestas) llega aquí antes de abrir la
-// agenda. Valida, filtra robots (campo trampa), limita por IP y por tamaño, y reenvía en JSON al webhook de n8n
+// El registro de clientes de la web: el formulario de la portada y el corto de las páginas internas llegan aquí.
+// Valida, filtra robots (campo trampa), limita por IP y por tamaño, y reenvía en JSON al webhook de n8n
 // (→ CRM) que vive en la variable de entorno LEAD_WEBHOOK_URL. La URL nunca se escribe en el repo.
-// Sin la variable responde 202 y deja el registro en el log: la experiencia del cliente no se rompe nunca.
+// Si el webhook falla, se intenta una segunda vez con la misma `referencia` (el CRM puede descartar repetidos por ella).
+// Sin la variable, o si falla dos veces, responde 202 con `queued: false` y deja el registro en el log: la web le ofrece a
+// la persona otra forma de escribir y el cliente no se pierde.
 // El núcleo (handleLead) es puro: lo usan esta función, la respuesta simulada de `vite preview` y las pruebas.
+//
+// Contrato con el CRM (v18, solo se agregan campos; los de la v17 siguen iguales):
+//   empresa, cargo*, problema, horizonte*, contacto, intencion, servicio, lang, pagina, pais, origen, referencia, recibido
+//   + correo, telefono (E.164 cuando se puede deducir), tipo_contacto, utm_source, utm_medium, utm_campaign, referente
+//   (*) opcionales desde la v18: si la persona no los llena llegan como «Sin indicar», nunca vacíos.
 
-const MAX_BYTES = 4096
+const MAX_BYTES = 8192
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 10 // oficinas y operadores móviles (CGNAT) comparten IP: holgado a propósito
 const hits = new Map() // ip → [marcas de tiempo]; vive por instancia (límite de buena fe, no de seguridad dura)
 
 const LIMITS = {
   empresa: [2, 120],
-  cargo: [2, 120],
   problema: [10, 1000],
-  horizonte: [2, 60],
 }
+const OPCIONALES = { cargo: 120, horizonte: 60 }
+const SIN_INDICAR = 'Sin indicar'
+const CAMPANA = ['utm_source', 'utm_medium', 'utm_campaign', 'referente']
+const INTENTOS = 2
+const ESPERA_MS = 5000 // por intento
 const LANGS = new Set(['es', 'en', 'zh'])
 const INTENTS = new Set(['demo','quote'])
 const SERVICES = new Set(['explore','ai','software','automation','web','growth'])
@@ -81,15 +92,22 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
     if (v.length < min || v.length > max) bad.push(k)
     lead[k] = v
   }
+  for (const [k, max] of Object.entries(OPCIONALES)) {
+    const v = clean(b[k])
+    if (v.length > max) bad.push(k)
+    lead[k] = v || SIN_INDICAR
+  }
   const lang = LANGS.has(b.lang) ? b.lang : 'es'
-  // el contacto (correo o WeChat) es opcional, salvo en chino: ahí la agenda y WhatsApp pueden no abrir
+  const pais = clean(req.headers['x-vercel-ip-country']).slice(0, 2) || null
   const intencion = b.intencion === undefined ? 'demo' : clean(b.intencion)
   const servicio = b.servicio === undefined ? 'explore' : clean(b.servicio)
   if(!INTENTS.has(intencion))bad.push('intencion')
   if(!SERVICES.has(servicio))bad.push('servicio')
+  // El contacto (WhatsApp, teléfono o correo; en chino también WeChat) lo pide siempre el formulario. Aquí solo se tolera
+  // vacío en «demo» para no perder a quien tenga abierta la versión anterior de la página, que no lo exigía.
   const contacto = clean(b.contacto)
-  const contactoOk = contacto.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contacto) : contacto.length >= 5
-  if (contacto.length > 160 || (contacto && !contactoOk) || ((lang === 'zh' || intencion === 'quote') && !contacto) || (lang !== 'zh' && contacto && !contacto.includes('@'))) bad.push('contacto')
+  const leido = leerContacto(contacto, lang, pais || '')
+  if (contacto ? !leido.ok : lang === 'zh' || intencion === 'quote') bad.push('contacto')
   if (bad.length) return { status: 422, json: { ok: false, error: 'fields', fields: bad } }
 
   const referencia = randomUUID()
@@ -97,13 +115,20 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
     ...lead,
     referencia,
     contacto: contacto || null,
+    tipo_contacto: leido.tipo,
+    correo: leido.correo,
+    telefono: leido.telefono,
     intencion,
     servicio,
     lang,
     pagina: clean(b.pagina).slice(0, 200),
-    pais: clean(req.headers['x-vercel-ip-country']).slice(0, 2) || null,
+    pais,
     origen: 'web-v17',
     recibido: new Date(now).toISOString(),
+  }
+  for (const k of CAMPANA) {
+    const v = clean(b[k]).slice(0, 80)
+    if (v) payload[k] = v
   }
 
   const hook = env.LEAD_WEBHOOK_URL
@@ -111,25 +136,32 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
     console.log('[lead] sin LEAD_WEBHOOK_URL: registro solo en el log', JSON.stringify(payload))
     return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }
   }
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 8000)
-  try {
-    const r = await fetchImpl(hook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: ctrl.signal,
-    })
-    if (!r.ok) throw new Error(`webhook ${r.status}`)
-    console.info('[lead] handoff accepted', JSON.stringify({ referencia, intencion, servicio }))
-    return { status: 202, json: { ok: true, queued: true, referencia, mensaje: MENSAJE[lang] } }
-  } catch (e) {
-    // el cliente sigue a la agenda de todos modos: el lead queda en el log para recuperarlo
-    console.error('[lead] el webhook falló; registro en el log', String(e && e.message), JSON.stringify(payload))
-    return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }
-  } finally {
-    clearTimeout(timer)
+  let falla = ''
+  for (let i = 1; i <= INTENTOS; i++) {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), ESPERA_MS)
+    try {
+      const r = await fetchImpl(hook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      })
+      if (!r.ok) throw new Error(`webhook ${r.status}`)
+      console.info('[lead] handoff accepted', JSON.stringify({ referencia, intencion, servicio, intento: i }))
+      return { status: 202, json: { ok: true, queued: true, referencia, mensaje: MENSAJE[lang] } }
+    } catch (e) {
+      falla = String(e && e.message)
+      // un 4xx no se arregla repitiendo; una caída o una demora, muchas veces sí
+      if (/webhook 4\d\d/.test(falla)) break
+      if (i < INTENTOS) await new Promise((r) => setTimeout(r, 300))
+    } finally {
+      clearTimeout(timer)
+    }
   }
+  // la persona sigue por la agenda, WhatsApp o el correo: el lead queda en el log para recuperarlo
+  console.error('[lead] el webhook falló; registro en el log', falla, JSON.stringify(payload))
+  return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }
 }
 
 export default async function handler(req, res) {

@@ -1,9 +1,8 @@
 /* Piloto C · Blanco. Una sola superficie de papel cálido; pocas piezas que se colocan y se transforman.
    Letra: Syne (geométrica, ancha, con carácter) para titulares y la interfaz; Fraunces (óptica, cursiva fina) para la
    voz de la persona y el texto largo. Un solo acento: OCEAN Azul, solo para la voz de la IA. */
-@import '@fontsource-variable/syne/wght.css';
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource-variable/fraunces/opsz-italic.css';
+/* La letra se decide en type.css (Unbounded y Lexend, 10-dic). Syne y Fraunces ya no se cargan (v18): eran 34 KB que solo
+   servían de respaldo. */
 
 :root {
   --paper: #f4f2ec;

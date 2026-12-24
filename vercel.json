@@ -22,7 +22,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=()"
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
         },
         {
           "key": "Strict-Transport-Security",
@@ -30,7 +30,11 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-LVAI+v3kkJ4u59o3qQnl+Vucu3NMZI2qG73LyoKqK1A=' 'sha256-fjh+5cCMZ62oZoem1pk0QEHLT2BLt7Grnc1crS3ymKg=' https://www.googletagmanager.com https://checkout.wompi.co https://cdn.siftscience.com https://device.clearsale.com.br; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.wompi.co https://*.cdninstagram.com https://*.fbcdn.net https://res.cloudinary.com https://device.clearsale.com.br; font-src 'self' data:; media-src 'self' blob: https://*.cdninstagram.com https://*.fbcdn.net https://res.cloudinary.com; connect-src 'self' https://open.er-api.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://checkout.wompi.co https://api.wompi.co https://production.wompi.co https://sandbox.wompi.co https://device.clearsale.com.br; frame-src https://checkout.wompi.co https://*.wompi.co https://cal.com https://app.cal.com; worker-src 'self' blob:; form-action 'self' https://checkout.wompi.co https://cal.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-aa/DWtpqDScP+TFrTkkoDqAlhIJ2KYmdNYetLlU6rjI=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'none'; worker-src 'self' blob:; form-action 'self' https://cal.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         }
       ]
     },
@@ -100,7 +104,7 @@
       ]
     },
     {
-      "source": "/v3/(.*)",
+      "source": "/(v3|v17|og|email)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -109,7 +113,7 @@
       ]
     },
     {
-      "source": "/(favicon.svg|favicon-32.png|apple-touch-icon.png|icon-192.png|icon-512.png|og.jpg|site.webmanifest)",
+      "source": "/(favicon.svg|favicon.ico|favicon-32.png|apple-touch-icon.png|icon-192.png|icon-512.png|og.jpg|site.webmanifest)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -185,9 +189,105 @@
       "statusCode": 301
     },
     {
+      "source": "/contacto",
+      "destination": "/#contacto",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact",
+      "destination": "/en#contacto",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/en#contacto",
+      "statusCode": 301
+    },
+    {
+      "source": "/demo",
+      "destination": "/#llamada",
+      "statusCode": 301
+    },
+    {
+      "source": "/agenda",
+      "destination": "/#contacto",
+      "statusCode": 301
+    },
+    {
+      "source": "/nosotros",
+      "destination": "/sobre-ocean",
+      "statusCode": 301
+    },
+    {
+      "source": "/quienes-somos",
+      "destination": "/sobre-ocean",
+      "statusCode": 301
+    },
+    {
+      "source": "/about",
+      "destination": "/about-ocean",
+      "statusCode": 301
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about-ocean",
+      "statusCode": 301
+    },
+    {
+      "source": "/proyectos",
+      "destination": "/#trabajo",
+      "statusCode": 301
+    },
+    {
+      "source": "/portafolio",
+      "destination": "/#trabajo",
+      "statusCode": 301
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/en#trabajo",
+      "statusCode": 301
+    },
+    {
+      "source": "/work",
+      "destination": "/en#trabajo",
+      "statusCode": 301
+    },
+    {
+      "source": "/services",
+      "destination": "/en#soluciones",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions",
+      "destination": "/en#soluciones",
+      "statusCode": 301
+    },
+    {
+      "source": "/soluciones",
+      "destination": "/#soluciones",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/politica-de-privacidad",
+      "destination": "/privacidad",
+      "statusCode": 301
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/apple-touch-icon-:v(.*).png",
+      "destination": "/apple-touch-icon.png"
     }
   ]
 }

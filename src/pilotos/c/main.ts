@@ -22,6 +22,7 @@ import './flow.css'
 import './canales.css'
 import './type.css'
 import './editorial.css'
+import '../../v18/pulido.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountEditorialLab } from './editorial-lab'
@@ -31,16 +32,22 @@ import { mountDepth, mountNavLinks, mountPop } from './depth'
 import { mountFlow } from './flow'
 import { mountCanales } from './canales'
 import { mountContact } from './contacto'
+import { mountEntradas } from '../../v18/entradas'
+import { initMedir } from '../../v18/medir'
 import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
 const root = document.documentElement
+// el arranque (index.html) espera esta señal: si el código no llega en 8 s, muestra todo el contenido sin animar
+;(window as Window & { oceanReady?: boolean }).oceanReady = true
 root.classList.add('js')
 if (reduced) root.classList.add('rm')
 if (lite) root.classList.add('lite')
 
 initScroll()
 reveals()
+mountEntradas()
+initMedir()
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
@@ -134,7 +141,8 @@ function states() {
     prodA: base({ ...pa, sx: cx, sy: pa.by, sh: H * 0.07, bLine: 1, bCard: 1, bFill: 1, sWhite: 1, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     prodB: base({ bx: cx, by: H * 0.45, bw: sw, bh: sw * 0.66, br: 16, bLine: 1, bCard: 1, rows: 1, sx: cx - sw * 0.5 + sw * 0.1, sy: H * 0.45 - sw * 0.33 + sw * 0.09, sh: sw * 0.07, hy: H * 0.8, hx0: W * 0.52, hDraw: 1 }),
     away: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, sDraw: 0, sFill: 0, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.7, hx1: W - g }),
-    close: base({ sx: W * 0.82, sy: H * 0.3, sh: H * 0.22, bx: W * 0.82, by: H * 0.3, bw: H * 0.1, bh: H * 0.1, hy: H * 0.44, hx0: W * 0.66, hx1: W - g, hDraw: 1, sea: 1 }),
+    // el símbolo cierra a la derecha del titular, sobre la ficha; cuando la ficha sube, se retira solo
+    close: base({ sx: W * 0.86, sy: H * 0.2, sh: H * 0.17, bx: W * 0.86, by: H * 0.2, bw: H * 0.08, bh: H * 0.08, hy: H * 0.31, hx0: W * 0.76, hx1: W - g, hDraw: 1, sea: 1 }),
     g,
   }
 }

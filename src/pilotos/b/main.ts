@@ -7,6 +7,7 @@
  * (cian la IA, blanco la persona) y adelanta la mitad de quien habla. Sin WebGL, tier 0 o movimiento reducido: el
  * símbolo en SVG con la misma coreografía (o quieto).
  */
+import '../comun/letra-piloto.css'
 import '../comun/base.css'
 import './b.css'
 import { clamp, damp, initScroll, onScroll, onTick, reduced, reveals, saveData, scrollY, smooth } from '../comun/scroll'

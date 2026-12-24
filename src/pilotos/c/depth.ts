@@ -9,7 +9,7 @@
  *    reflejo de luz cruza el vidrio; al soltar vuelven a posarse.
  * 3. Capas (`[data-depth]`): elementos que se desplazan a otra velocidad (factor en el atributo, p. ej. `0.12`).
  */
-import { clamp, onScroll, reduced, saveData } from '../comun/scroll'
+import { calm, clamp, onScroll, reduced, saveData } from '../comun/scroll'
 
 export function mountDepth(): void {
   const vh = () => innerHeight
@@ -110,7 +110,7 @@ export function mountPop(): void {
     em.dataset.pop = 'mark'
   })
   const targets = document.querySelectorAll<HTMLElement>('[data-pop], .prod__word, .close')
-  if (reduced || !('IntersectionObserver' in window)) {
+  if (calm || !('IntersectionObserver' in window)) {
     targets.forEach((t) => t.classList.add('is-lit'))
   } else {
     const io = new IntersectionObserver(

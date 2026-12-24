@@ -14,7 +14,15 @@ const cases = [
   ['/', { 'accept-language': 'fr-FR', 'x-vercel-ip-country': 'CN' }, '307 /zh'],
   ['/', { 'accept-language': 'fr-FR', 'x-vercel-ip-country': 'MX' }, 'sigue'],
   ['/', { 'accept-language': 'de-DE', 'x-vercel-ip-country': 'DE' }, '307 /en'],
-  ['/', { 'x-vercel-ip-country': 'US' }, '307 /en'],
+  // sin Accept-Language no hay navegador: monitores, inspección de Search Console y lectores de enlaces ven «/»
+  ['/', { 'x-vercel-ip-country': 'US' }, 'sigue'],
+  ['/', { 'x-vercel-ip-country': 'US', 'user-agent': 'n8n' }, 'sigue'],
+  ['/', { 'accept-language': 'en-US', 'user-agent': 'Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)' }, 'sigue'],
+  ['/', { 'accept-language': 'en-US', 'user-agent': 'meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)' }, 'sigue'],
+  ['/', { 'accept-language': 'en-US', 'user-agent': 'LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)' }, 'sigue'],
+  // una persona dentro de la aplicación de LinkedIn o de Telegram no es un robot
+  ['/', { 'accept-language': 'en-US', 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30' }, '307 /en'],
+  ['/', { 'accept-language': 'en-US', 'user-agent': 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36 Telegram-Android/11.4' }, '307 /en'],
   ['/', {}, 'sigue'],
   ['/?utm_source=ig', { 'accept-language': 'en-US' }, '307 /en?utm_source=ig'],
   ['/', { 'accept-language': 'en-US', cookie: 'a=1; ocean-lang=es' }, 'sigue'],

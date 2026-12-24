@@ -3,13 +3,17 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Ocean Industries — el mar del Pacífico de noche que se enciende donde algo se mueve: firma de cristal en tiempo real, intro con sonido sintetizado, escenas que explican, trilingüe, pagos Wompi y agente IA.",
+  "description": "La web de OCEAN (Ocean Industries): software, agentes de IA y crecimiento. Español, inglés y chino.",
   "scripts": {
+    "paginas": "node tools/v17/idiomas.mjs && node tools/v17/seo.mjs",
+    "predev": "npm run paginas",
     "dev": "vite",
-    "prebuild": "node tools/v17/idiomas.mjs && node tools/v17/seo.mjs && npm run test:gadget && npm run test:editorial && npm run test:regional && npm run test:redirects && npm run test:soluciones && npm run test:unsubscribe && npm run typecheck",
+    "prebuild": "npm run paginas && npm test && npm run typecheck",
     "build": "vite build",
+    "postbuild": "node --test qa/dist.test.mjs",
     "preview": "vite preview --port 4175",
     "typecheck": "tsc --noEmit",
+    "test": "node --test qa/gadget-public.test.mjs qa/editorial.test.mjs qa/regional-search.test.mjs qa/redirecciones.test.mjs qa/soluciones.test.mjs qa/unsubscribe.test.mjs && node qa/idiomas-middleware.mjs && node qa/lead.mjs",
     "test:gadget": "node --test qa/gadget-public.test.mjs",
     "test:editorial": "node --test qa/editorial.test.mjs",
     "test:regional": "node --test qa/regional-search.test.mjs",
@@ -35,10 +39,10 @@
     "@types/node": "22.20.5",
     "@types/three": "0.186.0",
     "d3-geo": "^3.1.2",
-    "sharp": "^0.34.5",
+    "sharp": "0.35.6",
     "topojson-client": "^3.1.0",
     "typescript": "5.9.3",
-    "vite": "8.3.5",
+    "vite": "8.4.6",
     "world-atlas": "^2.0.2"
   }
 }

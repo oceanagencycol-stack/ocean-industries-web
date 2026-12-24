@@ -42,6 +42,9 @@ const CARDS: Record<'es' | 'en' | 'zh', Record<string, Txt>> = {
   },
 }
 
+/** dónde se ve funcionando cada canal: la llamada de Faro o una herramienta del LAB */
+const GO: Record<string, string> = { wa: '#demo-wa', call: '#llamada', sms: '#demo-crm', mail: '#demo-quote', meta: '#demo-wa', li: '#demo-crm', g: '#demo-flow', ads: '#demo-crm' }
+
 export function mountCanales(): void {
   const root = document.querySelector<HTMLElement>('[data-hub]')
   if (!root) return
@@ -52,6 +55,7 @@ export function mountCanales(): void {
   const chs = [...hub.querySelectorAll<HTMLButtonElement>('.hub__ch')]
   const outs = [...hub.querySelectorAll<HTMLElement>('.hub__outs li')]
   const card = { k: hub.querySelector('[data-hub-k]')!, in: hub.querySelector('[data-hub-in]')!, out: hub.querySelector('[data-hub-out]')! }
+  const go = hub.querySelector<HTMLAnchorElement>('[data-hub-go]')
   const C = CARDS[LANG]
   const NS = 'http://www.w3.org/2000/svg'
   let sel = 0
@@ -124,6 +128,7 @@ export function mountCanales(): void {
     card.k.textContent = c.k
     card.in.textContent = c.in
     card.out.textContent = c.out
+    go?.setAttribute('href', GO[k])
     hub.querySelector('.hub__card')!.classList.remove('is-new')
     void (hub.querySelector('.hub__card') as HTMLElement).offsetWidth
     hub.querySelector('.hub__card')!.classList.add('is-new')
