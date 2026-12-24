@@ -793,3 +793,17 @@ html.no-intro .intro {
 html.rm .pc .call__mobile-text {
   min-height: 5.6em;
 }
+
+/* ---------- entre páginas: la web no parpadea en blanco, una hoja se funde en la otra y la marca se queda quieta ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.32s;
+    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+}
+.nav__logo {
+  view-transition-name: marca;
+}

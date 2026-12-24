@@ -1,7 +1,7 @@
 {
   "_": "La entidad OCEAN en una sola fuente (v17 fase 3): la usan el JSON-LD de cada página, las páginas por región, llms.txt y llms-full.txt. NAP idéntico en todas partes. Sin direcciones ni oficinas inventadas: OCEAN tiene base en Cali y atiende las regiones de areaServed.",
   "site": "https://www.oceanindustries.com.co",
-  "updated": "2026-12-16",
+  "updated": "2026-12-24",
   "name": "OCEAN",
   "legalName": "Ocean Industries",
   "founded": "2020",

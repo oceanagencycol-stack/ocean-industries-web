@@ -31,6 +31,8 @@
     <!-- Antes de pintar: qué visita es (teléfono, movimiento reducido, ya vio la intro). Así nadie ve un destello de la
          intro que no le toca. Va por hash en la CSP (vercel.json); si cambia, el build falla y da el hash nuevo. -->
     <script data-ocean-boot>(function(w,d){var r=d.documentElement.classList,n=navigator,c=n.connection||{},m=function(q){return w.matchMedia(q).matches},q=location.search,calm=m('(prefers-reduced-motion: reduce)')||!!c.saveData,lite=m('(pointer: coarse)')||w.innerWidth<=760||!!c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')||(n.deviceMemory!==undefined&&n.deviceMemory<=2),seen=false;try{seen=sessionStorage.getItem('oc-c-intro')==='1'}catch(e){}r.add('js');if(lite)r.add('lite');if(lite||calm)r.add('rm');if(calm)r.add('calm');r.add(/[?&]nointro/.test(q)||(!/[?&]intro(=|&|$)/.test(q)&&(lite||calm||seen||location.hash.length>1))?'no-intro':'intro-on');setTimeout(function(){if(!w.oceanReady){r.remove('js','intro-on');r.add('no-intro')}},8000)})(window,document)</script>
+    <!-- la página siguiente se va pidiendo cuando el puntero se acerca al enlace -->
+    <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
     <!--ENTIDAD-->
     <script type="module" src="/src/pilotos/c/main.ts"></script>
   </head>

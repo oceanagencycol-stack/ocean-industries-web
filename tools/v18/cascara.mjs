@@ -81,7 +81,8 @@ export function cabeza(p) {
     <meta property="og:image:alt" content="${esc(p.ogAlt || p.title)}" />
     <meta property="og:locale" content="${p.lang === 'en' ? 'en_US' : 'es_CO'}" />
     <meta name="twitter:card" content="summary_large_image" />
-    ` : ''}${p.ld ? ldScript(p.ld) + '\n    ' : ''}<script type="module" src="/src/v18/interna.ts"></script>
+    ` : ''}${p.ld ? ldScript(p.ld) + '\n    ' : ''}<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
+    <script type="module" src="/src/v18/interna.ts"></script>
   </head>
 `
 }
