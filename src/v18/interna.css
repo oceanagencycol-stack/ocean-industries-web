@@ -4,6 +4,7 @@
 @import '@fontsource-variable/lexend/wght.css';
 @import './respaldo.css';
 @import './flechas.css';
+@import '../v19/mar.css';
 
 :root {
   --paper: #f4f2ec;
@@ -402,7 +403,7 @@ main:focus {
   object-fit: cover;
 }
 .ln-vis__base img {
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 4 / 3;
   border-radius: 24px;
   background: var(--paper-2);
 }
@@ -885,7 +886,7 @@ main:focus {
 /* ---------- el pie ---------- */
 .ln-foot {
   margin-inline: var(--gutter);
-  padding-block: clamp(44px, 8vh, 88px) clamp(28px, 4vh, 44px);
+  padding-block: clamp(44px, 8vh, 88px) 0;
   border-top: 1px solid var(--rule);
   color: var(--ink-2);
 }
@@ -927,9 +928,6 @@ main:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 28px;
-  margin-top: clamp(32px, 6vh, 64px);
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
   font-size: 13px;
 }
 .ln-foot__base a {

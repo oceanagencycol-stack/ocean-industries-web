@@ -111,8 +111,18 @@ export function coordIn(c: string, lang: Lang): string {
   return lang === 'en' ? `${m[1]} N · ${m[2]} W` : `北纬 ${m[1]} · 西经 ${m[2]}`
 }
 
+/**
+ * Las piezas que ocupan media fila en la galería (las demás van de a tres). Se decide aquí, con la cantidad real, para que
+ * ninguna fila quede coja: con siete, abren dos grandes, siguen tres y cierran dos.
+ */
+export function anchas(total: number): (n: number) => boolean {
+  const r = total % 3
+  if (r === 0 || total < 2) return () => false
+  return r === 2 ? (n) => n > total - 2 : (n) => total >= 4 && (n <= 2 || n > total - 2)
+}
+
 /** una isla: la pieza (captura o dibujo), su nombre y su ficha */
-function isla(o: Isla, n: number): string {
+function isla(o: Isla, n: number, ancha = false): string {
   const on = o.aprobado === 'si'
   const piece = o.img
     ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />`
@@ -121,7 +131,7 @@ function isla(o: Isla, n: number): string {
     ? `<a class="isle__visit" href="${esc(o.url)}" target="_blank" rel="noopener">${UI.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗︎</span></a>`
     : ''
   return (
-    `<li class="isle" data-isle="${o.id}" data-aprobado="${o.aprobado}"${o.pendiente ? ' data-pendiente' : ''}${on ? '' : ' hidden'}>` +
+    `<li class="isle${ancha ? ' editorial-wide' : ''}" data-isle="${o.id}" data-aprobado="${o.aprobado}"${o.pendiente ? ' data-pendiente' : ''}${on ? '' : ' hidden'}>` +
     `<figure class="piece"><div class="piece__frame"><span class="piece__bar" aria-hidden="true"><i></i><i></i><i></i><b>${esc(o.dominio || o.nombre)}</b></span>${piece}</div></figure>` +
     `<div class="isle__txt"><p class="isle__n" aria-hidden="true">${String(n).padStart(2, '0')}</p>` +
     `<h3 class="isle__name">${esc(o.nombre)}</h3><p class="isle__kind"><em>${esc(o.tipo)}</em>${o.lugar ? ` · ${esc(o.lugar)}` : ''}</p>` +
@@ -139,7 +149,9 @@ export function obrasHtml(root: string, lang: Lang = 'es'): string {
   LG = lang
   let n = 0
   // solo lo elegido llega al HTML: lo que queda fuera no se publica (ni oculto)
-  const items = O.islas.filter((o) => o.aprobado === 'si').map((o) => isla(o, ++n)).join('')
+  const elegidas = O.islas.filter((o) => o.aprobado === 'si')
+  const ancha = anchas(elegidas.length)
+  const items = elegidas.map((o) => isla(o, ++n, ancha(n))).join('')
   const casa = O.casa
   const prods = casa.productos
     .map(

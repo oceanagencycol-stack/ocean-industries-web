@@ -9,6 +9,8 @@ dist/
 .DS_Store
 qa/out/
 tools/america/fuentes/
+tools/v19/pantallas/*.png
+__pycache__/
 
 # Páginas y archivos generados en cada build (npm run paginas): se cambian en index.html, content/v17 y tools/, no aquí
 /en.html

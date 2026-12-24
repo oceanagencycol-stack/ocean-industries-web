@@ -220,7 +220,7 @@ export const CIUDADES = [
       ['¿Trabajan con empresas de otras ciudades?', 'Sí. Atendemos de forma remota a empresas de Cartagena, del resto de Colombia, de Miami y del sur de Florida.'],
       ['¿OCEAN fabrica equipos industriales?', 'No. Hay empresas de nombre parecido que fabrican maquinaria. OCEAN desarrolla software e inteligencia artificial, y su sitio oficial es oceanindustries.com.co.'],
     ],
-    works: ['naidiko', 'arroyo'],
+    works: ['naidiko', 'arango', 'arroyo'],
     worksH: 'Proyectos <em>de la ciudad.</em>',
     primary: ['wa', 'Escríbenos por WhatsApp'],
     secondary: ['cal', 'Reservar cita'],

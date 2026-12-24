@@ -17,6 +17,24 @@
   }
  },
  "en": {
+  "sasha": {
+   "tipo": "Personal site and portfolio",
+   "lugar": "Washington, D.C.",
+   "linea": "Model, bilingual host and pageant coach: her portfolio, her television work and session booking.",
+   "ficha": "A pageant sash, drawn in real time, reveals the three portraits on the cover. Then come the photo archive with its before and after, eight television appearances and coaching sessions with their booking links, in English and Spanish."
+  },
+  "arango": {
+   "tipo": "Film and photography portfolio",
+   "lugar": "Medellín and Cali, Colombia",
+   "linea": "Music videos, concerts and fashion: twelve pieces circle the filmmaker, and each one opens with a tap.",
+   "ficha": "The portfolio of a filmmaker from Medellín and Cali. The cover is a ring of pieces you can drag; then come a roll of stills, the work by type, and 18 music videos, concerts and live sets you can watch without leaving the page."
+  },
+  "rumbra": {
+   "tipo": "Freight platform, in pilot",
+   "lugar": "Colombia",
+   "linea": "A freight marketplace: companies post loads, truck owners quote, and the trip is followed to delivery.",
+   "ficha": "A pilot with fictional data you can try from start to finish: post a load, receive offers, book, follow the trip and confirm the delivery. A three-minute guided practice lets you play both the company and the fleet. It doesn’t charge or dispatch real trips."
+  },
   "naidiko": {
    "tipo": "Online store and brand",
    "lugar": "Cali, Colombia",
@@ -115,6 +133,24 @@
   }
  },
  "zh": {
+  "sasha": {
+   "tipo": "个人网站与作品集",
+   "lugar": "华盛顿特区",
+   "linea": "模特、双语主持人与选美教练：她的作品集、电视节目与课程预约。",
+   "ficha": "一条实时绘制的选美绶带揭开首页的三幅肖像。随后是带有前后对比的照片档案、八段电视节目，以及附预约链接的辅导课程，提供英语和西班牙语。"
+  },
+  "arango": {
+   "tipo": "影像与摄影作品集",
+   "lugar": "哥伦比亚 · 麦德林与卡利",
+   "linea": "音乐录影带、演唱会与时尚：十二件作品环绕着创作者，轻点即可打开。",
+   "ficha": "一位活跃于麦德林与卡利的影像创作者的作品集。首页是一圈可以拖动的作品；随后是剧照胶片、按类型分类的作品，以及无需离开页面即可观看的 18 部音乐录影带、演唱会与现场演出。"
+  },
+  "rumbra": {
+   "tipo": "货运平台（试点）",
+   "lugar": "哥伦比亚",
+   "linea": "一个货运市场：企业发布货物，车主报价，行程可一路跟踪至交付。",
+   "ficha": "使用虚构数据的试点，可以从头到尾体验：发布货物、接收报价、预订、跟踪行程并确认交付。三分钟的引导练习让您同时扮演企业与车队。不会真实收费，也不会派出真实行程。"
+  },
   "naidiko": {
    "tipo": "网店与品牌",
    "lugar": "哥伦比亚 · 卡利",

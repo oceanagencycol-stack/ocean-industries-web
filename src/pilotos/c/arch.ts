@@ -66,11 +66,6 @@ export function mountArch(): void {
   let mapMode = !switcher
   document.documentElement.classList.toggle('arch-on', mapMode)
   if (!N) return
-  // Balance the final two gallery rows based on the actual approved project count.
-  const projects=isles.filter(el=>!el.classList.contains('isle--home'))
-  const remainder=projects.length%3
-  if(remainder===1&&projects.length>=4)projects.slice(-4).forEach(el=>el.classList.add('editorial-wide'))
-  else if(remainder===2)projects.slice(-2).forEach(el=>el.classList.add('editorial-wide'))
 
   // ---------------- la carta ----------------
   const R = rng(17)
@@ -285,7 +280,11 @@ export function mountArch(): void {
       dots.forEach((d, i) => d.toggleAttribute('aria-current', i === c))
       islandEls.forEach((g, i) => g.classList.toggle('is-here', i === c))
     }
-    islandEls.forEach((g, i) => g.classList.toggle('is-drawn', i <= f + 0.55 || reduced))
+    islandEls.forEach((g, i) => {
+      g.classList.toggle('is-drawn', i <= f + 0.55 || reduced)
+      // el rótulo de la isla que quedó atrás se apaga: si no, asoma cortado por el borde y se cruza con el título
+      g.classList.toggle('is-past', !reduced && i < f - 0.45)
+    })
     // la cámara sigue al punto de la ruta (con su inercia)
     const k = Math.min(N - 2, Math.floor(f))
     const fr = f - k

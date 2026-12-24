@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {anchas,obrasHtml} from '../src/pilotos/c/build/obras.ts'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 const html=read('index.html')
 test('editorial order is semantic and has one instance of every section',()=>{
@@ -37,8 +39,14 @@ test('innovation has one primary product heading and no repeated workshop block'
  assert.doesNotMatch(html,/<div class="shop">/)
  assert.equal([...html.matchAll(/id="inno-h"/g)].length,1)
 })
-test('gallery balances incomplete rows without exposing unapproved items',()=>{
- assert.match(read('src/pilotos/c/arch.ts'),/projects\.slice\(-4\)/)
+test('gallery fills every row whatever the number of works, and only approved ones reach the page',()=>{
+ for(let total=2;total<=13;total++){
+  const ancha=anchas(total);let fila=0
+  for(let n=1;n<=total;n++){fila+=ancha(n)?3:2;assert.ok(fila<=6,`${total} obras: la fila se pasa en la ${n}`);if(fila===6)fila=0}
+  assert.equal(fila,0,`${total} obras: queda una fila coja`)
+ }
+ const si=JSON.parse(read('content/v17/obras.json')).islas.filter(o=>o.aprobado==='si').map(o=>o.id)
+ assert.deepEqual([...obrasHtml(fileURLToPath(new URL('..',import.meta.url))).matchAll(/data-isle="([^"]+)"/g)].map(x=>x[1]),[...si,'casa'])
  assert.match(read('src/pilotos/c/editorial.css'),/\.isle\[hidden\]\{display:none!important\}/)
 })
 
@@ -148,7 +156,15 @@ test('Hero art and copy occupy disjoint layout cells; Faro entry hides covered c
 });
 
 
-test('Product photography participates in normal grid flow and cannot cover the navigation bands',()=>{const t=read('src/pilotos/c/type.css'),c=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);const products=[...h.matchAll(/<article class="prod"[^>]*>[\s\S]*?<\/article>/g)];assert.equal(products.length,2);for(const [p] of products){assert.match(p,/<div class="prod__copy">[\s\S]*?<\/div>\s*<figure class="prod__photo"/);assert.match(p,/width="1600" height="900"/)}assert.ok(h.indexOf('class="solution-links"')>h.indexOf('id="business-os"'))}assert.match(t,/grid-template-columns: minmax\(0, .95fr\) minmax\(0, 1.05fr\)/);const photo=t.match(/\.pc \.prod__photo \{([^}]+)\}/)[1];assert.doesNotMatch(photo,/position:\s*absolute|translateY/);assert.match(c,/\.pc \.prods>\.solution-links\{margin-top:/)});
+test('Product photography participates in normal grid flow and cannot cover the navigation bands',()=>{const t=read('src/pilotos/c/type.css'),c=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);const products=[...h.matchAll(/<article class="prod"[^>]*>[\s\S]*?<\/article>/g)];assert.equal(products.length,2);for(const [p] of products){assert.match(p,/<div class="prod__copy">[\s\S]*?<\/div>\s*<figure class="prod__photo"/);assert.match(p,/width="1600" height="1200"/)}assert.ok(h.indexOf('class="solution-links"')>h.indexOf('id="business-os"'))}assert.match(t,/grid-template-columns: minmax\(0, .95fr\) minmax\(0, 1.05fr\)/);const photo=t.match(/\.pc \.prod__photo \{([^}]+)\}/)[1];assert.doesNotMatch(photo,/position:\s*absolute|translateY/);assert.match(c,/\.pc \.prods>\.solution-links\{margin-top:/)});
+
+test('the 3D phone and laptop show their screen in the language of the page',()=>{
+ for(const [file,l] of [['index.html','es'],['en.html','en'],['zh.html','en']]){
+  const fotos=[...read(file).matchAll(/\/v17\/fotos\/(telefono|portatil)-3d-(es|en)-\d+\.webp/g)]
+  assert.equal(new Set(fotos.map(x=>x[1])).size,2,file)
+  assert.ok(fotos.every(x=>x[2]===l),file)
+ }
+})
 
 test('Consultation form is visible without reveal animation, localized, and retains its lead contract',()=>{const c=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.match(h,/class="hero__contact" href="#contacto"/);assert.match(h,/aria-labelledby="lead-title" aria-describedby="lead-privacy"/);assert.match(h,/<textarea name="problema" required minlength="10" maxlength="1000"/);assert.match(h,/data-lead-contact hidden/);assert.match(h,/name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled/);assert.match(h,/id="lead-privacy"/)}assert.match(c,/form.noValidate = true/);assert.match(c,/contactInput.required = true/);assert.match(c,/setAttribute\('aria-invalid','true'\)/);assert.match(c,/window.open\(url.toString\(\), '_blank', 'noopener,noreferrer'\)/);assert.match(css,/\.lead__f textarea\{resize:vertical/);assert.match(css,/\.lead__when label:has\(input:checked\)/);assert.match(css,/\.lead__contact\[hidden\]/);assert.match(read('src/pilotos/c/main.ts'),/r.width === 0 \|\| r.height === 0/)});
 

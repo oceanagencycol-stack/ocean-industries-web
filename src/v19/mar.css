@@ -1,0 +1,64 @@
+/**
+ * El pie termina en el mar, igual en todas las páginas (dibujo en tools/v19/mar.mjs, agua en src/v19/mar-agua.ts).
+ * Los azules son los de la marca. El papel llega hasta la línea del agua; de ahí para abajo, lo legal.
+ */
+.mar {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  margin: clamp(30px, 6vh, 64px) calc(var(--gutter) * -1) 0;
+  padding: clamp(14px, 1.6vw, 28px) var(--gutter) clamp(26px, 4.4vw, 76px);
+  color: var(--ink);
+  pointer-events: auto;
+}
+.mar__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: currentColor;
+}
+.mar__hondo {
+  fill: #cbe9fd;
+}
+.mar canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+html.mar-viva .mar canvas {
+  visibility: visible;
+}
+html.mar-viva .mar__agua {
+  visibility: hidden;
+}
+/* lo legal queda en lo hondo */
+.mar + :is(.foot__base, .ln-foot__base) {
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 20px var(--gutter) calc(clamp(28px, 4vh, 44px) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(#0b2cb1, #03195b);
+  color: #cfdeff;
+}
+.mar + :is(.foot__base, .ln-foot__base) nav a {
+  color: #cfdeff;
+}
+.mar + :is(.foot__base, .ln-foot__base) nav a[aria-current],
+.mar + :is(.foot__base, .ln-foot__base) nav a:hover,
+.mar + :is(.foot__base, .ln-foot__base) p a:hover {
+  color: #fff;
+}
+.mar + :is(.foot__base, .ln-foot__base) a:focus-visible {
+  outline-color: #fff;
+}
+@media print {
+  .mar {
+    display: none;
+  }
+  .mar + :is(.foot__base, .ln-foot__base),
+  .mar + :is(.foot__base, .ln-foot__base) a {
+    background: none;
+    color: #111;
+  }
+}

@@ -107,6 +107,8 @@ html:not(.arch-on) .pc .isles{grid-template-columns:repeat(6,minmax(0,1fr));gap:
 html:not(.arch-on) .pc .isle:not(.isle--home){grid-column:span 2;gap:14px}
 html:not(.arch-on) .pc .isle.editorial-wide{grid-column:span 3}
 html:not(.arch-on) .pc .isle.editorial-wide .piece img{aspect-ratio:16/8}
+/* las dos que abren van enteras: son la primera imagen de la sección */
+html:not(.arch-on) .pc .isle.editorial-wide:nth-child(-n+2) .piece img{aspect-ratio:16/10}
 html:not(.arch-on) .pc .isle__name{font-size:clamp(20px,1.9vw,30px)}
 html:not(.arch-on) .pc .isle__line{margin-top:8px}
 html:not(.arch-on) .pc .isle__act{padding-top:12px}
@@ -137,6 +139,7 @@ html:not(.arch-on) .pc .isle--home .prodcard__in:hover .prodcard__name{color:var
  html:not(.arch-on) .pc .isles{grid-template-columns:repeat(2,minmax(0,1fr))}
  html:not(.arch-on) .pc .isle:not(.isle--home),html:not(.arch-on) .pc .isle.editorial-wide{grid-column:span 1}
  html:not(.arch-on) .pc .isle.editorial-wide .piece img{aspect-ratio:16/10}
+ html:not(.arch-on) .pc .isle:nth-child(odd):nth-last-child(2){grid-column:1/-1}
  html:not(.arch-on) .pc .isle--home .home__cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  html:not(.arch-on) .pc .isle--home .prodcard:nth-child(n){grid-column:span 1}
  html:not(.arch-on) .pc .isle--home .prodcard:last-child:nth-child(odd){grid-column:1/-1}

@@ -574,7 +574,7 @@
 /* ---------- el pie: el mapa de la web en cuatro columnas ---------- */
 .pc .foot {
   display: block;
-  padding-block: clamp(44px, 8vh, 88px) clamp(28px, 4vh, 44px);
+  padding-block: clamp(44px, 8vh, 88px) 0;
   color: var(--ink-2);
 }
 .pc .foot .foot__sea {
@@ -632,9 +632,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 28px;
-  margin-top: clamp(32px, 6vh, 64px);
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
   font: 400 13px/1.5 var(--sans);
 }
 .pc .foot__base p {

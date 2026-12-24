@@ -67,18 +67,18 @@ const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'
 const ancla = (d) => (d === 'llamada' ? '#llamada' : `#demo-${d}`)
 
 const FOTO = {
-  telefono: { es: 'Un teléfono en la recepción de un hotel muestra una llamada entrante.', en: 'A phone on a hotel reception desk shows an incoming call.' },
-  laptop: { es: 'Un computador portátil muestra el tablero de operación de una empresa.', en: 'A laptop shows a company’s operations dashboard.' },
+  telefono: { es: 'Un teléfono a media agua muestra una llamada que Faro está contestando.', en: 'A phone standing in water shows a call that Faro is answering.' },
+  portatil: { es: 'Un portátil sobre el agua muestra Business OS con clientes, ventas e inventario de ejemplo.', en: 'A laptop on the water shows Business OS with sample clients, sales and inventory.' },
 }
 /** la imagen de la portada de cada página: una base y una pieza real por encima */
 const VISTA = {
   voice: [['foto', 'telefono'], ['lab', 'wa']],
-  operations: [['foto', 'laptop'], ['lab', 'crm']],
-  web: [['obra', 'naidiko'], ['obra', 'fathom']],
+  operations: [['foto', 'portatil'], ['lab', 'doc']],
+  web: [['obra', 'arango'], ['obra', 'sasha']],
   growth: [['obra', 'arroyo'], ['obra', 'naidiko']],
   miami: [['lab', 'llamada', 'en'], ['lab', 'quote']],
   cartagena: [['foto', 'telefono'], ['lab', 'wa']],
-  cali: [['foto', 'laptop'], ['obra', 'naidiko']],
+  cali: [['foto', 'portatil'], ['obra', 'naidiko']],
   index: [['lab', 'crm'], ['lab', 'wa']],
   guide: [['lab', 'wa'], ['lab', 'llamada']],
 }
@@ -98,7 +98,7 @@ const junto = (h) => h.replace(/ (IA|AI)\b/g, '\u00a0$1')
 export function imagenesDe(r, obra) {
   if (r.about) return ['/v17/equipo/juan-cuero-orbe-720.webp']
   if (r.proyectos) return r.casos.map((c) => `/v17/trabajo/${obra(c.id).img}.webp`)
-  return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
+  return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-3d-${r.lang}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
 }
 
 /**
@@ -114,7 +114,7 @@ export function pagina(r, ctx) {
   const nombreDemo = (d) => DEMO[l][d][0]
 
   const una = ([tipo, id, forzar], sizes, primera) => {
-    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-1600.webp`, chico: `/v17/fotos/${id}-900.webp`, w: 1600, h: 900, wChico: 900, sizes, alt: FOTO[id][l], primera })
+    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-3d-${l}-1600.webp`, chico: `/v17/fotos/${id}-3d-${l}-900.webp`, w: 1600, h: 1200, wChico: 900, sizes, alt: FOTO[id][l], primera })
     if (tipo === 'lab') return imgLab(id, forzar || l, sizes, t.captura + nombreDemo(id), primera)
     return imgObra(ctx.obra(id).img, sizes, t.portada + ctx.obra(id).nombre, primera)
   }

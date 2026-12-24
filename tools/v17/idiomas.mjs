@@ -51,6 +51,8 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   })
   // las páginas internas existen en español e inglés: en inglés y en chino se enlaza la versión en inglés
   for (const [es, en] of PARES) h = h.replaceAll(`href="${es}"`, `href="${en}"`)
+  // el teléfono y el portátil de la portada muestran su pantalla en inglés fuera del español
+  h = h.replace(/(\/v17\/fotos\/(?:telefono|portatil)-3d)-es-/g, '$1-en-')
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
   // canónico y og:url de cada idioma

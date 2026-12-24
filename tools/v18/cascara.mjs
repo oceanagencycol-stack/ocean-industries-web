@@ -130,6 +130,7 @@ export function pie({ lang, langNav, mensaje, actualizado }) {
           <li>${enlace(`mailto:${E.email}`, E.email)}</li>
         </ul></div>
       </div>
+      <!--MAR:logo-sin-r-->
       <div class="ln-foot__base">
         <p>© 2026 ${E.legalName}</p>
         <p>${u.fundada} ${E.founded} · ${E.base.city}, Colombia</p>

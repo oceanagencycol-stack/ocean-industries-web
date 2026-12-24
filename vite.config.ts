@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from 'vite'
 import { obrasHtml, evidenceHtml } from './src/pilotos/c/build/obras'
 import { PAGINAS } from './content/paginas/index.mjs'
 import { E, grafo, ldScript, ORG_ID } from './tools/v17/entidad.mjs'
+import { mar } from './tools/v19/mar.mjs'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
@@ -214,6 +215,7 @@ function oceanBrand(): Plugin {
         .replace(/<!--(LOGO_R|LOGO|SIMBOLO):([\w-]+)-->/g, (_m, k: keyof typeof BRAND, cls: string) => brandInline(BRAND[k], cls))
         .replace(/<!--PLACA:([\w]+)(:first)?-->/g, (_m, name: string, first?: string) => plate(name, !!first))
         .replaceAll('<!--DEMO_TOGGLE-->', DEMO_TOGGLE)
+        .replace(/<!--MAR:(logo|logo-sin-r)-->/, (_m, archivo: string) => mar(archivo))
     },
   }
 }

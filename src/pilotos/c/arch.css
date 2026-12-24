@@ -340,6 +340,10 @@ html:not(.arch-on) .arch__hint {
 .chart__isle.is-drawn .c-label {
   opacity: 1;
 }
+.chart__isle.is-past .c-label {
+  opacity: 0;
+  transition: opacity 0.4s var(--calm);
+}
 .c-name {
   font: 340 italic 26px var(--serif);
   font-variation-settings: 'opsz' 72;
