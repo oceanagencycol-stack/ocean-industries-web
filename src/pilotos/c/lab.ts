@@ -6,7 +6,7 @@
  *   doc   → el documento que se arma campo a campo (y se imprime / guarda en PDF)
  * Cada pieza se coloca sobre la hoja al entrar en vista (se posa: gira, baja y su sombra se asienta).
  */
-import { reduced } from '../comun/scroll'
+import { reduced } from '../../v20/quieto'
 import { LANG, LOCALE, t } from './i18n'
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!

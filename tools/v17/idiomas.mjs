@@ -30,8 +30,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     // en chino el primer canal es el correo (WhatsApp, Cal.com y Google están bloqueados en China continental):
     // la barra y la intro escriben un correo; los «o escríbenos» del LAB también. La reserva sigue a un toque en el dock.
     const MAIL = 'mailto:oceanagencycol@gmail.com?subject=OCEAN'
-    h = h.replace(/(<a class="(?:nav__cta|intro__cta)") href="https:\/\/cal\.com[^"]*" target="_blank" rel="noopener"( data-contact>)Reservar cita</g, `$1 href="${MAIL}"$2Escríbenos por correo<`)
-    h = h.replace(/<a href="https:\/\/wa\.me\/[^"]*" target="_blank" rel="noopener" data-wa data-contact>o escríbenos<\/a>/g, `<a href="${MAIL}" data-contact>o escríbenos por correo</a>`)
+    h = h.replace(/(<a class="boton cab__boton") href="https:\/\/cal\.com[^"]*" target="_blank" rel="noopener"( data-contact data-t><span>)Reservar cita</g, `$1 href="${MAIL}"$2Escríbenos por correo<`)
   }
   const miss = new Set()
   // nodos de texto completos
@@ -49,6 +48,8 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     const k = decodeURIComponent(enc)
     return D[k] ? pre + encodeURIComponent(D[k]) : m
   })
+  // las pantallas de la portada: en inglés y en chino se ve la interfaz en inglés
+  h = h.replace(/(\/v20\/(?:noche|dia)(?:-v)?)-es-/g, '$1-en-')
   // las páginas internas existen en español e inglés: en inglés y en chino se enlaza la versión en inglés
   for (const [es, en] of PARES) h = h.replaceAll(`href="${es}"`, `href="${en}"`)
   // idioma, canónico y selector
@@ -60,10 +61,6 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   h = h.replaceAll(`data-lang="${lang}">`, `data-lang="${lang}" aria-current="true">`)
   if (!h.includes(`<meta property="og:locale" content="${meta.og}" />`)) throw new Error(`[idiomas] ${lang}: falta og:locale ${meta.og}`)
   if (lang === 'zh') {
-    // «El equipo / de OCEAN.» se dice al revés en chino: OCEAN / 团队。
-    const eq = /(<h2 id="team-h"[^>]*>\s*<span class="ln"><span>)团队(<\/span><\/span>\s*<span class="ln"><span><em>)OCEAN。/
-    if (!eq.test(h)) throw new Error('[idiomas] zh: cambió el titular del equipo')
-    h = h.replace(eq, '$1OCEAN$2团队。')
     h = h.replace(
       '<!--CONTACTO_ZH-->',
       '<!-- WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental) -->\n' +

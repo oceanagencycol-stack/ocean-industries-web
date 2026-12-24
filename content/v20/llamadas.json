@@ -1,0 +1,26 @@
+{
+  "_": "Las tres llamadas de ejemplo de Faro en la portada. El guion y los tiempos viven en content/v17/tiempos/<audio>.json; aquí va lo que se lee alrededor, en los tres idiomas. Los pasos salen en el orden de los `cues` de cada llamada.",
+  "orden": { "es": ["cartagena-hotel", "miami-hvac-es", "miami-hvac-en"], "en": ["miami-hvac-en", "miami-hvac-es", "cartagena-hotel"], "zh": ["cartagena-hotel", "miami-hvac-en", "miami-hvac-es"] },
+  "ui": {
+    "es": { "ai": "Faro", "caller": "Quien llama", "oir": "Escuchar la llamada", "pausa": "Pausar la llamada", "avance": "Avance de la llamada", "leer": "Leer la llamada", "de": "de", "lista": "Llamadas de ejemplo", "error": "No se pudo reproducir el audio. Inténtalo de nuevo." },
+    "en": { "ai": "Faro", "caller": "Caller", "oir": "Play the call", "pausa": "Pause the call", "avance": "Call progress", "leer": "Read the call", "de": "of", "lista": "Sample calls", "error": "The audio could not play. Please try again." },
+    "zh": { "ai": "Faro", "caller": "来电者", "oir": "收听通话", "pausa": "暂停通话", "avance": "通话进度", "leer": "阅读通话内容", "de": "/", "lista": "示例通话", "error": "无法播放音频，请重试。" }
+  },
+  "llamadas": {
+    "cartagena-hotel": {
+      "es": { "n": "Hotel Casa Marea", "d": "Cartagena, 21:14", "l": "Una huésped pide que la recojan en el aeropuerto", "pasos": [["Entendió", "Tiene reserva y necesita traslado"], ["Registró", "Laura Méndez, aterriza a las 9:15 p. m."], ["Agendó", "Traslado a las 9:40 p. m."], ["Confirmó", "WhatsApp a la huésped y aviso a recepción"]] },
+      "en": { "n": "Hotel Casa Marea", "d": "Cartagena, 9:14 p.m.", "l": "In Spanish: a guest asks for an airport pickup", "pasos": [["Understood", "She has a booking and needs a pickup"], ["Recorded", "Laura Méndez, landing at 9:15 p.m."], ["Booked", "Pickup at 9:40 p.m."], ["Confirmed", "WhatsApp to the guest, heads-up to the front desk"]] },
+      "zh": { "n": "Casa Marea 酒店", "d": "卡塔赫纳，晚上 9:14", "l": "西班牙语：一位客人请求机场接机", "pasos": [["理解", "已有预订，需要接机"], ["登记", "Laura Méndez，晚上 9:15 落地"], ["安排", "晚上 9:40 接机"], ["确认", "WhatsApp 通知客人，并告知前台"]] }
+    },
+    "miami-hvac-es": {
+      "es": { "n": "Bayline Air", "d": "Miami, en español", "l": "El aire acondicionado dejó de enfriar", "pasos": [["Entendió", "Aire dañado y una persona mayor en casa"], ["Registró", "Rafael, código postal 33012"], ["Agendó", "Técnico mañana, de 8 a 10 a. m."], ["Confirmó", "Mensaje al cliente y aviso al técnico"]] },
+      "en": { "n": "Bayline Air", "d": "Miami, in Spanish", "l": "The same company answers in Spanish", "pasos": [["Understood", "AC down and an older adult at home"], ["Recorded", "Rafael, ZIP 33012"], ["Booked", "Technician tomorrow, 8 to 10 a.m."], ["Confirmed", "Text to the customer, heads-up to the technician"]] },
+      "zh": { "n": "Bayline Air", "d": "迈阿密，西班牙语", "l": "空调不制冷了", "pasos": [["理解", "空调故障，家中有老人"], ["登记", "Rafael，邮编 33012"], ["安排", "技师明天上午 8 点到 10 点上门"], ["确认", "短信通知客户，并告知技师"]] }
+    },
+    "miami-hvac-en": {
+      "es": { "n": "Bayline Air", "d": "Miami, en inglés", "l": "La misma empresa contesta en inglés", "pasos": [["Entendió", "Aire dañado y una persona mayor en casa"], ["Registró", "Mike, código postal 33176"], ["Agendó", "Técnico mañana, de 8 a 10 a. m."], ["Confirmó", "Mensaje al cliente y aviso al técnico"]] },
+      "en": { "n": "Bayline Air", "d": "Miami, 9:14 p.m.", "l": "The AC stopped cooling and it is ninety degrees", "pasos": [["Understood", "AC down and an older adult at home"], ["Recorded", "Mike, ZIP 33176"], ["Booked", "Technician tomorrow, 8 to 10 a.m."], ["Confirmed", "Text to the customer, heads-up to the technician"]] },
+      "zh": { "n": "Bayline Air", "d": "迈阿密，英语", "l": "空调不制冷，室内很热", "pasos": [["理解", "空调故障，家中有老人"], ["登记", "Mike，邮编 33176"], ["安排", "技师明天上午 8 点到 10 点上门"], ["确认", "短信通知客户，并告知技师"]] }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { LANG } from './i18n'
-import { lite } from '../comun/scroll'
+import { lite } from '../../v20/quieto'
 import { advance, initial, intent, missions, steps, words, type Mission, type DemoState } from './gadget-demo'
 import type { DeviceView } from './gadget-model'
 import { mountGadgetDelivery } from './gadget-delivery'

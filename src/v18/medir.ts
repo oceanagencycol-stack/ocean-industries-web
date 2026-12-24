@@ -39,10 +39,10 @@ const EEE = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', '
 /** dónde está el enlace, en palabras cortas y estables */
 function lugar(el: Element): string {
   if (el.closest('[data-dock-bar], .ln-dock')) return 'dock'
-  if (el.closest('.nav, .ln-nav')) return 'barra'
+  if (el.closest('.cab, .menu, .ln-nav')) return 'barra'
   if (el.closest('.foot, .ln-foot')) return 'pie'
   if (el.closest('[data-lead]')) return 'formulario'
-  if (el.closest('[data-intro]')) return 'intro'
+  if (el.closest('.portada')) return 'portada'
   return el.closest('section[id], [data-seccion]')?.id || (el.closest('[data-seccion]') as HTMLElement | null)?.dataset.seccion || 'pagina'
 }
 
@@ -113,7 +113,7 @@ export function initMedir(): void {
         const que = a.dataset.fuente !== undefined ? 'source_visit' : /(^|\.)(instagram|tiktok|linkedin)\.com$|^share\.google$/.test(sitio) ? 'profile_visit' : 'project_visit'
         return track(que, { sitio, lugar: donde })
       }
-      if (a.matches('.btn, .hero__contact, .editorial-link, .hub__card-go, .ho, .ln-work a, .ln-related a, .ln-elegir a, .ln-ciudades a, .ln-lista h3 a, [data-cta]'))
+      if (a.matches('.btn, .boton, .accion, .enlace, .filas a, .solu__ciudades a, .ln-work a, .ln-related a, .ln-elegir a, .ln-ciudades a, .ln-lista h3 a, [data-cta]'))
         track('cta_click', { location: donde, label: (a.dataset.cta || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) })
     },
     { passive: true },

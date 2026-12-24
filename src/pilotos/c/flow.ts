@@ -4,7 +4,7 @@
  * avisa. El interruptor «Una persona aprueba» inserta un paso humano (el único clic del equipo). Datos y tiempos de
  * ejemplo, sin red. Gramática de color: persona = tinta, IA = azul OCEAN, sistema = mar, resultado = amanecer.
  */
-import { reduced } from '../comun/scroll'
+import { reduced } from '../../v20/quieto'
 import { LANG, LOCALE } from './i18n'
 
 type Who = 'in' | 'ai' | 'sys' | 'human' | 'out'

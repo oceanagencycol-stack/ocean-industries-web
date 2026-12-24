@@ -2,9 +2,9 @@
  * El contacto en C: siempre a un toque, un canal principal por idioma y los demás a un toque más.
  *  - Canales oficiales (Juan, 10-dic): WhatsApp Colombia +57 312 276 6853, llamada y SMS en EE. UU. +1 202 828 5095,
  *    correo oceanagencycol@gmail.com y la reserva en Cal.com.
- *  - El dock (abajo a la derecha): el canal principal del idioma (ES WhatsApp · EN reservar y luego llamar o SMS ·
- *    ZH correo, con el hueco de WeChat) y un botón «+» que abre los demás. El mensaje de WhatsApp cambia según la
- *    sección que se ve. Se retira donde el contacto ya está a la vista (el formulario, el pie) y durante la intro.
+ *  - El dock (abajo a la derecha): un solo botón con el canal principal del idioma (ES WhatsApp · EN reservar · ZH correo).
+ *    El mensaje de WhatsApp cambia según la sección que se ve. Se retira donde el contacto ya está a la vista (el
+ *    formulario, el pie) y donde taparía un texto o un control.
  *  - El formulario (v18): qué necesitas, qué quieres resolver, la empresa y un WhatsApp o correo para responder; el cargo
  *    y el plazo son opcionales. Valida en el navegador con el mismo criterio del servidor, registra en /api/lead (→ CRM) y,
  *    según el botón, abre la agenda de Cal.com con las respuestas en las notas o deja la cotización pedida en la página.
@@ -18,14 +18,13 @@ import { dockYield } from '../../v18/dock-cede'
 
 const WA = 'https://wa.me/573122766853'
 const CAL = 'https://cal.com/ocean-industries-2e5al7/agenda-demo-gratuita'
-const TEL = '+12028285095'
 const MAIL = 'oceanagencycol@gmail.com'
 
 /** el mensaje de WhatsApp según lo que se está viendo */
 const CTX: [string, Parameters<typeof t>[0]][] = [
   ['#llamada', 'waCall'],
-  ['#productos', 'waCall'],
   ['#trabajo', 'waWork'],
+  ['#soluciones', 'waHello'],
   ['#lab', 'waLab'],
   ['#innovacion', 'waGadget'],
   ['#equipo', 'waTeam'],
@@ -44,81 +43,23 @@ const waHref = (txt: string) => `${WA}?text=${encodeURIComponent(txt)}`
 const ICON = {
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 8.4c.3-.4.8-.4 1 0l.7 1.4c.1.3 0 .6-.2.8l-.4.4a5.6 5.6 0 0 0 2.7 2.7l.4-.4c.2-.2.5-.3.8-.2l1.4.7c.4.2.4.7 0 1-.6.6-1.5.9-2.3.6a8 8 0 0 1-4.7-4.7c-.3-.8 0-1.7.6-2.3Z" fill="currentColor"/></svg>',
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 3.8 9.6 4.5l1 4-2 1.4a10.5 10.5 0 0 0 5.5 5.5l1.4-2 4 1 .7 2.2c.2.7-.2 1.4-.9 1.6l-1.8.5C10.8 19.6 4.4 13.2 5.3 6.5l.5-1.8c.2-.7.9-1.1 1.6-.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  sms: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 11h.01M12 11h.01M16 11h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  wechat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5c-3.9 0-7 2.6-7 5.8 0 1.8 1 3.4 2.6 4.5l-.6 2 2.4-1.2c.8.3 1.7.4 2.6.4M14.5 9.5c3.6 0 6.5 2.3 6.5 5.2 0 1.6-.9 3-2.3 4l.5 1.8-2.1-1.1c-.8.3-1.7.4-2.6.4-3.6 0-6.5-2.3-6.5-5.1s2.9-5.2 6.5-5.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
 }
-type Ch = 'wa' | 'cal' | 'tel' | 'sms' | 'mail' | 'wechat'
-const ORDER_BY_LANG: Record<typeof LANG, Ch[]> = {
-  es: ['wa', 'cal', 'tel', 'sms', 'mail'],
-  en: ['cal', 'tel', 'sms', 'wa', 'mail'],
-  zh: ['mail', 'wechat', 'cal', 'wa', 'tel'],
-}
-function channel(c: Ch): { href: string | null; label: string; sub: string; ext: boolean } {
-  switch (c) {
-    case 'wa':
-      return { href: waHref(t(contextKey())), label: 'WhatsApp', sub: '+57 312 276 6853', ext: true }
-    case 'cal':
-      return { href: CAL, label: t('chCal'), sub: t('chCalSub'), ext: true }
-    case 'tel':
-      return { href: `tel:${TEL}`, label: t('chTel'), sub: '+1 (202) 828-5095', ext: false }
-    case 'sms':
-      return { href: `sms:${TEL}`, label: t('chSms'), sub: '+1 (202) 828-5095', ext: false }
-    case 'mail':
-      return { href: `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}`, label: t('chMail'), sub: MAIL, ext: false }
-    case 'wechat':
-      // WECHAT: pendiente de Juan (el número de WeChat se publica cuando exista)
-      return { href: null, label: t('chWechat'), sub: t('chWechatSub'), ext: false }
-  }
+type Ch = keyof typeof ICON
+/** el canal de cada idioma: en chino, el correo (WhatsApp y Cal.com pueden no abrir en China continental) */
+const CANAL: Record<typeof LANG, Ch> = { es: 'wa', en: 'cal', zh: 'mail' }
+function channel(c: Ch): { href: string; label: string; ext: boolean } {
+  if (c === 'wa') return { href: waHref(t(contextKey())), label: 'WhatsApp', ext: true }
+  if (c === 'cal') return { href: CAL, label: t('chCal'), ext: true }
+  return { href: `mailto:${MAIL}?subject=${encodeURIComponent(t('mailSubject'))}`, label: t('chMail'), ext: false }
 }
 
-/** el dock: el canal principal del idioma y «+» con los demás */
+/** el dock: un solo botón, el canal principal del idioma (los demás están en el formulario y en el pie) */
 function buildDock(dock: HTMLElement): void {
-  const order = ORDER_BY_LANG[LANG]
-  const main = order[0]
-  const m = channel(main)
-  const mainLbl = main === 'wa' ? t('chWaMain') : m.label
-  dock.innerHTML =
-    `<div class="dock__menu" id="dock-menu" role="menu" hidden aria-label="${t('chOther')}"><p class="dock__menuh">${t('chOther')}</p><ul>` +
-    order
-      .slice(1)
-      .map((c) => {
-        const x = channel(c)
-        const inner = `<i>${ICON[c]}</i><span><b>${x.label}</b><em>${x.sub}</em></span>`
-        return x.href
-          ? `<li role="none"><a role="menuitem" data-ch="${c}" href="${x.href}"${x.ext ? ' target="_blank" rel="noopener"' : ''} data-contact>${inner}</a></li>`
-          : `<li role="none" class="is-soon"><span role="menuitem" aria-disabled="true" data-ch="${c}">${inner}</span></li>`
-      })
-      .join('') +
-    '</ul></div>' +
-    `<button class="dock__more" type="button" aria-expanded="false" aria-controls="dock-menu" aria-label="${t('chOther')}">${ICON.more}</button>` +
-    `<a class="dock__cal" data-ch="${main}" href="${m.href}"${m.ext ? ' target="_blank" rel="noopener"' : ''} data-dock data-contact>${ICON[main]}<span>${mainLbl}</span><i aria-hidden="true">→</i></a>`
-  const more = dock.querySelector<HTMLButtonElement>('.dock__more')!
-  const menu = dock.querySelector<HTMLElement>('.dock__menu')!
-  const set = (open: boolean) => {
-    more.setAttribute('aria-expanded', String(open))
-    dock.classList.toggle('is-open', open)
-    if (open) {
-      menu.hidden = false
-      requestAnimationFrame(() => menu.classList.add('is-in'))
-      menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
-    } else {
-      menu.classList.remove('is-in')
-      setTimeout(() => !dock.classList.contains('is-open') && (menu.hidden = true), 260)
-    }
-  }
-  more.addEventListener('click', () => set(more.getAttribute('aria-expanded') !== 'true'))
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && dock.classList.contains('is-open')) {
-      set(false)
-      more.focus()
-    }
-  })
-  document.addEventListener('pointerdown', (e) => !dock.contains(e.target as Node) && dock.classList.contains('is-open') && set(false))
-  menu.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && set(false))
-  // WhatsApp lleva el mensaje de lo que se está viendo (se actualiza al tocarlo y al hacer scroll)
+  const c = CANAL[LANG]
+  const x = channel(c)
+  dock.innerHTML = `<a class="dock__cal" data-ch="${c}" href="${x.href}"${x.ext ? ' target="_blank" rel="noopener"' : ''} aria-label="${x.label}" data-dock data-contact>${ICON[c]}</a>`
+  // WhatsApp lleva el mensaje de lo que se está viendo (se actualiza al tocarlo)
   const refreshWa = () => dock.querySelectorAll<HTMLAnchorElement>('a[data-ch="wa"]').forEach((a) => (a.href = waHref(t(contextKey()))))
   dock.addEventListener('pointerdown', refreshWa)
   dock.addEventListener('focusin', refreshWa)
@@ -132,9 +73,10 @@ export function mountContact(): void {
     // se retira con un respiro: primero termina de entrar el formulario, después se va el dock
     let formIn = false
     let footIn = false
+    let topIn = true
     // el pie lleva el selector de idioma justo donde vive el dock: cuando el pie entra, el dock se va
     const sync = () => {
-      const away=formIn||footIn
+      const away=formIn||footIn||topIn
       dock.classList.toggle('is-away',away)
       dock.inert=away||dock.classList.contains('is-yield')
     }
@@ -144,6 +86,14 @@ export function mountContact(): void {
         footIn = e.isIntersecting
         sync()
       }).observe(foot)
+    // la portada ya trae sus propias acciones: el dock entra cuando termina
+    const top = document.querySelector('.portada')
+    if (top)
+      new IntersectionObserver(([e]) => {
+        topIn = e.isIntersecting
+        sync()
+      }, { rootMargin: '0px 0px -40% 0px' }).observe(top)
+    else topIn = false
     const io = new IntersectionObserver(
       ([e]) => {
         formIn = e.isIntersecting

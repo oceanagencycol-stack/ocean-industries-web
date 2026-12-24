@@ -3,21 +3,21 @@ import { readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
-import { obrasHtml, evidenceHtml } from './src/pilotos/c/build/obras'
+import { llamadasHtml, tiraHtml } from './src/v20/build/secciones'
 import { PAGINAS } from './content/paginas/index.mjs'
 import { E, grafo, ldScript, ORG_ID } from './tools/v17/entidad.mjs'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
 
-/** C · fase 2: el archipiélago (content/v17/obras.json) en el HTML, para que se lea sin JS. */
-function pilotObras(): Plugin {
+/** Las llamadas de Faro y la tira de proyectos, escritas en el HTML para que se lean sin JS (src/v20/build/secciones.ts) */
+function secciones(): Plugin {
   return {
-    name: 'ocean-pilot-obras',
+    name: 'ocean-secciones',
     transformIndexHtml(html) {
-      if (!html.includes('<!--OBRAS-->')) return html
+      if (!html.includes('<!--TIRA-->')) return html
       const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
-      return html.replace('<!--OBRAS-->', obrasHtml(ROOT, lang)).replace('<!--EVIDENCE-->', evidenceHtml(ROOT, lang))
+      return html.replace('<!--TIRA-->', () => tiraHtml(ROOT, lang)).replace('<!--LLAMADAS-->', () => llamadasHtml(ROOT, lang))
     },
   }
 }
@@ -218,31 +218,6 @@ function oceanBrand(): Plugin {
   }
 }
 
-/** Pilotos v17: la transcripción de la llamada de prueba sale de sus tiempos (HTML real: se lee sin JS). */
-function pilotCall(): Plugin {
-  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  return {
-    name: 'ocean-pilot-call',
-    transformIndexHtml(html) {
-      if (!html.includes('<!--LLAMADA-->')) return html
-      // v17 fase 2: en inglés suena la llamada de Miami (HVAC); en chino, la de Cartagena con subtítulos en chino
-      const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
-      const call = JSON.parse(readFileSync(resolve(ROOT, `content/v17/tiempos/${lang === 'en' ? 'miami-hvac-en' : 'cartagena-hotel'}.json`), 'utf8')) as {
-        lines: { who: string; start: number; end: number; text: string }[]
-      }
-      const zh: string[] | null = lang === 'zh' ? JSON.parse(readFileSync(resolve(ROOT, 'content/v17/i18n/llamada-zh.json'), 'utf8')).lines : null
-      const who = { es: ['Asistente de IA', 'Huésped'], en: ['AI assistant', 'Customer'], zh: ['AI 助手', '客人'] }[lang]
-      const items = call.lines
-        .map(
-          (l, i) =>
-            `<li class="line" data-who="${l.who}"><span class="line__who">${l.who === 'ai' ? who[0] : who[1]}</span><p class="line__txt">${esc(zh ? zh[i] : l.text)}</p></li>`,
-        )
-        .join('')
-      return html.replace('<!--LLAMADA-->', `<ol class="call__lines">${items}</ol>`)
-    },
-  }
-}
-
 /** Los comentarios del código son notas de trabajo: no se publican (se leían en «ver código fuente»). */
 function sinComentarios(): Plugin {
   return {
@@ -257,9 +232,9 @@ function flechaDeTexto(): Plugin {
   return { name: 'ocean-flecha-de-texto', transformIndexHtml: { order: 'post', handler: (html) => html.replace(/↗(?!\uFE0E)/g, '↗\uFE0E') } }
 }
 
-/** Precarga las dos letras de la casa (Unbounded y Lexend, latín): sin esto el titular se dibuja con otra y salta. */
+/** Precarga la letra de la casa (Geist, latín): sin esto el titular se dibuja con otra y salta. */
 function preloadFonts(): Plugin {
-  const wanted = [/unbounded-latin-wght-normal-[\w-]+\.woff2$/, /lexend-latin-wght-normal-[\w-]+\.woff2$/]
+  const wanted = [/geist-latin-wght-normal-[\w-]+\.woff2$/]
   return {
     name: 'ocean-preload-fonts',
     transformIndexHtml: {
@@ -399,7 +374,7 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devApiMocks(), pilotCall(), pilotObras(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), soloAprobados(), flechaDeTexto(), sinComentarios(), devIntroPage()],
+  plugins: [devApiMocks(), secciones(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), soloAprobados(), flechaDeTexto(), sinComentarios(), devIntroPage()],
   server: { port: 5175 },
   build: {
     target: 'es2022',

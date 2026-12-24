@@ -1,27 +1,9 @@
-import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
 import { LANG, MODES as M } from './i18n'
-import './gadget-launch.css'
 
 const MODES = M.map(([t, ...rows]) => ({ t, rows }))
 
 export function mountInno(): void {
-  const tl = document.querySelector<HTMLElement>('[data-tl]')
   const dev = document.querySelector<HTMLElement>('[data-dev]')
-  if (tl) {
-    const vs = [...tl.querySelectorAll<HTMLElement>('.tl__v')]
-    let last = -1
-    onTick(() => {
-      const r = tl.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > innerHeight) return
-      // la línea se dibuja mientras la sección cruza el centro de la pantalla
-      const p = reduced ? 1 : clamp((passProgress(tl) - 0.18) / 0.42)
-      const q = Math.round(p * 1000) / 1000
-      if (q === last) return
-      last = q
-      tl.style.setProperty('--p', String(q))
-      vs.forEach((v, i) => v.classList.toggle('is-on', q >= (i + 0.3) / vs.length))
-    })
-  }
   if (!dev) return
   const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
   const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
