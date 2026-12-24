@@ -6,10 +6,11 @@
 @import '@fontsource-variable/unbounded/wght.css';
 @import '@fontsource-variable/lexend/wght.css';
 @import '../../v18/respaldo.css';
+@import '../../v18/flechas.css';
 
 :root {
-  --display: 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Flechas OCEAN', 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Flechas OCEAN', 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
 }
 body.pc {
   font-family: var(--sans);
@@ -104,17 +105,17 @@ html[lang^='zh'] .pc :is(h1, h2, h3) {
   max-width: 18ch;
 }
 html[lang^='zh'] {
-  --display: 'Unbounded Variable', 'Unbounded Respaldo', var(--cjk);
-  --sans: 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
+  --display: 'Flechas OCEAN', 'Unbounded Variable', 'Unbounded Respaldo', var(--cjk);
+  --sans: 'Flechas OCEAN', 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
 }
 
 /* ===== v3 (Juan Diego, 10-dic 21:32): sin cursivas. La voz deja de ser Fraunces cursiva: el texto corrido va en
    Lexend y lo que antes era cursiva dentro de un titular va en Unbounded ligera (contraste de peso, como Surgena). ===== */
 :root {
-  --serif: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, sans-serif;
+  --serif: 'Flechas OCEAN', 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, sans-serif;
 }
 html[lang^='zh'] {
-  --serif: 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
+  --serif: 'Flechas OCEAN', 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
 }
 body.pc :is(*, *::placeholder, *::before, *::after) {
   font-style: normal !important;

@@ -3,6 +3,7 @@
 @import '@fontsource-variable/unbounded/wght.css';
 @import '@fontsource-variable/lexend/wght.css';
 @import './respaldo.css';
+@import './flechas.css';
 
 :root {
   --paper: #f4f2ec;
@@ -13,8 +14,8 @@
   --accent: #1951fc;
   --sea: #1fb5b8;
   --sun: #ff7a4d;
-  --display: 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Flechas OCEAN', 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Flechas OCEAN', 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
   --expo: cubic-bezier(0.19, 1, 0.22, 1);
   --gutter: max(clamp(20px, 4.2vw, 64px), calc((100vw - 1480px) / 2));
   --nav: 72px;
