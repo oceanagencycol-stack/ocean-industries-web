@@ -1,9 +1,18 @@
 {
-  "_": "La entidad OCEAN en una sola fuente (v17 fase 3): la usan el JSON-LD de cada página, las páginas por región, llms.txt y llms-full.txt. NAP idéntico en todas partes. Sin direcciones ni oficinas inventadas: OCEAN tiene base en Cali y atiende las regiones de areaServed.",
+  "_": "La entidad OCEAN en una sola fuente: la usan el JSON-LD de cada página, las páginas internas, llms.txt y llms-full.txt. Nombre, teléfonos y correo idénticos en todas partes. Sin direcciones ni oficinas inventadas: la base es Cali y areaServed son los lugares que atiende. Las fechas de cada página salen de content/paginas/fechas.json.",
   "site": "https://www.oceanindustries.com.co",
-  "updated": "2026-12-24",
   "name": "OCEAN",
   "legalName": "Ocean Industries",
+  "sitio": "Ocean Industries",
+  "alias": [
+    "Ocean Industries",
+    "OCEAN Industries",
+    "Ocean Industries Global"
+  ],
+  "idiomas": [
+    "es",
+    "en"
+  ],
   "founded": "2020",
   "disambiguation": {
     "es": "Empresa de software e inteligencia artificial de Cali, Colombia. No fabrica maquinaria ni equipos industriales, como otras empresas de nombre parecido.",
@@ -32,15 +41,11 @@
   "areaServed": [
     {
       "@type": "City",
-      "name": "Miami",
+      "name": "Cali",
       "containedInPlace": {
-        "@type": "State",
-        "name": "Florida"
+        "@type": "Country",
+        "name": "Colombia"
       }
-    },
-    {
-      "@type": "State",
-      "name": "Florida"
     },
     {
       "@type": "City",
@@ -53,6 +58,18 @@
     {
       "@type": "Country",
       "name": "Colombia"
+    },
+    {
+      "@type": "City",
+      "name": "Miami",
+      "containedInPlace": {
+        "@type": "State",
+        "name": "Florida"
+      }
+    },
+    {
+      "@type": "State",
+      "name": "Florida"
     }
   ],
   "knowsAbout": [
@@ -73,9 +90,9 @@
     "Customer acquisition workflows"
   ],
   "def": {
-    "es": "Ocean Industries (OCEAN) es una empresa de ingeniería de software e inteligencia artificial con base en Cali, Colombia. Desarrolla software empresarial a medida, agentes de voz y WhatsApp, CRM, automatización e integraciones para empresas de Cartagena y Miami y el sur de Florida. Faro y Business OS son soluciones configurables; Ocean Gadget es un prototipo. Atención remota en español e inglés, reuniones presenciales por acuerdo. Ayuda a las empresas a crecer, sistematizar y automatizar procesos internos y externos. El marketing estratégico y la producción audiovisual complementan su núcleo de ingeniería. Su fundador y CEO, Juan Manuel Cuero Bravo, tiene experiencia en estrategia empresarial, crecimiento, comunicación institucional y tecnología. La visión de expansión abarca América del Sur, América del Norte, Europa y Asia; no implica oficinas ni operaciones establecidas en todas esas regiones.",
-    "en": "Ocean Industries (OCEAN) is a software and AI engineering company based in Cali, Colombia. It builds custom business software, voice and WhatsApp agents, CRM, automation and integrations for businesses in Cartagena, Miami and South Florida. Faro and Business OS are configurable solutions; Ocean Gadget is a prototype. Remote delivery in English and Spanish, with on-site meetings by arrangement. It helps businesses grow, systemize and automate internal and external processes. Strategic marketing and audiovisual production complement its engineering core. Its founder and CEO, Juan Manuel Cuero Bravo, has experience in business strategy, growth, institutional communications and technology. Its expansion vision spans South America, North America, Europe and Asia; this does not imply established offices or operations across all four regions.",
-    "zh": "Ocean Industries（OCEAN）是一家位于哥伦比亚卡利的软件与人工智能工程公司，为卡塔赫纳、迈阿密及南佛罗里达的企业开发定制软件、语音与 WhatsApp 智能体、CRM、自动化和系统集成。Faro 和 Business OS 为可配置解决方案，Ocean Gadget 为原型。提供西班牙语和英语远程服务，现场会议需事先安排。 帮助企业增长、系统化并自动化内部和外部流程。战略营销与视听制作是其工程核心业务的补充。 创始人兼首席执行官 Juan Manuel Cuero Bravo 具备商业战略、增长、机构传播与技术经验。拓展愿景涵盖南美洲、北美洲、欧洲及亚洲，并不意味着已在所有地区设立办公室或开展业务。"
+    "es": "OCEAN (Ocean Industries) es una empresa de software e inteligencia artificial fundada en 2020 en Cali, Colombia. Desarrolla software a la medida, agentes de IA para llamadas y WhatsApp, CRM, automatizaciones e integraciones para empresas de Colombia, Miami y el sur de Florida, y les ayuda a ordenar y automatizar sus procesos internos y externos. El desarrollo web, el marketing estratégico y la producción audiovisual complementan ese núcleo. Faro es su recepción con IA y Business OS su software de operación a la medida; Ocean Gadget es un prototipo. Atiende en español e inglés, de forma remota y con reuniones presenciales por acuerdo. Su fundador y CEO es Juan Manuel Cuero Bravo.",
+    "en": "OCEAN (Ocean Industries) is a software and artificial intelligence company founded in 2020 in Cali, Colombia. It builds custom software, AI agents for phone calls and WhatsApp, CRM, automations and integrations for businesses in Colombia, Miami and South Florida, and helps them organize and automate internal and external processes. Web development, strategic marketing and audiovisual production complement that core. Faro is its AI receptionist and Business OS its custom operations software; Ocean Gadget is a prototype. It works in English and Spanish, remotely, with on-site meetings by arrangement. Its founder and CEO is Juan Manuel Cuero Bravo.",
+    "zh": "OCEAN（Ocean Industries）是一家软件与人工智能公司，2020 年创立于哥伦比亚卡利。公司为哥伦比亚、迈阿密及南佛罗里达的企业开发定制软件、用于电话和 WhatsApp 的 AI 智能体、CRM、自动化与系统集成，帮助企业梳理并自动化内部和外部流程。网站开发、战略营销与视听制作是这一核心业务的补充。Faro 是其 AI 前台，Business OS 是其定制运营软件；Ocean Gadget 为原型。以西班牙语和英语远程提供服务，现场会议需事先安排。创始人兼首席执行官为 Juan Manuel Cuero Bravo。"
   },
   "services": {
     "es": [

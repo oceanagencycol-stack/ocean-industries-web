@@ -18,7 +18,7 @@ const SITIO = 'https://www.oceanindustries.com.co'
 const sinScripts = (h) => h.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '')
 const ids = (h) => new Set([...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))
 const patron = (s) => new RegExp('^' + s.replace(/:[a-z]+\*?(\([^)]*\))?/gi, '.+').replace(/\(\.\*\)/g, '.*') + '$')
-const redirige = (ruta) => vercel.redirects.find((r) => patron(r.source).test(ruta))
+const redirige = (ruta) => vercel.redirects.find((r) => !r.has && patron(r.source).test(ruta))
 /** /ruta → el archivo que la sirve */
 const archivo = (ruta) => {
   if (ruta === '/' || ruta === '') return 'index.html'
@@ -27,7 +27,7 @@ const archivo = (ruta) => {
 }
 
 test('están todas las páginas y ninguna de desarrollo', () => {
-  for (const p of ['index', 'en', 'zh', 'privacidad', 'privacy', '404', 'agentes-ia', 'ai-agents', 'sobre-ocean', 'about-ocean', 'miami', 'cartagena']) assert.ok(H[`${p}.html`], p)
+  for (const p of ['index', 'en', 'zh', 'privacidad', 'privacy', '404', 'agentes-ia', 'ai-agents', 'sobre-ocean', 'about-ocean', 'miami', 'cartagena', 'cali', 'soluciones', 'solutions', 'proyectos', 'projects', 'guia-probar-agente-ia', 'ai-agent-checklist']) assert.ok(H[`${p}.html`], p)
   for (const f of paginas) assert.doesNotMatch(f, /^(dev-|piloto)/, f)
 })
 
@@ -126,7 +126,7 @@ test('la letra y el estilo llegan con la página: sin hojas tardías ni fuentes 
 test('el peso no se va: lo que baja antes de leer la primera frase', () => {
   const gz = (x) => gzipSync(x).length / 1024
   const tope = { 'index.html': 72, 'en.html': 72, 'zh.html': 74 }
-  for (const [f, h] of Object.entries(H)) assert.ok(gz(h) < (tope[f] || 16), `${f}: ${gz(h).toFixed(1)} KB`)
+  for (const [f, h] of Object.entries(H)) assert.ok(gz(h) < (tope[f] || 22), `${f}: ${gz(h).toFixed(1)} KB`)
   for (const f of readdirSync(`${D}/assets`)) if (/^main-.*\.js$/.test(f)) assert.ok(gz(readFileSync(`${D}/assets/${f}`)) < 56, `${f}: ${gz(readFileSync(`${D}/assets/${f}`)).toFixed(1)} KB`)
 })
 

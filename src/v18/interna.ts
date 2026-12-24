@@ -4,6 +4,7 @@
  * Todo funciona sin JS: los enlaces, el menú (`<details>`), las preguntas y el formulario, que va a la agenda.
  */
 import './interna.css'
+import './bloques.css'
 import { leerContacto } from './contacto-valida.js'
 import { dockYield } from './dock-cede'
 import { enviarLead } from './enviar'
@@ -35,11 +36,17 @@ if (menu) {
   })
 }
 
+// ---- la llamada de ejemplo y la guía: cada una trae lo suyo solo donde está ----
+const tel = document.querySelector<HTMLElement>('[data-llamada]')
+if (tel) void import('./llamada').then((m) => m.initLlamada(tel))
+const guia = document.querySelector<HTMLElement>('[data-guia]')
+if (guia) void import('./guia').then((m) => m.initGuia(guia))
+
 // ---- las entradas: un gesto corto cuando cada bloque llega; quien pide quietud no ve ninguna ----
 const con = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(con?.saveData)
 if (!quieto && 'IntersectionObserver' in window) {
-  const piezas = [...document.querySelectorAll<HTMLElement>('.ln-sec > h2, .ln-sec__cab, .ln-grid > li, .ln-work, .ln-related li, .ln-form, .ln-sea')]
+  const piezas = [...document.querySelectorAll<HTMLElement>('.ln-sec > h2, .ln-sec__cab, .ln-grid > li, .ln-work, .ln-related li, .ln-elegir li, .ln-ciudades li, .ln-caso > *, .ln-tabla tr, .ln-hechos > div, .ln-form, .ln-sea')]
   for (const el of piezas) {
     el.setAttribute('data-pieza', '')
     if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-in')

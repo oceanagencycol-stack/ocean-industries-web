@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PAGINAS } from '../../content/paginas/index.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const src = readFileSync(resolve(ROOT, 'index.html'), 'utf8')
@@ -18,10 +19,13 @@ const LANGS = { en: { html: 'en', og: 'en_US' }, zh: { html: 'zh-Hans', og: 'zh_
 // palabras que se quedan igual en cualquier idioma (nombres propios, marcas, lugares)
 const KEEP = /^(Naidikó|Jordan Aragón|Álvaro Arroyo|Ángel Díaz|Laura Méndez|Bogotá|Medellín|Juan Manuel|Cuero Bravo|ÁD|Juan Diego Valencia|Hotel Bahía Azul|Distribuidora Ceiba|Frío Andino|Posada Los Almendros|Techos del Sur|Grupo Mangle|v0\.0\.\d|OCEAN.*|OG-001)$/
 
+const PARES = [['/privacidad', '/privacy'], ...PAGINAS.filter((p) => p.lang === 'es').flatMap((p) => PAGINAS.filter((x) => x.market === p.market && x.lang === 'en').map((x) => [`/${p.slug}`, `/${x.slug}`]))]
+
 let fail = 0
 for (const [lang, meta] of Object.entries(LANGS)) {
   const D = dict[lang]
-  let h = src
+  // lo que solo existe en español (la página de Cali) no se enlaza desde los otros idiomas
+  let h = src.replace(/<(li|a)\b[^>]*\sdata-solo="es"[^>]*>[\s\S]*?<\/\1>\s*/g, '')
   if (lang === 'zh') {
     // en chino el primer canal es el correo (WhatsApp, Cal.com y Google están bloqueados en China continental):
     // la barra y la intro escriben un correo; los «o escríbenos» del LAB también. La reserva sigue a un toque en el dock.
@@ -45,10 +49,8 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     const k = decodeURIComponent(enc)
     return D[k] ? pre + encodeURIComponent(D[k]) : m
   })
-  if(lang==='en')h=h.replaceAll('href="/cartagena"','href="/cartagena-en"').replaceAll('href="/miami-es"','href="/miami"')
-  if(lang==='en')h=h.replaceAll('href="/agentes-ia"','href="/ai-agents"').replaceAll('href="/software-empresarial"','href="/business-software"').replaceAll('href="/marketing-crecimiento"','href="/growth-marketing"').replaceAll('href="/desarrollo-web"','href="/web-development"')
-  h = h.replaceAll('href="/sobre-ocean"', 'href="/about-ocean"')
-  h = h.replaceAll('href="/privacidad"', 'href="/privacy"')
+  // las páginas internas existen en español e inglés: en inglés y en chino se enlaza la versión en inglés
+  for (const [es, en] of PARES) h = h.replaceAll(`href="${es}"`, `href="${en}"`)
   // idioma, canónico y selector
   h = h.replace('<html lang="es">', `<html lang="${meta.html}">`)
   // canónico y og:url de cada idioma

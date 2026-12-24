@@ -6,19 +6,20 @@
   "description": "La web de OCEAN (Ocean Industries): software, agentes de IA y crecimiento. Español, inglés y chino.",
   "scripts": {
     "paginas": "node tools/v17/idiomas.mjs && node tools/v17/seo.mjs",
+    "og": "npm run paginas && node tools/v18/og.cjs",
     "predev": "npm run paginas",
     "dev": "vite",
     "prebuild": "npm run paginas && npm test && npm run typecheck",
     "build": "vite build",
-    "postbuild": "node --test qa/dist.test.mjs",
+    "postbuild": "node --test qa/dist.test.mjs && node tools/indexnow.mjs --build",
     "preview": "vite preview --port 4175",
     "typecheck": "tsc --noEmit",
-    "test": "node --test qa/gadget-public.test.mjs qa/editorial.test.mjs qa/regional-search.test.mjs qa/redirecciones.test.mjs qa/soluciones.test.mjs qa/unsubscribe.test.mjs && node qa/idiomas-middleware.mjs && node qa/lead.mjs",
+    "test": "node --test qa/gadget-public.test.mjs qa/editorial.test.mjs qa/regional-search.test.mjs qa/redirecciones.test.mjs qa/soluciones.test.mjs qa/unsubscribe.test.mjs qa/paginas.test.mjs qa/schema.test.mjs && node qa/idiomas-middleware.mjs && node qa/lead.mjs",
     "test:gadget": "node --test qa/gadget-public.test.mjs",
     "test:editorial": "node --test qa/editorial.test.mjs",
     "test:regional": "node --test qa/regional-search.test.mjs",
     "test:redirects": "node --test qa/redirecciones.test.mjs",
-    "test:soluciones": "node --test qa/soluciones.test.mjs",
+    "test:soluciones": "node --test qa/soluciones.test.mjs qa/paginas.test.mjs qa/schema.test.mjs",
     "test:unsubscribe": "node --test qa/unsubscribe.test.mjs"
   },
   "engines": {

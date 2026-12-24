@@ -807,3 +807,18 @@ html.rm .pc .call__mobile-text {
 .nav__logo {
   view-transition-name: marca;
 }
+
+/* v19 · en español son tres ciudades (Cali también tiene su página) y el trabajo lleva a los proyectos en detalle */
+@media (min-width: 901px) {
+  .pc .market-links:has(a:nth-of-type(3)) {
+    grid-template-columns: minmax(120px, 0.7fr) repeat(3, minmax(0, 1fr));
+  }
+  .pc .arch__head > .arch__mas {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 2px;
+  }
+}
+.pc .arch__head > .arch__mas {
+  justify-self: start;
+}

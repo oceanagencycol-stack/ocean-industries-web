@@ -1,15 +1,17 @@
 /**
- * La plantilla de las páginas de solución, ciudad y empresa (v18). El contenido (títulos, servicios, usos, pasos,
- * preguntas, trabajos aprobados) sigue viniendo de tools/v17/seo.mjs y content/v17/soluciones.mjs; aquí se decide cómo
- * se ve: una portada con imagen real, listas que se leen, las demostraciones con capturas del LAB y el formulario corto.
+ * La plantilla de las páginas internas: soluciones, ciudades, proyectos, la guía y la empresa. El contenido vive en
+ * content/paginas/ (un archivo por tema, español e inglés); aquí se decide cómo se ve y en qué orden: una portada con
+ * imagen real, los datos de un vistazo, lo que incluye, para qué se usa, cómo se trabaja, qué cambia el precio, los
+ * trabajos, las demostraciones, las preguntas y el formulario corto. Los bloques nuevos están en ./bloques.mjs.
  */
 import { E } from '../v17/entidad.mjs'
-import { barra, cabeza, dock, enlace, esc, ICONO, pie, U, wa } from './cascara.mjs'
+import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, tabla, tarjetas, TX } from './bloques.mjs'
+import { barra, cabeza, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
 
 const T = {
   es: {
     demoH: 'Pruébalo <em>ahora.</em>', demoP: 'Son nuestras herramientas con datos de ejemplo. Se usan aquí mismo, sin registrarte.', demoK: 'Demostración · datos de ejemplo',
-    faqH: 'Preguntas', relH: 'Soluciones relacionadas', relAbout: 'Soluciones', visitar: 'Visitar',
+    faqH: 'Preguntas', relH: 'Soluciones relacionadas', relAbout: 'Soluciones', visitar: 'Visitar', todosProy: 'Ver los proyectos en detalle',
     chH: 'Cuéntanos <em>tu caso.</em>', chP: 'Dinos qué necesitas y te respondemos por el canal que nos dejes.', directo: 'O escríbenos directo',
     problema: '¿Qué quieres resolver?', empresa: 'Empresa', contacto: 'WhatsApp o correo', contactoPh: '300 000 0000 o ana@empresa.com', empresaPh: 'Nombre de tu empresa', ayuda: 'Por aquí te respondemos.',
     enviar: 'Enviar', priv: 'Usamos estas respuestas para atender tu solicitud.', privA: 'Política de privacidad', trampa: 'Deja este campo vacío',
@@ -17,7 +19,7 @@ const T = {
   },
   en: {
     demoH: 'Try it <em>now.</em>', demoP: 'These are our own tools with sample data. Use them right here, no sign-up.', demoK: 'Demo · sample data',
-    faqH: 'Questions', relH: 'Related solutions', relAbout: 'Solutions', visitar: 'Visit',
+    faqH: 'Questions', relH: 'Related solutions', relAbout: 'Solutions', visitar: 'Visit', todosProy: 'See the projects in detail',
     chH: 'Tell us <em>your case.</em>', chP: 'Tell us what you need and we’ll reply on the channel you leave us.', directo: 'Or reach us directly',
     problema: 'What do you want to solve?', empresa: 'Company', contacto: 'Phone, WhatsApp or email', contactoPh: '305 555 0100 or ana@company.com', empresaPh: 'Your company name', ayuda: 'This is where we’ll reply.',
     enviar: 'Send', priv: 'We use these answers to handle your request.', privA: 'Privacy policy', trampa: 'Leave this field empty',
@@ -34,6 +36,10 @@ const TEMA = {
   company: { servicio: 'explore', ej: { es: 'Ej.: de noche nadie contesta las reservas', en: 'E.g., nobody answers bookings at night' }, wa: { es: 'Hola OCEAN, conocí la empresa en la web y quiero conversar.', en: 'Hi OCEAN, I read about the company and I would like to talk.' } },
   miami: { servicio: 'explore', ej: { es: 'Ej.: perdemos llamadas mientras el equipo está en la calle', en: 'E.g., we miss calls while the crew is out on jobs' }, wa: { es: 'Hola OCEAN, vi su página de Miami y quiero conversar.', en: 'Hi OCEAN, I saw your Miami page and I would like to talk.' } },
   cartagena: { servicio: 'explore', ej: { es: 'Ej.: de noche nadie contesta las reservas', en: 'E.g., nobody answers bookings at night' }, wa: { es: 'Hola OCEAN, vi su página de Cartagena y quiero conversar.', en: 'Hi OCEAN, I saw your Cartagena page and I would like to talk.' } },
+  cali: { servicio: 'explore', ej: { es: 'Ej.: los pedidos llegan por WhatsApp y nadie los registra', en: '' }, wa: { es: 'Hola OCEAN, vi su página de Cali y quiero conversar.', en: '' } },
+  index: { servicio: 'explore', ej: { es: 'Ej.: el inventario vive en tres hojas de cálculo', en: 'E.g., our inventory lives in three spreadsheets' }, wa: { es: 'Hola OCEAN, vi sus soluciones y quiero contarles mi caso.', en: 'Hi OCEAN, I saw your solutions and I would like to tell you my case.' } },
+  projects: { servicio: 'explore', ej: { es: 'Ej.: quiero una tienda como la de Naidikó para mi negocio', en: 'E.g., I want a store like Naidikó’s for my business' }, wa: { es: 'Hola OCEAN, vi sus proyectos y quiero algo así.', en: 'Hi OCEAN, I saw your projects and I would like something similar.' } },
+  guide: { servicio: 'ai', ej: { es: 'Ej.: nuestro agente se inventa los precios', en: 'E.g., our agent makes up prices' }, wa: { es: 'Hola OCEAN, leí la guía de pruebas y quiero que revisen mi agente.', en: 'Hi OCEAN, I read the checklist and I would like you to review my agent.' } },
 }
 TEMA['washington-dc'] = { servicio: 'explore', ej: TEMA.voice.ej, wa: { es: 'Hola OCEAN, quiero conversar.', en: 'Hi OCEAN, I would like to talk.' } }
 
@@ -56,7 +62,8 @@ const DEMO = {
     flow: ['Automation', 'A request arrives, is logged and gets scheduled step by step.', 'See the workflow'],
   },
 }
-const DEMOS = { voice: ['llamada', 'wa', 'flow'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['llamada', 'quote', 'crm'], cartagena: ['llamada', 'wa', 'flow'] }
+// la llamada ya suena dentro de las páginas de agentes, Miami y Cartagena: allí las demostraciones son las otras
+const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
 const ancla = (d) => (d === 'llamada' ? '#llamada' : `#demo-${d}`)
 
 const FOTO = {
@@ -71,6 +78,9 @@ const VISTA = {
   growth: [['obra', 'arroyo'], ['obra', 'naidiko']],
   miami: [['lab', 'llamada', 'en'], ['lab', 'quote']],
   cartagena: [['foto', 'telefono'], ['lab', 'wa']],
+  cali: [['foto', 'laptop'], ['obra', 'naidiko']],
+  index: [['lab', 'crm'], ['lab', 'wa']],
+  guide: [['lab', 'wa'], ['lab', 'llamada']],
 }
 
 function img({ src, chico, w, h, wChico, sizes, alt, primera }) {
@@ -81,7 +91,21 @@ const imgObra = (id, sizes, alt, primera) => img({ src: `/v17/trabajo/${id}.webp
 
 export const temaDe = (r) => TEMA[r.market] || TEMA.company
 
-/** @param {any} r una entrada de REG · ctx: { obra(id), ld, alternates, langNav, topics } */
+/** «de IA» no se parte entre dos líneas de un titular */
+const junto = (h) => h.replace(/ (IA|AI)\b/g, '\u00a0$1')
+
+/** los archivos de la imagen principal de cada página (también van al mapa del sitio) */
+export function imagenesDe(r, obra) {
+  if (r.about) return ['/v17/equipo/juan-cuero-orbe-720.webp']
+  if (r.proyectos) return r.casos.map((c) => `/v17/trabajo/${obra(c.id).img}.webp`)
+  return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
+}
+
+/**
+ * @param {any} r una página de content/paginas
+ * @param {{ obra: (id: string) => any, productos: any[], ruta: [string, string][], ld: object, alternates: string, langNav: string,
+ *   topics: [string, string][], nombre: (slug: string) => string, actualizado: string }} ctx
+ */
 export function pagina(r, ctx) {
   const l = r.lang, t = T[l], u = U[l], tema = temaDe(r), path = `/${r.slug}`
   const inicio = l === 'es' ? '/?lang=es' : '/en'
@@ -101,25 +125,28 @@ export function pagina(r, ctx) {
       ? `<figure class="ln-vis${v[0][0] === 'foto' ? '' : ' ln-vis--pantalla'}"><span class="ln-vis__base">${una(v[0], '(max-width: 900px) 92vw, 46vw', true)}</span><span class="ln-vis__sobre">${una(v[1], '(max-width: 900px) 56vw, 26vw')}</span></figure>`
       : ''
 
-  const obras = r.works.filter((w) => !w.demo).map((w) => ctx.obra(w.id))
+  const obras = r.works.map((id) => ctx.obra(id))
   const demos = DEMOS[r.market] || []
+  /** una sección con su lista: [nombre, qué es, enlace?] */
   const lista = (id, h, items, clase, etiqueta = 'ul', extra = '') =>
-    `      <section class="ln-sec ${clase}" aria-labelledby="${id}">
-        <h2 id="${id}">${h}</h2>
-        <${etiqueta} class="ln-grid${extra}">${items.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</${etiqueta}>
+    `      <section class="ln-sec ${clase}" id="${id}" aria-labelledby="h-${id}">
+        <h2 id="h-${id}">${h}</h2>
+        <${etiqueta} class="ln-grid${extra}">${items.map(([n, d, href]) => `<li><h3>${href ? `<a href="${href}">${esc(n)}</a><i aria-hidden="true">${ICONO.flecha}</i>` : esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</${etiqueta}>
       </section>
 `
   const accion = ([k, txt], clase) => `<a class="${clase}" href="${esc(canal[k])}"${/^https:/.test(canal[k]) ? ' target="_blank" rel="noopener"' : ''}>${txt}${clase === 'btn' ? ` <i aria-hidden="true">${ICONO.flecha}</i>` : ''}</a>`
+  /** para las tarjetas del índice: la imagen principal de cada solución */
+  const tarjeta = (slug) => {
+    const m = { 'agentes-ia': 'voice', 'ai-agents': 'voice', 'software-empresarial': 'operations', 'business-software': 'operations', 'desarrollo-web': 'web', 'web-development': 'web', 'marketing-crecimiento': 'growth', 'growth-marketing': 'growth' }[slug]
+    return { nombre: ctx.nombre(slug), ver: TX[l].verSol, img: una(VISTA[m][0], '(max-width: 760px) 92vw, 46vw') }
+  }
 
-  return (
-    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about ? 'empresa' : r.topic ? 'solucion' : 'ciudad' }) +
-    `  <body class="in">
-${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main id="main" tabindex="-1">
-      <div class="ln-hero${vista ? '' : ' ln-hero--solo'}">
+  const portada = `      <div class="ln-hero${vista ? '' : ' ln-hero--solo'}">
         <div class="ln-hero__txt">
-          <p class="ln-kick">${r.kick}</p>
-          <h1>${r.h1}</h1>
+          ${migas(ctx.ruta, l)}
+          <h1>${junto(r.h1)}</h1>
           <p class="ln-lede">${esc(r.lede)}</p>
+          ${r.guia_ ? `<p class="ln-firma"><a href="${l === 'es' ? '/sobre-ocean' : '/about-ocean'}">${TX[l].guiaDe}</a> · ${TX[l].actualizada} <time datetime="${ctx.actualizado}">${fechaLarga(ctx.actualizado, l)}</time></p>` : ''}
           <div class="ln-act">
             ${accion(r.primary, 'btn')}
             ${r.noindex ? '' : accion(r.secondary, 'link')}
@@ -127,45 +154,73 @@ ${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main
         </div>
         ${vista}
       </div>
-` +
-    lista('h-svc', r.servicesH, r.services, 'ln-lista') +
-    (r.uses ? lista('h-uses', r.usesH, r.uses, 'ln-usos') : '') +
-    (r.steps ? lista('h-steps', r.stepsH, r.steps, 'ln-pasos', 'ol', ' ln-steps') : '') +
-    (obras.length
-      ? `      <section class="ln-sec" aria-labelledby="h-work">
-        <h2 id="h-work">${r.worksH}</h2>
+`
+  const trabajos = obras.length
+    ? `      <section class="ln-sec" id="trabajos" aria-labelledby="h-work">
+        <div class="ln-sec__cab"><h2 id="h-work">${r.worksH}</h2><p><a class="link" href="${u.barra[4][0]}">${t.todosProy}</a></p></div>
         <ul class="ln-works ln-works--${obras.length}">${obras
           .map((o) => `<li class="ln-work"><figure><span class="ln-ventana" aria-hidden="true"><i></i><i></i><i></i><b>${esc(o.dominio)}</b></span>${imgObra(o.img, '(max-width: 760px) 92vw, 46vw', t.portada + o.nombre)}</figure><h3>${esc(o.nombre)}</h3><p class="k">${esc([o.tipo, o.lugar].filter(Boolean).join(' · '))}</p><p>${esc(o.linea)}</p><a href="${esc(o.url)}" target="_blank" rel="noopener">${t.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗</span></a></li>`)
           .join('')}</ul>
       </section>
 `
-      : '') +
-    (demos.length
-      ? `      <section class="ln-sec" aria-labelledby="h-demo">
+    : ''
+  const pruebas = demos.length
+    ? `      <section class="ln-sec" id="demos" aria-labelledby="h-demo">
         <div class="ln-sec__cab"><h2 id="h-demo">${t.demoH}</h2><p>${t.demoP}</p></div>
         <ul class="ln-works ln-works--${demos.length}">${demos
           .map((d) => {
             const [n, que, cta] = DEMO[l][d]
-            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, d === 'llamada' && r.market === 'miami' ? 'en' : l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}">${cta} <span aria-hidden="true">→</span></a></li>`
+            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}">${cta} <span aria-hidden="true">→</span></a></li>`
           })
           .join('')}</ul>
       </section>
 `
-      : '') +
-    `      <section class="ln-sec ln-faq" aria-labelledby="h-faq">
+    : ''
+  const preguntas = `      <section class="ln-sec ln-faq" id="preguntas" aria-labelledby="h-faq">
         <h2 id="h-faq">${t.faqH}</h2>
         <div>
         ${r.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n        ')}
         </div>
       </section>
-` +
-    (r.noindex ? '' : contacto(l, tema, mensaje)) +
-    (!r.noindex && ctx.topics.length
-      ? `      <section class="ln-sec ln-rel" aria-labelledby="h-related"><h2 id="h-related">${r.about ? t.relAbout : t.relH}</h2><ul class="ln-related">${ctx.topics.map(([x, n]) => `<li><a href="${x}">${esc(n)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul></section>
 `
-      : '') +
+  const relacionadas =
+    !r.noindex && ctx.topics.length
+      ? `      <section class="ln-sec ln-rel" aria-labelledby="h-related"><h2 id="h-related">${r.topic && !r.about && !r.proyectos ? t.relH : t.relAbout}</h2><ul class="ln-related">${ctx.topics.map(([x, n]) => `<li><a href="${x}">${esc(n)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul></section>
+`
+      : ''
+  const pasos = r.steps ? lista('pasos', r.stepsH || r.pasosH, r.steps, 'ln-pasos', 'ol', ' ln-steps') : ''
+
+  const cuerpo = r.indice
+    ? elegir(r) + tarjetas(r, tarjeta) + pruebas + ciudades(r)
+    : r.proyectos
+      ? casos(r, l, ctx.obra, (o, sizes, primera) => imgObra(o.img, sizes, t.portada + o.nombre, primera)) + casa(r, ctx.productos) + pruebas
+      : r.guia_
+        ? guia(r, l) + pasos
+        : datos(r.datos) +
+          lista('incluye', r.servicesH, r.services, 'ln-lista') +
+          (r.fundador ? fundador(r.fundador) : '') +
+          (r.uses ? lista('usos', r.usesH, r.uses, 'ln-usos') : '') +
+          llamada(r.ejemplo, l) +
+          pasos +
+          tabla(r.tabla, l) +
+          precio(r) +
+          saber(r, l) +
+          trabajos +
+          pruebas +
+          perfiles(r)
+
+  return (
+    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.topic ? 'solucion' : 'ciudad' }) +
+    `  <body class="in">
+${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main id="main" tabindex="-1">
+` +
+    portada +
+    cuerpo +
+    preguntas +
+    (r.noindex ? '' : contacto(l, tema, mensaje)) +
+    relacionadas +
     `    </main>
-${r.noindex ? '' : dock(l, mensaje)}${pie({ lang: l, langNav: ctx.langNav, mensaje })}  </body>
+${r.noindex ? '' : dock(l, mensaje)}${pie({ lang: l, langNav: ctx.langNav, mensaje, actualizado: r.noindex || r.guia_ ? '' : ctx.actualizado })}  </body>
 </html>
 `
   )

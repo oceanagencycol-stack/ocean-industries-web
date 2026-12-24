@@ -124,6 +124,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ocean-industries-web.vercel.app"
+        }
+      ],
+      "destination": "https://www.oceanindustries.com.co/:path*",
+      "permanent": true
+    },
+    {
       "source": "/piloto-c",
       "destination": "/",
       "statusCode": 301
@@ -150,7 +161,7 @@
     },
     {
       "source": "/trabajo",
-      "destination": "/#trabajo",
+      "destination": "/proyectos",
       "statusCode": 301
     },
     {
@@ -180,12 +191,12 @@
     },
     {
       "source": "/servicios",
-      "destination": "/#soluciones",
+      "destination": "/soluciones",
       "statusCode": 301
     },
     {
       "source": "/servicios/:slug*",
-      "destination": "/#soluciones",
+      "destination": "/soluciones",
       "statusCode": 301
     },
     {
@@ -234,38 +245,43 @@
       "statusCode": 301
     },
     {
-      "source": "/proyectos",
-      "destination": "/#trabajo",
-      "statusCode": 301
-    },
-    {
       "source": "/portafolio",
-      "destination": "/#trabajo",
+      "destination": "/proyectos",
       "statusCode": 301
     },
     {
       "source": "/portfolio",
-      "destination": "/en#trabajo",
+      "destination": "/projects",
       "statusCode": 301
     },
     {
       "source": "/work",
-      "destination": "/en#trabajo",
+      "destination": "/projects",
       "statusCode": 301
     },
     {
       "source": "/services",
-      "destination": "/en#soluciones",
+      "destination": "/solutions",
       "statusCode": 301
     },
     {
-      "source": "/solutions",
-      "destination": "/en#soluciones",
+      "source": "/services/:slug*",
+      "destination": "/solutions",
       "statusCode": 301
     },
     {
-      "source": "/soluciones",
-      "destination": "/#soluciones",
+      "source": "/casos",
+      "destination": "/proyectos",
+      "statusCode": 301
+    },
+    {
+      "source": "/cases",
+      "destination": "/projects",
+      "statusCode": 301
+    },
+    {
+      "source": "/guia",
+      "destination": "/guia-probar-agente-ia",
       "statusCode": 301
     },
     {

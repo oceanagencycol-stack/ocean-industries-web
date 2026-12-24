@@ -7,7 +7,9 @@ import { grafo } from '../tools/v17/entidad.mjs'
 
 const read = (p) => readFileSync(p, 'utf8')
 const SITE = 'https://www.oceanindustries.com.co'
-const { redirects } = JSON.parse(read('vercel.json'))
+const TODAS = JSON.parse(read('vercel.json')).redirects
+/** las que dependen de la dirección; la del dominio técnico (has: host) va aparte */
+const redirects = TODAS.filter((r) => !r.has)
 const sitemap = read('public/sitemap.xml')
 /** la primera regla que calza, en orden, como en Vercel */
 const ir = (path) => redirects.find((r) => new RegExp('^' + r.source.replace(/\/:\w+\*$/, '(?:/.*)?').replace(/:\w+/g, '[^/]+') + '$').test(path))
@@ -19,8 +21,12 @@ const ANTIGUAS = {
   '/servicios/automatizacion-de-procesos': '/software-empresarial',
   '/servicios/desarrollo-web': '/desarrollo-web',
   '/servicios/contenido-y-pauta': '/marketing-crecimiento',
-  '/servicios': '/#soluciones',
-  '/trabajo': '/#trabajo',
+  '/servicios': '/soluciones',
+  '/servicios/cualquiera': '/soluciones',
+  '/trabajo': '/proyectos',
+  '/portafolio': '/proyectos',
+  '/portfolio': '/projects',
+  '/services': '/solutions',
 }
 
 test('Cada página antigua redirige con 301 a su equivalente', () => {
@@ -30,6 +36,14 @@ test('Cada página antigua redirige con 301 a su equivalente', () => {
     assert.equal(r.destination, nueva, vieja)
     assert.equal(r.statusCode, 301, vieja)
   }
+})
+
+test('El dominio técnico de Vercel lleva al oficial con la misma ruta, y solo ese dominio', () => {
+  const [r, ...otras] = TODAS.filter((x) => x.has)
+  assert.equal(otras.length, 0)
+  assert.deepEqual(r.has, [{ type: 'host', value: 'ocean-industries-web.vercel.app' }])
+  assert.equal(r.destination, SITE + '/:path*')
+  assert.equal(TODAS[0], r)
 })
 
 test('Los destinos existen, son indexables, están en el sitemap y no encadenan otra redirección', () => {

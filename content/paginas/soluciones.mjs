@@ -1,0 +1,82 @@
+/** El índice de soluciones: /soluciones y /solutions. Recibe a quien venía de /servicios. Reglas de contenido en ./index.mjs */
+const base = { market: 'index', topic: true, indice: true, works: [] }
+
+export const SOLUCIONES = [
+  {
+    ...base,
+    slug: 'soluciones',
+    lang: 'es',
+    name: 'Soluciones',
+    title: 'Soluciones de software e IA para empresas | Ocean Industries',
+    description: 'Agentes de IA, software a la medida, desarrollo web y marketing estratégico. Mira cuál conviene según lo que te quita tiempo y prueba las demostraciones.',
+    h1: 'Soluciones de software e IA <em>para tu empresa.</em>',
+    lede: 'OCEAN trabaja en cuatro frentes: agentes de IA que atienden, software a la medida que ordena la operación, sitios web que reciben clientes y marketing que los trae. Si no sabes por dónde empezar, parte del problema que más tiempo te quita.',
+    elegirH: 'Por dónde <em>empezar.</em>',
+    elegir: [
+      ['Se pierden llamadas o mensajes', 'Un agente de IA que contesta, agenda y avisa a tu equipo.', '/agentes-ia', 'Agentes de IA'],
+      ['El inventario o los proyectos viven en hojas de cálculo', 'Un sistema propio, con permisos y registro de cambios.', '/software-empresarial', 'Software a la medida'],
+      ['Alguien copia datos de un programa a otro', 'Automatización e integraciones entre las herramientas que ya usas.', '/software-empresarial', 'Software a la medida'],
+      ['Tu web no recibe pedidos ni consultas', 'Un sitio o una tienda conectados a WhatsApp, pagos y agenda.', '/desarrollo-web', 'Desarrollo web'],
+      ['Pagas anuncios y no sabes cuáles venden', 'Campañas conectadas al CRM, con cada contacto medido.', '/marketing-crecimiento', 'Marketing estratégico'],
+    ],
+    tarjetasH: 'Las cuatro <em>soluciones.</em>',
+    tarjetas: [
+      ['agentes-ia', 'Contestan llamadas y WhatsApp, agendan citas y pasan el caso a tu equipo.'],
+      ['software-empresarial', 'Inventario, clientes, proyectos y documentos en un solo sistema.'],
+      ['desarrollo-web', 'Sitios, tiendas y plataformas conectados a WhatsApp, pagos y agenda.'],
+      ['marketing-crecimiento', 'Estrategia, video y campañas, con cada contacto medido.'],
+    ],
+    ciudadesH: 'Por ciudad',
+    ciudades: [
+      ['/cali', 'Cali', 'Nuestra base. Software, IA y webs para empresas del Valle.'],
+      ['/cartagena', 'Cartagena', 'Hoteles, turismo, restaurantes y distribución.'],
+      ['/miami-es', 'Miami', 'Servicios del hogar, contratistas y CRM bilingüe.'],
+    ],
+    faq: [
+      ['¿Puedo contratar una sola solución?', 'Sí. Cada una funciona por separado y se puede conectar con las demás más adelante.'],
+      ['¿Cómo se cotiza?', 'Primero hacemos un diagnóstico del proceso. Después recibes el alcance, las entregas y el costo por escrito.'],
+      ['¿Qué son Faro y Business OS?', 'Son los nombres de dos soluciones de OCEAN. Faro es la recepción con IA que contesta y agenda. Business OS es el software de operación a la medida: inventario, CRM, proyectos y documentos.'],
+      ['¿Qué puedo probar antes de decidir?', 'En esta web hay seis demostraciones con datos de ejemplo: una llamada, un chat de WhatsApp, un CRM, un cotizador, un generador de documentos y una automatización.'],
+    ],
+    primary: ['wa', 'Solicitar diagnóstico'],
+    secondary: ['cal', 'Reservar cita'],
+  },
+  {
+    ...base,
+    slug: 'solutions',
+    lang: 'en',
+    name: 'Solutions',
+    title: 'Software & AI solutions for business | Ocean Industries',
+    description: 'AI agents, custom software, web development and strategic marketing. See which one fits, starting from what takes the most time, and try the live demos.',
+    h1: 'Software and AI solutions <em>for your business.</em>',
+    lede: 'OCEAN works on four fronts: AI agents that answer, custom software that organizes operations, websites that receive customers and marketing that brings them in. If you are not sure where to start, begin with the problem that takes the most time.',
+    elegirH: 'Where to <em>start.</em>',
+    elegir: [
+      ['Calls or messages go unanswered', 'An AI agent that answers, books and alerts your team.', '/ai-agents', 'AI agents'],
+      ['Inventory or projects live in spreadsheets', 'A system of your own, with permissions and a record of changes.', '/business-software', 'Custom software'],
+      ['Someone copies data from one program to another', 'Automation and integrations between the tools you already use.', '/business-software', 'Custom software'],
+      ['Your website brings no orders or inquiries', 'A site or store connected to WhatsApp, payments and booking.', '/web-development', 'Web development'],
+      ['You pay for ads and cannot tell which ones sell', 'Campaigns connected to the CRM, with every contact measured.', '/growth-marketing', 'Strategic marketing'],
+    ],
+    tarjetasH: 'The four <em>solutions.</em>',
+    tarjetas: [
+      ['ai-agents', 'They answer calls and WhatsApp, book appointments and hand the case to your team.'],
+      ['business-software', 'Inventory, customers, projects and documents in one system.'],
+      ['web-development', 'Sites, stores and platforms connected to WhatsApp, payments and booking.'],
+      ['growth-marketing', 'Strategy, video and campaigns, with every contact measured.'],
+    ],
+    ciudadesH: 'By city',
+    ciudades: [
+      ['/miami', 'Miami', 'Home services, contractors and bilingual CRM.'],
+      ['/cartagena-en', 'Cartagena', 'Hotels, tourism, restaurants and distribution.'],
+    ],
+    faq: [
+      ['Can I hire just one solution?', 'Yes. Each one works on its own and can be connected to the others later.'],
+      ['How do you quote?', 'We start with a review of the process. Then you receive the scope, the deliveries and the cost in writing.'],
+      ['What are Faro and Business OS?', 'They are the names of two OCEAN solutions. Faro is the AI receptionist that answers and books. Business OS is the custom operations software: inventory, CRM, projects and documents.'],
+      ['What can I try before deciding?', 'This site has six demos with sample data: a phone call, a WhatsApp chat, a CRM, a quoter, a document builder and an automation.'],
+    ],
+    primary: ['cal', 'Book discovery'],
+    secondary: ['tel', 'Call Ocean'],
+  },
+]

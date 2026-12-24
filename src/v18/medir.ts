@@ -107,8 +107,13 @@ export function initMedir(): void {
       if (href.startsWith('sms:')) return track('contact_interaction', { channel: 'sms', location: donde })
       if (href.startsWith('mailto:')) return track('contact_interaction', { channel: 'email', location: donde })
       if (/^https:\/\/(app\.)?cal\.com/.test(href)) return track('booking_interaction', { source: donde })
-      if (/^https?:/.test(href) && new URL(href).host !== location.host) return track('project_visit', { sitio: new URL(href).host, lugar: donde })
-      if (a.matches('.btn, .hero__contact, .editorial-link, .hub__card-go, .ho, .ln-work a, .ln-related a, [data-cta]'))
+      if (/^https?:/.test(href) && new URL(href).host !== location.host) {
+        const sitio = new URL(href).host
+        // una fuente citada o un perfil de la empresa no es la visita a un trabajo
+        const que = a.dataset.fuente !== undefined ? 'source_visit' : /(^|\.)(instagram|tiktok|linkedin)\.com$|^share\.google$/.test(sitio) ? 'profile_visit' : 'project_visit'
+        return track(que, { sitio, lugar: donde })
+      }
+      if (a.matches('.btn, .hero__contact, .editorial-link, .hub__card-go, .ho, .ln-work a, .ln-related a, .ln-elegir a, .ln-ciudades a, .ln-lista h3 a, [data-cta]'))
         track('cta_click', { location: donde, label: (a.dataset.cta || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) })
     },
     { passive: true },

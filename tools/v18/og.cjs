@@ -1,7 +1,7 @@
 /**
  * Las imágenes que se ven al compartir la web (WhatsApp, LinkedIn, X…): una por página y por idioma, con el titular de
  * esa página, la letra y el papel de la marca y su misma imagen. Salen de los HTML ya generados, así nunca dicen otra cosa.
- *   node tools/v17/idiomas.mjs && node tools/v17/seo.mjs && NODE_PATH=$(npm root -g) node tools/v18/og.cjs
+ *   NODE_PATH=$(npm root -g) npm run og
  * Escribe public/og/<página>.jpg (1200×630). `qa/dist.test.mjs` avisa si una página se queda sin la suya.
  */
 const { chromium } = require('playwright')
@@ -24,7 +24,10 @@ const limpio = (h) => h.replace(/<(?!\/?em\b)[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 const paginas = [
   ['inicio-es', 'index.html'], ['inicio-en', 'en.html'], ['inicio-zh', 'zh.html'],
-  ...readdirSync(ROOT).filter((f) => f.endsWith('.html') && /class="ln-hero"/.test(readFileSync(resolve(ROOT, f), 'utf8'))).map((f) => [f.slice(0, -5), f]),
+  ...readdirSync(ROOT)
+    .filter((f) => f.endsWith('.html'))
+    .filter((f) => /class="ln-hero[ "]/.test(readFileSync(resolve(ROOT, f), 'utf8')) && !/content="noindex/.test(readFileSync(resolve(ROOT, f), 'utf8')))
+    .map((f) => [f.slice(0, -5), f]),
 ]
 ;(async () => {
   mkdirSync(resolve(ROOT, 'public/og'), { recursive: true })
@@ -36,9 +39,12 @@ const paginas = [
     const h1 = h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]
     // en chino no hay espacios donde partir: se respetan las líneas de la portada
     const titulo = id === 'inicio-zh' ? [...h1.matchAll(/<span class="ln"><span>([\s\S]*?)<\/span><\/span>/g)].map((m) => limpio(m[1])).join('<br>') : limpio(h1)
-    const kick = limpio((h.match(/<p class="(?:hero__kick|ln-kick)"[^>]*>([\s\S]*?)<\/p>/) || [, ''])[1])
-    const src = !inicio && (h.match(/<figure class="ln-vis[^>]*>[\s\S]*?<img src="([^"]+)"/) || [])[1]
+    // arriba va de qué trata: en la portada, su frase; en las demás, el último nivel de la ruta (Agentes de IA, Cartagena…)
+    const ruta = [...((h.match(/<nav class="ln-migas"[\s\S]*?<\/nav>/) || [''])[0].matchAll(/<li>([\s\S]*?)<\/li>/g))].map((m) => limpio(m[1]))
+    const kick = inicio ? limpio((h.match(/<p class="hero__kick"[^>]*>([\s\S]*?)<\/p>/) || [, ''])[1]) : `Ocean Industries · ${ruta.at(-1)}`
+    const src = !inicio && (h.match(/<figure class="ln-vis[^>]*>[\s\S]*?<img src="([^"]+)"/) || h.match(/<article class="ln-caso"[\s\S]*?<img src="([^"]+)"/) || [])[1]
     const retrato = /ln-vis--retrato/.test(h)
+    // sin imagen propia en la portada (los proyectos): la primera captura de la página
     const vista = inicio ? `<div class="sim">${SIMBOLO}</div>` : retrato ? `<div class="ret"><img src="${b64('public' + src, 'image/webp')}"></div>` : `<div class="vis ${/trabajo/.test(src) ? 'web' : ''}"><img src="${b64('public' + src, 'image/webp')}" style="object-position:${FOCO[Object.keys(FOCO).find((k) => src.includes(k))] || 'left top'}"></div>`
     await p.setContent(`<!doctype html><html lang="${h.match(/<html lang="([^"]+)"/)[1]}"><style>${FUENTES}
       *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;color:#111316;font-family:Lexend,'Noto Sans CJK SC',sans-serif;background:radial-gradient(90% 90% at 78% 8%,#fbfaf6 0%,transparent 60%),radial-gradient(70% 70% at 6% 104%,#e4e0d6 0%,transparent 70%),#f4f2ec}

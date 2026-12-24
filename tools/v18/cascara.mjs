@@ -12,13 +12,14 @@ export const U = {
   es: {
     home: '/?lang=es', skip: 'Ir al contenido', inicio: 'OCEAN, inicio', menu: 'Menú', secciones: 'Secciones', langs: 'Idioma', enPie: 'pie de página',
     reservar: 'Reservar cita', escribir: 'Escríbenos', privacidad: '/privacidad',
-    barra: [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing'], ['/sobre-ocean', 'Empresa']],
-    menuExtra: [['/?lang=es#trabajo', 'Proyectos'], ['/?lang=es#lab', 'Demos'], ['#contacto', 'Contacto']],
+    barra: [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing'], ['/proyectos', 'Proyectos'], ['/sobre-ocean', 'Empresa']],
+    menuExtra: [['/soluciones', 'Todas las soluciones'], ['/?lang=es#lab', 'Demos'], ['#contacto', 'Contacto']],
     pie: [
-      ['Soluciones', [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software empresarial'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing estratégico']]],
-      ['Empresa', [['/sobre-ocean', 'Qué es OCEAN'], ['/?lang=es#trabajo', 'Proyectos'], ['/?lang=es#innovacion', 'Innovación'], ['/?lang=es#founder-credentials-h', 'Conoce nuestra trayectoria']]],
-      ['Dónde trabajamos', [['/cartagena', 'Cartagena'], ['/miami-es', 'Miami']]],
+      ['Soluciones', [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software a la medida'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing estratégico'], ['/soluciones', 'Todas las soluciones']]],
+      ['Empresa', [['/sobre-ocean', 'Qué es OCEAN'], ['/proyectos', 'Proyectos'], ['/guia-probar-agente-ia', 'Guía: probar un agente de IA'], ['/?lang=es#innovacion', 'Innovación'], ['/?lang=es#founder-credentials-h', 'Conoce nuestra trayectoria']]],
+      ['Dónde trabajamos', [['/cali', 'Cali'], ['/cartagena', 'Cartagena'], ['/miami-es', 'Miami']]],
     ],
+    ruta: 'Ruta', portada: 'Inicio', soluciones: ['/soluciones', 'Soluciones'], actualizada: 'Página actualizada el',
     contacto: 'Contacto', llamada: 'Llamada o SMS (EE. UU.)', correo: 'Correo', fundada: 'Fundada en', privTxt: 'Privacidad',
     mar: '<span>De lo más alto</span> <em>a lo más profundo.</em>',
     ia: 'Las capturas de los trabajos son de sitios en línea. Las demostraciones usan negocios ficticios, datos de ejemplo y voces generadas con IA.',
@@ -26,13 +27,14 @@ export const U = {
   en: {
     home: '/en', skip: 'Skip to content', inicio: 'OCEAN, home', menu: 'Menu', secciones: 'Sections', langs: 'Language', enPie: 'footer',
     reservar: 'Book a call', escribir: 'Book a call', privacidad: '/privacy',
-    barra: [['/ai-agents', 'AI agents'], ['/business-software', 'Software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Marketing'], ['/about-ocean', 'Company']],
-    menuExtra: [['/en#trabajo', 'Projects'], ['/en#lab', 'Demos'], ['#contacto', 'Contact']],
+    barra: [['/ai-agents', 'AI agents'], ['/business-software', 'Software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Marketing'], ['/projects', 'Projects'], ['/about-ocean', 'Company']],
+    menuExtra: [['/solutions', 'All solutions'], ['/en#lab', 'Demos'], ['#contacto', 'Contact']],
     pie: [
-      ['Solutions', [['/ai-agents', 'AI agents'], ['/business-software', 'Business software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Strategic marketing']]],
-      ['Company', [['/about-ocean', 'About OCEAN'], ['/en#trabajo', 'Projects'], ['/en#innovacion', 'Innovation'], ['/en#founder-credentials-h', 'Explore our leadership']]],
+      ['Solutions', [['/ai-agents', 'AI agents'], ['/business-software', 'Custom software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Strategic marketing'], ['/solutions', 'All solutions']]],
+      ['Company', [['/about-ocean', 'About OCEAN'], ['/projects', 'Projects'], ['/ai-agent-checklist', 'Guide: testing an AI agent'], ['/en#innovacion', 'Innovation'], ['/en#founder-credentials-h', 'Explore our leadership']]],
       ['Where we work', [['/miami', 'Miami'], ['/cartagena-en', 'Cartagena']]],
     ],
+    ruta: 'Breadcrumb', portada: 'Home', soluciones: ['/solutions', 'Solutions'], actualizada: 'Page updated on',
     contacto: 'Contact', llamada: 'Call or text (US)', correo: 'Email', fundada: 'Founded in', privTxt: 'Privacy',
     mar: '<span>From the highest</span> <em>to the deepest.</em>',
     ia: 'Project screenshots are of live sites. Demos use fictional businesses, sample data and AI-generated voices.',
@@ -42,6 +44,7 @@ export const U = {
 export const ICONO = {
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 8.4c.3-.4.8-.4 1 0l.7 1.4c.1.3 0 .6-.2.8l-.4.4a5.6 5.6 0 0 0 2.7 2.7l.4-.4c.2-.2.5-.3.8-.2l1.4.7c.4.2.4.7 0 1-.6.6-1.5.9-2.3.6a8 8 0 0 1-4.7-4.7c-.3-.8 0-1.7.6-2.3Z" fill="currentColor"/></svg>',
   cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  oir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-on" d="M8.5 5.6v12.8a.9.9 0 0 0 1.38.76l9.9-6.4a.9.9 0 0 0 0-1.52l-9.9-6.4a.9.9 0 0 0-1.38.76Z" fill="currentColor"/><path class="i-off" d="M7.6 5.5h2.6a.7.7 0 0 1 .7.7v11.6a.7.7 0 0 1-.7.7H7.6a.7.7 0 0 1-.7-.7V6.2a.7.7 0 0 1 .7-.7Zm6.2 0h2.6a.7.7 0 0 1 .7.7v11.6a.7.7 0 0 1-.7.7h-2.6a.7.7 0 0 1-.7-.7V6.2a.7.7 0 0 1 .7-.7Z" fill="currentColor"/></svg>',
   flecha: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   menu: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
 }
@@ -72,7 +75,7 @@ export function cabeza(p) {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     ${p.path ? `<meta property="og:type" content="website" />
-    <meta property="og:site_name" content="OCEAN" />
+    <meta property="og:site_name" content="${E.sitio}" />
     <meta property="og:url" content="__SITE_URL__${p.path}" />
     <meta property="og:title" content="${esc(p.title)}" />
     ${p.description ? `<meta property="og:description" content="${esc(p.description)}" />\n    ` : ''}<meta property="og:image" content="__SITE_URL__/og/${og}.jpg" />
@@ -112,7 +115,10 @@ export function dock(lang, mensaje) {
 `
 }
 
-export function pie({ lang, langNav, mensaje }) {
+/** 2026-12-24 → «24 de diciembre de 2026» o «December 24, 2026» */
+export const fechaLarga = (iso, lang) => new Intl.DateTimeFormat(lang === 'es' ? 'es-CO' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
+
+export function pie({ lang, langNav, mensaje, actualizado }) {
   const u = U[lang]
   return `    <footer class="ln-foot">
       <p class="ln-sea" aria-hidden="true">${u.mar}</p>
@@ -128,7 +134,7 @@ export function pie({ lang, langNav, mensaje }) {
         <p>© 2026 ${E.legalName}</p>
         <p>${u.fundada} ${E.founded} · ${E.base.city}, Colombia</p>
         <p><a href="${u.privacidad}">${u.privTxt}</a></p>
-        <nav class="ln-langs" aria-label="${u.langs}, ${u.enPie}">${langNav}</nav>
+${actualizado ? `        <p>${u.actualizada} <time datetime="${actualizado}">${fechaLarga(actualizado, lang)}</time></p>\n` : ''}        <nav class="ln-langs" aria-label="${u.langs}, ${u.enPie}">${langNav}</nav>
         <p class="ln-foot__ia">${u.ia}</p>
       </div>
     </footer>

@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { obrasHtml, evidenceHtml } from './src/pilotos/c/build/obras'
-import { E, grafo, ldScript } from './tools/v17/entidad.mjs'
+import { PAGINAS } from './content/paginas/index.mjs'
+import { E, grafo, ldScript, ORG_ID } from './tools/v17/entidad.mjs'
 
 /** Carpeta del proyecto (ESM: no hay __dirname). */
 const ROOT = fileURLToPath(new URL('.', import.meta.url))
@@ -30,11 +31,12 @@ function entidad(): Plugin {
       const lang = /<html lang="zh/.test(html) ? 'zh' : /<html lang="en/.test(html) ? 'en' : 'es'
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'OCEAN'
       const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ''
-      return html.replace('<!--ENTIDAD-->', ldScript(grafo({ lang, path: lang === 'es' ? '/' : `/${lang}`, title, description })))
+      const { actualizado } = JSON.parse(readFileSync(resolve(ROOT, 'content/paginas/fechas.json'), 'utf8'))[`inicio-${lang}`]
+      const mas = { dateModified: actualizado, mainEntity: { '@id': ORG_ID }, primaryImageOfPage: { '@type': 'ImageObject', url: `${E.site}/og/inicio-${lang}.jpg`, width: 1200, height: 630 } }
+      return html.replace('<!--ENTIDAD-->', ldScript(grafo({ lang, path: lang === 'es' ? '/' : `/${lang}`, title, description, mas })))
     },
   }
 }
-void E
 
 /** Dominio canónico (producción). Se puede forzar con SITE_URL. */
 const SITE_URL = (process.env.SITE_URL || 'https://www.oceanindustries.com.co').replace(/\/$/, '')
@@ -45,22 +47,8 @@ const PAGES = [
   'index',
   'en',
   'zh',
-  // las regiones (salen de tools/v17/seo.mjs)
-  'miami',
-  'washington-dc',
-  'cartagena',
-  'cartagena-en',
-  'miami-es',
-  'agentes-ia',
-  'ai-agents',
-  'software-empresarial',
-  'business-software',
-  'desarrollo-web',
-  'web-development',
-  'marketing-crecimiento',
-  'growth-marketing',
-  'sobre-ocean',
-  'about-ocean',
+  // las páginas internas (content/paginas, armadas por tools/v17/seo.mjs)
+  ...PAGINAS.map((p) => p.slug),
   'privacidad',
   'privacy',
   '404',
