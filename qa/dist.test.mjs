@@ -104,11 +104,7 @@ test('la política de seguridad permite justo los scripts en línea que hay', ()
   for (const [f, h] of Object.entries(H))
     for (const [, attrs, code] of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
       if (/\bsrc=|ld\+json/.test(attrs)) continue
-      if (/speculationrules/.test(attrs)) {
-        assert.ok(csp.includes("'inline-speculation-rules'"), f)
-        assert.doesNotThrow(() => JSON.parse(code), f)
-        continue
-      }
+      if (/speculationrules/.test(attrs)) assert.doesNotThrow(() => JSON.parse(code), f)
       const hash = `'sha256-${createHash('sha256').update(code, 'utf8').digest('base64')}'`
       assert.ok(permitidos.has(hash), `${f}: script en línea sin permiso ${hash}`)
       usados.add(hash)

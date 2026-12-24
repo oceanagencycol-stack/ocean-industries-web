@@ -48,7 +48,7 @@ Lighthouse móvil local (mediana de 3): portada 98/100/100/100, páginas interna
 ## Pruebas
 - `npm run build` corre todo: contenido, idiomas, contacto y, al final, `qa/dist.test.mjs` sobre lo que se va a publicar (enlaces y
   anclas, archivos, hreflang, datos estructurados, CSP, letra, peso, trabajos aprobados). Si algo falla, Vercel no publica.
-- Con `npx vite preview --port 4175` y `NODE_PATH=$(npm root -g)`: `qa/formularios.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`.
+- Con `npx vite preview --port 4175` y `NODE_PATH=$(npm root -g)`: `qa/formularios.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`.
 - Al cambiar una demostración del LAB: `tools/v18/capturas-lab.cjs`. Al cambiar un titular de página: `tools/v18/og.cjs`.
 
 ## Pendiente
