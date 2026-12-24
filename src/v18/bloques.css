@@ -467,6 +467,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 }
 .ln-caso figure {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 20px;

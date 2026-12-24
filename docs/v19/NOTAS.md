@@ -23,7 +23,7 @@ mismo día. Producción solo con el visto bueno de Juan.
 1. **Contenido en un solo lugar**: `content/paginas/` (un archivo por tema, español e inglés). `index.mjs` reúne las 22 páginas y
    revisa las reglas en cada build: títulos ≤ 60, descripciones ≤ 165, sin precios ni plazos prometidos, enlaces internos vivos y
    toda cifra de afuera con su fuente y su fecha de revisión (`comun.mjs`).
-2. **Páginas nuevas**: `/soluciones` y `/solutions` (del problema a la solución), `/proyectos` y `/projects` (los cuatro trabajos
+2. **Páginas nuevas**: `/soluciones` y `/solutions` (del problema a la solución), `/proyectos` y `/projects` (los trabajos
    aprobados: qué había que resolver, qué se construyó y cómo comprobarlo), `/cali`, y la guía `/guia-probar-agente-ia` y
    `/ai-agent-checklist` (24 pruebas para un agente de IA; se puede marcar y copiar lo que falta).
 3. **Las que ya estaban, ampliadas**: datos de un vistazo, la llamada de ejemplo con su transcripción, una comparación honesta,
@@ -56,6 +56,30 @@ trabajo. Nada de lo que se marca en la guía sale del navegador: solo el número
 anchos), `qa/bloques.cjs` (la llamada y la guía, también sin JS), `qa/formularios.cjs`, `qa/cabeceras.cjs`, `qa/dock-choques.cjs`.
 Resultado del 24-dic: todo en verde; axe sin hallazgos en 20 páginas (computador y teléfono); Lighthouse móvil 100/100/100/100 en las
 páginas internas medidas.
+
+## Segunda parte: trabajos y piezas nuevas (24-dic, tarde)
+Pedido (14:44): mostrar Sasha Perea, Arango Films y Rumbra como ejemplos de trabajo en algunos puntos y tomar «cositas» de una propuesta
+de rediseño que vio ese día para mejorar esta web, sin cambiarle el diseño. Rama `mejora/trabajos-dic24`. La propuesta completa quedó
+archivada en `v20-azul` (no es la web y no se publica).
+
+1. **Tres trabajos más** (`content/v17/obras.json`, con su traducción y su caso en `content/paginas/proyectos.mjs`). Sasha y Arango abren la
+   galería de la portada en grande; Rumbra va en la fila siguiente y siempre dice que es un piloto con datos ficticios. También salen en
+   Desarrollo web (Sasha y Arango), Software (Rumbra) y Cali (Arango). Cada afirmación se comprobó en el propio sitio.
+2. **La galería completa sus filas sola**: `anchas()` en `src/pilotos/c/build/obras.ts` decide qué piezas ocupan media fila según cuántas
+   haya. Antes lo hacía el JS al cargar.
+3. **Sasha y Arango se ven en movimiento** (`src/v19/clips.ts`): el propio sitio filmado cuadro por cuadro (`tools/v19/clips`), menos de cinco
+   segundos, sin sonido. Corre una vez al llegar, de a uno, y otra al pasar el puntero. No se pide con movimiento reducido, ahorro de datos o red
+   lenta. Para sumar otro: una entrada en `filmar.cjs`, `codificar.sh` y `clip` en `obras.json`.
+4. **El teléfono de Faro y el portátil de Business OS en 3D** reemplazan dos fotos cuyas pantallas no se leían, en la portada, Agentes,
+   Software, Cali y Cartagena. La pantalla va en el idioma de la página. Escenas en `tools/v19/3d` (Blender), pantallas en
+   `tools/v19/pantallas` (HTML) y `armar.py`, que las une y exporta a `public/v17/fotos`.
+5. **Todas las páginas terminan en el logotipo a media agua** (`tools/v19/mar.mjs`, `src/v19/mar*.ts`): el papel llega hasta la línea del agua y
+   lo legal queda en lo hondo. El dibujo quieto viene en el HTML; el agua en tiempo real (WebGL, 2,5 KB) se pide solo al acercarse, se
+   mueve cuando alguien llega o la toca y se calma en menos de cinco segundos.
+6. **Las imágenes para compartir** muestran los sitios de los clientes completos: recortadas, una cara quedaba a la mitad.
+7. En el archipiélago, el rótulo de la isla que queda atrás se apaga: se cruzaba con el título de la siguiente.
+
+Prueba nueva: `node qa/clips.cjs http://localhost:4175/` (los clips y el agua del pie).
 
 ## Pendiente (no depende del código)
 - Search Console: enviar el mapa del sitio, pedir indexación de las páginas nuevas y revisar que el sitio esté incluido en las

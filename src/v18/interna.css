@@ -5,6 +5,7 @@
 @import './respaldo.css';
 @import './flechas.css';
 @import '../v19/mar.css';
+@import '../v19/clips.css';
 
 :root {
   --paper: #f4f2ec;

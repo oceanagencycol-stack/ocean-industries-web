@@ -1,17 +1,19 @@
 # CLAUDE.md — ocean-industries-web
 
-## Estado actual: v19 (24-dic-2026), la v18 con contenido y datos para buscadores e IA
+## Estado actual: v19 (24-dic-2026), la v18 con contenido para buscadores e IA, tres trabajos más y piezas en 3D
 Lee esto primero; lo que sigue más abajo es la historia (v5–v17) y conserva reglas de marca y de honestidad que siguen vigentes.
-Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO) y `docs/v18/NOTAS.md` (diseño, contacto, medición).
+Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO; trabajos, 3D, clips y pie) y `docs/v18/NOTAS.md` (diseño, contacto, medición).
+La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pedido del 24-dic: se mejora la que ya teníamos, no se rehace).
 
 - **Comunicación con Juan en español.** Contenido de la web en español (fuente), inglés y chino. Producción (`main`) solo con visto
   bueno explícito; el trabajo va en una rama y Vercel arma la vista previa.
 - **Letra**: Unbounded (titulares; la segunda voz en peso 300) y Lexend (texto). Sin cursivas ni rótulos en mayúsculas con aire. Papel
-  `#F4F2EC`, tinta `#111316`; azul `#1951FC` solo para la voz de la IA; `--sea` y `--sun` como acentos chicos.
+  `#F4F2EC`, tinta `#111316`; azul `#1951FC` para la voz de la IA y el mar del pie; `--sea` y `--sun` como acentos chicos.
 - **Dónde se cambia cada cosa**: portada en `index.html` + `src/pilotos/c/` + `src/v18/pulido.css`; traducciones en
   `content/v17/i18n/pagina.json` (el build falla si falta una); **páginas internas en `content/paginas/`** (un archivo por tema, español e
   inglés; las reglas están en `index.mjs`) con plantilla en `tools/v18/pagina.mjs` y `bloques.mjs`; trabajos en
-  `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`.
+  `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`; su clip en `tools/v19/clips`; el
+  teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
 - **Una cifra o una norma de afuera lleva fuente y fecha de revisión** (`content/paginas/comun.mjs`). Sin precios, plazos ni
   resultados prometidos.
 - **Las fechas de las páginas** salen de `content/paginas/fechas.json`: `npm run paginas` lo actualiza solo cuando cambia un texto; se
@@ -21,7 +23,7 @@ Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO) y `docs/v18/NOTAS.md` (
 - **Contacto**: `/api/lead` → `LEAD_WEBHOOK_URL` → CRM. No se rompe el contrato (comentario inicial de `api/lead.js`) y nunca se le dice
   «recibido» a la persona sin entrega confirmada. No se hacen envíos reales de prueba.
 - **Antes de subir**: `npm run build` (corre todas las pruebas y revisa lo que se va a publicar). Con el preview arriba:
-  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`. Si cambia un titular,
+  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`. Si cambia un titular,
   `NODE_PATH=$(npm root -g) npm run og` rehace las imágenes para compartir.
 - La CSP solo permite lo que la web usa. Wompi, los reels y el chat de versiones viejas ya no están: si vuelven, hay que abrirla.
 

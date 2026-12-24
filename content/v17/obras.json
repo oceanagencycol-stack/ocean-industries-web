@@ -1,5 +1,5 @@
 {
-  "_": "El archipiélago blanco (v17 fase 3). aprobado: si = visible (curaduría del director, «elige siempre las mejores», Juan 10-dic); no = fuera de la web (no se publica en el HTML). nota: por qué se eligió o no. img: public/v17/trabajo/<img>.webp (captura del dominio público de producción); mock: dibujo tipográfico. vivo: enlace público que funciona hoy. Orden (Juan Diego, 10-dic): Qora y Humberto Garcés van al final; el primero visible es un trabajo de cliente.",
+  "_": "El archipiélago blanco (v17 fase 3). aprobado: si = visible (curaduría del director, «elige siempre las mejores», Juan 10-dic); no = fuera de la web (no se publica en el HTML). nota: por qué se eligió o no. img: public/v17/trabajo/<img>.webp (captura del dominio público de producción); mock: dibujo tipográfico. clip: el mismo sitio filmado (public/v17/trabajo/<clip>.webm y .mp4, menos de 5 s; se filma con tools/v19/clips). vivo: enlace público que funciona hoy. Orden (Juan Diego, 10-dic): Qora y Humberto Garcés van al final; el primero visible es un trabajo de cliente.",
   "islas": [
     {
       "id": "sasha",
@@ -13,6 +13,7 @@
       "url": "https://sasha-perea.vercel.app",
       "dominio": "sasha-perea.vercel.app",
       "img": "sasha",
+      "clip": "sasha",
       "vivo": true,
       "nota": "Pedida como ejemplo de trabajo el 24-dic-2026. Retrato protagonista y una firma propia, la banda de satén en tiempo real."
     },
@@ -28,6 +29,7 @@
       "url": "https://arango-films.vercel.app",
       "dominio": "arango-films.vercel.app",
       "img": "arango",
+      "clip": "arango",
       "vivo": true,
       "nota": "Pedida como ejemplo de trabajo el 24-dic-2026. El trabajo del cliente es la portada: anillo en WebGL alrededor del retrato."
     },

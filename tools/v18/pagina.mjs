@@ -5,6 +5,7 @@
  * trabajos, las demostraciones, las preguntas y el formulario corto. Los bloques nuevos están en ./bloques.mjs.
  */
 import { E } from '../v17/entidad.mjs'
+import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
 import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, tabla, tarjetas, TX } from './bloques.mjs'
 import { barra, cabeza, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
 
@@ -193,7 +194,7 @@ export function pagina(r, ctx) {
   const cuerpo = r.indice
     ? elegir(r) + tarjetas(r, tarjeta) + pruebas + ciudades(r)
     : r.proyectos
-      ? casos(r, l, ctx.obra, (o, sizes, primera) => imgObra(o.img, sizes, t.portada + o.nombre, primera)) + casa(r, ctx.productos) + pruebas
+      ? casos(r, l, ctx.obra, (o, sizes, primera) => imgObra(o.img, sizes, t.portada + o.nombre, primera) + clipHtml(o.clip)) + casa(r, ctx.productos) + pruebas
       : r.guia_
         ? guia(r, l) + pasos
         : datos(r.datos) +

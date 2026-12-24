@@ -92,8 +92,10 @@ test('los idiomas se señalan entre sí y el mapa del sitio dice lo mismo', () =
 
 test('los datos estructurados se leen y ningún trabajo sin aprobar se sirve', () => {
   for (const [f, h] of Object.entries(H)) for (const [, j] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(j), f)
-  const si = new Set(JSON.parse(leer('content/v17/obras.json')).islas.filter((o) => o.aprobado === 'si').flatMap((o) => [`${o.img}.webp`, `${o.img}-640.webp`]))
-  for (const f of readdirSync(`${D}/v17/trabajo`)) assert.ok(si.has(f), `sin aprobar: ${f}`)
+  const si = new Set(JSON.parse(leer('content/v17/obras.json')).islas.filter((o) => o.aprobado === 'si').flatMap((o) => [`${o.img}.webp`, `${o.img}-640.webp`, ...(o.clip ? [`${o.clip}.webm`, `${o.clip}.mp4`] : [])]))
+  const servidos = readdirSync(`${D}/v17/trabajo`)
+  for (const f of servidos) assert.ok(si.has(f), `sin aprobar: ${f}`)
+  for (const f of si) assert.ok(servidos.includes(f), `falta: ${f}`)
   for (const [f, h] of Object.entries(H)) assert.doesNotMatch(h, /ethnos/i, f)
 })
 

@@ -277,7 +277,7 @@ function preloadFonts(): Plugin {
 }
 
 /**
- * Lo que no está aprobado tampoco se sirve: las capturas de trabajos sin aprobar (o retirados, como ETHNOS) no llegan a la
+ * Lo que no está aprobado tampoco se sirve: las capturas y clips de trabajos sin aprobar (o retirados, como ETHNOS) no llegan a la
  * carpeta publicada, aunque alguien adivine la dirección. Al aprobar un trabajo en obras.json, su imagen vuelve sola.
  */
 function soloAprobados(): Plugin {
@@ -289,9 +289,12 @@ function soloAprobados(): Plugin {
       salida = resolve(c.root, c.build.outDir)
     },
     closeBundle() {
-      const { islas } = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/obras.json'), 'utf8')) as { islas: { aprobado?: string; img?: string }[] }
+      const { islas } = JSON.parse(readFileSync(resolve(ROOT, 'content/v17/obras.json'), 'utf8')) as { islas: { aprobado?: string; img?: string; clip?: string }[] }
       const siguen = new Set(islas.filter((o) => o.aprobado === 'si').map((o) => o.img))
-      for (const o of islas) if (o.img && !siguen.has(o.img)) for (const f of [`${o.img}.webp`, `${o.img}-640.webp`]) rmSync(resolve(salida, 'v17/trabajo', f), { force: true })
+      for (const o of islas) {
+        if (!o.img || siguen.has(o.img)) continue
+        for (const f of [`${o.img}.webp`, `${o.img}-640.webp`, ...(o.clip ? [`${o.clip}.webm`, `${o.clip}.mp4`] : [])]) rmSync(resolve(salida, 'v17/trabajo', f), { force: true })
+      }
     },
   }
 }

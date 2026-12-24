@@ -8,6 +8,7 @@
 @import '../../v18/respaldo.css';
 @import '../../v18/flechas.css';
 @import '../../v19/mar.css';
+@import '../../v19/clips.css';
 
 :root {
   --display: 'Flechas OCEAN', 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;

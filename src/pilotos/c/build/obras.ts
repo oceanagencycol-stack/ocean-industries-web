@@ -19,6 +19,8 @@ export interface Isla {
   url: string
   dominio: string
   img?: string
+  /** el mismo sitio en movimiento: public/v17/trabajo/<clip>.webm y .mp4 */
+  clip?: string
   mock?: string
   vivo: boolean
   nota?: string
@@ -121,11 +123,14 @@ export function anchas(total: number): (n: number) => boolean {
   return r === 2 ? (n) => n > total - 2 : (n) => total >= 4 && (n <= 2 || n > total - 2)
 }
 
+/** el video del trabajo, vacío: src/v19/clips.ts le pone el archivo cuando la tarjeta llega a la pantalla */
+export const clipHtml = (clip?: string): string => (clip ? `<video data-clip="/v17/trabajo/${clip}" muted playsinline disablepictureinpicture preload="none" width="1200" height="750" tabindex="-1" aria-hidden="true"></video>` : '')
+
 /** una isla: la pieza (captura o dibujo), su nombre y su ficha */
 function isla(o: Isla, n: number, ancha = false): string {
   const on = o.aprobado === 'si'
   const piece = o.img
-    ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />`
+    ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />${clipHtml(o.clip)}`
     : `<div class="piece__mock">${mockSvg(o.mock || 'web')}<span>${esc(o.nombre)}</span></div>`
   const visit = o.vivo && o.url
     ? `<a class="isle__visit" href="${esc(o.url)}" target="_blank" rel="noopener">${UI.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗︎</span></a>`

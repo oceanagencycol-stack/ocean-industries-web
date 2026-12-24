@@ -9,6 +9,7 @@ import { leerContacto } from './contacto-valida.js'
 import { dockYield } from './dock-cede'
 import { enviarLead } from './enviar'
 import { initMedir, track } from './medir'
+import { iniciarClips } from '../v19/clips'
 import { iniciarMar } from '../v19/mar'
 
 const root = document.documentElement
@@ -20,6 +21,7 @@ const TX = {
 
 initMedir()
 iniciarMar()
+iniciarClips()
 
 // el idioma elegido a mano se recuerda: el middleware no vuelve a redirigir
 document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>

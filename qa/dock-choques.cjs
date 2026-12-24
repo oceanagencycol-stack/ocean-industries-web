@@ -24,7 +24,7 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
       for (let y = 0; y < H - h * 0.25; y += Math.round(h / 2)) {
         await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y)
         await p.waitForTimeout(1200) // lo que entra con su animación y el medio segundo que tarda el dock en ceder
-        const r = await p.evaluate((AIR) => {
+        const medir = () => p.evaluate((AIR) => {
           const dock = document.querySelector('.dock')
           if (!dock) return []
           const parts = [...dock.querySelectorAll('.dock__more, .dock__cal, .dock__wa')].filter((el) =>
@@ -77,6 +77,12 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
           }
           return [...out]
         }, AIR)
+        let r = await medir()
+        // lo que se monta al llegar (el Gadget en 3D) puede aparecer a mitad de la medida: cuenta si el choque se queda
+        if (r.length) {
+          await p.waitForTimeout(1100)
+          r = await medir()
+        }
         if (r.length) hits.push(`y=${y} ` + r.slice(0, 3).join(' | '))
       }
       console.log(`${lang} ${w}×${h}: ${hits.length ? hits.length + ' choques' : 'sin choques'}${errs.length ? ' · errores: ' + errs.length : ''}`)

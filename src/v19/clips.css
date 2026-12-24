@@ -1,0 +1,23 @@
+/* el clip va encima de la foto de su tarjeta, exacto, y aparece solo mientras corre (src/v19/clips.ts) */
+video[data-clip] {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  /* medio píxel de más: con medidas partidas asomaba la foto por el borde */
+  scale: 1.003;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+video[data-clip].is-viva {
+  opacity: 1;
+}
+@media print {
+  video[data-clip] {
+    display: none;
+  }
+}
