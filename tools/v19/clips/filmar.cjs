@@ -1,12 +1,12 @@
 /**
  * Filma la portada de un trabajo cuadro por cuadro, con el reloj de la página en la mano: sale fluida aunque el equipo sea
  * lento, y siempre igual. Los sitios se abren en local desde su propio repositorio (nada se le pide al sitio publicado).
- *   NODE_PATH=$(npm root -g) node tools/v19/clips/filmar.cjs <sasha|arango> <carpeta> [cuadros=148]
- *   bash tools/v19/clips/codificar.sh <carpeta>/<sasha|arango>      → public/v17/trabajo/<id>.webm y .mp4
+ *   NODE_PATH=$(npm root -g) node tools/v19/clips/filmar.cjs <sasha|arango|rumbra> <carpeta> [cuadros=148]
+ *   bash tools/v19/clips/codificar.sh <carpeta>/<sasha|arango|rumbra>      → public/v17/trabajo/<id>.webm y .mp4
  * El primer cuadro es la foto fija de la tarjeta (en Arango, `<id>.webp` sale de ahí). Menos de cinco segundos: con eso no
  * hace falta un botón de pausa (WCAG 2.2.2). Para otro trabajo: una entrada nueva en GUION y `clip` en obras.json.
  */
-const { chromium } = require('playwright'); const fs = require('fs')
+const { chromium } = require('playwright'); const sharp = require('sharp'); const fs = require('fs')
 const RELOJ = () => {
   const raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window), now0 = performance.now.bind(performance), date0 = Date.now.bind(Date), st0 = window.setTimeout.bind(window), ct0 = window.clearTimeout.bind(window)
   let t = 0, dia = 0, quieto = false, id = 1e6; const cola = new Map(), relojes = new Map()
@@ -35,6 +35,10 @@ const GUION = {
     if (f === 4 || f === 50) await toca('[data-mover="1"]')
     if (f === 97) await toca('[data-ir="0"]')
   } },
+  // abre con su portada (la foto de la tarjeta) y pasa al simulador de muelles, que llena el camión
+  rumbra: { antes: { url: 'http://localhost:3088/', cuadros: 24, cruce: 12 }, url: 'http://localhost:3088/muelle.html', espera: 2500, async en(p, f) {
+    if ([14, 32, 50, 68, 86].includes(f)) await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Agregar ×2/.test(b.textContent) && b.offsetParent).click())
+  } },
   arango: { url: 'http://localhost:4181/?tier=2', espera: 14000, async en(p, f) {
     // un arrastre como el de una mano: arranca suave, toma velocidad y se suelta
     const mano = (tipo, x) => p.evaluate(([tipo, x]) => (tipo === 'pointerdown' ? document.getElementById('inicio') : window).dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, clientX: x, clientY: 640 })), [tipo, x])
@@ -48,12 +52,19 @@ const GUION = {
   const [, , cual, carpeta, n = '148'] = process.argv; const G = GUION[cual], D = require('path').resolve(carpeta, cual); fs.mkdirSync(D, { recursive: true })
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.addInitScript(RELOJ)
-  await p.goto(G.url, { waitUntil: 'load' }); await p.addStyleTag({ content: '::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}' }); await p.waitForTimeout(G.espera)
-  await p.evaluate(() => __quieto()); await p.waitForTimeout(300)
+  const abrir = async (url, ms) => { await p.goto(url, { waitUntil: 'load' }); await p.addStyleTag({ content: '::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}' }); await p.waitForTimeout(ms) }
+  const foto = () => p.screenshot({ type: 'jpeg', quality: 93 })
+  let portada = null; const A = G.antes || { cuadros: 0, cruce: 0 }
+  if (G.antes) { await abrir(A.url, 4000); portada = await foto() }
+  await abrir(G.url, G.espera); await p.evaluate(() => __quieto()); await p.waitForTimeout(300)
   const t0 = Date.now()
-  for (let f = 0; f < +n; f++) {
-    await G.en(p, f); await p.evaluate(async (ms) => { __paso(ms); await __videos(ms) }, G.paso ? G.paso(f) : 1000 / 30)
-    await p.screenshot({ path: `${D}/${String(f).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 })
+  for (let k = 0; k < +n; k++) {
+    let img = portada; const f = k - A.cuadros
+    if (f >= 0) {
+      await G.en(p, f); await p.evaluate(async (ms) => { __paso(ms); await __videos(ms) }, G.paso ? G.paso(f) : 1000 / 30); img = await foto()
+      if (f < A.cruce) img = await sharp(portada).composite([{ input: await sharp(img).ensureAlpha((f + 1) / (A.cruce + 1)).png().toBuffer() }]).jpeg({ quality: 93 }).toBuffer()
+    }
+    fs.writeFileSync(`${D}/${String(k).padStart(4, '0')}.jpg`, img)
   }
   console.log(cual, 'listo', ((Date.now() - t0) / 1000).toFixed(0), 's'); await b.close()
 })()

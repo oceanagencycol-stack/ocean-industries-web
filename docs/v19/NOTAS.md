@@ -67,7 +67,7 @@ archivada en `v20-azul` (no es la web y no se publica).
    Desarrollo web (Sasha y Arango), Software (Rumbra) y Cali (Arango). Cada afirmación se comprobó en el propio sitio.
 2. **La galería completa sus filas sola**: `anchas()` en `src/pilotos/c/build/obras.ts` decide qué piezas ocupan media fila según cuántas
    haya. Antes lo hacía el JS al cargar.
-3. **Sasha y Arango se ven en movimiento** (`src/v19/clips.ts`): el propio sitio filmado cuadro por cuadro (`tools/v19/clips`), menos de cinco
+3. **Los tres se ven en movimiento** (`src/v19/clips.ts`): el propio sitio filmado cuadro por cuadro (`tools/v19/clips`), menos de cinco
    segundos, sin sonido. Corre una vez al llegar, de a uno, y otra al pasar el puntero. No se pide con movimiento reducido, ahorro de datos o red
    lenta. Para sumar otro: una entrada en `filmar.cjs`, `codificar.sh` y `clip` en `obras.json`.
 4. **El teléfono de Faro y el portátil de Business OS en 3D** reemplazan dos fotos cuyas pantallas no se leían, en la portada, Agentes,
