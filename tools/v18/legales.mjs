@@ -22,7 +22,7 @@ const legal = {
         ['Agenda', 'Las citas se reservan en Cal.com. Recibimos tu nombre, tu correo, el horario que elijas y las notas que lleves del formulario.'],
         ['WhatsApp, llamadas, SMS y correo', 'Si nos escribes o nos llamas, recibimos tu número o tu correo y lo que nos cuentes, como en cualquier conversación.'],
         ['Medición', 'En el dominio oficial usamos Google Analytics 4 para saber qué secciones se leen y qué botones se usan. No incluye lo que escribes ni sirve para mostrarte anuncios. Si tu navegador pide no ser rastreado, no se carga. En el Espacio Económico Europeo, el Reino Unido y Suiza funciona sin cookies.'],
-        ['Tu navegador', 'Si eliges un idioma, lo guardamos en una cookie durante un año. También se anota, solo mientras la pestaña está abierta, que ya viste la introducción.'],
+        ['Tu navegador', 'Si eliges un idioma, lo guardamos en una cookie durante un año. También se anota, solo mientras la pestaña está abierta, que ya viste la introducción. Lo que marques en la guía de pruebas se guarda en tu navegador y no nos llega.'],
       ]],
       ['Para qué y con quién', [
         ['Para qué', 'Para responderte, preparar la llamada, la demostración o la propuesta que pediste, y mejorar la web.'],
@@ -47,7 +47,7 @@ const legal = {
         ['Calendar', 'Calls are booked on Cal.com. We receive your name, your email, the time you pick and any notes carried over from the form.'],
         ['WhatsApp, calls, texts and email', 'If you write or call, we receive your number or email and what you tell us, as in any conversation.'],
         ['Analytics', 'On the official domain we use Google Analytics 4 to learn which sections are read and which buttons are used. It does not include what you type and is not used to show you ads. If your browser asks not to be tracked, it does not load. In the European Economic Area, the United Kingdom and Switzerland it runs without cookies.'],
-        ['Your browser', 'If you choose a language, we remember it in a cookie for one year. We also note, only while the tab is open, that you already saw the intro.'],
+        ['Your browser', 'If you choose a language, we remember it in a cookie for one year. We also note, only while the tab is open, that you already saw the intro. What you check in the testing guide is saved in your browser and never reaches us.'],
       ]],
       ['Why, and with whom', [
         ['Why', 'To reply, prepare the call, demo or proposal you asked for, and improve the site.'],
@@ -107,7 +107,7 @@ ${barra({ lang: 'es', path: '', langNav, contacto: false })}    <main id="main" 
         <h1>Esta página <em>no existe.</em></h1>
         <p class="ln-lede">Puede que haya cambiado de lugar. Esto es lo que más buscan quienes llegan aquí:</p>
         <ul class="ln-related">
-          ${[['/?lang=es#productos', 'Soluciones'], ['/?lang=es#trabajo', 'Proyectos'], ['/?lang=es#contacto', 'Hablemos de tu proyecto']].map(([h, t]) => `<li><a href="${h}">${t} <span aria-hidden="true">→</span></a></li>`).join('\n          ')}
+          ${[['/soluciones', 'Soluciones'], ['/proyectos', 'Proyectos'], ['/?lang=es#contacto', 'Hablemos de tu proyecto']].map(([h, t]) => `<li><a href="${h}">${t} <span aria-hidden="true">→</span></a></li>`).join('\n          ')}
         </ul>
         <div class="ln-act">
           <a class="btn" href="${u.home}">Volver al inicio <i aria-hidden="true">${ICONO.flecha}</i></a>

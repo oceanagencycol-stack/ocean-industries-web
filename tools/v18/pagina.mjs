@@ -21,7 +21,7 @@ const T = {
     demoH: 'Try it <em>now.</em>', demoP: 'These are our own tools with sample data. Use them right here, no sign-up.', demoK: 'Demo · sample data',
     faqH: 'Questions', relH: 'Related solutions', relAbout: 'Solutions', visitar: 'Visit', todosProy: 'See the projects in detail',
     chH: 'Tell us <em>your case.</em>', chP: 'Tell us what you need and we’ll reply on the channel you leave us.', directo: 'Or reach us directly',
-    problema: 'What do you want to solve?', empresa: 'Company', contacto: 'Phone, WhatsApp or email', contactoPh: '305 555 0100 or ana@company.com', empresaPh: 'Your company name', ayuda: 'This is where we’ll reply.',
+    problema: 'What do you want to solve?', empresa: 'Company', contacto: 'Phone, WhatsApp or email', contactoPh: '305 555 0100 or ana@mail.com', empresaPh: 'Your company name', ayuda: 'This is where we’ll reply.',
     enviar: 'Send', priv: 'We use these answers to handle your request.', privA: 'Privacy policy', trampa: 'Leave this field empty',
     listo: 'Received.', listoP: 'We’ll review what you need and reply on the channel you left us.', agenda: 'Book a call', portada: 'Home page of ', captura: 'Screenshot of the demo: ',
   },

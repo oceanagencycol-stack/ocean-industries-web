@@ -46,6 +46,11 @@ mismo día. Producción solo con el visto bueno de Juan.
 - **Sumar un trabajo**: `aprobado: si` en `content/v17/obras.json` y su caso en `content/paginas/proyectos.mjs` (la prueba lo exige).
 - **Revisar las normas y cifras**: `content/paginas/comun.mjs` y cambiar `REVISADO` y `NOTA`.
 
+## Qué se mide de nuevo (GA4)
+`demo_play` (alguien escuchó la llamada en una página interna), `guide_progress` y `guide_copy` (uso de la guía), `source_visit` (abrió
+una fuente citada) y `profile_visit` (Instagram, TikTok o Google). Antes, una fuente o un perfil se habría contado como visita a un
+trabajo. Nada de lo que se marca en la guía sale del navegador: solo el número de pruebas.
+
 ## Pruebas
 `npm run build` corre todo lo que no necesita navegador. Con `npx vite preview --port 4175`: `qa/desborde.cjs` (28 páginas × 13
 anchos), `qa/bloques.cjs` (la llamada y la guía, también sin JS), `qa/formularios.cjs`, `qa/cabeceras.cjs`, `qa/dock-choques.cjs`.
