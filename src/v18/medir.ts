@@ -108,7 +108,7 @@ export function initMedir(): void {
       if (href.startsWith('mailto:')) return track('contact_interaction', { channel: 'email', location: donde })
       if (/^https:\/\/(app\.)?cal\.com/.test(href)) return track('booking_interaction', { source: donde })
       if (/^https?:/.test(href) && new URL(href).host !== location.host) return track('project_visit', { sitio: new URL(href).host, lugar: donde })
-      if (a.matches('.btn, .ln-btn, .hero__contact, .editorial-link, [data-cta]'))
+      if (a.matches('.btn, .hero__contact, .editorial-link, .hub__card-go, .ho, .ln-work a, .ln-related a, [data-cta]'))
         track('cta_click', { location: donde, label: (a.dataset.cta || a.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40) })
     },
     { passive: true },

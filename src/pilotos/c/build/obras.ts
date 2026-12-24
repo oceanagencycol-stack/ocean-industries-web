@@ -144,7 +144,7 @@ export function obrasHtml(root: string, lang: Lang = 'es'): string {
   const prods = casa.productos
     .map(
       (p, i) =>
-        `<li class="prodcard" data-prod="${p.id}" style="--i:${i};--d:${Math.abs(i - 3)}"><button type="button" class="prodcard__in" data-ficha="p-${p.id}" aria-label="${esc(p.nombre)}: ${esc(p.linea)}">` +
+        `<li class="prodcard" data-prod="${p.id}" style="--i:${i};--d:${Math.abs(i - 3)}"><button type="button" class="prodcard__in" data-ficha="p-${p.id}" aria-haspopup="dialog">` +
         `${mockSvg(p.mock, 'prodcard__mock')}<span class="prodcard__name">${esc(p.nombre)}</span><span class="prodcard__line">${esc(p.linea)}</span></button>` +
         (p.href ? `<a class="sr" href="${p.href}">${UI.ver} ${esc(p.nombre)}</a>` : '') +
         '</li>',

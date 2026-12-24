@@ -1,0 +1,18 @@
+/* La letra del sistema mientras llega la de la marca, estirada a su misma medida: así el titular ocupa las mismas líneas y
+   nada salta cuando entra Unbounded. Medidas sacadas de los archivos (ancho medio del texto de la portada frente a Arial). */
+@font-face {
+  font-family: 'Unbounded Respaldo';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 138%;
+  ascent-override: 71.9%;
+  descent-override: 17.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Lexend Respaldo';
+  src: local('Arial'), local('ArialMT'), local('Roboto'), local('Helvetica Neue'), local('Liberation Sans');
+  size-adjust: 106%;
+  ascent-override: 94.2%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}

@@ -2,6 +2,7 @@
    los titulares (la segunda voz, ligera), Lexend en el texto, sin cursivas ni rótulos en mayúsculas. */
 @import '@fontsource-variable/unbounded/wght.css';
 @import '@fontsource-variable/lexend/wght.css';
+@import './respaldo.css';
 
 :root {
   --paper: #f4f2ec;
@@ -12,8 +13,8 @@
   --accent: #1951fc;
   --sea: #1fb5b8;
   --sun: #ff7a4d;
-  --display: 'Unbounded Variable', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
   --expo: cubic-bezier(0.19, 1, 0.22, 1);
   --gutter: max(clamp(20px, 4.2vw, 64px), calc((100vw - 1480px) / 2));
   --nav: 72px;
@@ -980,6 +981,14 @@ main:focus {
 .dock.is-compact .dock__cal span {
   max-width: 0;
   opacity: 0;
+}
+
+/* el botón flotante se muestra cuando ya sabe cuánto espacio tiene (con JS); sin JS se ve desde el principio */
+@media (scripting: enabled) {
+  .dock:not(.is-lista) {
+    visibility: hidden;
+    opacity: 0;
+  }
 }
 
 /* ---------- las entradas ---------- */

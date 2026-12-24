@@ -50,6 +50,8 @@ export function dockYield(dock: HTMLElement): void {
   const check = () => {
     raf = 0
     last = performance.now()
+    // la primera medida ya pasó: el botón puede verse (antes estaba escondido para no aparecer y encogerse a la vista)
+    if (!dock.classList.contains('is-lista')) requestAnimationFrame(() => requestAnimationFrame(() => dock.classList.add('is-lista')))
     if (dock.classList.contains('is-away')) return
     // la caja de referencia se toma sin el desplazamiento de la salida (al retirarse baja 14 px)
     const live = dock.getBoundingClientRect()

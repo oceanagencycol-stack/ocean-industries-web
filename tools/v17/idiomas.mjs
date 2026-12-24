@@ -58,6 +58,10 @@ for (const [lang, meta] of Object.entries(LANGS)) {
   h = h.replaceAll(`data-lang="${lang}">`, `data-lang="${lang}" aria-current="true">`)
   if (!h.includes(`<meta property="og:locale" content="${meta.og}" />`)) throw new Error(`[idiomas] ${lang}: falta og:locale ${meta.og}`)
   if (lang === 'zh') {
+    // «El equipo / de OCEAN.» se dice al revés en chino: OCEAN / 团队。
+    const eq = /(<h2 id="team-h"[^>]*>\s*<span class="ln"><span>)团队(<\/span><\/span>\s*<span class="ln"><span><em>)OCEAN。/
+    if (!eq.test(h)) throw new Error('[idiomas] zh: cambió el titular del equipo')
+    h = h.replace(eq, '$1OCEAN$2团队。')
     h = h.replace(
       '<!--CONTACTO_ZH-->',
       '<!-- WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental) -->\n' +

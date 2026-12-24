@@ -33,6 +33,15 @@
 }
 
 /* ---------- la barra: una acción clara ---------- */
+/* su alto real desde el primer cuadro (main.ts lo vuelve a medir): si no, la portada se corría 10 px al arrancar */
+:root {
+  --ocean-nav-height: 86px;
+}
+@media (max-width: 1080px) {
+  :root {
+    --ocean-nav-height: 88px;
+  }
+}
 .pc .nav__end {
   gap: clamp(12px, 1.6vw, 26px);
 }
@@ -615,7 +624,7 @@
   color: var(--ink);
   text-decoration-color: currentColor;
 }
-.pc .foot .foot__ch {
+.pc .foot .foot__col ul.foot__ch {
   display: grid;
 }
 .pc .foot__base {
@@ -669,6 +678,9 @@
 /* ---------- el arranque ya sabe si toca la intro: a quien no le toca, ni un destello ---------- */
 html.no-intro .intro {
   display: none !important;
+}
+.intro:focus {
+  outline: none;
 }
 
 /* ---------- el teléfono: texto a un toque y movimiento liviano ---------- */
@@ -752,4 +764,32 @@ html.no-intro .intro {
   to {
     stroke-dashoffset: -14;
   }
+}
+
+/* el botón flotante se muestra cuando ya sabe cuánto espacio tiene (con JS); sin JS se ve desde el principio */
+@media (scripting: enabled) {
+  .dock:not(.is-lista) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* ---------- la llamada de Faro ---------- */
+.pc .call__ring em {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+.pc .call__decision-label {
+  font: 500 13.5px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* con la llamada sonando ya se eligió: la pregunta sobra */
+.pc .call[data-call-choice='entered'] .call__decision-label {
+  display: none;
+}
+/* el texto que va diciendo cada quien reserva el alto de la frase más larga: lo de abajo no salta con cada línea */
+html.rm .pc .call__mobile-text {
+  min-height: 5.6em;
 }

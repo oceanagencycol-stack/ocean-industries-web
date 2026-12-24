@@ -12,8 +12,8 @@ import { initMedir, track } from './medir'
 const root = document.documentElement
 const lang = root.lang.startsWith('en') ? 'en' : 'es'
 const TX = {
-  es: { revisa: 'Revisa los campos marcados.', corto: 'Cuéntanos un poco más (al menos 10 caracteres).', contacto: 'Déjanos un WhatsApp o un correo válido para poder responderte.', red: 'No pudimos registrar tus respuestas; siguen aquí escritas.', wa: 'Envíalas por WhatsApp', ref: 'Referencia de solicitud', hola: 'Hola OCEAN. Quiero una cotización.', resolver: 'Quiero resolver', empresa: 'Empresa' },
-  en: { revisa: 'Please check the highlighted fields.', corto: 'Tell us a bit more (at least 10 characters).', contacto: 'Leave a valid phone number or email so we can reply.', red: 'We could not register your answers; they are still here.', wa: 'Send them on WhatsApp', ref: 'Request reference', hola: 'Hi OCEAN. I would like a quote.', resolver: 'I want to solve', empresa: 'Company' },
+  es: { revisa: 'Revisa los campos marcados.', corto: 'Cuéntanos un poco más (al menos 10 caracteres).', contacto: 'Déjanos un WhatsApp o un correo válido para poder responderte.', red: 'No pudimos registrar tus respuestas; siguen aquí escritas.', wa: 'Envíalas por WhatsApp', ref: 'Tu referencia', hola: 'Hola OCEAN. Quiero una cotización.', resolver: 'Quiero resolver', empresa: 'Empresa' },
+  en: { revisa: 'Please check the highlighted fields.', corto: 'Tell us a bit more (at least 10 characters).', contacto: 'Leave a valid phone number or email so we can reply.', red: 'We could not register your answers; they are still here.', wa: 'Send them on WhatsApp', ref: 'Your reference', hola: 'Hi OCEAN. I would like a quote.', resolver: 'I want to solve', empresa: 'Company' },
 }[lang]
 
 initMedir()

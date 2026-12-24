@@ -93,7 +93,9 @@ export function runIntro(onSheet: () => void): void {
   blocked.forEach(n=>n.inert=true)
   el.setAttribute('role','dialog')
   el.setAttribute('aria-modal','true')
-  el.querySelector<HTMLButtonElement>('[data-intro-skip]')?.focus({preventScroll:true})
+  // el foco entra a la película, no a un botón: antes «Saltar» salía con el aro azul puesto desde el primer segundo
+  el.tabIndex=-1
+  el.focus({preventScroll:true})
   scrollTo(0, 0)
   lockScroll(true)
 

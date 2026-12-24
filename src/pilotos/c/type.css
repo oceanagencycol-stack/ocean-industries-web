@@ -5,10 +5,11 @@
    Fraunces cursiva sigue siendo la voz de la persona. Unbounded es más ancha que Syne: los titulares bajan a ~80 %. */
 @import '@fontsource-variable/unbounded/wght.css';
 @import '@fontsource-variable/lexend/wght.css';
+@import '../../v18/respaldo.css';
 
 :root {
-  --display: 'Unbounded Variable', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Unbounded Variable', 'Unbounded Respaldo', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, system-ui, sans-serif;
 }
 body.pc {
   font-family: var(--sans);
@@ -103,17 +104,17 @@ html[lang^='zh'] .pc :is(h1, h2, h3) {
   max-width: 18ch;
 }
 html[lang^='zh'] {
-  --display: 'Unbounded Variable', var(--cjk);
-  --sans: 'Lexend Variable', var(--cjk);
+  --display: 'Unbounded Variable', 'Unbounded Respaldo', var(--cjk);
+  --sans: 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
 }
 
 /* ===== v3 (Juan Diego, 10-dic 21:32): sin cursivas. La voz deja de ser Fraunces cursiva: el texto corrido va en
    Lexend y lo que antes era cursiva dentro de un titular va en Unbounded ligera (contraste de peso, como Surgena). ===== */
 :root {
-  --serif: 'Lexend Variable', ui-sans-serif, sans-serif;
+  --serif: 'Lexend Variable', 'Lexend Respaldo', ui-sans-serif, sans-serif;
 }
 html[lang^='zh'] {
-  --serif: 'Lexend Variable', var(--cjk);
+  --serif: 'Lexend Variable', 'Lexend Respaldo', var(--cjk);
 }
 body.pc :is(*, *::placeholder, *::before, *::after) {
   font-style: normal !important;
