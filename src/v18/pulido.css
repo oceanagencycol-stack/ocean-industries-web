@@ -609,6 +609,8 @@
 }
 .pc .foot .foot__col a {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
   align-items: center;
   min-height: 36px;
   color: var(--ink-2);

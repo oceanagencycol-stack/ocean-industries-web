@@ -57,6 +57,13 @@ test('Por tipo de negocio: cada página habla de un solo público, se llega desd
   }
 })
 
+test('En el pie, el canal y su número no salen pegados: el enlace es flexible y se come el espacio', () => {
+  for (const [f, sel] of [['src/v18/pulido.css', '.pc .foot .foot__col a {'], ['src/v18/interna.css', '.ln-foot__cols a {']]) {
+    const regla = read(f).split(sel)[1].split('}')[0]
+    assert.match(regla, /display: inline-flex/); assert.match(regla, /flex-wrap: wrap/); assert.match(regla, /gap: 0 0\.35em/, f)
+  }
+})
+
 test('La guía: 24 pruebas en los dos idiomas, cada una con su casilla y su etiqueta', () => {
   for (const p of GUIA) {
     const h = read(p.slug + '.html')

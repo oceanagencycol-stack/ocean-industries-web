@@ -115,8 +115,10 @@ impresionante» (10:27) y dejar la web «más que lista y segmentada para el 202
 ### Lo demás
 - El año del pie lo pone el navegador (`src/v19/anio.ts`): el 1 de enero no queda viejo.
 - Las fotos 3D del teléfono y el portátil tienen un tamaño para celular (680 px), que pidió PageSpeed.
-- PageSpeed de Google sobre la v19 publicada (25-dic, móvil): 100 en rendimiento, accesibilidad, prácticas recomendadas y SEO, y 3 de 3 en
-  navegación para agentes de IA; mayor contenido en 1,1 s, sin saltos de diseño. No hay todavía datos de usuarios reales.
+- PageSpeed de Google sobre lo publicado el 25-dic: portada en móvil 98 / 100 / 100 / 100 (rendimiento, accesibilidad, prácticas recomendadas y SEO;
+  antes del gadget nuevo, 100 en todo), en computador 100 en todo; `/contractors` en móvil 100 en todo. 3 de 3 en navegación para agentes de IA y
+  sin saltos de diseño. No hay todavía datos de usuarios reales.
+- En el pie, el canal y su número salían pegados («WhatsApp+57…»): el enlace es flexible y se come el espacio. Hay una prueba que lo cuida.
 - Safari: `libwebkit2gtk` con WebDriver sirve para probar el motor sin un Mac (el guion está en el brain, aprendizajes).
 
 ## Pendiente en el código (sin apuro)
