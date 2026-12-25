@@ -23,7 +23,7 @@ def mascara(w,h,f):
     for p in SIL[f]: cv2.fillPoly(k,[np.round(np.array(p)*[w,h]*16).astype(np.int32)],255,cv2.LINE_AA,4)
     k=cv2.GaussianBlur(cv2.dilate(k,np.ones((3,3),np.uint8),iterations=max(1,round(w/640))),(0,0),w/900).astype(np.float32)/255
     if t<=0: return recto[...,None],k[...,None]
-    y,x=np.mgrid[0:h,0:w].astype(np.float32); alto=float(curva((f-46)/20)); r=np.hypot((x/w-.5)/.5,(y/h-(.56+.10*alto))/(.46-.02*alto)); m=recto*(1-t)+curva(1.0-(r-.20)/.80)*t
+    y,x=np.mgrid[0:h,0:w].astype(np.float32); alto=float(curva((f-46)/20)); r=np.hypot((x/w-.5)/.5,(y/h-(.56+.08*alto))/(.46-.10*alto)); m=recto*(1-t)+curva(1.0-(r-.20)/.80)*t
     return np.maximum(m,k*orilla(w,.10)[None,:]*orilla(h,.08)[:,None])[...,None],k[...,None]
 TINTA_MESA=np.array([1.16,1.0,.84],np.float32)  # la luz de la mesa va en un solo tono: sin saltos de color en lo oscuro
 def acaba(im,f=0):

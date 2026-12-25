@@ -513,8 +513,11 @@ html[lang^='zh'] .pc .og__lema em {
   margin: 0;
   aspect-ratio: auto;
 }
+/* mientras bajan los cuadros, el disco entero a la derecha del título */
 .og--cine .og__foto {
-  object-position: 92% 60%;
+  left: auto;
+  right: -3%;
+  width: 66%;
 }
 .og--cine.is-film .og__foto {
   opacity: 0;
