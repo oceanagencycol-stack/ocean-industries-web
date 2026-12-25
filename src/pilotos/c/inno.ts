@@ -1,12 +1,9 @@
-import { clamp, onTick, passProgress, reduced } from '../comun/scroll'
-import { LANG, MODES as M } from './i18n'
-import './gadget-launch.css'
+import { calm, clamp, onTick, passProgress, reduced } from '../comun/scroll'
+import '../../v19/gadget/gadget.css'
 
-const MODES = M.map(([t, ...rows]) => ({ t, rows }))
-
+/** Innovación: la bitácora de versiones, que se dibuja al bajar, y la escena del Ocean Gadget, que se pide al acercarse. */
 export function mountInno(): void {
   const tl = document.querySelector<HTMLElement>('[data-tl]')
-  const dev = document.querySelector<HTMLElement>('[data-dev]')
   if (tl) {
     const vs = [...tl.querySelectorAll<HTMLElement>('.tl__v')]
     let last = -1
@@ -22,44 +19,17 @@ export function mountInno(): void {
       vs.forEach((v, i) => v.classList.toggle('is-on', q >= (i + 0.3) / vs.length))
     })
   }
-  if (!dev) return
-  const title = dev.querySelector<HTMLElement>('[data-dev-title]')!
-  const rows = dev.querySelector<HTMLElement>('[data-dev-rows]')!
-  const btns = [...dev.closest('[data-og]')!.querySelectorAll<HTMLButtonElement>('button[data-mode]')]
-  function show(m: number) {
-    if(dev!.hidden || dev!.closest('.og__dev')?.querySelector('.ogx') || !MODES[m]) return
-    dev!.dataset.mode = String(m)
-    title.textContent = MODES[m].t
-    rows.replaceChildren(...MODES[m].rows.map((t) => Object.assign(document.createElement('li'), { textContent: t })))
-    btns.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mode! === m)))
-  }
-  btns.forEach((b) => b.addEventListener('click', () => show(+b.dataset.mode!)))
-  show(0)
-  // Circular first paint; never expose the obsolete rectangular hardware.
-  const figure = dev.closest<HTMLElement>('.og__dev')
-  if (!figure) return
-  const launch = document.createElement('button')
-  launch.type = 'button'
-  launch.className = 'ogx-launch'
-  launch.dataset.ogLaunch = ''
-  launch.textContent = { es: 'Explorar y probar en 3D', en: 'Explore and test in 3D', zh: '探索并体验 3D' }[LANG]
-  figure.append(launch)
-  const openLab = async (manual = false) => {
-    if (launch.disabled || launch.hidden) return
-    launch.disabled = true
-    try {
-      const { mountGadgetLab } = await import('./gadget-lab')
-      mountGadgetLab(figure, dev, launch, manual)
-    } catch {
-      launch.textContent = { es: 'Reintentar la demo', en: 'Retry demo', zh: '重试演示' }[LANG]
-      launch.disabled = false
-    }
-  }
-  launch.addEventListener('click', () => void openLab(true))
-  // Prepare lightweight 2D near the viewport; WebGL waits for the stage itself.
-  if (import.meta.env.VITE_OG_DEMO !== '0') {
-    if (!('IntersectionObserver' in window)) { void openLab(); return }
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { observer.disconnect(); void openLab() } }, { rootMargin: '500px 0px' })
-    observer.observe(figure)
-  } else launch.hidden = true
+  const og = document.querySelector<HTMLElement>('[data-og]')
+  if (!og || !('IntersectionObserver' in window)) return
+  // el recorrido con el scroll ocupa su alto desde el principio: la página no cambia de largo cuando llega el código
+  if (!calm && matchMedia('(min-width: 1000px) and (min-height: 540px) and (hover: hover) and (pointer: fine)').matches) og.classList.add('og--cine')
+  const io = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      import('../../v19/gadget/gadget').then((m) => m.montarGadget(og)).catch(() => og.classList.remove('og--cine'))
+    },
+    { rootMargin: '160% 0px' },
+  )
+  io.observe(og)
 }

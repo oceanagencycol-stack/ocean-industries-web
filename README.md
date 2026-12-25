@@ -1,31 +1,26 @@
-# OCEAN — web v3
+# OCEAN · oceanindustries.com.co
 
-**De lo más profundo a lo más alto.** La web oficial de OCEAN (Ocean Industries): un recorrido en siete tramos del
-espacio al fondo del mar y del mar a la cumbre de hielo, con luz azul, tipografía Geist e Instrument Serif y una señal que guía la cámara.
+El sitio de OCEAN (Ocean Industries), empresa de software e inteligencia artificial fundada en Cali, Colombia: software a la medida,
+agentes de IA para llamadas y WhatsApp, CRM, automatización, sitios web y marketing. En español, inglés y chino.
 
-- **La página** (`index.html`, rama `v3-pagina`): HTML real trilingüe (ES/EN/PT) que se lee entero sin JavaScript.
-  Cada tramo trae su placa de respaldo; la cumbre (agenda y pagos) y el pie van sobre la nieve.
-- **La película** (`src/v3/film.ts`) sigue a una clienta desde un reel hasta la compra.
-  Un máster de 55 segundos enlaza las siete composiciones con movimientos de cámara generados entre pares de placas.
-  Se recorre con el scroll, el índice o la reproducción continua. Las demos, proyectos y el contacto conservan sus enlaces.
-  Cada encuadre tiene respaldo estático para movimiento reducido y ahorro de datos.
-- **La intro de marca** (`src/intro-v3/`): el logotipo se escribe y vuela a la barra cuando se elige reproducirla.
-- **Lo que se conserva de la v2**: WhatsApp con el mensaje escrito por contexto e idioma, las seis escenas de servicios,
-  Valeria (de ejemplo), el chat «Habla con OCEAN» (`/api/agente`), Cal.com, los pagos con Wompi (`/api/pago-wompi`),
-  los reels (`/api/reels`), GA4 solo en el dominio real, la 404 y ahora `/privacidad`.
-
-| Archivo | Qué es |
-|---|---|
-| `DESIGN.md` | el sistema v3: tramos, color, tipo, marca, movimiento |
-| `CLAUDE.md` | reglas para agentes y QA |
-| `DEPLOY.md` | Vercel, variables, cómo pasar a producción |
-| `docs/v3/` | concepto, arquitectura y medios de la v3 |
-| `docs/v3/CINE.md` | auditoría, referencias y decisiones de la versión cinematográfica |
-| `tools/medios_pagina.py` | placas, favicon, íconos y og.jpg (por código, sin IA) |
+- **Portada** (`index.html`, `src/pilotos/c/`): soluciones, una llamada de ejemplo con IA, demostraciones que se usan ahí mismo, trabajos en
+  línea, el Ocean Gadget en 3D y el formulario de contacto. El inglés y el chino se generan de la misma página.
+- **Páginas internas** (`content/paginas/`): soluciones, ciudades, tipos de negocio, proyectos, una guía para probar agentes de IA y la empresa.
+  Un archivo por tema; el HTML, el mapa del sitio, `llms.txt` y los datos estructurados se arman en cada build.
+- **Servidor** (`api/`): el registro del formulario y dos PDF de ejemplo, en Vercel Functions.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5175
-npm run typecheck && npm run build
-npx vite preview --port 4175   # y la QA de CLAUDE.md
+npm run dev                          # http://localhost:5175
+npm run build                        # arma las páginas, corre las pruebas y compila
+npx vite preview --port 4175         # y luego las pruebas de navegador de qa/
 ```
+
+| Para | Leer |
+|---|---|
+| Cambiar algo (personas y agentes) | `CLAUDE.md` |
+| Contenido, SEO, trabajos, 3D, Ocean Gadget | `docs/v19/NOTAS.md` |
+| Diseño, contacto y medición | `docs/v18/NOTAS.md` |
+| Vercel y variables | `DEPLOY.md` |
+
+Producción es `main`. El trabajo va en una rama y Vercel arma la vista previa.

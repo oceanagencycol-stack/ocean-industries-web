@@ -68,25 +68,33 @@ test('team adds two approved members and all new roles are localized',()=>{
  const d=JSON.parse(read('content/v17/i18n/pagina.json'))
  for(const k of ['Jefa comercial y abogada · futura CEO','Editora · diseño y producción'])for(const l of ['en','zh'])assert.ok(d[l][k])
 })
-test('circular first paint replaces old rectangular art; flat demo precedes lazy WebGL',()=>{
- const g=html.slice(html.indexOf('<figure class="og__dev"'),html.indexOf('</figure>',html.indexOf('<figure class="og__dev"')))
- assert.match(g,/class="dev og-preview"/);assert.doesNotMatch(g,/dev__lines|240 345/)
- const lab=read('src/pilotos/c/gadget-lab.ts')
- assert.ok(lab.indexOf('flat()\n const opt3d')<lab.indexOf("import('./gadget-model')"))
- assert.match(read('src/pilotos/c/gadget-model.ts'),/if\(first\)renderer.render/)
+test('el gadget se entiende sin JS: foto, textos, seis capas y las cinco tareas están en la página',()=>{
+ const g=html.slice(html.indexOf('data-og>'),html.indexOf('class="editorial-history"'))
+ assert.match(g,/class="og__foto"[^>]*loading="lazy"[^>]*alt="[^"]{40,}"/)
+ assert.equal([...g.matchAll(/data-capa/g)].length,6);assert.equal([...g.matchAll(/data-mode="\d"/g)].length,5)
+ // se dice qué es prototipo, qué es diseño y qué se hizo con IA
+ assert.match(g,/Prototipo en desarrollo · carcasa conceptual/);assert.match(g,/Escenas conceptuales creadas con IA/);assert.match(g,/datos inventados/)
+ const d=JSON.parse(read('content/v17/i18n/pagina.json'))
+ for(const k of ['Prototipo en desarrollo · carcasa conceptual','Escenas conceptuales creadas con IA.','Tócalo.','Por dentro.'])for(const l of ['en','zh'])assert.ok(d[l][k],l+': '+k)
+})
+test('la película del gadget no pesa en la entrada ni retiene el scroll en el teléfono',()=>{
+ const inno=read('src/pilotos/c/inno.ts'),g=read('src/v19/gadget/gadget.ts'),css=read('src/v19/gadget/gadget.css')
+ assert.match(inno,/import\('\.\.\/\.\.\/v19\/gadget\/gadget'\)/);assert.doesNotMatch(inno,/from '\.\.\/\.\.\/v19\/gadget\/gadget'/)
+ // el recorrido fijo es solo para puntero fino, ventana ancha y sin pedido de quietud
+ for(const f of [inno,g])assert.match(f,/hover: hover\) and \(pointer: fine\)/)
+ assert.match(inno,/!calm && matchMedia/);assert.match(g,/let sinCine = calm/);assert.match(g,/if \(calm\) return acaba\(\)/)
+ assert.match(css,/\.og--cine \.og__escena \{[^}]*position: sticky/);assert.doesNotMatch(css.slice(0,css.indexOf('/* ---- el recorrido con el scroll')),/position: sticky/)
+ // fuera de la vista no se piden cuadros ni queda memoria tomada; si el formato no se entiende, queda la versión quieta
+ assert.match(g,/loop\.hold\('gadget', false\)/);assert.match(g,/cuadros\?\.soltar\(\)/);assert.match(g,/sinCine = true/)
+ // lo que hace la pantalla también se hace con botones, y el estado se anuncia
+ assert.match(g,/quien\.setAttribute\('role', 'status'\)/);assert.match(g,/si\.addEventListener\('click'/)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{
  const faro=html.slice(html.indexOf('id="faro"'),html.indexOf('id="business-os"'))
  assert.match(faro,/class="editorial-link" href="#llamada" data-play/)
 })
 
-test('Gadget retains selected mode on mount, waits for visibility, and throttles ambient rendering',()=>{
- const lab=read('src/pilotos/c/gadget-lab.ts'),model=read('src/pilotos/c/gadget-model.ts')
- assert.match(lab,/initial\(missions\[initialIndex\]/)
- assert.match(lab,/modelObserver.observe\(figure\)/)
- assert.match(lab,/slow-2g\|2g/)
- assert.match(model,/t-lastPaint<32/)
- assert.match(html,/og-preview__shell/)
+test('la portada ofrece su versión en español y el salto al contenido',()=>{
  assert.match(html,/href="\?lang=es"|href="\/\?lang=es"/)
  assert.match(html,/href="#contenido"/)
 })
@@ -101,7 +109,6 @@ test('locale preferences honor explicit Spanish and exclude rejected languages',
  assert.equal(auto.status,307);assert.equal(new URL(auto.headers.get('location')).pathname,'/en')
 })
 
-test('Gadget view icons use accessible vector paths instead of font-dependent glyphs',()=>{const lab=read('src/pilotos/c/gadget-lab.ts');assert.match(lab,/vectorIcon\(rv/);assert.match(lab,/vectorIcon\(zi/);assert.match(lab,/vectorIcon\(zo/);assert.match(lab,/rv.setAttribute\('aria-label',w.resetView\)/)})
 
 test('Faro offers visible localized play controls and one gesture-driven audio state',()=>{
  const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css')
@@ -117,7 +124,7 @@ test('Faro offers visible localized play controls and one gesture-driven audio s
  for(const l of ['en','zh'])for(const k of ['Escuchar demo','Toca para iniciar','Activa el sonido y sigue la conversación automáticamente.'])assert.ok(d[l][k])
 })
 
-test('mobile experience uses native audio time updates and opt-in 3D, with fail-open introduction',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(html,/Saltar esta sección/);assert.match(call,/if\(compactMode\)audio.addEventListener\('timeupdate'/);assert.match(call,/10000/);assert.match(intro,/watchdog=window.setTimeout/);assert.match(intro,/video.addEventListener\('waiting'/);assert.match(lab,/if\(lite\|\|save\|\|reduced\)return/);assert.match(read('src/pilotos/c/editorial.css'),/html.lite .draw\{display:none!important\}/)})
+test('mobile experience uses native audio time updates, with fail-open introduction',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts');assert.match(html,/Saltar esta sección/);assert.match(call,/if\(compactMode\)audio.addEventListener\('timeupdate'/);assert.match(call,/10000/);assert.match(intro,/watchdog=window.setTimeout/);assert.match(intro,/video.addEventListener\('waiting'/);assert.match(read('src/pilotos/c/editorial.css'),/html.lite .draw\{display:none!important\}/)})
 test('intro never waits on cosmetic animation to unlock scroll',()=>{const intro=read('src/pilotos/c/intro.ts'),open=intro.slice(intro.indexOf('function open(skipped'),intro.indexOf("el.querySelector('[data-intro-skip]')"));assert.ok(open.indexOf('lockScroll(false)')<open.indexOf('sheet?.animate'));assert.match(open,/if\(skipped\)\{finish\(\);return\}/);assert.match(open,/cleanupTimer=window.setTimeout\(finish,1900\)/)})
 
 test('Faro entry requires a choice without trapping page scroll',()=>{const call=read('src/pilotos/comun/call.ts'),css=read('src/pilotos/c/editorial.css');assert.match(html,/data-call-gate/);assert.match(html,/Elige cómo continuar/);assert.match(html,/Saltar esta sección/);assert.match(call,/gate && !entered/);assert.match(call,/if\(!gate\)audio.src=audioSource/);assert.match(call,/if\(gate&&!entered\)setEntered\(true\)/);assert.match(call,/setEntered\(false\)/);assert.match(css,/data-call-choice='entered'/);assert.doesNotMatch(call,/lockScroll\(/);const d=JSON.parse(read('content/v17/i18n/pagina.json'));for(const l of ['en','zh'])for(const k of ['Iniciar demo','Saltar esta sección','Elige cómo continuar','Toca aquí para iniciar'])assert.ok(d[l][k])})
@@ -136,7 +143,7 @@ test('Faro centered overlay has localized start and skip, inert scene and no ext
  for(const l of ['en','zh'])for(const k of ['Pulsa aquí para iniciar','Saltar','Inicia la experiencia.'])assert.ok(d[l][k])
 })
 
-test('media lifecycle stops playback on page navigation and releases intro gesture listeners',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts'),lab=read('src/pilotos/c/gadget-lab.ts');assert.match(call,/addEventListener\('pagehide',stopPlayback\)/);assert.match(call,/viewport.observe\(section\)/);assert.match(call,/!section.contains\(link\)/);assert.match(intro,/gestures.abort\(\)/);assert.match(intro,/cancelAnimationFrame\(fadeFrame\)/);assert.match(lab,/onFailure:\(\)=>\{flat\(\);opt3d.disabled=false;opt3d.hidden=false\}/)})
+test('media lifecycle stops playback on page navigation and releases intro gesture listeners',()=>{const call=read('src/pilotos/comun/call.ts'),intro=read('src/pilotos/c/intro.ts');assert.match(call,/addEventListener\('pagehide',stopPlayback\)/);assert.match(call,/viewport.observe\(section\)/);assert.match(call,/!section.contains\(link\)/);assert.match(intro,/gestures.abort\(\)/);assert.match(intro,/cancelAnimationFrame\(fadeFrame\)/)})
 
 test('polish: CRM confirmation requires actual handoff and anchor clearance follows header',()=>{const contact=read('src/pilotos/c/contacto.ts'),main=read('src/pilotos/c/main.ts'),css=read('src/pilotos/c/editorial.css'),call=read('src/pilotos/comun/call.ts');assert.match(read('src/v18/enviar.ts'),/result\.ok === true && result\.queued === true/);assert.match(contact,/result\.ok/);assert.match(contact,/err.append\(fallback\)/);assert.match(main,/ResizeObserver\(updateNavHeight\)/);assert.match(css,/scroll-margin-top:calc\(var\(--ocean-nav-height/);assert.match(call,/played&&!finished\?audio.currentTime:0/);assert.match(contact,/dock.inert=away/)})
 

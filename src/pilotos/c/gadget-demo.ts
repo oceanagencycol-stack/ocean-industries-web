@@ -1,33 +1,64 @@
-// Public, synthetic scenarios only. No Brain contents, contacts, tokens or network actions.
+// Escenarios públicos y ficticios del Ocean Gadget: sin contactos, claves ni acciones en la red.
 export type Language = 'es' | 'en' | 'zh'
 export type Mission = 'home' | 'quote' | 'voice' | 'nfc' | 'memory'
-export const missions: Mission[] = ['home','quote','voice','nfc','memory']
+export const missions: Mission[] = ['home', 'quote', 'voice', 'nfc', 'memory']
 export const words = {
- es: { label:'Modelo conceptual · OG-001', demo:'SIMULACIÓN LOCAL', close:'Cerrar demo', front:'Frente', back:'Reverso', resetView:'Vista inicial', zoomIn:'Acercar', zoomOut:'Alejar', fallback:'Vista 3D no disponible. Puedes continuar con la demo.', title:'Prueba OceanOS', start:'Iniciar prueba', next:'Continuar', approve:'Confirmar simulación', cancel:'Cancelar', reset:'Reiniciar', cmd:'Escribe un comando de prueba', send:'Probar', hint:'Prueba: cotización, voz, NFC o reunión.', safe:'Las misiones son simulaciones. Las acciones reales se identifican por separado y requieren verificación. No se accede al micrófono.', roadmap:'Función en evolución · simulación de la visión futura.', pending:'Por confirmar', done:'Prueba terminada', cancelled:'Prueba cancelada', ready:'Listo para iniciar', running:'En curso', voiceSample:'Escuchar muestra de voz generada con ElevenLabs (Faro, no es una llamada en vivo)', audio:'Muestra de ElevenLabs', local:'Concepto circular · Ø 51 mm de referencia · no es hardware final.', invalid:'Elige una de las misiones disponibles.', drag:'Toca la pantalla · arrastra para girar · flechas del teclado', names:['Centro de mando','Cotización','Voz','Presencia NFC','Memoria de reuniones'] },
- en: { label:'Concept model · OG-001', demo:'LOCAL SIMULATION', close:'Close demo', front:'Front', back:'Back', resetView:'Reset view', zoomIn:'Zoom in', zoomOut:'Zoom out', fallback:'3D is unavailable. You can continue the demo.', title:'Try OceanOS', start:'Start test', next:'Continue', approve:'Confirm simulation', cancel:'Cancel', reset:'Reset', cmd:'Enter a sample command', send:'Try', hint:'Try: quote, voice, NFC or meeting.', safe:'Missions are simulated. Real actions are separately labeled and require verification. No microphone access.', roadmap:'Feature in development · future vision simulation.', pending:'Awaiting confirmation', done:'Test complete', cancelled:'Test cancelled', ready:'Ready to start', running:'In progress', voiceSample:'Listen to an ElevenLabs voice sample (Faro, not a live call)', audio:'ElevenLabs sample', local:'Circular concept · reference diameter 51 mm · not final hardware.', invalid:'Choose one of the available missions.', drag:'Tap the screen · drag to rotate · arrow keys', names:['Command center','Quote','Voice','NFC presence','Meeting memory'] },
- zh: { label:'概念模型 · OG-001', demo:'本地模拟', close:'关闭演示', front:'正面', back:'背面', resetView:'重置视角', zoomIn:'放大', zoomOut:'缩小', fallback:'3D 不可用，仍可继续演示。', title:'体验 OceanOS', start:'开始测试', next:'继续', approve:'确认模拟', cancel:'取消', reset:'重置', cmd:'输入测试指令', send:'测试', hint:'试试：报价、语音、NFC 或会议。', safe:'任务为模拟。实际操作单独标示且需要验证。不访问麦克风。', roadmap:'开发中的功能 · 未来愿景模拟。', pending:'等待确认', done:'测试完成', cancelled:'测试已取消', ready:'准备开始', running:'进行中', voiceSample:'试听 ElevenLabs 语音（Faro，非实时通话）', audio:'ElevenLabs 试听', local:'圆形概念模型 · 参考直径 51 毫米 · 非最终硬件。', invalid:'请选择可用的任务。', drag:'触摸屏幕 · 拖动旋转 · 方向键', names:['指挥中心','报价','语音','NFC 到岗','会议记忆'] }
+  es: {
+    names: ['Centro de mando', 'Cotización', 'Voz', 'Presencia', 'Reuniones'],
+    first: ['Tu operación, en un toque', 'Prepara una y apruébala', 'Pregúntale a tu negocio', 'Registra una llegada', 'Recuerda lo que se acordó'],
+    ready: 'Demostración', running: 'En curso', pending: 'Espera tu aprobación', done: 'Listo', cancelled: 'Cancelado',
+    start: 'Iniciar', next: 'Continuar', approve: 'Aprobar', cancel: 'Cancelar', reset: 'Repetir',
+    pdf: 'Descargar la cotización de ejemplo (PDF)', minutes: 'Descargar el acta de ejemplo (PDF)', call: 'Escucha a Faro contestar una llamada',
+    screen: 'Pantalla del Ocean Gadget', turn: 'Toca la pantalla. Arrastra para girarlo.', steps: 'Pasos de la demostración',
+  },
+  en: {
+    names: ['Command center', 'Quote', 'Voice', 'Presence', 'Meetings'],
+    first: ['Your operation, one tap away', 'Prepare one and approve it', 'Ask your business', 'Log an arrival', 'Recall what was agreed'],
+    ready: 'Demo', running: 'In progress', pending: 'Waiting for your approval', done: 'Done', cancelled: 'Cancelled',
+    start: 'Start', next: 'Continue', approve: 'Approve', cancel: 'Cancel', reset: 'Repeat',
+    pdf: 'Download the sample quote (PDF)', minutes: 'Download the sample minutes (PDF)', call: 'Hear Faro answer a call',
+    screen: 'Ocean Gadget screen', turn: 'Tap the screen. Drag to turn it.', steps: 'Demo steps',
+  },
+  zh: {
+    names: ['指挥中心', '报价', '语音', '到岗', '会议'],
+    first: ['轻触即可管理业务', '准备报价并批准', '向你的业务提问', '登记一次到达', '回顾会议约定'],
+    ready: '演示', running: '进行中', pending: '等待你的批准', done: '完成', cancelled: '已取消',
+    start: '开始', next: '继续', approve: '批准', cancel: '取消', reset: '重来',
+    pdf: '下载示例报价（PDF）', minutes: '下载示例会议纪要（PDF）', call: '听 Faro 接听电话',
+    screen: 'Ocean Gadget 屏幕', turn: '触摸屏幕，拖动可旋转。', steps: '演示步骤',
+  },
 } as const
 const flows = {
- es: { home:['Consultar clientes y tareas ficticias','3 clientes · 2 tareas abiertas','Resumen local generado'], quote:['Crear borrador · Cliente Demo · US$ 1.250','Revisar destinatario ficticio y aprobar','Correo simulado · PDF de ejemplo','Llamada de seguimiento simulada'], voice:['Pulsar para hablar (sin grabación)','Interpretar comando ficticio: consultar tareas','Respuesta de ejemplo: tienes dos tareas abiertas'], nfc:['Acercar tarjeta NFC virtual','Credencial de prueba reconocida','Registro de entrada simulado','Notificación simulada · sin duplicados'], memory:['Iniciar reunión de ejemplo (sin grabación)','Cargar transcripción ficticia','Extraer dos tareas y una decisión','Responder: ¿qué acordamos? · enviar propuesta el viernes'] },
- en: { home:['Check fictional clients and tasks','3 clients · 2 open tasks','Local summary generated'], quote:['Create draft · Demo Client · US$ 1,250','Review fictional recipient and approve','Simulated email · sample PDF','Simulated follow-up call'], voice:['Push to talk (no recording)','Interpret sample command: check tasks','Sample answer: you have two open tasks'], nfc:['Tap virtual NFC card','Test credential recognized','Simulated check-in','Simulated notification · no duplicates'], memory:['Start sample meeting (no recording)','Load fictional transcript','Extract two tasks and one decision','Answer: what did we agree? · send proposal Friday'] },
- zh: { home:['查询虚构客户与任务','3 位客户 · 2 项待办','生成本地摘要'], quote:['起草 · 示例客户 · US$ 1,250','检查虚构收件人并确认','模拟邮件 · 示例 PDF','模拟跟进电话'], voice:['按键说话（不录音）','识别示例指令：查询任务','示例回复：有两项待办任务'], nfc:['接触虚拟 NFC 卡','识别测试凭证','模拟到岗登记','模拟通知 · 无重复'], memory:['开始示例会议（不录音）','加载虚构转录','提取两项任务与一项决定','回答会议约定：周五发送提案'] }
+  es: {
+    home: ['Consulta clientes y tareas de ejemplo', '3 clientes activos y 2 tareas abiertas', 'El resumen del día, listo'],
+    quote: ['Borrador para Cliente Demo: US$ 1.250', 'Revisa el destinatario y apruébala', 'Correo simulado con el PDF', 'Llamada de seguimiento simulada'],
+    voice: ['«¿Qué tengo pendiente hoy?»', 'Busca en las tareas de ejemplo', '«Dos cosas: enviar la propuesta y llamar a Mónica.»'],
+    nfc: ['Acerca la tarjeta de prueba', 'Credencial reconocida', 'Llegada registrada: 8:02 a. m.', 'Un solo aviso, sin repetidos'],
+    memory: ['Abre una reunión de ejemplo', 'Lee la transcripción inventada', 'Encuentra dos tareas y una decisión', '«Quedamos en enviar la propuesta el viernes.»'],
+  },
+  en: {
+    home: ['Check sample customers and tasks', '3 active customers and 2 open tasks', 'The day’s summary is ready'],
+    quote: ['Draft for Demo Client: US$ 1,250', 'Check the recipient and approve it', 'Simulated email with the PDF', 'Simulated follow-up call'],
+    voice: ['“What do I have pending today?”', 'Looks through the sample tasks', '“Two things: send the proposal and call Monica.”'],
+    nfc: ['Hold the test card close', 'Credential recognized', 'Arrival logged: 8:02 a.m.', 'One alert, no duplicates'],
+    memory: ['Open a sample meeting', 'Reads the made-up transcript', 'Finds two tasks and one decision', '“We agreed to send the proposal on Friday.”'],
+  },
+  zh: {
+    home: ['查询示例客户与任务', '3 位活跃客户，2 项待办', '今日摘要已就绪'],
+    quote: ['为示例客户起草：US$ 1,250', '核对收件人并批准', '模拟发送邮件与 PDF', '模拟跟进电话'],
+    voice: ['“我今天有什么待办？”', '在示例任务中查找', '“两件事：发送提案，并致电 Monica。”'],
+    nfc: ['靠近测试卡', '已识别凭证', '到岗已登记：8:02', '只通知一次，不重复'],
+    memory: ['打开示例会议', '读取虚构转录', '找到两项任务和一项决定', '“我们约定周五发送提案。”'],
+  },
 } as const
-export function steps(lang: Language, mission: Mission): readonly string[] { return flows[lang][mission] }
-export function intent(raw: string): Mission | null {
- const s=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- if(/cotiza|quote|presupuest|报价/.test(s))return 'quote'
- if(/nfc|tarjeta|presencia|check.?in|到岗|打卡/.test(s))return 'nfc'
- if(/reunion|meeting|memoria|memory|会议|记忆/.test(s))return 'memory'
- if(/voz|voice|habla|语音/.test(s))return 'voice'
- if(/tarea|cliente|task|client|crm|任务|客户/.test(s))return 'home'
- return null
-}
-export type DemoState={mission:Mission;step:number;status:'ready'|'running'|'pending'|'done'|'cancelled'}
-export const initial=(mission:Mission='home'):DemoState=>({mission,step:-1,status:'ready'})
-export function advance(state:DemoState,lang:Language,confirm=false):DemoState{
- if(state.status==='done'||state.status==='cancelled')return state
- if(state.status==='pending'&&!confirm)return state
- const next=state.step+1
- if(next>=steps(lang,state.mission).length)return {...state,status:'done'}
- return {...state,step:next,status:state.mission==='quote'&&next===1?'pending':next===steps(lang,state.mission).length-1?'done':'running'}
+export const steps = (lang: Language, mission: Mission): readonly string[] => flows[lang][mission]
+export type DemoState = { mission: Mission; step: number; status: 'ready' | 'running' | 'pending' | 'done' | 'cancelled' }
+export const initial = (mission: Mission = 'home'): DemoState => ({ mission, step: -1, status: 'ready' })
+export function advance(state: DemoState, lang: Language, confirm = false): DemoState {
+  if (state.status === 'done' || state.status === 'cancelled') return state
+  if (state.status === 'pending' && !confirm) return state
+  const ultimo = steps(lang, state.mission).length - 1
+  const step = state.step + 1
+  if (step > ultimo) return { ...state, status: 'done' }
+  return { ...state, step, status: state.mission === 'quote' && step === 1 ? 'pending' : step === ultimo ? 'done' : 'running' }
 }

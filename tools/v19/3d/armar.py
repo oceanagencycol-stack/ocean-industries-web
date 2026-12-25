@@ -1,5 +1,5 @@
 """Pega la interfaz (nítida) en la pantalla de cada render, con la perspectiva exacta de la cámara, y exporta para la web.
-    python3 tools/v19/3d/armar.py <carpeta de los renders>      → public/v17/fotos/{telefono,portatil}-3d-{es,en}-{1600,900}.webp
+    python3 tools/v19/3d/armar.py <carpeta de los renders>      → public/v17/fotos/{telefono,portatil}-3d-{es,en}-{1600,900,680}.webp
 Necesita opencv y pillow, y las capturas de tools/v19/pantallas/capturar.cjs. La interfaz se pega después de calcular la
 escena: así el texto queda legible y un solo render sirve para los dos idiomas.
 """
@@ -50,7 +50,7 @@ if __name__ == '__main__':
     for pieza, (radio, agua) in PIEZAS.items():
         for l in ('es', 'en'):
             im = Image.fromarray(pegar(os.path.join(sys.argv[1], pieza), os.path.join(UI, f'{pieza}-{l}.png'), radio, agua))
-            for w, q in ((1600, 82), (900, 80)):
+            for w, q in ((1600, 82), (900, 80), (680, 80)):
                 f = os.path.join(FOTOS, f'{pieza}-3d-{l}-{w}.webp')
                 im.resize((w, w * 3 // 4), Image.LANCZOS).save(f, quality=q, method=6)
                 print(os.path.basename(f), os.path.getsize(f) // 1024, 'KB')

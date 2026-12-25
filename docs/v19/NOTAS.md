@@ -81,6 +81,48 @@ archivada en `v20-azul` (no es la web y no se publica).
 
 Prueba nueva: `node qa/clips.cjs http://localhost:4175/` (los clips y el agua del pie).
 
+## Tercera parte: el Ocean Gadget en 3D y las páginas por tipo de negocio (25-dic)
+Pedidos del 25-dic: publicar y seguir puliendo (10:23), rehacer la sección del Ocean Gadget «más realista, más moderna, más
+impresionante» (10:27) y dejar la web «más que lista y segmentada para el 2027» (10:33). Rama `mejora/gadget-2027`.
+
+### Ocean Gadget (`#innovacion`)
+- **El aparato es el disco del concepto aprobado** (aluminio perforado, cristal negro, anillo de luz blanca), modelado en 3D y calculado con
+  Blender: `tools/v19/gadget/` (el orden completo está al comienzo de `pelicula.py`). Antes la web mostraba otro objeto, parecido a un reloj.
+- **En computador** la escena se queda fija y la cámara avanza con el scroll: de cerca se enciende el anillo, aparece entero, se abre en seis capas
+  con sus nombres y termina de frente. Son 124 cuadros en un solo archivo (`cine.bin`, AVIF) que baja al acercarse, primero uno de cada
+  ocho. **En teléfono** corre una vez un video corto (`disco.webm` / `.mp4`) y no se retiene el scroll. Con movimiento reducido, ahorro de datos o
+  sin JS queda la foto; todo el contenido está igual.
+- **La pantalla está viva** (`src/v19/gadget/pantalla.ts`): un lienzo que se deforma a las cuatro esquinas del vidrio (`proyectar.ts`), se toca, y
+  se hace lo mismo con botones de verdad al lado. El anillo cambia de color: gira mientras trabaja, late si espera una aprobación y queda verde
+  al terminar. Se arrastra para girarlo. Todo es de ejemplo: no usa el micrófono ni envía nada, y se dice ahí mismo.
+- **Tres escenas de uso** con IA (cocina, obra, mesa), rotuladas como conceptuales, y la bitácora de ingeniería que ya estaba.
+- `/api/gadget-demo` sigue sirviendo los dos PDF de ejemplo. El formulario de correo y llamada reales salió de la página: nunca se activó.
+- Medidas que usa el código (`src/v19/gadget/datos.ts`): las escribe `empacar.py`; si cambia la película, se vuelve a correr completo.
+- Safari puede no abrir AVIF con `createImageBitmap`: `cuadros.ts` prueba entonces con una `<img>`, y si tampoco, queda la versión quieta.
+
+### Una página por tipo de negocio (`content/paginas/sectores.mjs`)
+| Página | Para quién | Palabra en WhatsApp |
+|---|---|---|
+| `/clinicas-esteticas` · `/aesthetic-clinics` | Clínicas estéticas, spas y centros de belleza | AGENDA |
+| `/contratistas` · `/contractors` | Contratistas y servicios del hogar en Florida | LOCAL |
+| `/seguimiento-cotizaciones` · `/sales-automation` | Empresas que venden por cotización | SEGUIMIENTO |
+| `/software-empresarial` (ya existía) | Empresas que operan en Excel y WhatsApp | PROCESO |
+- La palabra es la misma de la oferta del 2027: el mensaje que llega ya dice de qué se trata. El formulario también manda la página.
+- Cada una lleva sus normas con fuente oficial y fecha (`REVISADO_SECTORES` en `comun.mjs`), sus preguntas y pantallas de ejemplo propias
+  (`tools/v19/sectores/pantallas.cjs`). Se llega desde la portada, `/soluciones` y el pie de todas las páginas.
+- En los datos estructurados llevan su público (`audience`), el servicio que se presta (`servicio`) y la fecha de revisión.
+
+### Lo demás
+- El año del pie lo pone el navegador (`src/v19/anio.ts`): el 1 de enero no queda viejo.
+- Las fotos 3D del teléfono y el portátil tienen un tamaño para celular (680 px), que pidió PageSpeed.
+- PageSpeed de Google sobre la v19 publicada (25-dic, móvil): 100 en rendimiento, accesibilidad, prácticas recomendadas y SEO, y 3 de 3 en
+  navegación para agentes de IA; mayor contenido en 1,1 s, sin saltos de diseño. No hay todavía datos de usuarios reales.
+- Safari: `libwebkit2gtk` con WebDriver sirve para probar el motor sin un Mac (el guion está en el brain, aprendizajes).
+
+## Pendiente en el código (sin apuro)
+- `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
+  No le pesan a quien visita, pero alargan cada publicación. Antes de sacarlos: `public/email/` sí se usa, en las firmas de correo.
+
 ## Pendiente (no depende del código)
 - Search Console: enviar el mapa del sitio, pedir indexación de las páginas nuevas y revisar que el sitio esté incluido en las
   funciones de IA. Hace falta entrar con la cuenta de Juan.

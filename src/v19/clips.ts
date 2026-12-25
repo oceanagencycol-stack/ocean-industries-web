@@ -3,7 +3,7 @@
  * corre una vez cuando su tarjeta llega a la pantalla, de a uno, y otra vez cuando el puntero entra. Termina y vuelve a la
  * foto: nada queda moviéndose. Con movimiento reducido, ahorro de datos o red lenta no se pide ningún video.
  */
-const TARJETA = '.isle, .ln-caso'
+const TARJETA = '.isle, .ln-caso, .og__escenas li'
 
 export function iniciarClips(): void {
   const clips = [...document.querySelectorAll<HTMLVideoElement>('video[data-clip]')]
@@ -28,9 +28,11 @@ export function iniciarClips(): void {
         const s = document.createElement('source')
         s.src = `${v.dataset.clip}.${tipo}`
         s.type = `video/${tipo}`
+        // si el navegador no entiende el primero, prueba con el segundo: solo se rinde cuando fallan los dos
+        if (tipo === 'mp4') s.addEventListener('error', () => parar(v))
         v.append(s)
       }
-    v.currentTime = 0
+    if (v.readyState) v.currentTime = 0
     v.play().catch(() => parar(v))
   }
   /** el siguiente de los que están a la vista y aún no se han visto, en el orden de la página */
@@ -60,7 +62,7 @@ export function iniciarClips(): void {
       parar(v)
       seguir()
     })
-    v.addEventListener('error', () => parar(v), true)
+    v.addEventListener('error', () => parar(v))
     v.closest(TARJETA)?.addEventListener('pointerenter', (e) => {
       if ((e as PointerEvent).pointerType === 'mouse' && v.paused) correr(v)
     })

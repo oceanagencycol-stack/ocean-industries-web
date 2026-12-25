@@ -91,13 +91,7 @@ const D = {
     zh: '{w} 周：本周启动，{d} 交付。每周结束时都有一次可运行的演示。',
   },
   // el gadget
-  modes: {
-    es: [['Centro de mando', 'Clientes / CRM', 'Tareas', 'Automatizaciones'], ['Cotización', 'Borrador de la cotización', 'Revisar destinatario', 'Confirmar envío'], ['Voz', 'Mantén para hablar', 'Procesando la voz', 'Respuesta'], ['Presencia', 'Esperando credencial', 'Registro de llegada', 'Notificación']],
-    en: [['Command center', 'Clients / CRM', 'Tasks', 'Automations'], ['Quote', 'Draft the quote', 'Review recipient', 'Confirm send'], ['Voice', 'Hold to talk', 'Processing voice', 'Response'], ['Presence', 'Awaiting credential', 'Check-in', 'Notification']],
-    zh: [['指挥中心', '客户 / CRM', '任务', '自动化'], ['报价', '起草报价', '确认收件人', '确认发送'], ['语音', '按住说话', '正在处理语音', '回复'], ['到岗', '等待凭证', '到岗登记', '通知']],
-  },
 } as const
 
-type Key = Exclude<keyof typeof D, 'modes'>
+type Key = keyof typeof D
 export const t = (k: Key): string => D[k][LANG]
-export const MODES = D.modes[LANG]

@@ -35,6 +35,7 @@ import { mountContact } from './contacto'
 import { mountEntradas } from '../../v18/entradas'
 import { initMedir } from '../../v18/medir'
 import { iniciarClips } from '../../v19/clips'
+import { ponerAnio } from '../../v19/anio'
 import { iniciarMar } from '../../v19/mar'
 import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
@@ -51,6 +52,7 @@ reveals()
 mountEntradas()
 initMedir()
 iniciarMar()
+ponerAnio()
 iniciarClips()
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!

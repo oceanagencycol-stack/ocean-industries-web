@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { makePdf, capabilities, normalizeDestination, handleAction } from '../lib/gadget-public.js'
 const env={GADGET_DEMO_ENABLED:'1',GADGET_DEMO_SECRET:'x'.repeat(64),GADGET_DEMO_NAMESPACE:'qa-test',GADGET_REDIS_URL:'https://redis.invalid',GADGET_REDIS_TOKEN:'test',GADGET_DEMO_EMAIL:'1',GADGET_RESEND_KEY:'test',GADGET_EMAIL_FROM:'demo@example.com',GADGET_DEMO_CALL:'1',GADGET_TELNYX_KEY:'test',GADGET_VERIFY_PROFILE:'test',ELEVENLABS_API_KEY:'test',GADGET_PHONE_NUMBER_ID:'phnum_test'}
 const base={kind:'email',destination:'visitor@example.com',doc:'quote',lang:'es',phase:'start',consent:true}
@@ -54,8 +55,10 @@ const compile=(path)=>ts.transpileModule(readFileSync(new URL('../'+path,import.
 const dataURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
 const demoURL=dataURL(compile('src/pilotos/c/gadget-demo.ts'))
 const sim=await import(demoURL)
-const screen=await import(dataURL(compile('src/pilotos/c/gadget-screen.ts').replace(/from ['"]\.\/gadget-demo['"]/g,'from '+JSON.stringify(demoURL))))
-const asScreen=(lang,state)=>{const w=sim.words[lang];return {title:w.names[sim.missions.indexOf(state.mission)],rows:sim.steps(lang,state.mission),step:state.step,status:state.status,statusLabel:w[state.status],demo:w.demo,mission:state.mission,primary:w.next,reject:w.cancel,delivery:'Result'}}
+const pantalla=await import(dataURL(compile('src/v19/gadget/pantalla.ts')))
+const proy=await import(dataURL(compile('src/v19/gadget/proyectar.ts')))
+const datos=await import(dataURL(compile('src/v19/gadget/datos.ts')))
+const BOTONES={ready:[{id:'sigue',texto:'Iniciar'}],running:[{id:'sigue',texto:'Continuar'}],pending:[{id:'sigue',texto:'Aprobar'},{id:'no',texto:'Cancelar',flojo:true}],done:[{id:'otra',texto:'Repetir'}],cancelled:[{id:'otra',texto:'Repetir'}]}
 test('every localized mission can finish; quote cannot skip approval; cancelled state stays cancelled',()=>{
  for(const lang of ['es','en','zh'])for(const mission of sim.missions){
   let s=sim.initial(mission),guard=0,approved=false
@@ -67,29 +70,67 @@ test('every localized mission can finish; quote cannot skip approval; cancelled 
   const cancelled={...s,status:'cancelled'};assert.deepEqual(sim.advance(cancelled,lang,true),cancelled)
  }
 })
-test('all visible touch regions select the intended action; none overlap or fall outside the active circle at the center',()=>{
- for(const lang of ['es','en','zh'])for(const mission of sim.missions)for(const status of ['ready','running','pending','done','cancelled']){
-  const s=asScreen(lang,{mission,status,step:1}),regions=screen.screenRegions(s)
-  for(const r of regions){assert.deepEqual(screen.screenHit(r.x+r.w/2,r.y+r.h/2,s),r.action)}
-  for(let i=0;i<regions.length;i++)for(let k=i+1;k<regions.length;k++){const a=regions[i],b=regions[k];assert.ok(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y)}
-  assert.equal(screen.screenHit(0,0,s),undefined);assert.equal(screen.screenHit(932,932,s),undefined)
-  if(status==='pending')assert.deepEqual(regions.slice(-2).map(r=>r.action.kind),['advance','reject'])
-  if(status==='cancelled')assert.equal(regions.length,5)
-  if(status==='done'&&['quote','voice','memory'].includes(mission))assert.equal(regions.at(-1).action.kind,'delivery')
+test('lo que se ve en la pantalla redonda es lo que responde: iconos, botones y orbe, sin pisarse',()=>{
+ for(const [estado,botones] of Object.entries(BOTONES)){
+  for(const {m,x,y} of pantalla.ICONOS)assert.deepEqual(pantalla.toque(x,y,botones),{tipo:'mision',m},estado+': '+m)
+  const cajas=pantalla.cajaBotones(botones.length)
+  cajas.forEach((b,i)=>assert.deepEqual(pantalla.toque(b.x+b.w/2,b.y+b.h/2,botones),{tipo:'boton',id:botones[i].id},estado))
+  // cada botón cabe entero dentro del círculo y no toca al de al lado
+  for(const b of cajas)for(const x of [b.x,b.x+b.w])for(const y of [b.y,b.y+b.h])assert.ok(Math.hypot(x-466,y-466)<466,estado)
+  for(let i=1;i<cajas.length;i++)assert.ok(cajas[i-1].x+cajas[i-1].w<cajas[i].x)
+  assert.deepEqual(pantalla.toque(466,356,botones),{tipo:'orbe'})
+  assert.equal(pantalla.toque(4,4,botones),null);assert.equal(pantalla.toque(930,930,botones),null)
  }
+ assert.deepEqual(pantalla.MISIONES,sim.missions)
 })
-test('localized text commands recognize all five missions',()=>{
- for(const [lang,commands] of Object.entries({es:['tareas','cotización','voz','tarjeta NFC','reunión'],en:['tasks','quote','voice','NFC','meeting'],zh:['任务','报价','语音','到岗','会议']})){assert.deepEqual(commands.map(sim.intent),sim.missions,lang)}
- assert.equal(sim.intent('unrecognized'),null)
-})
-test('canvas screen renderer handles all 75 locale, mission and state combinations',()=>{
- const grad={addColorStop(){}}
- globalThis.Path2D=class Path2D{}
- const ctx=new Proxy({measureText:s=>({width:s.length*20}),createLinearGradient:()=>grad,createRadialGradient:()=>grad},{get:(target,key)=>key in target?target[key]:()=>{}})
- for(const lang of ['es','en','zh'])for(const mission of sim.missions)for(const status of ['ready','running','pending','done','cancelled']){
-  const s=asScreen(lang,{mission,status,step:1});assert.doesNotThrow(()=>screen.drawOceanScreen(ctx,s,lang,['M0 0 L1 1']))
- }
+test('la pantalla se dibuja en los tres idiomas, las cinco tareas y los cinco estados',()=>{
+ const grad={addColorStop(){}};globalThis.Path2D=class Path2D{}
+ const textos=[]
+ const ctx=new Proxy({canvas:{width:932,height:932},measureText:s=>({width:s.length*20}),createLinearGradient:()=>grad,createRadialGradient:()=>grad,fillText:t=>textos.push(t)},{get:(o,k)=>k in o?o[k]:()=>{},set:()=>true})
+ for(const lang of ['es','en','zh'])sim.missions.forEach((mision,i)=>{for(const estado of Object.keys(BOTONES)){
+  const w=sim.words[lang],q={mision,tinta:pantalla.TINTA[mision],foco:i,titulo:w.names[i],lineas:[sim.steps(lang,mision)[0]],estado:w[estado],botones:BOTONES[estado],avance:.5,pasos:3,pulso:1,texto:1,boton:1}
+  assert.doesNotThrow(()=>pantalla.dibujar(ctx,q,1.5,'Lexend',lang==='zh'));assert.ok(textos.includes(w.names[i]),lang+': '+mision)
+ }})
  delete globalThis.Path2D
+})
+test('un toque en la foto vuelve al mismo punto de la pantalla, de frente y girada',()=>{
+ for(const n of [96,103,104,113,114,123]){
+  const m=datos.PANTALLA[n],q=[0,2,4,6].map(j=>[m[j]*1280,m[j+1]*800]),H=proy.proyeccion(q,932)
+  for(const [u,v] of [[0,0],[932,0],[932,932],[0,932],[466,356],[300,746]]){
+   const w=H[6]*u+H[7]*v+H[8],x=(H[0]*u+H[1]*v+H[2])/w,y=(H[3]*u+H[4]*v+H[5])/w,[a,b]=proy.deVuelta(H,x,y)
+   assert.ok(Math.abs(a-u)<.01&&Math.abs(b-v)<.01,n+': '+[u,v,a,b])
+  }
+  assert.match(proy.css3d(H),/^matrix3d\(/)
+ }
+ // las esquinas van en orden: arriba izquierda, arriba derecha, abajo derecha, abajo izquierda
+ const [x0,y0,x1,y1,x2,y2,x3,y3]=datos.PANTALLA[103];assert.ok(x0<x1&&x3<x2&&y0<y3&&y1<y2)
+ for(let n=60;n<=90;n++)assert.equal(datos.CAPAS[n].length,6)
+})
+
+test('los cuadros de la película están completos y en orden de urgencia; cada medio de la sección existe y pesa lo justo',()=>{
+ const raiz=new URL('../public/v17/gadget/',import.meta.url),bytes=f=>readFileSync(new URL(f,raiz))
+ for(const [f,n,w,h,tope] of [['cine.bin',124,1280,800,2.7e6],['giro.bin',21,720,800,3.2e5]]){
+  const b=bytes(f),largo=b.readUInt32LE(0),cab=JSON.parse(b.subarray(4,4+largo))
+  assert.deepEqual([cab.w,cab.h,cab.i.length,cab.t.length,new Set(cab.i).size],[w,h,n,n,n],f)
+  assert.equal(b.length,4+largo+cab.t.reduce((a,x)=>a+x,0),f);assert.ok(b.length<tope,`${f}: ${b.length} bytes`)
+  // cada cuadro empieza como un AVIF; con los primeros 16 ya se puede recorrer la película
+  let o=4+largo;for(const t of cab.t){assert.equal(b.toString('latin1',o+4,o+12),'ftypavif',f);o+=t}
+  if(f==='cine.bin'){const p=cab.i.slice(0,16).sort((x,y)=>x-y);for(let i=1;i<p.length;i++)assert.equal(p[i]-p[i-1],8)}
+  // en cada cuadro en que la pantalla se puede ver o girar se sabe dónde está
+  for(const i of cab.i)if(i>=96)assert.equal(datos.PANTALLA[i].length,8,f+': '+i)
+ }
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),css=readFileSync(new URL('../src/v19/gadget/gadget.css',import.meta.url),'utf8'),codigo=readFileSync(new URL('../src/v19/gadget/gadget.ts',import.meta.url),'utf8')
+ for(const [,f] of (html+css).matchAll(/\/v17\/gadget\/([\w-]+\.(?:webp|png))/g))assert.ok(bytes(f).length<8e4,f)
+ for(const f of ['disco.webm','disco.mp4','frente-1200.webp','frente-2400.webp',...['cocina','obra','mesa'].flatMap(x=>['uso-'+x+'.mp4','uso-'+x+'.webm'])])assert.ok(bytes(f).length<8e5,f)
+ // las medidas son de esta película y los archivos se piden con su versión (el navegador los guarda siete días)
+ assert.equal(datos.VERSION,createHash('sha1').update(bytes('cine.bin')).digest('hex').slice(0,8));assert.doesNotMatch(codigo,/\/v17\/gadget\/(?!\$\{f\}\?\$\{VERSION\})/)
+ // la caja recibe el dedo: si lo recibe la foto, el navegador arrastra la imagen y corta el giro
+ assert.match(css,/\.og__caja \* \{\s*pointer-events: none;/);assert.match(codigo,/aro\.dataset\.estado = s/)
+})
+test('un punto de la pantalla va a la foto y vuelve: el anillo queda por fuera de ella',()=>{
+ const m=datos.PANTALLA[103],H=proy.proyeccion([0,2,4,6].map(j=>[m[j]*1280,m[j+1]*800]),932)
+ for(const p of [[0,0],[932,932],[466,100]]){const [x,y]=proy.llevar(H,p),[u,v]=proy.deVuelta(H,x,y);assert.ok(Math.abs(u-p[0])<.01&&Math.abs(v-p[1])<.01)}
+ assert.ok(proy.llevar(H,[466+466*4.8/3.8,466])[0]>proy.llevar(H,[932,466])[0])
 })
 
 test('Chinese quote and meeting PDF contain Chinese text as UCS-2 and a CJK font',()=>{
