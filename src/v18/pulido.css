@@ -814,13 +814,14 @@ html.rm .pc .call__mobile-text {
 
 /* v19 · en español son tres ciudades (Cali también tiene su página) y el trabajo lleva a los proyectos en detalle */
 @media (min-width: 901px) {
-  .pc .market-links:has(a:nth-of-type(3)) {
+  /* negocios y ciudades comparten las mismas columnas, aunque en inglés y chino sean solo dos ciudades */
+  .pc .market-links:is(.market-links--negocio, .market-links--negocio ~ .market-links) {
     grid-template-columns: minmax(120px, 0.7fr) repeat(3, minmax(0, 1fr));
   }
-  .pc .market-links:has(a:nth-of-type(3)) a {
+  .pc .market-links:is(.market-links--negocio, .market-links--negocio ~ .market-links) a {
     align-self: start;
   }
-  .pc .market-links:has(a:nth-of-type(3)) strong {
+  .pc .market-links:is(.market-links--negocio, .market-links--negocio ~ .market-links) strong {
     font-size: clamp(19px, 1.8vw, 30px);
   }
   .pc .arch__head > .arch__mas {
