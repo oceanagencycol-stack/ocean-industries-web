@@ -899,8 +899,16 @@ main:focus {
 }
 .ln-foot__cols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
-  gap: 36px clamp(24px, 4vw, 72px);
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr);
+  gap: 36px clamp(20px, 2.8vw, 52px);
+}
+@media (max-width: 1120px) {
+  .ln-foot__cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.nw {
+  white-space: nowrap;
 }
 .ln-foot__h {
   margin-bottom: 10px;
@@ -910,6 +918,8 @@ main:focus {
 }
 .ln-foot__cols a {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.35em;
   align-items: center;
   min-height: 36px;
   font-size: 15px;

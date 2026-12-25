@@ -11,6 +11,7 @@ import { enviarLead } from './enviar'
 import { initMedir, track } from './medir'
 import { iniciarClips } from '../v19/clips'
 import { iniciarMar } from '../v19/mar'
+import { ponerAnio } from '../v19/anio'
 
 const root = document.documentElement
 const lang = root.lang.startsWith('en') ? 'en' : 'es'
@@ -42,6 +43,7 @@ if (menu) {
 
 // ---- la llamada de ejemplo y la guía: cada una trae lo suyo solo donde está ----
 const tel = document.querySelector<HTMLElement>('[data-llamada]')
+ponerAnio()
 if (tel) void import('./llamada').then((m) => m.initLlamada(tel))
 const guia = document.querySelector<HTMLElement>('[data-guia]')
 if (guia) void import('./guia').then((m) => m.initGuia(guia))

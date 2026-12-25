@@ -16,6 +16,7 @@ export const U = {
     menuExtra: [['/soluciones', 'Todas las soluciones'], ['/?lang=es#lab', 'Demos'], ['#contacto', 'Contacto']],
     pie: [
       ['Soluciones', [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software a la medida'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing estratégico'], ['/soluciones', 'Todas las soluciones']]],
+      ['Por negocio', [['/clinicas-esteticas', 'Clínicas estéticas'], ['/contratistas', 'Contratistas'], ['/seguimiento-cotizaciones', 'Empresas que cotizan']]],
       ['Empresa', [['/sobre-ocean', 'Qué es OCEAN'], ['/proyectos', 'Proyectos'], ['/guia-probar-agente-ia', 'Guía: probar un agente de IA'], ['/?lang=es#innovacion', 'Innovación'], ['/?lang=es#founder-credentials-h', 'Conoce nuestra trayectoria']]],
       ['Dónde trabajamos', [['/cali', 'Cali'], ['/cartagena', 'Cartagena'], ['/miami-es', 'Miami']]],
     ],
@@ -31,6 +32,7 @@ export const U = {
     menuExtra: [['/solutions', 'All solutions'], ['/en#lab', 'Demos'], ['#contacto', 'Contact']],
     pie: [
       ['Solutions', [['/ai-agents', 'AI agents'], ['/business-software', 'Custom software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Strategic marketing'], ['/solutions', 'All solutions']]],
+      ['By business', [['/aesthetic-clinics', 'Med spas and clinics'], ['/contractors', 'Contractors'], ['/sales-automation', 'Companies that quote']]],
       ['Company', [['/about-ocean', 'About OCEAN'], ['/projects', 'Projects'], ['/ai-agent-checklist', 'Guide: testing an AI agent'], ['/en#innovacion', 'Innovation'], ['/en#founder-credentials-h', 'Explore our leadership']]],
       ['Where we work', [['/miami', 'Miami'], ['/cartagena-en', 'Cartagena']]],
     ],
@@ -125,14 +127,14 @@ export function pie({ lang, langNav, mensaje, actualizado }) {
       <div class="ln-foot__cols">
         ${u.pie.map(([h, l]) => `<nav aria-label="${h}, ${u.enPie}"><p class="ln-foot__h">${h}</p><ul>${l.map(([x, t]) => `<li>${enlace(x, t)}</li>`).join('')}</ul></nav>`).join('\n        ')}
         <div><p class="ln-foot__h">${u.contacto}</p><ul>
-          <li>${enlace(wa(mensaje), `WhatsApp ${E.whatsappText}`)}</li>
-          <li>${enlace(`tel:${E.phoneUSHref}`, `${u.llamada} ${E.phoneUSText}`)}</li>
+          <li>${enlace(wa(mensaje), `WhatsApp <span class="nw">${E.whatsappText}</span>`)}</li>
+          <li>${enlace(`tel:${E.phoneUSHref}`, `${u.llamada} <span class="nw">${E.phoneUSText}</span>`)}</li>
           <li>${enlace(`mailto:${E.email}`, E.email)}</li>
         </ul></div>
       </div>
       <!--MAR:logo-sin-r-->
       <div class="ln-foot__base">
-        <p>© 2026 ${E.legalName}</p>
+        <p>© <span data-anio>2026</span> ${E.legalName}</p>
         <p>${u.fundada} ${E.founded} · ${E.base.city}, Colombia</p>
         <p><a href="${u.privacidad}">${u.privTxt}</a></p>
 ${actualizado ? `        <p>${u.actualizada} <time datetime="${actualizado}">${fechaLarga(actualizado, lang)}</time></p>\n` : ''}        <nav class="ln-langs" aria-label="${u.langs}, ${u.enPie}">${langNav}</nav>

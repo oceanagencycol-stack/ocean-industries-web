@@ -16,11 +16,26 @@ export const FUENTE = {
   universal: ['El Universal, con datos de Corpoturismo', 'https://www.eluniversal.com.co/economica/2026/03/16/los-cinco-paises-que-mas-turistas-le-generaron-a-cartagena-durante-2025/'],
   google: ['Google Search Central', 'https://developers.google.com/search/docs/fundamentals/ai-optimization-guide'],
   openai: ['OpenAI Developers', 'https://developers.openai.com/api/docs/bots'],
+  ley1581: ['Ley 1581 de 2012, Función Pública', 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981'],
+  ley2300: ['Ley 2300 de 2023, Función Pública', 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990'],
+  permisoWA: ['Meta for Developers', 'https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in'],
+  licenciaFL: ['Florida Senate, s. 489.119', 'https://www.flsenate.gov/Laws/Statutes/2026/489.119'],
+  saludFL: ['Florida Senate, s. 408.051', 'https://www.flsenate.gov/Laws/Statutes/2024/408.051'],
+  llamadasFL: ['Florida Senate, s. 501.616', 'https://www.flsenate.gov/Laws/Statutes/2026/501.616'],
+  perfilGoogle: ['Google Business Profile', 'https://support.google.com/business/answer/9157481'],
+  ftc: ['Federal Trade Commission', 'https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials'],
 }
 
 export const NOTA = {
   es: 'Información general, revisada el 24 de diciembre de 2026. No es asesoría legal.',
   en: 'General information, reviewed on December 24, 2026. It is not legal advice.',
+}
+
+/** las páginas por tipo de negocio se revisaron un día después (`revisado` en cada una) */
+export const REVISADO_SECTORES = '2026-12-25'
+export const NOTA_SECTORES = {
+  es: 'Información general, revisada el 25 de diciembre de 2026. No es asesoría legal.',
+  en: 'General information, reviewed on December 25, 2026. It is not legal advice.',
 }
 
 /** titulares que se repiten: la segunda voz va en <em> */

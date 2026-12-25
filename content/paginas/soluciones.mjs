@@ -26,6 +26,14 @@ export const SOLUCIONES = [
       ['desarrollo-web', 'Sitios, tiendas y plataformas conectados a WhatsApp, pagos y agenda.'],
       ['marketing-crecimiento', 'Estrategia, video y campañas, con cada contacto medido.'],
     ],
+    sectoresH: 'Por tipo de negocio',
+    sectores: [
+      ['/clinicas-esteticas', 'Clínicas estéticas y spas', 'Cuando las citas se piden por WhatsApp y se pierden en la noche.'],
+      ['/contratistas', 'Contratistas en Florida', 'Cuando la web no trae llamadas ni solicitudes.'],
+      ['/seguimiento-cotizaciones', 'Empresas que cotizan', 'Cuando se envía el precio y nadie vuelve a escribir.'],
+      ['/software-empresarial', 'Empresas con operación propia', 'Cuando todo vive entre hojas de cálculo y mensajes.'],
+      ['/cartagena', 'Hoteles y turismo', 'Cuando los huéspedes escriben a cualquier hora y en dos idiomas.'],
+    ],
     ciudadesH: 'Por ciudad',
     ciudades: [
       ['/cali', 'Cali', 'Nuestra base. Software, IA y webs para empresas del Valle.'],
@@ -64,6 +72,14 @@ export const SOLUCIONES = [
       ['business-software', 'Inventory, customers, projects and documents in one system.'],
       ['web-development', 'Sites, stores and platforms connected to WhatsApp, payments and booking.'],
       ['growth-marketing', 'Strategy, video and campaigns, with every contact measured.'],
+    ],
+    sectoresH: 'By type of business',
+    sectores: [
+      ['/aesthetic-clinics', 'Med spas and aesthetic clinics', 'When appointments are requested at night and get lost.'],
+      ['/contractors', 'Contractors in Florida', 'When the website brings no calls or requests.'],
+      ['/sales-automation', 'Companies that quote', 'When the price goes out and nobody follows up.'],
+      ['/business-software', 'Companies with their own operation', 'When everything lives in spreadsheets and messages.'],
+      ['/cartagena-en', 'Hotels and tourism', 'When guests write at any hour, in two languages.'],
     ],
     ciudadesH: 'By city',
     ciudades: [

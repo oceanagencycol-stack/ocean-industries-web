@@ -6,7 +6,7 @@
  */
 import { E } from '../v17/entidad.mjs'
 import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
-import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, tabla, tarjetas, TX } from './bloques.mjs'
+import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, sectores, tabla, tarjetas, TX } from './bloques.mjs'
 import { barra, cabeza, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
 
 const T = {
@@ -31,7 +31,7 @@ const T = {
 /** qué problema se sugiere en el formulario, qué solución queda marcada en el CRM y el mensaje de WhatsApp de cada página */
 const TEMA = {
   voice: { servicio: 'ai', ej: { es: 'Ej.: de noche nadie contesta las reservas', en: 'E.g., nobody answers bookings at night' }, wa: { es: 'Hola OCEAN, vi la página de agentes de IA y quiero conversar.', en: 'Hi OCEAN, I saw the AI agents page and I would like to talk.' } },
-  operations: { servicio: 'software', ej: { es: 'Ej.: el inventario vive en tres hojas de cálculo', en: 'E.g., our inventory lives in three spreadsheets' }, wa: { es: 'Hola OCEAN, vi la página de software empresarial y quiero conversar.', en: 'Hi OCEAN, I saw the business software page and I would like to talk.' } },
+  operations: { servicio: 'software', ej: { es: 'Ej.: el inventario vive en tres hojas de cálculo', en: 'E.g., our inventory lives in three spreadsheets' }, wa: { es: 'PROCESO. Hola OCEAN, vi la página de software empresarial y quiero conversar.', en: 'Hi OCEAN, I saw the business software page and I would like to talk.' } },
   web: { servicio: 'web', ej: { es: 'Ej.: quiero vender en línea y recibir pedidos por WhatsApp', en: 'E.g., I want to sell online and get orders on WhatsApp' }, wa: { es: 'Hola OCEAN, vi la página de desarrollo web y quiero conversar.', en: 'Hi OCEAN, I saw the web development page and I would like to talk.' } },
   growth: { servicio: 'growth', ej: { es: 'Ej.: tenemos anuncios, pero no sabemos qué ventas traen', en: 'E.g., we run ads but don’t know which sales they bring' }, wa: { es: 'Hola OCEAN, vi la página de marketing y quiero conversar.', en: 'Hi OCEAN, I saw the marketing page and I would like to talk.' } },
   company: { servicio: 'explore', ej: { es: 'Ej.: de noche nadie contesta las reservas', en: 'E.g., nobody answers bookings at night' }, wa: { es: 'Hola OCEAN, conocí la empresa en la web y quiero conversar.', en: 'Hi OCEAN, I read about the company and I would like to talk.' } },
@@ -42,6 +42,12 @@ const TEMA = {
   projects: { servicio: 'explore', ej: { es: 'Ej.: quiero una tienda como la de Naidikó para mi negocio', en: 'E.g., I want a store like Naidikó’s for my business' }, wa: { es: 'Hola OCEAN, vi sus proyectos y quiero algo así.', en: 'Hi OCEAN, I saw your projects and I would like something similar.' } },
   guide: { servicio: 'ai', ej: { es: 'Ej.: nuestro agente se inventa los precios', en: 'E.g., our agent makes up prices' }, wa: { es: 'Hola OCEAN, leí la guía de pruebas y quiero que revisen mi agente.', en: 'Hi OCEAN, I read the checklist and I would like you to review my agent.' } },
 }
+// por tipo de negocio: el mensaje empieza por la palabra con que el equipo reconoce el caso
+Object.assign(TEMA, {
+  clinicas: { servicio: 'ai', ej: { es: 'Ej.: nos escriben de noche y nadie alcanza a dar la cita', en: 'E.g., people write at night and nobody books them' }, wa: { es: 'AGENDA. Hola OCEAN, tengo una clínica estética y quiero ver la demostración.', en: 'Hi OCEAN, I run an aesthetic clinic and I would like to see the demo.' } },
+  contratistas: { servicio: 'web', ej: { es: 'Ej.: mi web no trae llamadas', en: 'E.g., my website does not bring calls' }, wa: { es: 'LOCAL. Hola OCEAN, soy contratista y quiero que revisen mi web.', en: 'LOCAL. Hi OCEAN, I am a contractor and I would like a website review.' } },
+  cotizaciones: { servicio: 'automation', ej: { es: 'Ej.: enviamos cotizaciones y nadie les hace seguimiento', en: 'E.g., we send quotes and nobody follows up' }, wa: { es: 'SEGUIMIENTO. Hola OCEAN, queremos ordenar el seguimiento de nuestras cotizaciones.', en: 'Hi OCEAN, we would like to organize our quote follow-up.' } },
+})
 TEMA['washington-dc'] = { servicio: 'explore', ej: TEMA.voice.ej, wa: { es: 'Hola OCEAN, quiero conversar.', en: 'Hi OCEAN, I would like to talk.' } }
 
 /** las demostraciones del LAB: [nombre, qué se hace, el botón] y su ancla en la portada */
@@ -64,12 +70,21 @@ const DEMO = {
   },
 }
 // la llamada ya suena dentro de las páginas de agentes, Miami y Cartagena: allí las demostraciones son las otras
-const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
+const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], clinicas: ['wa', 'crm', 'flow'], contratistas: ['quote', 'crm', 'flow'], cotizaciones: ['quote', 'crm', 'flow'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
 const ancla = (d) => (d === 'llamada' ? '#llamada' : `#demo-${d}`)
 
 const FOTO = {
   telefono: { es: 'Un teléfono a media agua muestra una llamada que Faro está contestando.', en: 'A phone standing in water shows a call that Faro is answering.' },
   portatil: { es: 'Un portátil sobre el agua muestra Business OS con clientes, ventas e inventario de ejemplo.', en: 'A laptop on the water shows Business OS with sample clients, sales and inventory.' },
+}
+/** las pantallas de ejemplo por tipo de negocio (tools/v19/sectores): lo que muestra cada una */
+const SECTOR = {
+  clinica: { es: 'Agenda de ejemplo de una clínica: citas por cabina, un espacio libre y nueve confirmadas por WhatsApp.', en: 'Sample clinic calendar: visits by room, one open slot and nine confirmed by message.' },
+  'clinica-chat': { es: 'Conversación de ejemplo a las 10:47 de la noche: la paciente pide cita y el asistente la deja en la agenda.', en: 'Sample chat at 10:47 at night: a patient asks for a visit and the assistant puts it on the calendar.' },
+  contratista: { es: 'Web de ejemplo de una empresa de aire acondicionado, con el botón de llamar y el número de licencia a la vista.', en: 'Sample website for an air conditioning company, with the call button and the license number in sight.' },
+  'contratista-reporte': { es: 'Reporte de ejemplo: de dónde llegaron las llamadas y solicitudes del mes.', en: 'Sample report: where the month’s calls and requests came from.' },
+  cotizaciones: { es: 'Tablero de ejemplo con las cotizaciones abiertas, su responsable y el próximo paso. Una lleva nueve días sin respuesta.', en: 'Sample board with open quotes, their owner and the next step. One has gone nine days without a reply.' },
+  'cotizaciones-aviso': { es: 'Aviso de ejemplo para el vendedor, con el resumen de lo que ya se habló.', en: 'Sample alert for the rep, with a summary of the conversation so far.' },
 }
 /** la imagen de la portada de cada página: una base y una pieza real por encima */
 const VISTA = {
@@ -80,14 +95,18 @@ const VISTA = {
   miami: [['lab', 'llamada', 'en'], ['lab', 'quote']],
   cartagena: [['foto', 'telefono'], ['lab', 'wa']],
   cali: [['foto', 'portatil'], ['obra', 'naidiko']],
+  clinicas: [['sector', 'clinica'], ['sector', 'clinica-chat']],
+  contratistas: [['sector', 'contratista'], ['sector', 'contratista-reporte']],
+  cotizaciones: [['sector', 'cotizaciones'], ['sector', 'cotizaciones-aviso']],
   index: [['lab', 'crm'], ['lab', 'wa']],
   guide: [['lab', 'wa'], ['lab', 'llamada']],
 }
 
-function img({ src, chico, w, h, wChico, sizes, alt, primera }) {
-  return `<img src="${src}" srcset="${chico} ${wChico}w, ${src} ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`
+function img({ src, chico, menor, w, h, wChico, sizes, alt, primera }) {
+  return `<img src="${src}" srcset="${menor ? `${menor}, ` : ''}${chico} ${wChico}w, ${src} ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`
 }
 const imgLab = (id, l, sizes, alt, primera) => img({ src: `/v17/lab/${id}-${l}.webp`, chico: `/v17/lab/${id}-${l}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt, primera })
+const imgSector = (id, l, sizes, primera) => img({ src: `/v17/sectores/${id}-${l}.webp`, chico: `/v17/sectores/${id}-${l}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt: SECTOR[id][l], primera })
 const imgObra = (id, sizes, alt, primera) => img({ src: `/v17/trabajo/${id}.webp`, chico: `/v17/trabajo/${id}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt, primera })
 
 export const temaDe = (r) => TEMA[r.market] || TEMA.company
@@ -99,7 +118,7 @@ const junto = (h) => h.replace(/ (IA|AI)\b/g, '\u00a0$1')
 export function imagenesDe(r, obra) {
   if (r.about) return ['/v17/equipo/juan-cuero-orbe-720.webp']
   if (r.proyectos) return r.casos.map((c) => `/v17/trabajo/${obra(c.id).img}.webp`)
-  return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-3d-${r.lang}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
+  return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-3d-${r.lang}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : tipo === 'sector' ? `/v17/sectores/${id}-${r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
 }
 
 /**
@@ -115,7 +134,8 @@ export function pagina(r, ctx) {
   const nombreDemo = (d) => DEMO[l][d][0]
 
   const una = ([tipo, id, forzar], sizes, primera) => {
-    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-3d-${l}-1600.webp`, chico: `/v17/fotos/${id}-3d-${l}-900.webp`, w: 1600, h: 1200, wChico: 900, sizes, alt: FOTO[id][l], primera })
+    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-3d-${l}-1600.webp`, chico: `/v17/fotos/${id}-3d-${l}-900.webp`, menor: `/v17/fotos/${id}-3d-${l}-680.webp 680w`, w: 1600, h: 1200, wChico: 900, sizes, alt: FOTO[id][l], primera })
+    if (tipo === 'sector') return imgSector(id, l, sizes, primera)
     if (tipo === 'lab') return imgLab(id, forzar || l, sizes, t.captura + nombreDemo(id), primera)
     return imgObra(ctx.obra(id).img, sizes, t.portada + ctx.obra(id).nombre, primera)
   }
@@ -192,7 +212,7 @@ export function pagina(r, ctx) {
   const pasos = r.steps ? lista('pasos', r.stepsH || r.pasosH, r.steps, 'ln-pasos', 'ol', ' ln-steps') : ''
 
   const cuerpo = r.indice
-    ? elegir(r) + tarjetas(r, tarjeta) + pruebas + ciudades(r)
+    ? elegir(r) + sectores(r) + tarjetas(r, tarjeta) + pruebas + ciudades(r)
     : r.proyectos
       ? casos(r, l, ctx.obra, (o, sizes, primera) => imgObra(o.img, sizes, t.portada + o.nombre, primera) + clipHtml(o.clip)) + casa(r, ctx.productos) + pruebas
       : r.guia_
@@ -211,7 +231,7 @@ export function pagina(r, ctx) {
           perfiles(r)
 
   return (
-    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.topic ? 'solucion' : 'ciudad' }) +
+    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.sector ? 'sector' : r.topic ? 'solucion' : 'ciudad' }) +
     `  <body class="in">
 ${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main id="main" tabindex="-1">
 ` +

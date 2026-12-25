@@ -29,7 +29,7 @@ export const MARKETING = [
     usesH: H.es.usos,
     uses: [
       ['Lanzar un producto o una sede', 'Mensaje, piezas y campaña, con una página que recibe las consultas y las registra.'],
-      ['Ordenar la captación', 'Saber de qué canal llega cada contacto, quién lo atiende y en qué quedó.'],
+      ['Ordenar la captación', 'Saber de qué canal llega cada contacto, quién lo atiende y en qué quedó.', '/seguimiento-cotizaciones'],
       ['Posicionar a un directivo', 'Sitio personal, columnas, video y agenda con una misma línea editorial.'],
       ['Producir con constancia', 'Jornadas de grabación planeadas para sacar varias piezas en español e inglés.'],
     ],
@@ -85,7 +85,7 @@ export const MARKETING = [
     usesH: H.en.usos,
     uses: [
       ['Launching a product or location', 'Message, creative and campaign, with a page that receives and records every inquiry.'],
-      ['Putting lead intake in order', 'Know which channel each contact came from, who handles it and where it stands.'],
+      ['Putting lead intake in order', 'Know which channel each contact came from, who handles it and where it stands.', '/sales-automation'],
       ['Building an executive profile', 'Personal site, columns, video and calendar under one editorial line.'],
       ['Producing consistently', 'Planned recording days that yield several pieces in English and Spanish.'],
     ],

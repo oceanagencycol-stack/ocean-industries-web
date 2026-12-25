@@ -590,8 +590,8 @@
 }
 .pc .foot__cols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
-  gap: 36px clamp(24px, 4vw, 72px);
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr);
+  gap: 36px clamp(20px, 2.8vw, 52px);
 }
 .pc .foot__h {
   margin: 0 0 10px;
@@ -649,6 +649,11 @@
   padding-right: max(0px, calc(100% - 78ch));
   font-size: 12.5px;
   text-wrap: pretty;
+}
+@media (max-width: 1120px) {
+  .pc .foot__cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 900px) {
   .pc .foot__cols {
@@ -810,6 +815,12 @@ html.rm .pc .call__mobile-text {
   .pc .market-links:has(a:nth-of-type(3)) {
     grid-template-columns: minmax(120px, 0.7fr) repeat(3, minmax(0, 1fr));
   }
+  .pc .market-links:has(a:nth-of-type(3)) a {
+    align-self: start;
+  }
+  .pc .market-links:has(a:nth-of-type(3)) strong {
+    font-size: clamp(19px, 1.8vw, 30px);
+  }
   .pc .arch__head > .arch__mas {
     grid-column: 2;
     justify-self: start;
@@ -818,4 +829,8 @@ html.rm .pc .call__mobile-text {
 }
 .pc .arch__head > .arch__mas {
   justify-self: start;
+}
+/* un teléfono nunca se parte en dos líneas */
+.pc .nw {
+  white-space: nowrap;
 }

@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { GUIA, PAGINAS, porSlug, PROYECTOS, SOLUCIONES, validar, variantes } from '../content/paginas/index.mjs'
+import { GUIA, PAGINAS, porSlug, PROYECTOS, SECTORES, SOLUCIONES, validar, variantes } from '../content/paginas/index.mjs'
 import { cambios, leerMapa } from '../tools/indexnow.mjs'
 import { huella } from '../tools/v17/fechas.mjs'
 
@@ -33,6 +33,27 @@ test('Los proyectos: solo aprobados, cada uno con lo que se puede comprobar', ()
     const h = read(p.slug + '.html')
     for (const o of si) assert.ok(h.includes(`href="${o.url}"`) && h.includes(`id="${o.id}"`), `${p.slug}: ${o.id}`)
     for (const c of p.casos) assert.ok(c.hecho.length >= 3 && c.comprobar, `${p.slug}: ${c.id}`)
+  }
+})
+
+test('Por tipo de negocio: cada página habla de un solo público, se llega desde la portada y el pie, y el mensaje trae su palabra', () => {
+  // la palabra con que el equipo y Valeria reconocen el caso (oferta 2027)
+  const palabra = { 'clinicas-esteticas': 'AGENDA', contratistas: 'LOCAL', 'seguimiento-cotizaciones': 'SEGUIMIENTO', 'software-empresarial': 'PROCESO' }
+  for (const [slug, k] of Object.entries(palabra)) assert.match(read(slug + '.html'), new RegExp(`wa\\.me/\\d+\\?text=${k}\\.`), slug)
+  assert.equal(SECTORES.length, 6)
+  for (const p of SECTORES) {
+    const h = read(p.slug + '.html'), ld = JSON.parse(h.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph']
+    assert.equal(ld.find((x) => x['@type'] === 'Service').audience.audienceType, p.publico, p.slug)
+    assert.equal(variantes(p).length, 2, `${p.slug}: español e inglés`)
+    assert.ok(p.saber.length >= 3 && p.faq.length >= 7, p.slug)
+    // las pantallas de ejemplo dicen que lo son
+    for (const [, alt] of h.matchAll(/<img src="\/v17\/sectores\/[^>]*alt="([^"]+)"/g)) assert.match(alt, /ejemplo|[Ss]ample/, p.slug)
+    const portada = read(p.lang === 'es' ? 'index.html' : 'en.html')
+    assert.ok(portada.split(`href="/${p.slug}"`).length >= 3, `${p.slug}: en la portada y en su pie`)
+    const otras = publicas.filter((x) => x.lang === p.lang && x !== p).map((x) => read(x.slug + '.html'))
+    for (const [i, x] of otras.entries()) assert.ok(x.includes(`href="/${p.slug}"`), `${i} → ${p.slug}`)
+    // y dentro del texto de las páginas que hablan de lo mismo, no solo en el pie
+    assert.ok([portada, ...otras].filter((x) => x.match(/<main[\s\S]*<\/main>/)[0].includes(`href="/${p.slug}"`)).length >= 3, `${p.slug}: poco enlazada`)
   }
 })
 

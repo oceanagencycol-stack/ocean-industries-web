@@ -80,20 +80,23 @@
 }
 
 /* un servicio que tiene su propia página lleva a ella */
-.ln-lista h3 a {
+:is(.ln-lista, .ln-usos) h3 a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: rgba(17, 19, 22, 0.28);
   text-underline-offset: 6px;
   transition: text-decoration-color 0.25s;
 }
-.ln-lista h3 i {
+.ln-usos h3 a {
+  text-decoration-color: rgba(244, 242, 236, 0.4);
+}
+:is(.ln-lista, .ln-usos) h3 i {
   display: inline-block;
   vertical-align: -1px;
   margin-left: 9px;
   transition: transform 0.5s var(--expo);
 }
-.ln-lista h3 i svg {
+:is(.ln-lista, .ln-usos) h3 i svg {
   width: 14px;
   height: 14px;
 }
@@ -413,6 +416,9 @@
   padding: 18px 0;
   text-decoration: none;
 }
+.ln-sectores a {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr) auto;
+}
 .ln-ciudades b {
   font: 500 clamp(20px, 1.9vw, 29px)/1.2 var(--display);
   letter-spacing: -0.045em;
@@ -421,10 +427,10 @@
   color: var(--ink-2);
 }
 @media (hover: hover) {
-  .ln-lista h3 a:hover {
+  :is(.ln-lista, .ln-usos) h3 a:hover {
     text-decoration-color: currentColor;
   }
-  .ln-lista h3 a:hover + i {
+  :is(.ln-lista, .ln-usos) h3 a:hover + i {
     transform: translateX(4px);
   }
   :is(.ln-elegir, .ln-ciudades) a:hover i {
@@ -875,7 +881,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 16px;
   }
-  .ln-ciudades a {
+  :is(.ln-ciudades, .ln-sectores) a {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .ln-ciudades span {

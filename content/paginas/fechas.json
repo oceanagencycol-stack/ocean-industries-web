@@ -1,33 +1,33 @@
 {
  "soluciones": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "684f5c006b73"
+  "actualizado": "2026-12-25",
+  "huella": "814c988aa27b"
  },
  "solutions": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "98ba3c60c095"
+  "actualizado": "2026-12-25",
+  "huella": "7d3b3cb853e4"
  },
  "agentes-ia": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "3bbb1019dc72"
+  "actualizado": "2026-12-25",
+  "huella": "c7a9877e2c77"
  },
  "ai-agents": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "cf5e29cabacc"
+  "actualizado": "2026-12-25",
+  "huella": "0bb5222d5095"
  },
  "software-empresarial": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "a8ff0d66e750"
+  "actualizado": "2026-12-25",
+  "huella": "419f388b91ed"
  },
  "business-software": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "23cb6281704e"
+  "actualizado": "2026-12-25",
+  "huella": "1cd1a458239d"
  },
  "desarrollo-web": {
   "publicado": "2026-12-15",
@@ -41,13 +41,43 @@
  },
  "marketing-crecimiento": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "0c67482b445c"
+  "actualizado": "2026-12-25",
+  "huella": "7d6c1cebbab4"
  },
  "growth-marketing": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "cf652edc3d97"
+  "actualizado": "2026-12-25",
+  "huella": "2439e591cfa8"
+ },
+ "clinicas-esteticas": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "30a297f0a63c"
+ },
+ "aesthetic-clinics": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "4c6371ae3932"
+ },
+ "contratistas": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "954c841795f7"
+ },
+ "contractors": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "50c8e355a06d"
+ },
+ "seguimiento-cotizaciones": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "f661e8421370"
+ },
+ "sales-automation": {
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "huella": "dc39a069c347"
  },
  "cartagena": {
   "publicado": "2026-12-10",
@@ -61,18 +91,18 @@
  },
  "miami": {
   "publicado": "2026-12-10",
-  "actualizado": "2026-12-24",
-  "huella": "0957a5cbc33e"
+  "actualizado": "2026-12-25",
+  "huella": "43f1a1d786d8"
  },
  "miami-es": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-24",
-  "huella": "86e6b3cfa1c9"
+  "actualizado": "2026-12-25",
+  "huella": "227f633551cd"
  },
  "cali": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "87bc83581d89"
+  "actualizado": "2026-12-25",
+  "huella": "d67629ab3eed"
  },
  "washington-dc": {
   "publicado": "2026-12-10",
@@ -111,27 +141,27 @@
  },
  "inicio-es": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "85e66a83988f"
+  "actualizado": "2026-12-25",
+  "huella": "c40885e3131c"
  },
  "inicio-en": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "6c49fba5cd00"
+  "actualizado": "2026-12-25",
+  "huella": "89d63e6d8ff0"
  },
  "inicio-zh": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "624004256e3b"
+  "actualizado": "2026-12-25",
+  "huella": "5d681c14fa0d"
  },
  "privacidad": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "af22f139e64c"
+  "actualizado": "2026-12-25",
+  "huella": "daa545bf5b00"
  },
  "privacy": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-24",
-  "huella": "1f51ef2e8981"
+  "actualizado": "2026-12-25",
+  "huella": "a5c8009c6b7c"
  }
 }

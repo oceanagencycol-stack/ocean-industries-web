@@ -6,7 +6,7 @@
  */
 import { calm, lite } from '../pilotos/comun/scroll'
 
-const PIEZAS = '.prod__photo, .isle .piece, .hub__stage, .hub__card, .crew__list li, .close .steps li, .og__dev, .orbe'
+const PIEZAS = '.prod__photo, .isle .piece, .hub__stage, .hub__card, .crew__list li, .close .steps li, .og__escenas li, .orbe'
 
 export function mountEntradas(): void {
   // «Leer más» en el teléfono (la carta y la trayectoria del fundador): el texto está en la página, a un toque

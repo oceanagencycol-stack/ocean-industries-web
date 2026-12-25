@@ -11,7 +11,7 @@ const url = (p) => E.site + p
 const limpio = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const servicio = (name, description) => ({ '@type': 'Service', name, description })
 /** dónde se presta cada servicio: una ciudad dice la suya; una solución, todas */
-const LUGARES = { miami: ['Miami', 'Florida'], cartagena: ['Cartagena', 'Colombia'], cali: ['Cali', 'Colombia'] }
+const LUGARES = { miami: ['Miami', 'Florida'], cartagena: ['Cartagena', 'Colombia'], cali: ['Cali', 'Colombia'], contratistas: ['Miami', 'Florida'] }
 
 /**
  * @param {any} p una página de content/paginas
@@ -85,12 +85,13 @@ export function datosDe(p, ctx) {
     extra.push({
       ...servicio(limpio(p.h1).replace(/\.$/, ''), p.description),
       '@id': `${yo}#service`,
-      serviceType: p.name,
+      // en una página por tipo de negocio, `name` es el público; el servicio va aparte
+      serviceType: p.servicio || p.name,
       url: yo,
       image: { '@id': og['@id'] },
       provider: { '@id': ORG_ID },
       areaServed: lugares ? E.areaServed.filter((x) => lugares.includes(x.name)) : E.areaServed,
-      audience: { '@type': 'BusinessAudience', audienceType: es ? 'Empresas' : 'Businesses' },
+      audience: { '@type': 'BusinessAudience', audienceType: p.publico || (es ? 'Empresas' : 'Businesses') },
       availableChannel: { '@type': 'ServiceChannel', serviceUrl: E.booking, servicePhone: { '@type': 'ContactPoint', telephone: es ? E.whatsapp : E.phoneUS, contactType: 'sales' }, availableLanguage: E.idiomas },
       hasOfferCatalog: { '@type': 'OfferCatalog', name: limpio(p.servicesH).replace(/\.$/, ''), itemListElement: p.services.map(([n, d]) => ({ '@type': 'Offer', itemOffered: servicio(n, d) })) },
     })
@@ -118,7 +119,7 @@ export function datosDe(p, ctx) {
     mas: {
       datePublished: ctx.fecha.publicado,
       dateModified: ctx.fecha.actualizado,
-      ...(citas.length ? { lastReviewed: REVISADO, citation: citas } : {}),
+      ...(citas.length ? { lastReviewed: p.revisado || REVISADO, citation: citas } : {}),
       primaryImageOfPage: { '@id': og['@id'] },
       breadcrumb: { '@id': ruta['@id'] },
       mainEntity: principal,

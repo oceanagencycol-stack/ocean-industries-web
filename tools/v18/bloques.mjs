@@ -119,6 +119,15 @@ export function tarjetas(r, de) {
           .join('')}</ul>`,
   )
 }
+/** por tipo de negocio: a quién le sirve cada página, dicho por su problema */
+export function sectores(r) {
+  if (!r.sectores) return ''
+  return sec(
+    'sectores', r.sectoresH, 'ln-ciudades ln-sectores',
+    `%h
+        <ul>${r.sectores.map(([href, n, d]) => `<li><a href="${href}"><b>${esc(n)}</b><span>${esc(d)}</span><i aria-hidden="true">${ICONO.flecha}</i></a></li>`).join('')}</ul>`,
+  )
+}
 export function ciudades(r) {
   return sec(
     'ciudades', r.ciudadesH, 'ln-ciudades',

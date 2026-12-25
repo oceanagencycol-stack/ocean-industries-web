@@ -15,7 +15,7 @@ const abs = (href) => (href.startsWith('/') ? S + href.replace('?lang=es', '') :
 export function resumen(paginas, obras) {
   const P = paginas.filter((p) => !p.noindex)
   const lista = (l, f) => P.filter((p) => p.lang === l && f(p)).map((p) => `- [${p.title.replace(/ \| Ocean Industries$/, '')}](${S}/${p.slug}): ${p.description}`).join('\n')
-  const sol = (p) => p.topic && !p.about && !p.proyectos && !p.guia_, ciudad = (p) => !p.topic, otra = (p) => p.about || p.proyectos || p.guia_
+  const sol = (p) => p.topic && !p.about && !p.proyectos && !p.guia_, sector = (p) => !!p.sector, ciudad = (p) => !p.topic && !p.sector, otra = (p) => p.about || p.proyectos || p.guia_
   return `# ${E.name} (${E.legalName})
 
 > ${E.def.en}
@@ -35,6 +35,10 @@ ${lista('en', sol)}
 
 ## Soluciones (español)
 ${lista('es', sol)}
+
+## By type of business · Por tipo de negocio
+${lista('en', sector)}
+${lista('es', sector)}
 
 ## Cities · Ciudades
 ${lista('en', ciudad)}
@@ -75,6 +79,7 @@ function texto(p, actualizado, obra) {
   t.push(`## ${limpio(p.h1)}`, `${S}/${p.slug} · ${es ? 'actualizada el' : 'updated'} ${actualizado}`, '', p.lede)
   if (p.datos) (t.push(''), items(p.datos))
   if (p.elegir) (h(p.elegirH), p.elegir.forEach(([a, b, href]) => t.push(`- ${a} → ${b} ${abs(href)}`)))
+  if (p.sectores) (h(p.sectoresH), p.sectores.forEach(([href, a, b]) => t.push(`- ${a}: ${b} ${abs(href)}`)))
   if (p.tarjetas) (h(p.tarjetasH), p.tarjetas.forEach(([slug, d]) => t.push(`- ${S}/${slug}: ${d}`)))
   if (p.casos)
     for (const c of p.casos) {

@@ -2,13 +2,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { AGENTES, EMPRESA, MARKETING, PAGINAS, SOFTWARE, WEB } from '../content/paginas/index.mjs'
+import { AGENTES, EMPRESA, MARKETING, PAGINAS, SECTORES, SOFTWARE, WEB } from '../content/paginas/index.mjs'
 
 const read = (p) => readFileSync(p, 'utf8')
 const SITE = 'https://www.oceanindustries.com.co'
 const texto = (h) => h.match(/<main[\s\S]*<\/main>/)[0].replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const grafoDe = (h) => JSON.parse(h.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph']
-const SOLUCIONES = [...AGENTES, ...SOFTWARE, ...WEB, ...MARKETING].map((p) => p.slug)
+// las páginas por tipo de negocio llevan la misma estructura que las soluciones
+const SOLUCIONES = [...AGENTES, ...SOFTWARE, ...WEB, ...MARKETING, ...SECTORES].map((p) => p.slug)
 const TODAS = [...SOLUCIONES, ...EMPRESA.map((p) => p.slug)]
 
 test('Cada solución explica qué incluye, cómo se trabaja y qué cambia el precio, con las preguntas a la vista', () => {
