@@ -283,9 +283,26 @@ export class Oido {
 // ------------------------------------------------------------------------------------------------------------- hablar
 /** «$ 370.000» se lee «370.000 pesos» */
 export function paraLeer(s: string, lang: Idioma): string {
-  if (lang === 'es') return s.replace(/US\$\s?([\d.,]*\d)/g, '$1 dólares').replace(/\$\s?([\d.,]*\d)/g, '$1 pesos').replace(/(\d)\s?%/g, '$1 por ciento').replace(/\bp\. m\./g, 'de la tarde').replace(/\ba\. m\./g, 'de la mañana').replace(/(\d) min\b/g, '$1 minutos').replace(/(\d) h\b/g, '$1 horas').replace(/(\d) s\b/g, '$1 segundos')
-  if (lang === 'en') return s.replace(/COP\s?([\d.,]*\d)/g, '$1 pesos')
-  return s
+  if (lang === 'es')
+    return (
+      s
+        // sin los puntos de los miles: una voz mexicana leería 370.000 como «trescientos setenta»
+        .replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')
+        .replace(/US\$\s?([\d.,]*\d)/g, '$1 dólares')
+        .replace(/\$\s?([\d.,]*\d)/g, '$1 pesos')
+        .replace(/(\d)\s?%/g, '$1 por ciento')
+        // «3:00 p. m.» también cierra la frase: ese punto se conserva
+        .replace(/([ap]\. m\.)(?=\s+[¿¡\p{Lu}]|$)/gu, '$1.')
+        .replace(/(\d{1,2})(:\d{2}) p\. m\./g, (_, h, m) => `${h}${m === ':00' ? '' : m} ${h === '12' ? 'del mediodía' : Number(h) > 6 ? 'de la noche' : 'de la tarde'}`)
+        .replace(/(\d{1,2})(:\d{2}) a\. m\./g, (_, h, m) => `${h}${m === ':00' ? '' : m} de la ${h === '12' ? 'noche' : Number(h) < 5 ? 'madrugada' : 'mañana'}`)
+        .replace(/\b1 min\b/g, '1 minuto')
+        .replace(/(\d) min\b/g, '$1 minutos')
+        .replace(/\b1 h\b/g, '1 hora')
+        .replace(/(\d) h\b/g, '$1 horas')
+        .replace(/(\d) s\b/g, '$1 segundos')
+    )
+  if (lang === 'en') return s.replace(/COP\s?([\d.,]*\d)/g, '$1 pesos').replace(/\b1 min\b/g, '1 minute').replace(/(\d) min\b/g, '$1 minutes').replace(/\b1 h\b/g, '1 hour').replace(/(\d) h\b/g, '$1 hours').replace(/(\d) s\b/g, '$1 seconds')
+  return s.replace(/US\$\s?([\d.,]*\d)/g, '$1美元').replace(/COP\s?([\d.,]*\d)/g, '$1比索')
 }
 const JUGUETES = /\b(?:albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|abuel[ao]|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|espeak)\b/i
 function mejorVoz(lang: Idioma): SpeechSynthesisVoice | null {

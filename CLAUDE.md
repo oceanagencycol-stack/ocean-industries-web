@@ -29,7 +29,7 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
 - **Contacto**: `/api/lead` → `LEAD_WEBHOOK_URL` → CRM. No se rompe el contrato (comentario inicial de `api/lead.js`) y nunca se le dice
   «recibido» a la persona sin entrega confirmada. No se hacen envíos reales de prueba.
 - **Antes de subir**: `npm run build` (corre todas las pruebas y revisa lo que se va a publicar). Con el preview arriba:
-  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`. Si cambia un titular,
+  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`, `qa/gadget-vivo.cjs`. Si cambia un titular,
   `NODE_PATH=$(npm root -g) npm run og` rehace las imágenes para compartir.
 - La CSP solo permite lo que la web usa. Wompi, los reels y el chat de versiones viejas ya no están: si vuelven, hay que abrirla.
 

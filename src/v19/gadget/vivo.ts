@@ -76,6 +76,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   let mudo = lee(equipo, SONIDO) === 'no'
   /** al dictar una nota sin micrófono, lo siguiente que se escriba entra entero */
   let notaEscrita = false
+  const dichas: string[] = []
   /** la conversación por voz sigue abierta: después de una pregunta se vuelve a escuchar */
   let turno = 0
   let enVista = false
@@ -134,25 +135,23 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
 
   let tema = ''
   function pintaConsola() {
-    const t = S.tema()
-    const usadas = tu.dataset.frase ?? ''
-    if (t + usadas !== tema) {
-      tema = t + usadas
+    const usada = tu.dataset.frase ?? ''
+    const frases = T.sugiere[S.tema()].filter((x) => x !== usada && !S.sobra(x)).slice(0, 4)
+    if (frases.join('|') !== tema) {
+      tema = frases.join('|')
       ideas.replaceChildren(
-        ...T.sugiere[t]
-          .filter((x) => x !== usadas)
-          .slice(0, 4)
-          .map((x) => {
-            const b = crear('button', '', x)
-            b.type = 'button'
-            b.addEventListener('click', () => pide(x, 'idea'))
-            return b
-          }),
+        ...frases.map((x) => {
+          const b = crear('button', '', x)
+          b.type = 'button'
+          b.addEventListener('click', () => pide(x, 'idea'))
+          return b
+        }),
       )
     }
     mic.hidden = !oye
     nota.textContent = oye ? T.ui.nota : T.ui.notaSin
     campo.placeholder = notaEscrita ? T.ui.marcaNota : oye ? T.ui.marca : T.ui.marcaSin
+    campo.maxLength = notaEscrita ? 4000 : 400
     const cara = S.cara()
     modos.forEach((b, i) => b.setAttribute('aria-pressed', String(MISIONES[i] === cara.mision && (cara.mision !== 'voice' || cara.modo !== 'inicio'))))
     // los mismos botones de la pantalla; el micrófono y el inicio ya tienen el suyo en la consola
@@ -190,17 +189,29 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     vigila()
     despierta()
   }
-  /** mientras haya una cuenta o un aviso pendiente se mira el reloj, aunque la sección no esté a la vista */
+  /** mientras haya una cuenta o un aviso pendiente se mira el reloj, aunque la sección o la pestaña no estén a la vista */
+  let latido: Worker | null | undefined
+  function mira() {
+    const r = S.tic()
+    if (r) void responder(r, 'solo')
+    if (S.espera()) return
+    clearInterval(atento)
+    latido?.postMessage(0)
+    atento = 0
+  }
   function vigila() {
-    if (S.espera() && !atento)
-      atento = window.setInterval(() => {
-        const r = S.tic()
-        if (r) responder(r, 'solo')
-        if (!S.espera()) {
-          clearInterval(atento)
-          atento = 0
-        }
-      }, 250)
+    if (!S.espera() || atento) return
+    if (latido === undefined)
+      try {
+        latido = new Worker(new URL('./reloj.worker.ts', import.meta.url), { type: 'module' })
+        latido.onmessage = mira
+        // si el navegador no lo deja correr, queda el reloj de siempre
+        latido.onerror = () => ((latido = null), atento && (clearInterval(atento), (atento = window.setInterval(mira, 250))))
+      } catch {
+        latido = null
+      }
+    latido?.postMessage(250)
+    atento = latido ? 1 : window.setInterval(mira, 250)
   }
   async function responder(r: Respuesta, via: Via, frase = '') {
     const mio = ++turno
@@ -218,6 +229,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       navigator.vibrate?.([180, 90, 180, 90, 260])
       sonido.tono('aviso', !mudo)
       if (!enVista) avisaAfuera(r.texto)
+      if (document.hidden) enTitulo(r.texto)
     } else if (r.tono) sonido.tono(r.tono)
     if (r.efecto && (await efecto(r))) return
     // habla si le hablaron, o si la persona pidió sonido
@@ -229,8 +241,10 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     await habla.decir(r.voz, r.texto)
     if (mio !== turno) return
     P.oido.modo = 'nada'
-    // la conversación sigue sin tener que volver a tocar
-    if (via === 'voz' && r.espera && oye && enVista && !document.hidden) escuchar(false, true)
+    // la conversación sigue sin tener que volver a tocar; un respiro, para no oírse a sí mismo
+    if (via !== 'voz' || !r.espera || !oye) return
+    await new Promise((ok) => setTimeout(ok, 180))
+    if (mio === turno && enVista && !document.hidden) escuchar(false, true)
   }
 
   /** archivos, enlaces y micrófono. Devuelve true si ya no hay más que decir */
@@ -425,10 +439,21 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     const f = campo.value
     if (!f.trim()) return campo.focus()
     campo.value = ''
+    atras = 0
+    if (dichas.at(-1) !== f.trim()) dichas.push(f.trim())
     // en el teléfono el teclado tapa el aparato: se guarda para que se vea la respuesta
     if (!matchMedia('(hover: hover)').matches) campo.blur()
     pide(f, 'texto')
   })
+  // flecha arriba: lo último que se pidió, para corregirlo sin volver a escribirlo
+  let atras = 0
+  campo.addEventListener('keydown', (e) => {
+    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !dichas.length || (campo.value && !dichas.includes(campo.value))) return
+    e.preventDefault()
+    atras = Math.max(0, Math.min(dichas.length, atras + (e.key === 'ArrowUp' ? 1 : -1)))
+    campo.value = atras ? dichas[dichas.length - atras] : ''
+  })
+  campo.addEventListener('input', () => (atras = 0))
   og.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (oido.activo || habla.hablando)) {
       corta()
@@ -439,6 +464,12 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   document.addEventListener('visibilitychange', () => document.hidden && (oido.activo || habla.hablando) && (corta(), mostrar()))
 
   // ------------------------------------------------------------------------------ la alarma, si la persona ya va en otra parte
+  /** con la pestaña atrás, el aviso queda también en su nombre hasta que vuelva */
+  function enTitulo(texto: string) {
+    const era = document.title
+    document.title = `● ${texto}`
+    document.addEventListener('visibilitychange', () => (document.title = era), { once: true })
+  }
   let afuera: HTMLElement | null = null
   function avisaAfuera(texto: string) {
     afuera?.remove()

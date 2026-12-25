@@ -148,6 +148,7 @@ desarrollo · carcasa conceptual».
 - `entiende.ts`, `numeros.ts` y `fechas.ts` son reglas propias en español, inglés y chino. Corren en el navegador: contestan al instante, no
   cuestan por uso y no dependen de ningún servicio. **No adivinan**: si no entienden, dicen qué sí saben hacer.
 - La conversación tiene memoria: después de preguntar la hora, «mejor 40» sigue hablando de la cotización.
+- El reloj late en un trabajador (`reloj.worker.ts`): con la pestaña atrás la alarma suena a tiempo y el nombre de la pestaña lo dice.
 - `documentos.ts` arma el PDF y el .ics sin librerías; solo se descarga cuando alguien pide un archivo.
 - **La voz** usa el reconocimiento del navegador (`voz.ts`): Chrome, Edge y Safari sí; Firefox no lo tiene y ahí el micrófono no se ofrece.
   El micrófono se abre con un toque, se cierra solo y se apaga al salir de la sección. Para eso `vercel.json` permite `microphone=(self)`.
@@ -160,6 +161,9 @@ desarrollo · carcasa conceptual».
 ### Si una frase falla
 Se agrega primero a las pruebas (`qa/gadget-entiende.test.mjs` para una frase suelta; `CHARLAS` en `qa/gadget-sistema.test.mjs` para una conversación) y
 después se arregla la regla. Hoy hay unas 800 frases en tres idiomas. Los textos que dice están todos en `textos.ts`.
+
+Prueba en el navegador: `node qa/gadget-vivo.cjs http://localhost:4175/` (escribirle, hablarle, tocarlo con el dedo, archivos, alarma, memoria, permiso
+negado y sin reconocimiento de voz). El texto en español de los botones ± y las cifras en voz alta también se prueban en cada build.
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).

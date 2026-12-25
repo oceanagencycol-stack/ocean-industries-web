@@ -9,6 +9,7 @@ import { registerHooks } from 'node:module'
 import { crearSistema, cuentas, dinero, leerNota, recuerda, enBlanco } from '../src/v19/gadget/sistema.ts'
 import { componer, cuerda, ICONOS, LADO, MISIONES, ORBE, partes, renglones, toque } from '../src/v19/gadget/pantalla.ts'
 import { TEXTOS, VOCES } from '../src/v19/gadget/textos.ts'
+import { paraLeer } from '../src/v19/gadget/voz.ts'
 
 // `?raw` lo resuelve Vite; aquí, con dos renglones
 registerHooks({
@@ -46,6 +47,8 @@ test('una cotización completa: se arma, se corrige, espera la aprobación y sol
   const mas = di('#mas')
   assert.equal(S.cara().paso.valor, '25')
   assert.match(mas.texto, /462\.500 para Colegio San José/)
+  // y no se sugiere lo que ya tiene
+  assert.equal(S.sobra('Con IVA'), false)
   assert.equal(mas.calla, true)
   assert.match(di('repite').texto, /462\.500/)
   assert.ok(!di('repite').calla)
@@ -53,6 +56,7 @@ test('una cotización completa: se arma, se corrige, espera la aprobación y sol
   const c = S.memoria().cotizaciones.at(-1)
   assert.deepEqual(cuentas(c), { subtotal: 615000, descuento: 61500, impuesto: 105165, total: 658665 })
   assert.equal(c.estado, 'borrador')
+  for (const x of ['Con IVA', '10 % de descuento', 'Agrega 5 gorras a 12.000']) assert.equal(S.sobra(x), true, x)
   assert.match(di('sí').texto, /Aprobada por \$ 658\.665/)
   assert.equal(c.estado, 'aprobada')
   assert.ok(S.cara().botones.some((b) => b.id === 'pdf'))
@@ -317,6 +321,23 @@ test('lo que se le pide significa lo mismo desde cualquier pantalla', () => {
       }
     }
   }
+})
+
+test('en voz alta las cifras, las horas y los plazos se leen como se dicen', () => {
+  for (const [l, a, b] of [
+    ['es', 'Son $ 370.000. ¿La apruebo?', 'Son 370000 pesos. ¿La apruebo?'],
+    ['es', 'Ahora son $ 1.200.000. ¿La apruebo así?', 'Ahora son 1200000 pesos. ¿La apruebo así?'],
+    ['es', 'Son US$ 802,50. ¿La apruebo?', 'Son 802,50 dólares. ¿La apruebo?'],
+    ['es', 'Martes, 29 de diciembre, 3:00 p. m. ¿La agendo?', 'Martes, 29 de diciembre, 3 de la tarde. ¿La agendo?'],
+    ['es', 'Son las 8:30 p. m.', 'Son las 8:30 de la noche.'],
+    ['es', 'Son las 12:00 p. m.', 'Son las 12 del mediodía.'],
+    ['es', 'Listo, cuento 1 min 30 s.', 'Listo, cuento 1 minuto 30 segundos.'],
+    ['es', 'Salida registrada: 5:15 p. m. Estuviste 1 h 5 min.', 'Salida registrada: 5:15 de la tarde. Estuviste 1 hora 5 minutos.'],
+    ['en', 'That’s $360. Should I approve it?', 'That’s $360. Should I approve it?'],
+    ['en', 'Okay, counting 5 min.', 'Okay, counting 5 minutes.'],
+    ['zh', '共 US$360。要批准吗？', '共 360美元。要批准吗？'],
+  ])
+    assert.equal(paraLeer(a, l), b)
 })
 
 test('todo lo que dice existe en los tres idiomas y nada queda en blanco', () => {

@@ -965,9 +965,19 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     return vista.v === 'lista' ? 'lista' : 'inicio'
   }
 
+  /** una sugerencia que no cambiaría nada («con IVA», si ya lo tiene) no se ofrece */
+  function sobra(frase: string): boolean {
+    const c = cot()
+    if (!c) return false
+    const o = entender(frase, lang, new Date(ahora()), contexto())
+    if (o.t !== 'ajustar') return false
+    return o.agrega ? o.agrega.every((a) => c.renglones.some((x) => llano(x.que) === llano(a.que))) : o.iva !== undefined ? o.iva === c.iva : o.desc !== undefined ? o.desc === c.desc : o.cantidad !== undefined && o.cantidad === c.renglones[activo]?.cantidad
+  }
+
   return {
     decir,
     dictado,
+    sobra,
     avisa,
     tema,
     /** ¿se entiende? sirve para escoger entre las versiones que da el micrófono */
