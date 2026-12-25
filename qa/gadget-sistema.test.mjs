@@ -42,8 +42,13 @@ test('una cotización completa: se arma, se corrige, espera la aprobación y sol
   assert.match(di('cotiza 20 camisetas a 18.500 para el colegio San José').texto, /370\.000 para Colegio San José/)
   assert.equal(S.cara().aro, 'pregunta')
   assert.equal(S.tocar('pdf'), null)
-  di('#mas')
+  // con el «+» la consola dice el total nuevo, pero no lo lee en voz alta cada vez
+  const mas = di('#mas')
   assert.equal(S.cara().paso.valor, '25')
+  assert.match(mas.texto, /462\.500 para Colegio San José/)
+  assert.equal(mas.calla, true)
+  assert.match(di('repite').texto, /462\.500/)
+  assert.ok(!di('repite').calla)
   di('mejor 30', 'agrega 5 gorras a 12.000', 'ponle 10 % de descuento', 'con iva')
   const c = S.memoria().cotizaciones.at(-1)
   assert.deepEqual(cuentas(c), { subtotal: 615000, descuento: 61500, impuesto: 105165, total: 658665 })
@@ -164,6 +169,154 @@ test('las frases que sugiere las entiende, en su momento y en los tres idiomas',
         assert.notEqual(r.hizo, 'nose', `${l}/${tema}: «${f}»`)
         assert.notEqual(r.hizo, 'no_encontro', `${l}/${tema}: «${f}»`)
       }
+})
+
+// conversaciones enteras, como las diría la gente: [lo que dice, lo que hizo, la cifra que queda en la pantalla]
+const CHARLAS = {
+  es: [
+    [['hola cómo estás', 'saludo'], ['cotízame una página web de cuatro millones para la panadería Doña Rosa', 'cotiza', '$ 4.000.000'], ['súmale el iva', 'cotiza_cambio', '$ 4.760.000'], ['quítale el iva', 'cotiza_cambio', '$ 4.000.000'], ['hazle un descuento del 5', 'cotiza_cambio', '$ 3.800.000'], ['rebájale el 10 por ciento', 'cotiza_cambio', '$ 3.600.000'], ['cuánto es en total', 'cotiza', '$ 3.600.000'], ['y cuánto queda', 'cotiza', '$ 3.600.000'], ['gracias', 'gracias'], ['mándasela a Carlos por WhatsApp', 'afuera'], ['muéstrame la cotización', 'cotiza', '$ 3.600.000'], ['apruébala', 'cotiza_aprobada', '$ 3.600.000'], ['cuánto es en total', 'total', '$ 3.600.000'], ['descarga el pdf', 'pdf'], ['mándala por correo a ventas@acme.com', 'afuera'], ['bórrala', 'no_encontro']],
+    [['necesito una cotización de 3 cámaras de seguridad a 250 mil cada una instalación incluida', 'cotiza', '$ 750.000'], ['es para Carlos', 'cotiza', '$ 750.000'], ['envíala por correo', 'afuera']],
+    [['hazme una cotización por 15 almuerzos a 18 mil y 15 jugos a 5 mil', 'cotiza', '$ 345.000'], ['quita los jugos', 'cotiza_cambio', '$ 270.000'], ['que sean 20 almuerzos', 'cotiza_cambio', '$ 360.000'], ['descarga el pdf', 'cotiza', '$ 360.000'], ['apruébala', 'cotiza_aprobada', '$ 360.000'], ['descarga el pdf', 'pdf'], ['agrégale 3 postres de 6 mil', 'cotiza_cambio', '$ 378.000']],
+    [['agéndame con Carlos el lunes a las 10 de la mañana', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['mueve la cita para el jueves', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['cambia la reunión a las 4', 'cita', '4:00 p. m.'], ['sí', 'cita_agendada', '4:00 p. m.'], ['agrégala a mi calendario', 'ics'], ['hola', 'saludo'], ['mueve la cita con Carlos para el viernes a las 11', 'cita', '11:00 a. m.'], ['sí', 'cita_agendada', '11:00 a. m.'], ['hola', 'saludo'], ['mueve la cita', 'cita_pregunta', '11:00 a. m.'], ['el lunes a las 9', 'cita', '9:00 a. m.'], ['sí', 'cita_agendada', '9:00 a. m.'], ['qué citas tengo', 'lista'], ['cancela la cita', 'cita_borrada'], ['qué reuniones tengo', 'lista']],
+    [['llegué al trabajo', 'llegada'], ['ya me voy', 'salida'], ['pon un temporizador de 10 minutos para el café', 'tiempo', '10:00'], ['cancélalo', 'tiempo_cancelado'], ['cuánto cuestas', 'precio'], ['cuándo sale a la venta', 'precio'], ['funcionas sin internet', 'quien'], ['qué modelo de ia usas', 'quien'], ['dónde quedan mis datos', 'datos'], ['me estás grabando', 'datos'], ['te amo', 'gracias'], ['quiero una demo', 'persona'], ['dónde están ubicados', 'ocean'], ['hacen páginas web', 'ocean'], ['qué servicios tienen', 'ocean'], ['me puedes llamar', 'persona'], ['gracias eres genial', 'gracias']],
+    [['cotiza 20 camisetas a 18.500 y 5 gorras a 12.000', 'cotiza', '$ 430.000'], ['las gorras a 10 mil', 'cotiza_cambio', '$ 420.000'], ['que sean 8 gorras', 'cotiza_cambio', '$ 450.000'], ['sube las camisetas a 25', 'cotiza_cambio', '$ 542.500'], ['las camisetas a 17.500', 'cotiza_cambio', '$ 517.500'], ['las camisetas mejor 30', 'cotiza_cambio', '$ 605.000'], ['cambia las gorras por 12 vasos a 8 mil', 'cotiza_cambio', '$ 621.000'], ['quita los vasos', 'cotiza_cambio', '$ 525.000'], ['agrega 5 gorras a 12.000', 'cotiza_cambio', '$ 585.000'], ['agrega 10 mugs', 'cotiza_pregunta', '$ 585.000']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['las camisetas a 17.500', 'cotiza_cambio', '$ 350.000'], ['mejor a 17.000', 'cotiza_cambio', '$ 340.000'], ['que sean 30 camisetas', 'cotiza_cambio', '$ 510.000'], ['ponle 40', 'cotiza_cambio', '$ 680.000'], ['déjalo en 35', 'cotiza_cambio', '$ 595.000'], ['réstale 5', 'cotiza_cambio', '$ 510.000'], ['súmale 10', 'cotiza_cambio', '$ 680.000'], ['agrégale 10 más', 'cotiza_cambio', '$ 850.000'], ['quítale 5', 'cotiza_cambio', '$ 765.000'], ['bájale 1.000', 'cotiza_cambio', '$ 720.000'], ['súbele 500', 'cotiza_cambio', '$ 742.500'], ['el doble', 'cotiza_cambio', '$ 1.485.000'], ['la mitad', 'cotiza_cambio', '$ 742.500'], ['5 más', 'cotiza_cambio', '$ 825.000'], ['2 menos', 'cotiza_cambio', '$ 792.000'], ['a nombre de Panadería La Espiga', 'cotiza', '$ 792.000'], ['el cliente es Carlos Gómez', 'cotiza', '$ 792.000'], ['cámbiale el cliente a Pedro', 'cotiza', '$ 792.000'], ['ya pagué la luz', 'no_encontro']],
+    [['cotiza cambio de aceite 120 mil y balanceo 60 mil', 'cotiza', '$ 180.000']],
+    [['quiero cotizar una boda para 80 personas a 120 mil por persona', 'cotiza', '$ 9.600.000']],
+    [['cotiza un tour a Cartagena para 4 personas a 350 mil cada una', 'cotiza', '$ 1.400.000']],
+    [['cotiza una boda para 80 personas a 12 millones', 'cotiza', '$ 12.000.000']],
+    [['hazme una factura de 20 camisetas a 18500', 'cotiza', '$ 370.000']],
+    [['cuánto me cobras por una página web', 'persona']],
+    [['cotiza 12 clases de inglés a 40 mil, con el 15% de descuento y sin iva, para Marta Ruiz', 'cotiza', '$ 408.000'], ['el precio es 45 mil', 'cotiza_cambio', '$ 459.000'], ['ponle iva del 5', 'cotiza_cambio', '$ 481.950'], ['quítale el descuento', 'cotiza_cambio', '$ 567.000'], ['no, mejor 10', 'cotiza_cambio', '$ 472.500'], ['listo, apruébala por favor', 'cotiza_aprobada', '$ 472.500']],
+    [['cita mañana', 'cita_pregunta', '9:00 a. m.'], ['a las 5', 'cita', '5:00 p. m.'], ['sí', 'cita_agendada', '5:00 p. m.']],
+    [['cita con el odontólogo el 15 de enero a las 3 y media', 'cita', '3:30 p. m.'], ['cambia el nombre a doctora Rojas', 'cita', '3:30 p. m.'], ['una hora más tarde', 'cita', '4:30 p. m.'], ['más temprano', 'cita', '4:00 p. m.'], ['al otro día', 'cita', '4:00 p. m.'], ['que dure una hora', 'cita', '4:00 p. m.'], ['sí por favor', 'cita_agendada', '4:00 p. m.']],
+    [['agéndame una videollamada con Ana y Pedro pasado mañana a las 11 am para revisar el presupuesto', 'cita', '11:00 a. m.'], ['perfecto', 'cita_agendada', '11:00 a. m.']],
+    [['agéndame el próximo martes de 2 a 3 con Felipe', 'cita', '2:00 p. m.']],
+    [['reunión con Marta entre las 4 y las 6 el jueves', 'cita', '4:00 p. m.']],
+    [['cita hoy a las 10', 'cita', '10:00 p. m.']],
+    [['cita hoy a las 2', 'cita_pregunta', '3:30 p. m.']],
+    [['cumpleaños de mamá el 5 de marzo', 'tarea']],
+    [['pagar el arriendo el viernes', 'tarea']],
+    [['recuérdame cotizar las camisetas el lunes', 'tarea']],
+    [['recuérdame enviar la cotización a Pedro mañana a las 9', 'tarea_aviso']],
+    [['agenda una reunión con Pedro mañana a las 3 para revisar la cotización', 'cita', '3:00 p. m.']],
+    [['tengo que cotizar unas camisetas', 'tarea']],
+    [['tengo que cotizar 20 camisetas a 18 mil', 'cotiza', '$ 360.000']],
+    [['cotiza 3 sillas a 90 mil para mañana', 'cotiza', '$ 270.000']],
+    [['cotiza 50 volantes talla media carta 80 mil', 'cotiza', '$ 4.000.000']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['cuánto es 20 por 3', 'calculo'], ['agrega una tarea comprar café', 'tarea']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['agrega una tarea: comprar café', 'tarea']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['suma 20 y 30', 'calculo']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['mejor no', 'cotiza_cancelada']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['no', 'cotiza_cancelada'], ['sí', 'saludo']],
+    [['cotiza 20 camisetas a 18.500', 'cotiza', '$ 370.000'], ['sí pero cámbialo a 30', 'cotiza_cambio', '$ 555.000'], ['me equivoqué, son 25', 'cotiza_cambio', '$ 462.500'], ['eran 22', 'cotiza_cambio', '$ 407.000'], ['perdón, a 19 mil', 'cotiza_cambio', '$ 418.000'], ['con envío de 15 mil', 'cotiza_cambio', '$ 433.000'], ['agrégale el envío a 15.000', 'cotiza', '$ 433.000'], ['sin envío', 'cotiza_cambio', '$ 418.000'], ['quita el envío', 'no_encontro'], ['es mucho', 'cotiza_pregunta', '$ 418.000'], ['muy caro', 'cotiza_pregunta', '$ 418.000'], ['baja el precio', 'cotiza_pregunta', '$ 418.000'], ['y si le hago un descuento del 8%', 'cotiza', '$ 384.560'], ['cuánto sería sin descuento', 'cotiza_cambio', '$ 418.000'], ['en dólares', 'cotiza', 'US$ 418.000'], ['cámbialo a dólares', 'cotiza', 'US$ 418.000'], ['en pesos', 'cotiza', '$ 418.000']],
+    [['cotiza 20 camisetas a 18.500 para Ana', 'cotiza', '$ 370.000'], ['agenda una cita con Ana mañana a las 3', 'cita', '3:00 p. m.'], ['muéstrame la cotización de Ana', 'cotiza', '$ 370.000'], ['qué tengo pendiente', 'lista'], ['muéstrame la cita con Ana', 'cita', '3:00 p. m.'], ['gracias', 'gracias'], ['abre la cotización', 'cotiza', '$ 370.000']],
+    [['llama a Mónica', 'afuera'], ['sí', 'tarea'], ['ya la llamé', 'tarea_hecha'], ['listo', 'saludo']],
+    [['llama a Mónica', 'afuera'], ['no', 'inicio']],
+    [['toma nota de la reunión', 'dicta']],
+    [['anota: el proveedor queda en enviar la muestra el martes y Pedro va a pagar el anticipo mañana', 'nota'], ['descarga el acta', 'acta'], ['pasa las tareas a mi lista', 'nota_tareas'], ['qué tengo que hacer mañana', 'lista']],
+    [['pon un temporizador', 'tiempo_pregunta'], ['5', 'tiempo', '5:00'], ['pausa', 'tiempo_pausa'], ['sigue', 'tiempo_sigue'], ['súmale 2 minutos', 'tiempo_mas'], ['cuánto falta', 'tiempo_resta'], ['quítalo', 'tiempo_cancelado']],
+    [['cuenta regresiva de 90 segundos', 'tiempo', '1:30'], ['párala', 'tiempo_pausa'], ['reanuda', 'tiempo_sigue'], ['reinicia', 'tiempo', '1:30']],
+    [['registra mi llegada', 'llegada'], ['a qué hora llegué', 'llegada_ver'], ['registra mi salida', 'salida']],
+    [['habla más duro', 'sonido'], ['silencio', 'sonido'], ['repite', 'repite'], ['ayuda', 'ayuda'], ['qué más puedes hacer', 'ayuda'], ['borra todo', 'borrar_pregunta'], ['sí', 'borrado']],
+    [['cuál es la capital de Francia', 'red'], ['quién ganó el partido', 'red'], ['recomiéndame un restaurante', 'red'], ['qué opinas de la política', 'nose'], ['tradúceme hola al inglés', 'red'], ['abre WhatsApp', 'persona'], ['manda un mensaje a mi mamá que llego tarde', 'afuera'], ['busca en internet vuelos a Miami', 'red'], ['cuánto está el dólar', 'red'], ['jajaja', 'nose'], ['asdfgh', 'nose']],
+    [['cotiza 20 camisetas a 18.500 con envío de 15 mil', 'cotiza', '$ 385.000'], ['no quiero el envío', 'cotiza_cambio', '$ 370.000'], ['no la apruebes todavía', 'luego'], ['qué tengo pendiente', 'lista'], ['apruébala', 'cotiza', '$ 370.000']],
+    [['cotiza 20 camisetas a 18.500 más bordado de 3 mil para Ana', 'cotiza', '$ 373.000']],
+    [['cotiza 5 cajas de 1000 tornillos a 30 mil', 'cotiza', '$ 150.000']],
+    [['cotiza 3 cajas de 12 a 30 mil y transporte de 50 mil', 'cotiza', '$ 140.000']],
+    [['cita con Ana mañana a las 3', 'cita', '3:00 p. m.'], ['ahora no', 'luego'], ['muéstrame la cita', 'cita', '3:00 p. m.']],
+  ],
+  en: [
+    [['hey can you quote me 3 security cameras at 250 each for Miami Homes', 'cotiza', '$750'], ['add tax', 'cotiza_cambio', '$802.50'], ['give them a 5 percent discount', 'cotiza_cambio', '$762.38'], ["what's the total", 'cotiza', '$762.38'], ['send it to Carlos by email', 'afuera'], ['show me the quote', 'cotiza', '$762.38'], ['download the pdf', 'cotiza', '$762.38'], ['approve it', 'cotiza_aprobada', '$762.38'], ['download the pdf', 'pdf'], ['how much is it', 'total', '$762.38'], ['delete it', 'no_encontro']],
+    [['quote 20 shirts at 18.50 and 5 caps at 12', 'cotiza', '$430'], ['caps at 10', 'cotiza_cambio', '$420'], ['make it 8 caps', 'cotiza_cambio', '$450'], ['change the shirts to 25', 'cotiza_cambio', '$542.50'], ['shirts at 17.50', 'cotiza_cambio', '$517.50'], ['replace the caps with 12 mugs at 8', 'cotiza_cambio', '$533.50'], ['remove the mugs', 'cotiza_cambio', '$437.50'], ['add 10 more', 'cotiza_cambio', '$612.50'], ['take off 5', 'cotiza_cambio', '$525'], ['double it', 'cotiza_cambio', '$1,050'], ['half', 'cotiza_cambio', '$525'], ['the client is Carlos Gomez', 'cotiza', '$525']],
+    [['schedule a meeting with Carlos on Monday at 10 am', 'cita', '10:00 AM'], ['yes', 'cita_agendada', '10:00 AM'], ['move the meeting to Thursday', 'cita', '10:00 AM'], ['yes', 'cita_agendada', '10:00 AM'], ['change it to 4', 'cita', '4:00 PM'], ['yes', 'cita_agendada', '4:00 PM'], ['add it to my calendar', 'ics'], ['hello', 'saludo'], ['push the meeting with Carlos back to Friday at 11', 'cita', '11:00 AM'], ['yes', 'cita_agendada', '11:00 AM'], ['what meetings do I have', 'lista'], ['cancel the meeting', 'cita_borrada']],
+    [['remind me in 10 minutes to call my mom', 'tarea_aviso'], ['remind me to pay the electric bill tomorrow', 'tarea'], ['what do I have to do', 'lista'], ['I already paid the electric bill', 'tarea_hecha'], ['I called my mom', 'tarea_hecha'], ['set an alarm for 5', 'tarea_aviso'], ['set a timer for 10 minutes for the coffee', 'tiempo', '10:00'], ['how much is left', 'tiempo_resta'], ['cancel it', 'tiempo_cancelado']],
+    [["I'm here", 'llegada'], ["I'm leaving", 'salida'], ['when can I buy you', 'precio'], ['do you work offline', 'quien'], ['what AI model do you use', 'quien'], ['where does my data go', 'datos'], ['are you recording me', 'datos'], ['I love you', 'gracias'], ['I want a demo', 'persona'], ['where are you located', 'ocean'], ['do you build websites', 'ocean'], ['do you make apps', 'ocean'], ['can you call me', 'persona'], ['what services do you have', 'ocean'], ["thanks you're awesome", 'gracias']],
+    [['take a note we need to send the proposal on Friday and Laura will review the contract', 'nota'], ['download the minutes', 'acta'], ['add them to my tasks', 'nota_tareas']],
+    [['quote a wedding for 80 people at 45 per person', 'cotiza', '$3,600']],
+    [['quote a party for 30 guests at 1200', 'cotiza', '$1,200']],
+    [['send an invoice for 20 shirts at 18', 'cotiza', '$360']],
+    [['quote oil change 60 and wheel balance 40', 'cotiza_pregunta', '$0']],
+    [['how much do you charge for a website', 'persona']],
+    [['quote 12 English classes at 40 with a 15% discount no tax for Marta Ruiz', 'cotiza', '$408'], ['tax of 7', 'cotiza_cambio', '$436.56'], ['remove the discount', 'cotiza_cambio', '$513.60']],
+    [['meeting tomorrow', 'cita_pregunta', '9:00 AM'], ['at 5', 'cita', '5:00 PM'], ['yes', 'cita_agendada', '5:00 PM']],
+    [['appointment with the dentist January 15 at 3:30', 'cita', '3:30 PM'], ['change the name to Dr. Rojas', 'cita', '3:30 PM'], ['an hour later', 'cita', '4:30 PM'], ['earlier', 'cita', '4:00 PM'], ['the next day', 'cita', '4:00 PM'], ['make it one hour long', 'cita', '4:00 PM'], ['yes please', 'cita_agendada', '4:00 PM']],
+    [['book me next Tuesday from 2 to 3 with Felipe', 'cita', '2:00 PM']],
+    [['meeting today at 10', 'cita', '10:00 PM']],
+    [["mom's birthday March 5", 'tarea']],
+    [['pay the rent on Friday', 'tarea']],
+    [['remind me to send the quote to Pedro tomorrow at 9', 'tarea_aviso']],
+    [['schedule a call with Pedro tomorrow at 3 to review the quote', 'cita', '3:00 PM']],
+    [['can you quote me a kitchen remodel at 12,500 for the Garcia family', 'cotiza', '$12,500']],
+    [['I need a quote for 5 AC units at $1,200 each and 2 installs at 350', 'cotiza', '$6,700']],
+    [['quote 20 shirts at 18.50', 'cotiza', '$370'], ['how much is 20 times 3', 'calculo'], ['add a task buy coffee', 'tarea']],
+    [['quote 20 shirts at 18.50', 'cotiza', '$370'], ['never mind', 'cotiza_cancelada']],
+    [['quote 20 shirts at 18.50', 'cotiza', '$370'], ['yes but make it 30', 'cotiza_cambio', '$555'], ['sorry I meant 25', 'cotiza_cambio', '$462.50'], ['they were 22', 'cotiza_cambio', '$407'], ['at 19 instead', 'cotiza_cambio', '$418'], ['with shipping for 15', 'cotiza_cambio', '$433'], ['no shipping', 'cotiza_cambio', '$418'], ['lower the price', 'cotiza_pregunta', '$418'], ['17', 'cotiza', '$374'], ['what time is it', 'hora'], ['make it 40', 'cotiza_cambio', '$680'], ['how much would it be with a discount of 10%', 'cotiza_cambio', '$612'], ['in pesos', 'cotiza', 'COP 612'], ['in dollars', 'cotiza', '$612'], ['okay', 'cotiza_aprobada', '$612'], ['approve it', 'pdf'], ['print it', 'pdf']],
+    [['quote 20 shirts at 18.50 for Ana', 'cotiza', '$370'], ['book a meeting with Ana tomorrow at 3', 'cita', '3:00 PM'], ['show me the quote for Ana', 'cotiza', '$370'], ['what do I have pending', 'lista'], ['show me the meeting with Ana', 'cita', '3:00 PM'], ['thanks', 'gracias'], ['open the quote', 'cotiza', '$370']],
+    [['call Monica', 'afuera'], ['yes', 'tarea'], ['I called her', 'tarea_hecha']],
+    [['call Monica', 'afuera'], ['no', 'inicio']],
+    [['take meeting notes', 'dicta']],
+    [['write down the supplier will send the sample on Tuesday and Pedro is going to pay the deposit tomorrow', 'nota'], ['download the minutes', 'acta'], ['move them to my tasks', 'nota_tareas'], ['what do I have to do tomorrow', 'lista']],
+    [['set a timer', 'tiempo_pregunta'], ['5', 'tiempo', '5:00'], ['pause', 'tiempo_pausa'], ['resume', 'tiempo_sigue'], ['add 2 minutes', 'tiempo_mas'], ['how much time is left', 'tiempo_resta'], ['delete it', 'tiempo_cancelado']],
+    [['countdown 90 seconds', 'tiempo', '1:30'], ['stop it', 'tiempo_pausa'], ['resume', 'tiempo_sigue'], ['restart', 'tiempo', '1:30']],
+    [['check me in', 'llegada'], ['what time did I arrive', 'llegada_ver'], ['how long have I been here', 'llegada_ver'], ['check me out', 'salida']],
+    [['speak louder', 'sonido'], ['be quiet', 'sonido'], ['say that again', 'repite'], ['help', 'ayuda'], ['clear everything', 'borrar_pregunta'], ['yes', 'borrado']],
+    [['who won the game', 'red'], ['recommend a restaurant', 'red'], ['translate hello to Spanish', 'red'], ['open WhatsApp', 'persona'], ["send a message to my mom that I'm running late", 'afuera'], ['search flights to Miami', 'red'], ['haha', 'nose'], ['asdfgh', 'nose']],
+    [['quote 20 shirts at 18.50 with shipping of 15', 'cotiza', '$385'], ["I don't want the shipping", 'cotiza_cambio', '$370'], ["don't approve it yet", 'luego'], ['what do I have pending', 'lista'], ['approve it', 'cotiza', '$370'], ['yes', 'cotiza_aprobada', '$370']],
+  ],
+  zh: [
+    [['你好', 'saludo'], ['报价3个监控摄像头，每个250美元，给迈阿密之家', 'cotiza', 'US$750'], ['加税', 'cotiza_cambio', 'US$802.50'], ['打九折', 'cotiza_cambio', 'US$722.25'], ['一共多少钱', 'cotiza', 'US$722.25'], ['发给Carlos', 'afuera'], ['打开报价', 'cotiza', 'US$722.25'], ['下载PDF', 'cotiza', 'US$722.25'], ['批准', 'cotiza_aprobada', 'US$722.25'], ['下载PDF', 'pdf'], ['谢谢', 'gracias']],
+    [['报价20件T恤，每件18美元，5顶帽子，每顶12美元', 'cotiza', 'US$420'], ['帽子单价10美元', 'cotiza_cambio', 'US$410'], ['帽子改成8顶', 'cotiza_cambio', 'US$440'], ['T恤改成25件', 'cotiza_cambio', 'US$530'], ['去掉帽子', 'cotiza_cambio', 'US$450'], ['再加10件', 'cotiza_cambio', 'US$630'], ['减少5件', 'cotiza_cambio', 'US$540'], ['翻倍', 'cotiza_cambio', 'US$1,080'], ['客户是王先生', 'cotiza', 'US$1,080']],
+    [['下周一上午十点和Carlos开会', 'cita', '10:00'], ['好的', 'cita_agendada', '10:00'], ['改到周四', 'cita', '10:00'], ['好的', 'cita_agendada', '10:00'], ['改到下午四点', 'cita', '16:00'], ['好的', 'cita_agendada', '16:00'], ['加到我的日历', 'ics'], ['把会议推迟到周五', 'cita', '16:00'], ['取消会议', 'cita_borrada'], ['有哪些会议', 'lista']],
+    [['十分钟后提醒我给妈妈打电话', 'tarea_aviso'], ['明天提醒我交电费', 'tarea'], ['我有什么任务', 'lista'], ['我已经交电费了', 'tarea_hecha'], ['计时10分钟', 'tiempo', '10:00'], ['还有多久', 'tiempo_resta'], ['取消', 'tiempo_cancelado']],
+    [['我到了', 'llegada'], ['我走了', 'salida'], ['你多少钱', 'precio'], ['什么时候上市', 'precio'], ['离线能用吗', 'quien'], ['我的数据存在哪里', 'datos'], ['你们做网站吗', 'ocean'], ['你们在哪里', 'ocean'], ['我想要演示', 'persona'], ['给我打电话', 'persona'], ['你真厉害', 'gracias'], ['再见', 'adios']],
+    [['报价20件T恤，每件18美元', 'cotiza', 'US$360'], ['改成30件', 'cotiza_cambio', 'US$540'], ['不对，是25件', 'cotiza_cambio', 'US$450'], ['单价17美元', 'cotiza_cambio', 'US$425'], ['再加运费15美元', 'cotiza_cambio', 'US$440'], ['便宜一点', 'cotiza_pregunta', 'US$440'], ['16美元', 'cotiza', 'US$441'], ['现在几点了', 'hora'], ['改成40件', 'cotiza_cambio', 'US$1,065'], ['好的', 'cotiza_aprobada', 'US$1,065'], ['批准', 'pdf'], ['打印', 'pdf']],
+    [['报价20件T恤，每件18美元，给Ana', 'cotiza', 'US$360'], ['明天下午三点和Ana开会', 'cita', '15:00'], ['打开报价', 'cotiza', 'US$360'], ['我有什么待办', 'lista'], ['谢谢', 'gracias']],
+    [['打电话给Monica', 'afuera'], ['好的', 'tarea'], ['我已经打了电话了', 'tarea_hecha']],
+    [['开始会议记录', 'dicta']],
+    [['记笔记：供应商周二会发送样品，Pedro明天要付定金', 'nota'], ['下载纪要', 'acta'], ['我有什么任务', 'lista']],
+    [['计时', 'tiempo_pregunta'], ['5', 'tiempo', '5:00'], ['暂停', 'tiempo_pausa'], ['继续', 'tiempo_sigue'], ['加2分钟', 'tiempo_mas'], ['还剩多久', 'tiempo_resta'], ['取消', 'tiempo_cancelado']],
+    [['我到了', 'llegada'], ['我几点到的', 'llegada_ver'], ['下班', 'salida']],
+    [['静音', 'sonido'], ['打开声音', 'sonido'], ['再说一遍', 'repite'], ['帮助', 'ayuda'], ['清除所有数据', 'borrar_pregunta'], ['好的', 'borrado']],
+    [['谁赢了比赛', 'red'], ['推荐一家餐厅', 'red'], ['今天天气怎么样', 'red'], ['哈哈', 'nose']],
+    [['报价20件T恤，每件18美元', 'cotiza', 'US$360'], ['先不批准', 'luego'], ['我有什么待办', 'lista']],
+  ],
+}
+test('conversaciones enteras: corrige un renglón por su nombre, suma, resta, mueve citas y contesta lo que le pregunten', () => {
+  for (const l of LANGS)
+    for (const charla of CHARLAS[l]) {
+      const { S, di } = gadget(l)
+      for (const [frase, hizo, cifra] of charla) {
+        const r = di(frase), c = S.cara()
+        assert.equal(r.hizo, hizo, `${l}: «${frase}» hizo ${r.hizo}, no ${hizo}`)
+        if (cifra) assert.equal((c.paso?.cifra ? c.paso.valor : c.grande).replace(/\u00a0/g, ' '), cifra, `${l}: «${frase}»`)
+      }
+    }
+})
+
+test('lo que se le pide significa lo mismo desde cualquier pantalla', () => {
+  // con una cotización o una cita a la vista, «cuenta 5 minutos» no cambia la cantidad ni la duración
+  const pantallas = {
+    es: ['cotiza 3 sillas a 90.000', 'cotiza 3 sillas a 90.000|sí', 'cotiza 3 sillas', 'cita con Ana mañana a las 10', 'cita con Ana mañana a las 10|sí', 'cuenta 2 minutos', 'un temporizador', 'recuérdame comprar café', 'anota que hay que llamar a Luis', 'llegué', '¿qué hora es?', '@memory', '@quote'],
+    en: ['quote 3 chairs at 90', 'quote 3 chairs at 90|yes', 'quote 3 chairs', 'meeting with Ana tomorrow at 10', 'meeting with Ana tomorrow at 10|yes', 'set a 2 minute timer', 'timer', 'remind me to buy coffee', 'take a note: we need to call Luis', "I'm here", 'what time is it', '@memory', '@quote'],
+    zh: ['报价3把椅子，每把90美元', '报价3把椅子，每把90美元|好的', '报价3把椅子', '明天上午十点和Ana开会', '明天上午十点和Ana开会|好的', '计时2分钟', '计时', '提醒我买咖啡', '记笔记：需要给Luis打电话', '我到了', '现在几点了', '@memory', '@quote'],
+  }
+  const mas = { es: ['cuenta 5 minutos', '5 minutos'], en: ['count 5 minutes', '5 minutes'], zh: ['5分钟'] }
+  for (const l of LANGS) {
+    const frases = [...TEXTOS[l].sugiere.inicio, ...TEXTOS[l].sugiere.lista, ...TEXTOS[l].sugiere.reuniones, ...mas[l]]
+    for (const f of new Set(frases)) {
+      const base = gadget(l).di(f).hizo
+      for (const p of pantallas[l]) {
+        // «5 minutos» con una cita en pantalla sí es su duración
+        if (mas[l].at(-1) === f && /Ana/.test(p)) continue
+        const { di } = gadget(l)
+        di(...p.split('|'))
+        const r = di(f).hizo
+        const bien = r === base || (base === 'lista' && r === 'lista') || (base === 'cita' && r === 'cita_cruce') || (f === mas[l].at(-1) && r === 'tiempo')
+        assert.ok(bien, `${l}: «${f}» después de «${p}» hizo ${r}, no ${base}`)
+      }
+    }
+  }
 })
 
 test('todo lo que dice existe en los tres idiomas y nada queda en blanco', () => {

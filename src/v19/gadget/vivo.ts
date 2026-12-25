@@ -157,19 +157,19 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     modos.forEach((b, i) => b.setAttribute('aria-pressed', String(MISIONES[i] === cara.mision && (cara.mision !== 'voice' || cara.modo !== 'inicio'))))
     // los mismos botones de la pantalla; el micrófono y el inicio ya tienen el suyo en la consola
     const bs = cara.botones.filter((b) => !/^(?:hablar|inicio|ejemplos)$/.test(b.id))
-    const clave = bs.map((b) => b.id + b.texto).join('|') + (cara.paso ? cara.paso.valor : '')
+    const clave = bs.map((b) => b.id + b.texto).join('|')
     if (acc.dataset.clave === clave) return
     const foco = (document.activeElement as HTMLElement | null)?.closest('.og__acc') ? (document.activeElement as HTMLElement).dataset.id : undefined
     acc.dataset.clave = clave
-    const boton = (id: string, texto: string, clase: string, aria?: string) => {
-      const b = crear('button', clase, texto)
-      b.type = 'button'
-      b.dataset.id = id
-      if (aria) b.setAttribute('aria-label', aria)
-      b.addEventListener('click', () => toca(id, 'texto'))
-      return b
-    }
-    acc.replaceChildren(...bs.map((b) => boton(b.id, b.texto, `og__btn${b.flojo ? ' og__btn--flojo' : ''}`)))
+    acc.replaceChildren(
+      ...bs.map(({ id, texto, flojo }) => {
+        const b = crear('button', `og__btn${flojo ? ' og__btn--flojo' : ''}`, texto)
+        b.type = 'button'
+        b.dataset.id = id
+        b.addEventListener('click', () => toca(id, 'texto'))
+        return b
+      }),
+    )
     if (foco) (acc.querySelector<HTMLElement>(`[data-id="${foco}"]`) ?? acc.querySelector('button') ?? campo).focus({ preventScroll: true })
   }
 
@@ -182,6 +182,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
 
   // ------------------------------------------------------------------------------------------------- responder
   let atento = 0
+  let contado = ''
   function mostrar() {
     P.poner(S.cara())
     pintaConsola()
@@ -209,7 +210,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     }
     if (r.texto) dice.textContent = r.texto
     mostrar()
-    if (via !== 'solo') track('gadget_uso', { accion: r.hizo, via })
+    // dejar hundido el «+» es una sola acción, no veinte
+    if (via !== 'solo' && !(r.calla && r.hizo === contado)) track('gadget_uso', { accion: r.hizo, via })
+    contado = r.hizo
     if (r.tono === 'listo' && via !== 'voz') navigator.vibrate?.([8, 40, 14])
     if (r.tono === 'aviso') {
       navigator.vibrate?.([180, 90, 180, 90, 260])
@@ -218,7 +221,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     } else if (r.tono) sonido.tono(r.tono)
     if (r.efecto && (await efecto(r))) return
     // habla si le hablaron, o si la persona pidió sonido
-    if (!r.texto || !sonido.activo || mudo || (via === 'solo' && !enVista)) return
+    if (!r.texto || r.calla || !sonido.activo || mudo || (via === 'solo' && !enVista)) return
     await new Promise((ok) => setTimeout(ok, r.tono === 'aviso' ? 1500 : r.tono ? 260 : 60))
     if (mio !== turno) return
     P.oido.modo = 'habla'
@@ -282,7 +285,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     const f = frase.trim()
     if (!f) return
     corta()
-    habla.despierta()
+    habla.despierta(sonido.activo && !mudo)
     if (notaEscrita) {
       notaEscrita = false
       void responder(S.dictado(f), via, f)
@@ -343,7 +346,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     corta()
     const mio = turno
     const vive = () => mio === turno
-    habla.despierta()
+    habla.despierta(!mudo)
     if (!mudo) sonido.activo = true
     pintaSonido()
     if (!seguido) sonido.tono('abre')

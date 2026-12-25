@@ -33,6 +33,8 @@ export interface Cita {
   fecha: number
   /** dijo la hora, o se supuso */
   hora: boolean
+  /** dijo el día */
+  dia?: boolean
   min: number
   estado: 'propuesta' | 'agendada'
 }
@@ -40,6 +42,8 @@ export interface Tarea {
   id: number
   que: string
   fecha?: number
+  /** solo dijo el día: no se inventa la hora */
+  todoElDia?: boolean
   aviso?: boolean
   hecha: boolean
 }
@@ -112,6 +116,8 @@ export type Efecto = { t: 'pdf'; de: Cotizacion } | { t: 'ics'; de: Cita } | { t
 export interface Respuesta {
   texto: string
   voz: Voz
+  /** se escribe pero no se dice: con los botones de más y menos la cifra ya se está viendo cambiar */
+  calla?: boolean
   /** quedó una pregunta en el aire: si la persona habla, el micrófono se vuelve a abrir */
   espera?: boolean
   tono?: 'listo' | 'pregunta' | 'aviso' | 'no'
@@ -182,7 +188,7 @@ export const cronometro = (s: number) => {
 export function leerNota(texto: string, lang: Idioma, ahora: Date): Pick<Nota, 'tareas' | 'fechas'> {
   const T = TEXTOS[lang], F = formatos(lang)
   const frases = texto
-    .split(/(?<=[.!?。！？;；])\s*|\n+|,\s+(?=(?:y|e|and)\s)|\s+(?:y (?:luego|después|también)|and then|and also)\s+|\s+(?:y|and)\s+(?=(?:hay que|tenemos que|tengo que|falta|debemos|we (?:have|need)|I (?:have|need)|\p{Lu}\p{Ll}+ (?:va|will))\b)/iu)
+    .split(lang === 'zh' ? /[。！？；;，,\n]+\s*/ : /(?<=[.!?。！？;；])\s*|\n+|,\s+(?=(?:y|e|and)\s)|\s+(?:y (?:luego|después|también)|and then|and also)\s+|\s+(?:y|and)\s+(?=(?:hay que|tenemos que|tengo que|falta|debemos|we (?:have|need)|I (?:have|need)|\p{Lu}\p{Ll}+ (?:va|will|is going to|needs to|has to|must|tiene que|debe|queda))\b)/iu)
     .map((s) => s.trim().replace(/[.;,。；]+$/, '').replace(/^(?:y|e|and)\s+/i, ''))
     .filter((s) => s.length > (lang === 'zh' ? 2 : 5))
   const tareas = frases.filter((s) => T.tareaEn.test(s)).map((s) => s[0].toLocaleUpperCase() + s.slice(1)).slice(0, 6)
@@ -209,6 +215,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
   let dichos = 0
   /** el renglón que se está cambiando */
   let activo = 0
+  /** la cotización o la cita de la que se venía hablando: una pregunta suelta no la borra de la conversación */
+  let enCurso: Extract<Vista, { v: 'cotizacion' | 'cita' }> | null = null
 
   const $ = (n: number, m: Moneda) => dinero(n, m, lang)
   /** «mar 3:30 p. m.» esta semana; más adelante, «5 ene 3:30 p. m.» */
@@ -269,11 +277,19 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
   }
   function ajustar(o: Extract<Orden, { t: 'ajustar' }>): Respuesta {
     const c = cot()!
+    const antes = cuentas(c).total
     // una cotización aprobada no se toca: el cambio va en una copia nueva
     const x = c.estado === 'aprobada' ? { ...structuredClone(c), id: nuevo(), estado: 'borrador' as const, fecha: ahora() } : c
     if (x !== c) {
       M.cotizaciones.push(x)
       vista = { v: 'cotizacion', id: x.id }
+    }
+    if (o.cual !== undefined && x.renglones[o.cual]) activo = o.cual
+    if (o.quita !== undefined) {
+      const i = typeof o.quita === 'number' ? (o.quita < 0 ? x.renglones.length - 1 : o.quita - 1) : x.renglones.findIndex((k) => parecido(k.que, o.quita as string))
+      if (!x.renglones[i]) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+      x.renglones.splice(i, 1)
+      activo = 0
     }
     if (o.agrega) {
       if (x.ejemplo) x.renglones = []
@@ -283,12 +299,6 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
       x.renglones = x.renglones.slice(0, 12)
       if (x.renglones.length === o.agrega.length) x.moneda = monedaDe(o.moneda, x.renglones)
       activo = igual ? x.renglones.indexOf(igual) : x.renglones.length - 1
-    }
-    if (o.quita !== undefined) {
-      const i = typeof o.quita === 'number' ? (o.quita < 0 ? x.renglones.length - 1 : o.quita - 1) : x.renglones.findIndex((k) => parecido(k.que, o.quita as string))
-      if (!x.renglones[i]) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
-      x.renglones.splice(i, 1)
-      activo = 0
     }
     const k = x.renglones[activo]
     if (k && o.cantidad !== undefined) k.cantidad = Math.min(999_999, Math.max(1, o.cantidad))
@@ -302,7 +312,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     if (o.desc !== undefined) x.desc = Math.min(100, o.desc)
     if (o.iva !== undefined) x.iva = Math.min(100, o.iva)
     x.fecha = ahora()
-    return contesta(x, falta !== 'renglones' && falta !== 'precio')
+    // «es para Carlos» no cambia la cuenta: se dice de quién es, no «ahora son»
+    return contesta(x, falta !== 'renglones' && falta !== 'precio' && cuentas(x).total !== antes)
   }
   function aprobar(c: Cotizacion): Respuesta {
     if (c.estado === 'aprobada') return r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: c } })
@@ -319,7 +330,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
   function propone(c: Cita): Respuesta {
     if (!c.hora && falta !== 'cuando') {
       falta = 'cuando'
-      return r('cita_pregunta', 'citaCuando', undefined, { espera: true, tono: 'pregunta' })
+      return r('cita_pregunta', 'citaCuando', c.dia ? T.aQueHora : undefined, { espera: true, tono: 'pregunta' })
     }
     falta = undefined
     c.hora = true
@@ -333,6 +344,28 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     c.hora = true
     falta = undefined
     return r('cita_agendada', 'citaAgendada', T.agendadaP(F.diaBajo(c.fecha), F.hora(c.fecha)), { tono: 'listo' })
+  }
+  function mueve(k: Cita, o: Extract<Orden, { t: 'mover' }>): Respuesta {
+    if (o.cuando) {
+      const f = new Date(o.cuando.fecha), a = new Date(k.fecha)
+      // «a las 4» no cambia el día, y «el miércoles» no cambia la hora
+      if (!o.cuando.dia) f.setFullYear(a.getFullYear(), a.getMonth(), a.getDate())
+      else if (!o.cuando.hora && k.hora) f.setHours(a.getHours(), a.getMinutes())
+      k.hora = o.cuando.hora || k.hora
+      k.fecha = f.getTime() > ahora() ? f.getTime() : f.getTime() + DIA
+    }
+    if (o.corre) {
+      const f = new Date(k.fecha)
+      // un día más conserva la hora aunque cambie el horario de verano
+      if (o.corre % 1440 === 0) f.setDate(f.getDate() + o.corre / 1440)
+      else f.setMinutes(f.getMinutes() + o.corre)
+      if (f.getTime() > ahora()) k.fecha = f.getTime()
+      k.hora = true
+    }
+    if (o.con) k.con = o.con
+    if (o.min) k.min = Math.min(720, Math.max(5, o.min))
+    k.estado = 'propuesta'
+    return propone(k)
   }
   /** la media hora en punto que sigue, dentro de una hora */
   const pronto = () => Math.ceil((ahora() + 3_600_000) / 1_800_000) * 1_800_000
@@ -348,7 +381,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     falta = undefined
     const f = c?.fecha.getTime()
     const avisa = f !== undefined && Boolean(c?.hora) && f - ahora() < DIA && f > ahora()
-    M.tareas.push({ id: nuevo(), que, ...(f ? { fecha: f } : {}), ...(avisa ? { aviso: true } : {}), hecha: false })
+    M.tareas.push({ id: nuevo(), que, ...(f ? { fecha: f, ...(c?.hora ? {} : { todoElDia: true }) } : {}), ...(avisa ? { aviso: true } : {}), hecha: false })
     M.tareas = M.tareas.slice(-30)
     vista = { v: 'lista', de: 'tareas' }
     return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), T.alas(F.hora(f))), { tono: 'listo' }) : r('tarea', 'tareaLista', T.anotado(minus(que)), { tono: 'listo' })
@@ -394,7 +427,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         return c ? ajustar(o) : nose()
       case 'cita': {
         const f = o.cuando
-        const x: Cita = { id: nuevo(), tipo: mayus(o.tipo ?? (o.motivo && !o.con ? '' : T.cita)) || mayus(o.motivo ?? T.cita), con: o.con, motivo: o.tipo || o.con ? o.motivo : undefined, fecha: f ? f.fecha.getTime() : pronto(), hora: Boolean(f?.hora), min: o.min ?? 30, estado: 'propuesta' }
+        const x: Cita = { id: nuevo(), tipo: mayus(o.tipo ?? (o.motivo && !o.con ? '' : T.cita)) || mayus(o.motivo ?? T.cita), con: o.con, motivo: o.tipo || o.con ? o.motivo : undefined, fecha: f ? f.fecha.getTime() : pronto(), hora: Boolean(f?.hora), dia: Boolean(f?.dia), min: o.min ?? 30, estado: 'propuesta' }
         M.citas = M.citas.filter((y) => y.estado === 'agendada')
         M.citas.push(x)
         vista = { v: 'cita', id: x.id }
@@ -402,20 +435,64 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         return propone(x)
       }
       case 'mover': {
-        if (!k) return nose()
-        if (o.cuando) {
-          const f = new Date(o.cuando.fecha), a = new Date(k.fecha)
-          // «a las 4» no cambia el día, y «el miércoles» no cambia la hora
-          if (!o.cuando.dia) f.setFullYear(a.getFullYear(), a.getMonth(), a.getDate())
-          else if (!o.cuando.hora && k.hora) f.setHours(a.getHours(), a.getMinutes())
-          k.hora = o.cuando.hora || k.hora
-          k.fecha = f.getTime() > ahora() ? f.getTime() : f.getTime() + DIA
+        // la que está en pantalla, la que nombró o la más próxima
+        const es = (x: Cita) => !o.cual || parecido(quien(x), o.cual)
+        const z = k && es(k) ? k : porVenir().find(es)
+        if (!z) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+        vista = { v: 'cita', id: z.id }
+        if (!o.cuando && !o.con && !o.min && !o.corre) {
+          falta = 'cuando'
+          return r('cita_pregunta', 'citaCuando', undefined, { espera: true, tono: 'pregunta' })
         }
-        if (o.con) k.con = o.con
-        if (o.min) k.min = Math.min(720, Math.max(5, o.min))
-        k.estado = 'propuesta'
-        return propone(k)
+        return mueve(z, o)
       }
+      case 'ver': {
+        const de = <X,>(xs: X[], nombre: (x: X) => string) => (o.de ? xs.filter((x) => parecido(nombre(x), o.de!)) : xs)
+        const q = o.cosa === 'cotizacion' ? de(M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length), (x) => [x.cliente ?? '', ...x.renglones.map((y) => y.que)].join(' ')).at(-1) : undefined
+        const z = o.cosa === 'cita' ? (de([...porVenir(), ...M.citas.filter((x) => x.estado === 'propuesta')], quien)[0] ?? k) : undefined
+        const n = o.cosa === 'nota' ? M.notas.at(-1) : undefined
+        if (q) {
+          activo = 0
+          vista = { v: 'cotizacion', id: q.id }
+          return q.estado === 'borrador' ? contesta(q) : r('abre', 'aqui')
+        }
+        if (z) {
+          vista = { v: 'cita', id: z.id }
+          if (z.estado === 'propuesta') return propone(z)
+        }
+        if (z) return r('abre', 'aqui')
+        if (n) vista = { v: 'nota', id: n.id }
+        else if (o.cosa === 'tiempo' && M.reloj) vista = { v: 'tiempo' }
+        else return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+        return r('abre', 'aqui')
+      }
+      case 'total':
+        if (!c) return nose()
+        return c.estado === 'borrador' ? contesta(c) : r('total', 'aqui', T.da($(cuentas(c).total, c.moneda)))
+      case 'archivo': {
+        if (c) return c.estado === 'aprobada' ? r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: c } }) : contesta(c)
+        if (k) return k.estado === 'agendada' ? r('ics', 'aqui', undefined, { efecto: { t: 'ics', de: k } }) : propone(k)
+        if (vista.v === 'nota') return tocar('acta') ?? nose()
+        const b = M.cotizaciones.filter((x) => x.estado === 'aprobada').at(-1)
+        return b ? r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: b } }) : r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+      }
+      case 'atareas':
+        return tocar('atareas') ?? nose()
+      case 'pregunta':
+        if (!c || c.estado !== 'borrador') return nose()
+        if (o.de === 'precio') falta = 'precio'
+        return r('cotiza_pregunta', o.de === 'precio' ? 'cotizaPrecio' : 'cotizaCuantos', undefined, { espera: true, tono: 'pregunta' })
+      case 'luego':
+        falta = undefined
+        vista = { v: 'inicio' }
+        return r('luego', 'luego')
+      case 'reinicia':
+        return M.reloj ? contar(M.reloj.total, M.reloj.nombre) : nose()
+      case 'jornada':
+        vista = { v: 'llegada' }
+        return M.llegada ? r('llegada_ver', 'aqui', M.salida ? T.salidaA(F.hora(M.salida), M.salida - M.llegada < 60_000 ? T.unMinuto : T.lapso((M.salida - M.llegada) / 1000)) : T.llegadaA(F.hora(M.llegada))) : r('salida_sin', 'salidaSin', undefined, { tono: 'no' })
+      case 'datos':
+        return dicho('datos', 'datos')
       case 'tarea':
         if (!o.que) {
           falta = 'tarea'
@@ -443,7 +520,19 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           M.citas = M.citas.filter((y) => y !== x)
           return dicho('borrada', 'cita_borrada', { texto: T.borradaP(quien(x)) })
         }
-        if (o.cosa === 'cotizacion' || c) return hacer({ t: 'no' })
+        if (o.cosa === 'cotizacion' || (c && !o.n && !o.que)) {
+          const x = c ?? M.cotizaciones.filter((y) => y.renglones.length).at(-1)
+          if (!x) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+          M.cotizaciones = M.cotizaciones.filter((y) => y !== x)
+          falta = undefined
+          return dicho('borrada', 'cotiza_borrada', { texto: T.borradaP(minus(T.cotizacion) + (x.cliente ? ` ${minus(T.para(x.cliente))}` : '')) })
+        }
+        if (vista.v === 'nota' && !o.n && !o.que) {
+          const x = (vista as { id: number }).id
+          M.notas = M.notas.filter((y) => y.id !== x)
+          return dicho('borrada', 'nota_borrada', { texto: T.borradaP(minus(T.tuNota)) })
+        }
+        if (k && !o.n && !o.que) return hacer({ t: 'quitar', cosa: 'cita' })
         const t = o.n ? (o.n < 0 ? M.tareas.at(-1) : M.tareas[o.n - 1]) : o.que ? M.tareas.find((x) => parecido(x.que, o.que!)) : undefined
         if (!t) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
         M.tareas = M.tareas.filter((x) => x !== t)
@@ -461,11 +550,12 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         vista = { v: 'tiempo' }
         return r('tiempo_mas', 'tiempoMas', T.sume(T.lapso(o.seg)))
       case 'pausa':
-        if (!M.reloj || M.reloj.resta !== null) return nose()
-        M.reloj.resta = queda()
+        if (!M.reloj || M.reloj.sono) return nose()
+        M.reloj.resta ??= queda()
         return r('tiempo_pausa', 'tiempoPausa')
       case 'sigue':
-        if (!M.reloj || M.reloj.resta === null) return nose()
+        if (!M.reloj || M.reloj.sono) return nose()
+        if (M.reloj.resta === null) return r('tiempo_resta', 'aqui', T.resta(T.lapso(queda())))
         M.reloj.fin = ahora() + M.reloj.resta * 1000
         M.reloj.total = Math.max(M.reloj.total, M.reloj.resta)
         M.reloj.resta = null
@@ -483,7 +573,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         vista = { v: 'llegada' }
         if (!M.llegada) return r('salida_sin', 'salidaSin', undefined, { tono: 'no' })
         M.salida ??= ahora()
-        return r('salida', 'salida', T.salidaA(F.hora(M.salida), T.lapso((M.salida - M.llegada) / 1000)), { tono: 'listo' })
+        return r('salida', 'salida', T.salidaA(F.hora(M.salida), M.salida - M.llegada < 60_000 ? T.unMinuto : T.lapso((M.salida - M.llegada) / 1000)), { tono: 'listo' })
       case 'nota':
         if (o.texto) return nota(o.texto)
         vista = { v: 'reuniones' }
@@ -530,6 +620,12 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         if (k) return agendar(k)
         if (vista.v === 'tiempo' && M.reloj?.resta != null) return hacer({ t: 'sigue' })
         if (vista.v === 'nota') return tocar('atareas') ?? nose()
+        // un «sí» suelto con algo por aprobar: se vuelve a mostrar y se vuelve a preguntar
+        if (enCurso && sigue(enCurso)) {
+          const v = enCurso, x = M.cotizaciones.find((y) => y.id === v.id), z = M.citas.find((y) => y.id === v.id)
+          if (v.v === 'cotizacion' && x?.estado === 'borrador' && !x.ejemplo) return (vista = v), contesta(x)
+          if (v.v === 'cita' && z?.estado === 'propuesta') return (vista = v), propone(z)
+        }
         return dicho('saludo', 'saludo', { espera: true })
       case 'no':
         falta = undefined
@@ -547,13 +643,13 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
       case 'inicio':
         return inicio()
       case 'repite':
-        return { ...ultima, efecto: undefined, hizo: 'repite' }
+        return { ...ultima, efecto: undefined, calla: undefined, hizo: 'repite' }
       case 'sonido':
-        return r('sonido', o.si ? 'conSonido' : 'aqui', o.si ? undefined : T.listo, { efecto: { t: 'sonido', si: o.si } })
+        return r('sonido', o.si ? 'conSonido' : 'aqui', o.si ? undefined : T.mudo, { efecto: { t: 'sonido', si: o.si } })
+      // una cortesía no quita de la pantalla lo que está esperando aprobación
       case 'saludo':
-        return dicho('saludo', 'saludo', { espera: true })
       case 'gracias':
-        return dicho('gracias', 'gracias')
+        return (c?.estado === 'borrador' && !c.ejemplo) || k?.estado === 'propuesta' ? r(o.t, o.t, undefined, { espera: true }) : dicho(o.t, o.t, { espera: o.t === 'saludo' })
       case 'adios':
         return dicho('adios', 'adios')
       default:
@@ -571,7 +667,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     M.reloj = null
     falta = undefined
     vista = { v: 'inicio' }
-    return r('tiempo_cancelado', 'borrada', T.cancelada)
+    return r('tiempo_cancelado', 'borrada', T.sinReloj)
   }
 
   const responde = (x: Respuesta) => {
@@ -585,10 +681,27 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     return {
       vista: vista.v === 'cotizacion' ? 'cotizacion' : vista.v === 'cita' ? 'cita' : vista.v === 'tiempo' ? 'tiempo' : vista.v === 'lista' ? 'tareas' : 'inicio',
       falta,
-      ...(c?.renglones[activo] ? { renglon: c.renglones[activo], moneda: c.moneda } : {}),
+      ...(c?.renglones[activo] ? { renglon: c.renglones[activo], renglones: c.renglones, moneda: c.moneda } : {}),
     }
   }
-  const decir = (frase: string): Respuesta => responde(hacer(entender(frase, lang, new Date(ahora()), contexto())))
+  function decir(frase: string): Respuesta {
+    const cuandoEs = new Date(ahora())
+    let o = entender(frase, lang, cuandoEs, contexto())
+    // «¿qué hora es?» y después «mejor 30»: se sigue hablando de la cotización
+    if ((o.t === 'nose' || o.t === 'clima') && enCurso && vista.v !== enCurso.v && sigue(enCurso)) {
+      const antes = vista
+      vista = enCurso
+      const p = entender(frase, lang, cuandoEs, contexto())
+      if (/^(?:ajustar|mover|total|pregunta|archivo)$/.test(p.t)) o = p
+      else vista = antes
+    }
+    return anota(responde(hacer(o)))
+  }
+  const sigue = (v: NonNullable<typeof enCurso>) => (v.v === 'cotizacion' ? M.cotizaciones : M.citas).some((x) => x.id === v.id)
+  const anota = <X,>(x: X): X => {
+    if (vista.v === 'cotizacion' || vista.v === 'cita') enCurso = vista
+    return x
+  }
   /** lo que se dictó en una reunión entra entero, sin buscarle órdenes */
   const dictado = (texto: string): Respuesta => responde(texto.trim().length > 2 ? nota(texto.trim()) : r('dicta_nada', 'nose', T.dictaP, { tono: 'no' }))
 
@@ -663,14 +776,14 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
             const n = c.renglones[activo]
             const p = n.cantidad >= 1000 ? 100 : n.cantidad >= 100 ? 10 : n.cantidad >= 20 && s > 0 ? 5 : n.cantidad > 20 ? 5 : 1
             n.cantidad = Math.max(1, Math.min(999_999, Math.round((n.cantidad + s * p) / p) * p || 1))
-            return r('cotiza_toque', 'aqui', '')
+            return r('cotiza_toque', 'cotizaCambio', falta || c.ejemplo ? '' : T.total($(cuentas(c).total, c.moneda), c.cliente ?? ''), { calla: true })
           }
           if (k && k.estado === 'propuesta') {
             const f = k.fecha + s * 1_800_000
             if (f > ahora()) k.fecha = Math.round(f / 1_800_000) * 1_800_000
             k.hora = true
             falta = undefined
-            return r('cita_toque', 'aqui', '')
+            return r('cita_toque', 'citaLista', T.propone(F.dia(k.fecha), F.hora(k.fecha)), { calla: true })
           }
           if (vista.v === 'tiempo' && M.reloj?.resta != null) {
             M.reloj.resta = Math.max(60, Math.min(10_800, Math.round(M.reloj.resta / 60) * 60 + s * 60))
@@ -683,6 +796,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           return null
       }
     })()
+    anota(0)
     return salida && salida.texto ? responde(salida) : salida
   }
 
@@ -743,6 +857,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         const c = cot()
         if (!c) break
         const t = cuentas(c), borrador = c.estado === 'borrador', uno = c.renglones.length === 1, k = c.renglones[Math.min(activo, c.renglones.length - 1)]
+        const sinP = c.renglones.some((x) => !x.precio)
         const extra = [c.desc ? T.desc(c.desc) : '', c.iva ? T.iva(c.iva) : ''].filter(Boolean).join(' · ')
         if (!c.renglones.length) return { clave: `cot${c.id}?`, modo: 'tarjeta', mision: 'quote', aro: 'pregunta', estado: T.cotizacion, rotulo: c.cliente ? T.para(c.cliente) : T.cotizacion, texto: T.voz.cotizaQue, botones: oye() ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'no', texto: T.cancelar, flojo: true }] }
         return {
@@ -750,7 +865,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           modo: 'tarjeta',
           mision: 'quote',
           aro: borrador ? (c.ejemplo ? 'reposo' : 'pregunta') : 'listo',
-          estado: c.ejemplo ? T.ejemplo : !borrador ? T.aprobada : falta === 'precio' ? T.esperaPrecio : T.esperaSi,
+          estado: c.ejemplo ? T.ejemplo : !borrador ? T.aprobada : sinP ? T.esperaPrecio : T.esperaSi,
           rotulo: c.cliente ? T.para(c.cliente) : T.cotizacion,
           grande: $(t.total, c.moneda),
           valor: t.total,
@@ -758,7 +873,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           texto: [uno ? (k.precio ? (borrador ? T.porUnidad(k.que, $(k.precio, c.moneda)) : `${k.cantidad} × ${k.que}`) : T.falta1(k.que)) : '', extra].filter(Boolean).join(' · ') || undefined,
           filas: uno ? undefined : c.renglones.map((x, i) => ({ id: `renglon:${i}`, izq: `${F.numero(x.cantidad)} × ${x.que}`, der: x.precio ? $(redondo(x.cantidad * x.precio), c.moneda) : '?', activa: borrador && i === activo })),
           paso: borrador && k ? { valor: F.numero(k.cantidad), menos: 'menos', mas: 'mas' } : undefined,
-          botones: borrador ? (falta === 'precio' ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'si', texto: T.aprobar }, { id: 'no', texto: T.cancelar, flojo: true }]) : [{ id: 'pdf', texto: T.pdf }, { id: 'inicio', texto: T.listo, flojo: true }],
+          botones: borrador ? (sinP ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'si', texto: T.aprobar }, { id: 'no', texto: T.cancelar, flojo: true }]) : [{ id: 'pdf', texto: T.pdf }, { id: 'inicio', texto: T.listo, flojo: true }],
           dibujo: borrador ? undefined : 'visto',
         }
       }
@@ -785,7 +900,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         const filas: Fila[] = []
         if (de === 'todo' || de === 'cotizaciones') for (const c of (de === 'todo' ? porAprobar() : M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length)).slice().reverse()) filas.push({ id: `fila:${c.id}`, izq: c.cliente ?? T.cotizacion, der: $(cuentas(c).total, c.moneda) })
         if (de === 'todo' || de === 'citas') for (const c of porVenir()) filas.push({ id: `fila:${c.id}`, izq: quien(c), der: pronta(c.fecha) })
-        if (de === 'todo' || de === 'tareas') for (const t of [...porHacer(), ...M.tareas.filter((x) => x.hecha).slice(-3)]) filas.push({ id: `fila:${t.id}`, izq: t.que, der: t.fecha ? (t.fecha - ahora() < DIA && new Date(t.fecha).getDate() === new Date(ahora()).getDate() ? F.hora(t.fecha) : pronta(t.fecha)) : undefined, hecha: t.hecha })
+        if (de === 'todo' || de === 'tareas') for (const t of [...porHacer(), ...M.tareas.filter((x) => x.hecha).slice(-3)]) filas.push({ id: `fila:${t.id}`, izq: t.que, der: t.fecha ? (t.todoElDia ? (t.fecha - ahora() < 6 * DIA ? mayus(F.semana(t.fecha)) : F.fechaCorta(t.fecha)) : t.fecha - ahora() < DIA && new Date(t.fecha).getDate() === new Date(ahora()).getDate() ? F.hora(t.fecha) : pronta(t.fecha)) : undefined, hecha: t.hecha })
         if (!filas.length) break
         return { clave: `lista${de}`, modo: 'tarjeta', mision: 'home', aro: 'reposo', estado: cuantos() || T.nada, rotulo: de === 'citas' ? T.cita : de === 'cotizaciones' ? T.cotizacion : T.pendientes, filas, botones: [oye() ? mic : { id: 'agregar', texto: T.agregar }, { id: 'inicio', texto: T.inicio, flojo: true }] }
       }
@@ -856,7 +971,10 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     avisa,
     tema,
     /** ¿se entiende? sirve para escoger entre las versiones que da el micrófono */
-    capta: (frase: string) => entender(frase, lang, new Date(ahora()), { vista: contexto().vista, falta }).t !== 'nose',
+    capta: (frase: string) => {
+      const o = entender(frase, lang, new Date(ahora()), contexto())
+      return o.t !== 'nose' && !(o.t === 'clima' && o.vaga)
+    },
     tocar,
     ir,
     tic,

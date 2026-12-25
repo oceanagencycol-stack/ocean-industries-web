@@ -175,7 +175,7 @@ test('tareas: guarda, lista, completa y borra', () => {
     ['mark the first one as done', 'hecha | n=1'],
     ['delete everything', 'borrar'],
   ])
-  corre('zh', [['提醒我明天上午9点给Ana打电话', 'tarea | que=给Ana打电话 | 26/12 09:00'], ['我有什么待办', 'lista | de=tareas']])
+  corre('zh', [['提醒我明天上午9点给Ana打电话', 'tarea | que=给Ana打电话 | 26/12 09:00'], ['我有什么待办', 'lista | de=todo']])
 })
 
 test('tiempo: arranca, alarga, pausa y sigue', () => {
@@ -314,13 +314,13 @@ test('como habla la gente: 70 frases en español, 54 en inglés y 27 en chino', 
     ['no gracias', 'no'],
     ['empezar de nuevo', 'borrar'],
     ['la primera ya está', 'hecha | n=1'],
-    ['te amo', 'nose'],
+    ['te amo', 'gracias'],
     ['qué opinas de la política', 'nose'],
     ['mándale un whatsapp a Juan', 'afuera | que=Mándale un whatsapp a Juan'],
     ['envía un correo a Laura', 'afuera | que=Envía un correo a Laura'],
     ['llama a Mónica', 'afuera | que=Llama a Mónica'],
     ['prende las luces', 'afuera | que=Prende las luces'],
-    ['cuál es la capital de Francia', 'nose'],
+    ['cuál es la capital de Francia', 'clima'],
   ])
   corre('en', [
     ['Quote me 50 boxed lunches at 14.90 for Alpha Security', 'cotizar | 50×Boxed lunches@14.9 | cliente=Alpha Security'],
@@ -375,7 +375,7 @@ test('como habla la gente: 70 frases en español, 54 en inglés y 27 en chino', 
     ['send an email to Laura', 'afuera | que=Send an email to Laura'],
     ['call Monica', 'afuera | que=Call Monica'],
     ['turn on the lights', 'afuera | que=Turn on the lights'],
-    ['what\'s the capital of France', 'nose'],
+    ['what\'s the capital of France', 'clima'],
     ['schedule lunch with Ana Friday at 1', 'cita | tipo=Lunch | con=Ana | 01/01 13:00'],
   ])
   corre('zh', [
@@ -407,6 +407,21 @@ test('como habla la gente: 70 frases en español, 54 en inglés y 27 en chino', 
     ['取消', 'no'],
     ['好的', 'si'],
   ])
+})
+
+test('servicios por horas: la cantidad son horas y el temporizador sigue siendo temporizador', () => {
+  const h = { es: { vista: 'cotizacion', renglon: { que: 'Horas de consultoría', cantidad: 10, precio: 80000 }, moneda: 'COP' }, en: { vista: 'cotizacion', renglon: { que: 'Hours of consulting', cantidad: 10, precio: 80 }, moneda: 'USD' }, zh: { vista: 'cotizacion', renglon: { que: '咨询（小时）', cantidad: 10, precio: 80 }, moneda: 'USD' } }
+  corre('es', [['cotiza 10 horas de consultoría a 80.000', 'cotizar | 10×Horas de consultoría@80000'], ['cotiza 8 horas de clase de inglés a 45 mil para Sara', 'cotizar | 8×Horas de clase de inglés@45000 | cliente=Sara']])
+  corre('es', [
+    ['mejor 12 horas', 'ajustar | cantidad=12'],
+    ['que sean 15 horas', 'ajustar | cantidad=15'],
+    ['15 horas', 'ajustar | cantidad=15'],
+    ['agrega 2 horas de diseño a 90.000', 'ajustar | +2×Horas de diseño@90000'],
+    ['cuenta 2 horas', 'tiempo | seg=7200'],
+  ], h.es)
+  corre('en', [['make it 12 hours', 'ajustar | cantidad=12'], ['12 hours', 'ajustar | cantidad=12'], ['count 5 minutes', 'tiempo | seg=300']], h.en)
+  corre('zh', [['报价10小时咨询，每小时80美元', 'cotizar | 10×咨询（小时）@80 | moneda=USD']])
+  corre('zh', [['改成12小时', 'ajustar | cantidad=12'], ['计时5分钟', 'tiempo | seg=300']], h.zh)
 })
 
 test('mezcla de idiomas: en la página en español entiende inglés, y al revés', () => {

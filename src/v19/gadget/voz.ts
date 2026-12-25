@@ -63,6 +63,8 @@ export const permisoMicro = async (): Promise<PermissionState | ''> => {
 const UA = navigator.userAgent
 const movil = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA))
 const cromo = /Chrome\/|Chromium\/|Edg\//.test(UA)
+/** al dictar, cuánto silencio se espera antes de cerrar */
+const CALLADA = 18_000
 const REGION: Record<Idioma, string> = { es: 'es-CO', en: 'en-US', zh: 'zh-CN' }
 
 /** sin: no se puede en este navegador · permiso: la persona dijo que no · nada: no se oyó nada · red · microfono: no hay */
@@ -104,6 +106,8 @@ export class Oido {
     let error: Fallo | '' = ''
     let parando = false
     let abrio = false
+    /** cuándo llegaron las últimas palabras: al dictar, el silencio se cuenta aunque el micrófono se haya vuelto a abrir */
+    let palabras = 0
     this.activo = true
     const suelta = () => {
       for (const t of this.relojes) clearTimeout(t)
@@ -141,10 +145,14 @@ export class Oido {
       let otroIdioma = false
       r.onstart = () => {
         if (!vive()) return
-        abrio = true
-        o.abierto()
-        if (!movil && cromo) void this.enciendeMedidor(turno)
-        espera(dictado ? 15_000 : 7500, para)
+        // al dictar en un teléfono se abre varias veces: para la persona es una sola
+        if (!abrio) {
+          abrio = true
+          palabras = performance.now()
+          o.abierto()
+          if (!movil && cromo) void this.enciendeMedidor(turno)
+        }
+        espera(dictado ? Math.max(600, CALLADA - (performance.now() - palabras)) : 7500, para)
       }
       r.onspeechstart = () => (this.golpea(0.4), undefined)
       r.onresult = (e) => {
@@ -152,14 +160,17 @@ export class Oido {
         let s = ''
         for (let i = 0; i < e.results.length; i++) s += (s && !/^\s/.test(e.results[i][0].transcript) ? ' ' : '') + e.results[i][0].transcript
         s = s.trim()
-        if (s && s !== texto) this.golpea(0.85)
+        if (s && s !== texto) {
+          this.golpea(0.85)
+          palabras = performance.now()
+        }
         texto = s
         const ult = e.results[e.results.length - 1]
         versiones = e.results.length === 1 ? Array.from({ length: ult.length }, (_, i) => ult[i].transcript.trim()).filter(Boolean) : [s]
         o.parcial((antes + ' ' + s).trim())
         // callada: se cierra sola. Si el navegador ya dio la frase por terminada, casi de inmediato
         if (!dictado) espera(ult.isFinal ? 220 : movil ? 1500 : 1800, para)
-        else espera(20_000, para)
+        else espera(CALLADA, para)
       }
       r.onerror = (e) => {
         if (e.error === 'language-not-supported' && idioma.includes('-')) otroIdioma = true
@@ -295,17 +306,20 @@ export class Habla {
   private grabada: (v: Voz) => string | null
   private turno = 0
   private ultimaPalabra = 0
+  private lista = false
   constructor(lang: Idioma, sonido: Sonido, grabada: (v: Voz) => string | null) {
     this.lang = lang
     this.sonido = sonido
     this.grabada = grabada
   }
-  /** dentro del primer toque: en iPhone la voz solo queda permitida si algo se dijo en ese momento */
-  despierta() {
+  /** dentro del toque de la persona: en iPhone la voz solo queda permitida si algo se dijo en ese momento, y basta una vez */
+  despierta(vaASonar = true) {
     this.sonido.despierta()
     if (!('speechSynthesis' in window)) return
     speechSynthesis.getVoices()
-    if (movil && !this.grabada('saludo')) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 }))
+    if (!movil || !vaASonar || this.lista) return
+    this.lista = true
+    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 }))
   }
   /** dice la frase y termina cuando acaba (o cuando la callan) */
   async decir(voz: Voz, texto: string): Promise<void> {

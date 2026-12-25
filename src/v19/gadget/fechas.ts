@@ -46,6 +46,8 @@ interface Hallado {
   hora?: [number, number]
   /** la hora sale de una franja («por la tarde»), no de un reloj */
   suave?: boolean
+  /** dijo si es de la mañana o de la tarde */
+  fija?: boolean
   dia?: Date
   exacta?: Date
   usa: [number, number][]
@@ -140,6 +142,7 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
         const resto = m[4] || r.match(es ? /\b(?:en|por|de) la (?:manana|tarde|noche)\b/ : /\b(?:in the (?:morning|afternoon|evening)|tonight|at night)\b/)?.[0] || ''
         if (!m[4] && resto && resto !== 'tonight') toma(new RegExp(resto))
         h.hora = [reloj(hh, franja(resto.replace(/^(?:de|en|por) la |^in the |^at |^to/, ''))), mi]
+        h.fija = Boolean(resto) || hh > 12
       }
     } else if ((m = toma(es ? /\b(?:en|por|a) la (manana|tarde|noche)\b/ : /\b(?:in the|this) (morning|afternoon|evening)\b|\b(tonight)\b/))) {
       const s = m[1] || m[2]
@@ -180,6 +183,11 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
   f.setHours(hh, mm, 0, 0)
   // «a las 3» cuando ya pasaron las 3 es mañana; «hoy» sin hora es dentro de una hora en punto
   if (!h.dia && f.getTime() < ahora.getTime() + MIN) f = new Date(f.getTime() + 86_400_000)
+  if (h.dia && h.hora && !h.suave && f.getTime() < ahora.getTime() + MIN && f.getTime() > ahora.getTime() - 86_400_000) {
+    // «hoy a las 10», dicho por la tarde, es a las 10 de la noche; si ni así alcanza, falta la hora
+    if (!h.fija && h.hora[0] < 12 && f.getTime() + 43_200_000 > ahora.getTime()) f = new Date(f.getTime() + 43_200_000)
+    else h.hora = undefined
+  }
   if (h.dia && !h.hora && f.getTime() < ahora.getTime() + MIN) f = new Date(Math.ceil((ahora.getTime() + 30 * MIN) / (30 * MIN)) * 30 * MIN)
   return { fecha: f, hora: Boolean(h.hora && !h.suave), dia: Boolean(h.dia), usa: h.usa }
 }
