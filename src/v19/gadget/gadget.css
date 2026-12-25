@@ -16,6 +16,8 @@
 .og__escena {
   position: relative;
   display: grid;
+  /* las frases sugeridas van en una fila que se corre: sin esto ensancharían la página */
+  grid-template-columns: minmax(0, 1fr);
   gap: 34px;
   padding: clamp(56px, 12vw, 96px) var(--gutter) clamp(56px, 12vw, 92px);
   background: var(--cielo);
@@ -266,6 +268,7 @@ html[lang^='zh'] .pc .og__lema em {
 .og__prueba,
 .og__dentro {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-content: start;
 }
@@ -668,8 +671,26 @@ html[lang^='zh'] .pc .og__lema em {
   }
 }
 
-/* tableta: el aparato a la derecha del texto */
-@media (min-width: 820px) {
+/* tableta de pie: una columna centrada, con el aparato grande */
+@media (min-width: 761px) and (max-width: 999px) {
+  .og:not(.og--cine) :is(.og__txt, .og__prueba, .og__dentro, .og__partes) {
+    width: 100%;
+    max-width: 620px;
+    justify-self: center;
+  }
+}
+@media (min-width: 761px) {
+  /* la luz de la mesa no termina en una línea: se apaga hacia los lados de la columna */
+  .og:not(.og--cine) .og__caja::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--cielo), transparent 16% 84%, var(--cielo));
+    pointer-events: none;
+  }
+}
+/* tableta acostada, o computador sin movimiento: el aparato a la derecha del texto */
+@media (min-width: 1000px) {
   .og:not(.og--cine) .og__escena {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     grid-template-rows: auto 1fr;
@@ -680,14 +701,6 @@ html[lang^='zh'] .pc .og__lema em {
     grid-row: 1 / span 2;
     align-self: center;
     width: 100%;
-  }
-  /* la luz de la mesa no termina en una línea: se apaga hacia los lados de la columna */
-  .og:not(.og--cine) .og__caja::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, var(--cielo), transparent 16% 84%, var(--cielo));
-    pointer-events: none;
   }
   .og:not(.og--cine) :is(.og__dentro, .og__despiece, .og__partes) {
     grid-column: 1 / -1;
@@ -861,8 +874,23 @@ html[lang^='zh'] .pc .og__lema em {
 }
 /* ventanas bajas: lo esencial cabe sin tapar los botones */
 @media (min-width: 1000px) and (max-height: 760px) {
-  .og--cine :is(.og__txt, .og__prueba, .og__dentro) {
+  .og--cine :is(.og__txt, .og__dentro) {
     top: calc(50% + 12px);
+  }
+  .og--cine .og__prueba {
+    top: calc(50% - 22px);
+  }
+  /* las filas de botones no se parten en dos: se corren */
+  .og--cine :is(.og__ideas, .og__modes) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-right: 26px;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+    mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  }
+  .og--cine :is(.og__ideas, .og__modes) button {
+    flex: none;
   }
   .og--cine .og__prueba {
     gap: 10px;
@@ -884,9 +912,6 @@ html[lang^='zh'] .pc .og__lema em {
   }
   .og--cine .og__ideas {
     min-height: 40px;
-  }
-  .og--cine .og__ideas button:nth-child(n + 3) {
-    display: none;
   }
   .og--cine :is(.og__btn, .og__modes button, .og__son) {
     min-height: 40px;

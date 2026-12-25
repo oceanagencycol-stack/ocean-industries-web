@@ -17,7 +17,7 @@ import { cuentas, crearSistema, MISIONES, recuerda, type Mision, type Respuesta 
 import { Sonido } from './sonido'
 import { TEXTOS, type Voz } from './textos'
 import { VOCES_GRABADAS } from './voces'
-import { Habla, Oido, puedeOir, type Fallo } from './voz'
+import { Habla, Oido, permisoMicro, puedeOir, type Fallo } from './voz'
 
 const T = TEXTOS[LANG]
 const MEMORIA = 'og-memoria'
@@ -177,7 +177,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   function trae() {
     if (o.fija()) return
     const r = caja.getBoundingClientRect()
-    if (r.top < 0 || r.top > innerHeight * 0.3) scrollToY(r.top + scrollY - Math.min(72, innerHeight * 0.08))
+    if (r.top < 0 || r.top > innerHeight * 0.3) scrollToY(r.top + scrollY - 62)
   }
 
   // ------------------------------------------------------------------------------------------------- responder
@@ -351,7 +351,13 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     Object.assign(P.oido, { modo: 'abre', parcial: '', nivel: 0, titulo: '', pie: '', encima: seguido && S.cara().modo === 'tarjeta' })
     pintaMic()
     // si el navegador está preguntando por el permiso, se explica qué hacer
-    const lento = setTimeout(() => vive() && P.oido.modo === 'abre' && ((P.oido.titulo = T.permiso), (dice.textContent = T.permiso), despierta()), 900)
+    const lento = setTimeout(async () => {
+      const p = await permisoMicro()
+      if (!vive() || P.oido.modo !== 'abre') return
+      P.oido.titulo = p === 'granted' ? T.abriendo : T.permiso
+      if (!seguido) dice.textContent = P.oido.titulo
+      despierta()
+    }, 700)
     if (!seguido) trae()
     despierta()
     oido.escuchar(

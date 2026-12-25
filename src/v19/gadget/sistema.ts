@@ -794,7 +794,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         if (!w) break
         const s = queda(), fin = w.sono, quieto = w.resta !== null, nuevo_ = quieto && !w.fin
         return {
-          clave: `tiempo${fin}`,
+          clave: `tiempo${fin}${nuevo_}`,
           modo: 'tarjeta',
           mision: 'home',
           aro: fin ? 'pregunta' : 'tiempo',

@@ -52,6 +52,14 @@ export function puedeOir(): boolean {
   const p = d.permissionsPolicy ?? d.featurePolicy
   return Boolean(deVentana()) && isSecureContext && (!p || p.allowsFeature('microphone'))
 }
+/** qué dijo la persona sobre el micrófono: ya lo permitió, lo negó, o el navegador le está preguntando */
+export const permisoMicro = async (): Promise<PermissionState | ''> => {
+  try {
+    return (await navigator.permissions.query({ name: 'microphone' as PermissionName })).state
+  } catch {
+    return ''
+  }
+}
 const UA = navigator.userAgent
 const movil = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA))
 const cromo = /Chrome\/|Chromium\/|Edg\//.test(UA)
@@ -95,6 +103,7 @@ export class Oido {
     let versiones: string[] = []
     let error: Fallo | '' = ''
     let parando = false
+    let abrio = false
     this.activo = true
     const suelta = () => {
       for (const t of this.relojes) clearTimeout(t)
@@ -132,6 +141,7 @@ export class Oido {
       let otroIdioma = false
       r.onstart = () => {
         if (!vive()) return
+        abrio = true
         o.abierto()
         if (!movil && cromo) void this.enciendeMedidor(turno)
         espera(dictado ? 15_000 : 7500, para)
@@ -191,6 +201,13 @@ export class Oido {
     espera(45_000, () => ((error = 'permiso'), this.r?.abort(), termina()))
     const propio = navigator.languages?.find((l) => l.toLowerCase().startsWith(this.lang))
     abre(this.lang === 'zh' ? REGION.zh : propio && propio.includes('-') ? propio : REGION[this.lang])
+    // hay navegadores que tienen la función pero no el servicio, y ni arrancan ni avisan: con el permiso dado, no se espera más
+    window.setTimeout(async () => {
+      const p = vive() && !abrio && !hecho ? await permisoMicro() : ''
+      if (!vive() || abrio || hecho || (p !== 'granted' && p !== 'denied')) return
+      error = p === 'denied' ? 'permiso' : 'sin'
+      termina()
+    }, 3500)
   }
 
   /** la persona tocó para terminar: se usa lo que haya */

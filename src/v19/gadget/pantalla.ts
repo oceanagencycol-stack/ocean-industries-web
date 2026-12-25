@@ -164,7 +164,7 @@ export function componer(cara: Cara, chica: boolean, mide: Medir, zh = false): C
   }
 
   // ---- tarjeta: una columna centrada entre la orbe y los botones ----
-  const arriba = chica ? 178 : 186
+  const arriba = chica ? 164 : 186
   const alto = abajo - arriba
   type Bloque = { h: number; antes: number; pon: (y: number) => void; tipo: string }
   const arma = (filasMax: number, conPaso: boolean, pxTexto: number): Bloque[] => {
@@ -178,7 +178,7 @@ export function componer(cara: Cara, chica: boolean, mide: Medir, zh = false): C
     }
     if (cara.dibujo === 'ondas') mete('ondas', chica ? 150 : 170, 20, (y) => piezas.push({ k: 'ondas', y, h: chica ? 150 : 170, n: n++ }))
     if (cara.grande) {
-      const px = Math.min(T.cifra * (cara.filas || cara.paso ? 1 : 1.3), ((chica ? 586 : 640) / anchoCifra(mide, cara.grande, 100)) * 100)
+      const px = Math.min(T.cifra * (cara.filas || cara.paso ? 1 : 1.3), ((chica ? 620 : 640) / anchoCifra(mide, cara.grande, 100)) * 100)
       mete('cifra', px * 0.98, cara.rotulo ? 10 : 0, (y) => piezas.push({ k: 'cifra', y: y + px * 0.82, px, n: n++ }))
     }
     if (cara.texto) {
@@ -202,7 +202,7 @@ export function componer(cara: Cara, chica: boolean, mide: Medir, zh = false): C
       const alto_ = lista.length * T.alto + (faltan ? T.alto * 0.7 : 0)
       mete('filas', alto_, 14, (y) => {
         // a la altura de los iconos de los lados la lista va más angosta, y toda igual
-        const w = y < 362 ? 572 : 636
+        const w = !chica && y < 362 ? 572 : 636
         lista.forEach((f, i) => {
           const yy = y + i * T.alto, orden = n++
           const a = C - w / 2, b = C + w / 2
@@ -268,7 +268,7 @@ export function componer(cara: Cara, chica: boolean, mide: Medir, zh = false): C
 }
 
 /** qué hay bajo el dedo: primero lo de la tarjeta, después los iconos y la orbe */
-export function toque(x: number, y: number, comp: Composicion, modo: Cara['modo']): string | null {
+export function toque(x: number, y: number, comp: Composicion, modo: Cara['modo'], iconos = true): string | null {
   if (Math.hypot(x - C, y - C) > C) return null
   if (modo === 'voz') return 'parar'
   const dentro = (z: Zona) => (z.redonda ? Math.hypot(x - z.x, y - z.y) <= z.w : x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h)
@@ -276,6 +276,7 @@ export function toque(x: number, y: number, comp: Composicion, modo: Cara['modo'
   if (z) return z.id
   const o = ORBE[modo]
   if (Math.hypot(x - C, y - o.y) < (modo === 'inicio' ? 150 : 74)) return 'orbe'
+  if (!iconos) return null
   const ic = ICONOS.find((k) => k.m !== 'voice' && Math.hypot(x - k.x, y - k.y) < 82) ?? (modo === 'inicio' ? ICONOS.find((k) => Math.hypot(x - k.x, y - k.y) < 82) : undefined)
   return ic ? `ir:${ic.m}` : null
 }
@@ -433,6 +434,8 @@ export class Pantalla {
   private comp: Composicion = { piezas: [], zonas: [] }
   private vieja: { comp: Composicion; cara: Cara; valor: number; en: number } | null = null
   private desde = -9
+  /** la cifra que sigue igual al cambiar de vista no se apaga: viaja de un sitio al otro */
+  private viaja: { y: number; px: number } | null = null
   private reloj = 0
   private valor = 0
   private tinta: Color = [...TINTA.home]
@@ -481,6 +484,10 @@ export class Pantalla {
     if (this.cara) this.comp = componer(this.cara, this.chica, this.medir, this.zh)
   }
 
+  /** en un teléfono, con una tarjeta puesta, los iconos se quitan para que quepa todo más grande */
+  private get conIconos() {
+    return !(this.chica && this.modo === 'tarjeta')
+  }
   private get atiende() {
     return this.oido.modo === 'abre' || this.oido.modo === 'oye' || this.oido.modo === 'piensa'
   }
@@ -492,16 +499,21 @@ export class Pantalla {
     const otra = !this.cara || cara.clave !== this.cara.clave
     if (!otra && chica === this.chica && JSON.stringify({ ...cara, formato: 0 }) === JSON.stringify({ ...this.cara, formato: 0 })) return
     if (otra && this.cara && !this.quieta) this.vieja = { comp: this.comp, cara: this.cara, valor: this.valor, en: this.reloj }
+    const cifra = (c: Composicion) => c.piezas.find((p): p is Extract<Pieza, { k: 'cifra' }> => p.k === 'cifra')
+    const antes = this.cara, de = cifra(this.comp)
     this.chica = chica
     this.cara = cara
     this.comp = componer(cara, chica, this.medir, this.zh)
     if (otra) {
       this.desde = this.reloj
-      this.valor = cara.valor ?? 0
+      const a = cifra(this.comp)
+      const misma = a && de && (de.s ?? antes?.grande) === (a.s ?? cara.grande)
+      this.viaja = misma && !this.quieta ? { y: de.y, px: de.px } : null
+      if (!misma) this.valor = cara.valor ?? 0
     }
   }
   toque(x: number, y: number): string | null {
-    return toque(x, y, this.comp, this.modo)
+    return toque(x, y, this.comp, this.modo, this.conIconos)
   }
   zonas(): Zona[] {
     return this.comp.zonas
@@ -531,7 +543,7 @@ export class Pantalla {
     this.foco = damp(this.foco, MISIONES.indexOf(mision), 11, k)
     this.oy = damp(this.oy, o.y, 11, k)
     this.or = damp(this.or, o.r, 11, k)
-    this.iconos = damp(this.iconos, modo === 'inicio' ? 1 : enVoz ? 0 : 0.5, 10, k)
+    this.iconos = damp(this.iconos, modo === 'inicio' ? 1 : enVoz || !this.conIconos ? 0 : 0.5, 10, k)
     this.centro = damp(this.centro, modo === 'inicio' ? 1 : 0, 14, k)
     this.voz = damp(this.voz, enVoz ? 1 : 0, 12, k)
     this.verde = damp(this.verde, listo && cara.dibujo === 'visto' && !this.atiende ? 1 : 0, 9, k)
@@ -546,10 +558,11 @@ export class Pantalla {
     if (this.vieja) {
       const q = 1 - (t - this.vieja.en) / 0.13
       if (q <= 0) this.vieja = null
-      else this.piezas(this.vieja.comp, this.vieja.cara, this.vieja.valor, () => q * (1 - this.voz), 0)
+      else this.piezas(this.vieja.comp, this.vieja.cara, this.vieja.valor, () => q * (1 - this.voz), 9)
     }
     if (this.voz < 0.99) {
-      const pasado = t - this.desde - (this.vieja ? 0.08 : 0)
+      // si la cifra viene de viaje, lo demás espera a que pase
+      const pasado = t - this.desde - (this.viaja ? 0.13 : this.vieja ? 0.08 : 0)
       this.piezas(this.comp, cara, this.valor, (n) => (this.quieta ? 1 : sale((pasado - n * 0.04) / 0.36)) * (1 - this.voz) ** 2, pasado)
     }
     orbe(c, C, this.oy, this.or * (oido.encima && this.atiende ? 1.16 : 1), t, this.luz, this.pulso)
@@ -636,9 +649,16 @@ export class Pantalla {
     const color = (t: Tono) => (t === 'claro' ? '#fff' : t === 'suave' ? 'rgb(196,209,224)' : rgba(this.tinta.map((x) => x + (255 - x) * 0.25), 1))
     c.textBaseline = 'alphabetic'
     for (const p of comp.piezas) {
-      const a = ver(p.n)
+      let a = ver(p.n), dy = (1 - a) * 16, pxCifra = 0
+      if (p.k === 'cifra' && this.viaja && !this.voz) {
+        // la vieja no se dibuja; la nueva arranca donde estaba la otra
+        if (comp !== this.comp) continue
+        const q = 1 - sale((this.reloj - this.desde) / 0.42)
+        a = 1
+        dy = (this.viaja.y - p.y) * q
+        pxCifra = p.px + (this.viaja.px - p.px) * q
+      }
       if (a <= 0.004) continue
-      const dy = (1 - a) * 16
       c.globalAlpha = a
       switch (p.k) {
         case 'texto': {
@@ -676,7 +696,7 @@ export class Pantalla {
         case 'cifra': {
           const s = p.s ?? (cara.valor !== undefined && cara.formato ? cara.formato(valor) : (cara.grande ?? ''))
           const w100 = anchoCifra(this.medir, s, 100)
-          const px = Math.min(p.px, (650 / w100) * 100)
+          const px = Math.min(pxCifra || p.px, (650 / w100) * 100)
           let x = C - (w100 * px) / 200
           c.textAlign = 'left'
           for (const q of partes(s)) {
