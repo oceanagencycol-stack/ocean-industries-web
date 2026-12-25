@@ -48,51 +48,10 @@ test('OTP cooldown prevents repeated requests and provider failure is never succ
 test('normalize does not permit arbitrary destinations',()=>{assert.equal(normalizeDestination('call','+57 300 123 4567'),'+573001234567');assert.equal(normalizeDestination('call','+571234567890'),null);assert.equal(normalizeDestination('email','a@example.com,b@example.com'),null)})
 
 
-/* Browser-independent OceanOS state and screen touch contract. */
-import ts from 'typescript'
+/* La escena: dónde queda la pantalla en cada cuadro y los medios que pide. Lo que entiende y hace está en gadget-sistema. */
 import { readFileSync } from 'node:fs'
-const compile=(path)=>ts.transpileModule(readFileSync(new URL('../'+path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText
-const dataURL=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64')
-const demoURL=dataURL(compile('src/pilotos/c/gadget-demo.ts'))
-const sim=await import(demoURL)
-const pantalla=await import(dataURL(compile('src/v19/gadget/pantalla.ts')))
-const proy=await import(dataURL(compile('src/v19/gadget/proyectar.ts')))
-const datos=await import(dataURL(compile('src/v19/gadget/datos.ts')))
-const BOTONES={ready:[{id:'sigue',texto:'Iniciar'}],running:[{id:'sigue',texto:'Continuar'}],pending:[{id:'sigue',texto:'Aprobar'},{id:'no',texto:'Cancelar',flojo:true}],done:[{id:'otra',texto:'Repetir'}],cancelled:[{id:'otra',texto:'Repetir'}]}
-test('every localized mission can finish; quote cannot skip approval; cancelled state stays cancelled',()=>{
- for(const lang of ['es','en','zh'])for(const mission of sim.missions){
-  let s=sim.initial(mission),guard=0,approved=false
-  while(s.status!=='done'&&guard++<10){
-   if(s.status==='pending'){assert.equal(mission,'quote');assert.deepEqual(sim.advance(s,lang),s);approved=true;s=sim.advance(s,lang,true)}
-   else s=sim.advance(s,lang)
-  }
-  assert.equal(s.status,'done');assert.equal(s.step,sim.steps(lang,mission).length-1);assert.equal(approved,mission==='quote')
-  const cancelled={...s,status:'cancelled'};assert.deepEqual(sim.advance(cancelled,lang,true),cancelled)
- }
-})
-test('lo que se ve en la pantalla redonda es lo que responde: iconos, botones y orbe, sin pisarse',()=>{
- for(const [estado,botones] of Object.entries(BOTONES)){
-  for(const {m,x,y} of pantalla.ICONOS)assert.deepEqual(pantalla.toque(x,y,botones),{tipo:'mision',m},estado+': '+m)
-  const cajas=pantalla.cajaBotones(botones.length)
-  cajas.forEach((b,i)=>assert.deepEqual(pantalla.toque(b.x+b.w/2,b.y+b.h/2,botones),{tipo:'boton',id:botones[i].id},estado))
-  // cada botón cabe entero dentro del círculo y no toca al de al lado
-  for(const b of cajas)for(const x of [b.x,b.x+b.w])for(const y of [b.y,b.y+b.h])assert.ok(Math.hypot(x-466,y-466)<466,estado)
-  for(let i=1;i<cajas.length;i++)assert.ok(cajas[i-1].x+cajas[i-1].w<cajas[i].x)
-  assert.deepEqual(pantalla.toque(466,356,botones),{tipo:'orbe'})
-  assert.equal(pantalla.toque(4,4,botones),null);assert.equal(pantalla.toque(930,930,botones),null)
- }
- assert.deepEqual(pantalla.MISIONES,sim.missions)
-})
-test('la pantalla se dibuja en los tres idiomas, las cinco tareas y los cinco estados',()=>{
- const grad={addColorStop(){}};globalThis.Path2D=class Path2D{}
- const textos=[]
- const ctx=new Proxy({canvas:{width:932,height:932},measureText:s=>({width:s.length*20}),createLinearGradient:()=>grad,createRadialGradient:()=>grad,fillText:t=>textos.push(t)},{get:(o,k)=>k in o?o[k]:()=>{},set:()=>true})
- for(const lang of ['es','en','zh'])sim.missions.forEach((mision,i)=>{for(const estado of Object.keys(BOTONES)){
-  const w=sim.words[lang],q={mision,tinta:pantalla.TINTA[mision],foco:i,titulo:w.names[i],lineas:[sim.steps(lang,mision)[0]],estado:w[estado],botones:BOTONES[estado],avance:.5,pasos:3,pulso:1,texto:1,boton:1}
-  assert.doesNotThrow(()=>pantalla.dibujar(ctx,q,1.5,'Lexend',lang==='zh'));assert.ok(textos.includes(w.names[i]),lang+': '+mision)
- }})
- delete globalThis.Path2D
-})
+import * as proy from '../src/v19/gadget/proyectar.ts'
+import * as datos from '../src/v19/gadget/datos.ts'
 test('un toque en la foto vuelve al mismo punto de la pantalla, de frente y girada',()=>{
  for(const n of [96,103,104,113,114,123]){
   const m=datos.PANTALLA[n],q=[0,2,4,6].map(j=>[m[j]*1280,m[j+1]*800]),H=proy.proyeccion(q,932)
@@ -125,7 +84,7 @@ test('los cuadros de la película están completos y en orden de urgencia; cada 
  // las medidas son de esta película y los archivos se piden con su versión (el navegador los guarda siete días)
  assert.equal(datos.VERSION,createHash('sha1').update(bytes('cine.bin')).digest('hex').slice(0,8));assert.doesNotMatch(codigo,/\/v17\/gadget\/(?!\$\{f\}\?\$\{VERSION\})/)
  // la caja recibe el dedo: si lo recibe la foto, el navegador arrastra la imagen y corta el giro
- assert.match(css,/\.og__caja \* \{\s*pointer-events: none;/);assert.match(codigo,/aro\.dataset\.estado = s/)
+ assert.match(css,/\.og__caja \* \{\s*pointer-events: none;/);assert.match(codigo,/encender\(\{ og, caja, prueba, modos/)
 })
 test('un punto de la pantalla va a la foto y vuelve: el anillo queda por fuera de ella',()=>{
  const m=datos.PANTALLA[103],H=proy.proyeccion([0,2,4,6].map(j=>[m[j]*1280,m[j+1]*800]),932)

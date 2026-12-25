@@ -7,18 +7,19 @@
  * - Con movimiento reducido o ahorro de datos no hay película: la foto de frente con la misma pantalla.
  *
  * La pantalla es un lienzo aparte que se deforma a las cuatro esquinas del vidrio (proyectar.ts) y se suma a la foto, así
- * conserva los reflejos y el texto queda nítido en cualquier idioma. Todo lo que hace también se puede hacer con los botones.
+ * conserva los reflejos y el texto queda nítido en cualquier idioma. Aquí está la escena; lo que el gadget entiende y hace
+ * está en vivo.ts (y de ahí en sistema.ts, entiende.ts, pantalla.ts y voz.ts).
  */
 import { calm, clamp, damp, loop, onTick, scrollToY, smooth, stickyProgress } from '../../pilotos/comun/scroll'
 import { LANG } from '../../pilotos/c/i18n'
-import { advance, initial, missions, steps, words, type DemoState, type Mission } from '../../pilotos/c/gadget-demo'
 import { Cuadros } from './cuadros'
 import { CAPAS, PANTALLA, VERSION } from './datos'
-import { dibujar, LADO, TINTA, toque, type Cuadro } from './pantalla'
+import { LADO } from './pantalla'
 import { css3d, deVuelta, llevar, proyeccion, type M3, type Punto } from './proyectar'
+import { TEXTOS } from './textos'
+import { encender } from './vivo'
 
 const medio = (f: string) => `/v17/gadget/${f}?${VERSION}`
-const W = words[LANG]
 const FIN = 103
 /** grados entre dos cuadros de la vuelta */
 const PASO = 2.8
@@ -62,104 +63,18 @@ export function montarGadget(og: HTMLElement): void {
   quieta.alt = ''
   quieta.decoding = 'async'
   pantalla.setAttribute('role', 'img')
-  pantalla.setAttribute('aria-label', W.screen)
+  pantalla.setAttribute('aria-label', TEXTOS[LANG].pantalla)
   pantalla.width = pantalla.height = Math.round(BASE * clamp(devicePixelRatio || 1, 1.4, 2))
   caja.append(film, quieta, aro, pantalla)
   const cf = film.getContext('2d', { alpha: true })!
-  const cp = pantalla.getContext('2d')!
-  const familia = getComputedStyle(document.body).fontFamily || 'sans-serif'
 
-  // ---- la consola: lo mismo que la pantalla, con botones de verdad ----
-  const consola = crear('div', 'og__consola')
-  const quien = crear('p', 'og__quien')
-  quien.setAttribute('role', 'status')
-  const nombre = crear('b', '')
-  const como = crear('span', '')
-  quien.append(nombre, como)
-  const lista = crear('ol', 'og__pasos')
-  lista.setAttribute('aria-label', W.steps)
-  const acc = crear('div', 'og__acc')
-  const si = crear('button', 'og__btn')
-  const no = crear('button', 'og__btn og__btn--flojo', W.cancel)
-  si.type = no.type = 'button'
-  const enlace = crear('a', 'og__resultado')
-  acc.append(si, no, enlace)
-  consola.append(quien, lista, acc, crear('p', 'og__toca', W.turn))
-  prueba.append(consola)
-
-  // ---- la prueba ----
-  const primera = Math.max(0, modos.findIndex((b) => b.getAttribute('aria-pressed') === 'true'))
-  let estado: DemoState = initial(missions[primera])
-  const q: Cuadro = { mision: estado.mission, tinta: [...TINTA[estado.mission]], foco: primera, titulo: '', lineas: [], estado: '', botones: [], avance: -1, pasos: 0, pulso: 0, texto: 1, boton: 1 }
-  let hablando = 0
-  function contar(nuevo: DemoState) {
-    estado = nuevo
-    const i = missions.indexOf(estado.mission)
-    const filas = steps(LANG, estado.mission)
-    const s = estado.status
-    q.mision = estado.mission
-    q.titulo = W.names[i]
-    q.lineas = [s === 'ready' ? W.first[i] : filas[Math.max(0, estado.step)]]
-    q.estado = W[s]
-    q.avance = s === 'ready' || s === 'cancelled' ? -1 : (estado.step + 1) / filas.length
-    q.botones = s === 'pending' ? [{ id: 'sigue', texto: W.approve }, { id: 'no', texto: W.cancel, flojo: true }] : [{ id: s === 'done' || s === 'cancelled' ? 'otra' : 'sigue', texto: s === 'ready' ? W.start : s === 'running' ? W.next : W.reset }]
-    q.texto = calm ? 1 : 0
-    // el anillo avisa: gira mientras trabaja, late si espera a la persona y se queda verde al terminar
-    aro.dataset.estado = s
-    aro.style.setProperty('--tono', (s === 'done' ? TINTA.nfc : s === 'pending' ? [255, 190, 104] : TINTA[estado.mission]).join(' '))
-    hablando = s === 'running' || s === 'done' ? (estado.mission === 'voice' ? 1 : 0.35) : 0
-    modos.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)))
-    nombre.textContent = W.names[i]
-    como.textContent = W[s]
-    lista.replaceChildren(
-      ...filas.map((f, j) => {
-        const li = crear('li', j < estado.step || s === 'done' ? 'is-hecho' : j === estado.step ? 'is-actual' : '', f)
-        if (j === estado.step && s !== 'done') li.setAttribute('aria-current', 'step')
-        return li
-      }),
-    )
-    si.textContent = q.botones[0].texto
-    no.hidden = s !== 'pending'
-    const doc = estado.mission === 'quote' ? 'quote' : estado.mission === 'memory' ? 'meeting' : ''
-    enlace.hidden = s !== 'done' || (!doc && estado.mission !== 'voice')
-    if (doc) {
-      enlace.href = `/api/gadget-demo?document=${doc}&lang=${LANG}`
-      enlace.download = `OCEAN-DEMO-${doc}-${LANG}.pdf`
-      enlace.textContent = doc === 'quote' ? W.pdf : W.minutes
-    } else {
-      enlace.removeAttribute('download')
-      enlace.href = '#llamada'
-      enlace.textContent = W.call
-    }
-    pinta(0)
-  }
-  const accion = (id: string) => {
-    if (id === 'no') contar({ ...estado, status: 'cancelled' })
-    else if (id === 'otra') contar(initial(estado.mission))
-    else contar(advance(estado, LANG, true))
-  }
-  const elegir = (m: Mission) => contar(initial(m))
-  si.addEventListener('click', () => accion(q.botones[0].id))
-  no.addEventListener('click', () => accion('no'))
-  modos.forEach((b, i) => b.addEventListener('click', () => elegir(missions[i])))
+  // ---- lo que entiende y hace ----
+  const vivo = encender({ og, caja, prueba, modos, lienzo: pantalla, aro, despierta: () => loop.wake(500), fija: () => og.classList.contains('og--cine') })
 
   // ---- la pantalla: se dibuja solo cuando se ve ----
   let matriz: M3 | null = null
   let aVista = 0 // cuánto se ve la pantalla (0 a 1)
   let ultimo = -1
-  let reloj = 0
-  let sucia = true
-  function pinta(dt: number) {
-    const i = missions.indexOf(q.mision)
-    const k = dt && !calm ? dt : 9
-    q.foco = damp(q.foco, i, 9, k)
-    q.tinta = q.tinta.map((v, j) => damp(v, TINTA[q.mision][j], 7, k)) as Cuadro['tinta']
-    q.texto = Math.min(1, q.texto + k * 3.6)
-    q.pulso = damp(q.pulso, hablando, 5, k)
-    if (hablando && estado.mission !== 'voice') hablando = Math.max(0, hablando - k * 0.12)
-    if (aVista > 0) dibujar(cp, q, reloj, familia, LANG === 'zh')
-    sucia = false
-  }
   function ubicar(n: number, x: number, y: number, k: number, w: number, h: number, ver: number) {
     const m = PANTALLA[n]
     if (!m || ver <= 0.001) {
@@ -170,8 +85,9 @@ export function montarGadget(og: HTMLElement): void {
     }
     const puntos: Punto[] = [0, 2, 4, 6].map((j) => [x + m[j] * w * k, y + m[j + 1] * h * k])
     matriz = proyeccion(puntos, LADO)
-    if (!aVista) sucia = true
+    if (!aVista) vivo.pinta(1)
     aVista = ver
+    vivo.mide(Math.hypot(puntos[1][0] - puntos[0][0], puntos[1][1] - puntos[0][1]))
     pantalla.style.transform = css3d(proyeccion(puntos, BASE))
     const m3 = matriz
     aro.style.transform = css3d(proyeccion([[CERCA, CERCA], [LEJOS, CERCA], [LEJOS, LEJOS], [CERCA, LEJOS]].map((p) => llevar(m3, p as [number, number])), ARO))
@@ -183,29 +99,26 @@ export function montarGadget(og: HTMLElement): void {
   let meta = 0
   let dedo: { id: number; x: number; y: number; g: number; mueve: boolean } | null = null
   const listo = () => aVista > 0.9
-  const donde = (e: PointerEvent): ReturnType<typeof toque> => {
-    if (!matriz) return null
+  const donde = (e: PointerEvent): Punto => {
     const r = caja.getBoundingClientRect()
-    const [u, v] = deVuelta(matriz, e.clientX - r.left, e.clientY - r.top)
-    return toque(u, v, q.botones)
+    return matriz ? deVuelta(matriz, e.clientX - r.left, e.clientY - r.top) : [-1, -1]
   }
   caja.addEventListener('pointerdown', (e) => {
     if (!listo() || dedo || e.button) return
     dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, g: giro, mueve: false }
-    const t = donde(e)
-    q.pulsado = t?.tipo === 'boton' ? t.id : undefined
+    vivo.baja(...donde(e), e.pointerType !== 'mouse')
     despierta()
   })
   caja.addEventListener('pointermove', (e) => {
     if (!dedo) {
-      if (e.pointerType === 'mouse') caja.style.cursor = !listo() ? '' : donde(e) ? 'pointer' : 'grab'
+      if (e.pointerType === 'mouse') caja.style.cursor = !listo() ? '' : vivo.pasa(...donde(e)) ? 'pointer' : 'grab'
       return
     }
     if (e.pointerId !== dedo.id) return
     const dx = e.clientX - dedo.x
-    if (!dedo.mueve && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - dedo.y)) {
+    if (!dedo.mueve && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(e.clientY - dedo.y)) {
       dedo.mueve = true
-      q.pulsado = undefined
+      vivo.cancela()
       caja.setPointerCapture(e.pointerId)
       caja.style.cursor = 'grabbing'
       pideGiro()
@@ -218,16 +131,15 @@ export function montarGadget(og: HTMLElement): void {
     const d = dedo
     dedo = null
     meta = 0
-    q.pulsado = undefined
     caja.style.cursor = ''
+    if (d.mueve || e.type !== 'pointerup') vivo.cancela()
+    else vivo.sube(...donde(e))
     despierta()
-    if (d.mueve || e.type !== 'pointerup') return
-    const t = donde(e)
-    if (t?.tipo === 'mision') elegir(t.m)
-    else if (t?.tipo === 'boton') accion(t.id)
-    else if (t?.tipo === 'orbe') estado.mission === 'voice' ? accion(q.botones[0].id) : elegir('voice')
   }
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) caja.addEventListener(ev, suelta)
+  caja.addEventListener('pointerleave', () => !dedo && vivo.pasa(-1, -1))
+  // con el dedo quieto encima, el teléfono ofrecería guardar la foto
+  caja.addEventListener('contextmenu', (e) => e.preventDefault())
 
   // ---- los medios, cada uno cuando hace falta ----
   let cuadros: Cuadros | null = null
@@ -390,20 +302,16 @@ export function montarGadget(og: HTMLElement): void {
     loop.hold('gadget', dentro && !document.hidden && listoYa && (!calm || giro !== meta))
   }
 
-  let acumulado = 0
   onTick((t, dt) => {
     if (!dentro) return
-    reloj = t
     if (cine()) pasoCine(dt, t)
     else pasoQuieto(dt)
     // el botón de contacto se aclara mientras tiene la escena oscura debajo
     const r = og.getBoundingClientRect()
     document.documentElement.classList.toggle('og-oscuro', r.top < innerHeight - 90 && r.bottom > innerHeight - 30)
-    acumulado += dt
-    if (aVista > 0 && (sucia || (!calm && acumulado >= 1 / 32))) {
-      pinta(acumulado)
-      acumulado = 0
-    }
+    // el micrófono y la voz se apagan cuando la escena se va
+    vivo.visible(aVista > 0.3 && r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2)
+    if (aVista > 0) vivo.pinta(dt)
   })
 
   // ---- los botones que llevan a cada parte y el teclado ----
@@ -442,6 +350,7 @@ export function montarGadget(og: HTMLElement): void {
       else {
         loop.hold('gadget', false)
         document.documentElement.classList.remove('og-oscuro')
+        vivo.visible(false)
         cuadros?.soltar()
         ultimo = -1
       }
@@ -457,6 +366,5 @@ export function montarGadget(og: HTMLElement): void {
     { threshold: 0.55 },
   )
 
-  contar(estado)
   acomoda()
 }

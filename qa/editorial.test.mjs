@@ -73,9 +73,9 @@ test('el gadget se entiende sin JS: foto, textos, seis capas y las cinco tareas 
  assert.match(g,/class="og__foto"[^>]*loading="lazy"[^>]*alt="[^"]{40,}"/)
  assert.equal([...g.matchAll(/data-capa/g)].length,6);assert.equal([...g.matchAll(/data-mode="\d"/g)].length,5)
  // se dice qué es prototipo, qué es diseño y qué se hizo con IA
- assert.match(g,/Prototipo en desarrollo · carcasa conceptual/);assert.match(g,/Escenas conceptuales creadas con IA/);assert.match(g,/datos inventados/)
+ assert.match(g,/Prototipo en desarrollo · carcasa conceptual/);assert.match(g,/Escenas conceptuales creadas con IA/)
  const d=JSON.parse(read('content/v17/i18n/pagina.json'))
- for(const k of ['Prototipo en desarrollo · carcasa conceptual','Escenas conceptuales creadas con IA.','Tócalo.','Por dentro.'])for(const l of ['en','zh'])assert.ok(d[l][k],l+': '+k)
+ for(const k of ['Prototipo en desarrollo · carcasa conceptual','Escenas conceptuales creadas con IA.','Pídele algo.','Por dentro.'])for(const l of ['en','zh'])assert.ok(d[l][k],l+': '+k)
 })
 test('la película del gadget no pesa en la entrada ni retiene el scroll en el teléfono',()=>{
  const inno=read('src/pilotos/c/inno.ts'),g=read('src/v19/gadget/gadget.ts'),css=read('src/v19/gadget/gadget.css')
@@ -86,8 +86,12 @@ test('la película del gadget no pesa en la entrada ni retiene el scroll en el t
  assert.match(css,/\.og--cine \.og__escena \{[^}]*position: sticky/);assert.doesNotMatch(css.slice(0,css.indexOf('/* ---- el recorrido con el scroll')),/position: sticky/)
  // fuera de la vista no se piden cuadros ni queda memoria tomada; si el formato no se entiende, queda la versión quieta
  assert.match(g,/loop\.hold\('gadget', false\)/);assert.match(g,/cuadros\?\.soltar\(\)/);assert.match(g,/sinCine = true/)
- // lo que hace la pantalla también se hace con botones, y el estado se anuncia
- assert.match(g,/quien\.setAttribute\('role', 'status'\)/);assert.match(g,/si\.addEventListener\('click'/)
+ // lo que hace la pantalla también se hace escribiendo y con botones de verdad, y la respuesta se anuncia
+ const v=read('src/v19/gadget/vivo.ts')
+ assert.match(v,/dice\.setAttribute\('role', 'status'\)/);assert.match(v,/forma\.addEventListener\('submit'/);assert.match(v,/b\.addEventListener\('click', \(\) => toca\(id, 'texto'\)\)/)
+ // el micrófono solo se abre con un toque, y se apaga si la persona se va; lo que dice no va a la medición
+ assert.match(read('vercel.json'),/microphone=\(self\)/);assert.match(v,/visibilitychange', \(\) => document\.hidden/);assert.match(v,/if \(!si && \(oido\.activo \|\| habla\.hablando\)\)/)
+ for(const [,datos] of v.matchAll(/track\('[a-z_]+', (\{[^\n]*\})\)/g))assert.doesNotMatch(datos,/frase|texto\b|cliente|\bque\b|parcial/,datos)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{
  const faro=html.slice(html.indexOf('id="faro"'),html.indexOf('id="business-os"'))
