@@ -14,7 +14,9 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
   inglés; las reglas están en `index.mjs`) con plantilla en `tools/v18/pagina.mjs` y `bloques.mjs`; trabajos en
   `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`; su clip en `tools/v19/clips`; el
   teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
-- **Ocean Gadget** (`#innovacion`): el código en `src/v19/gadget/`, los textos y los pasos de la prueba en `src/pilotos/c/gadget-demo.ts`, la película en
+- **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
+  `src/v19/gadget/` (`entiende.ts` lee la frase, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
+  `qa/gadget-entiende.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.
 - **Páginas por tipo de negocio** en `content/paginas/sectores.mjs`; su palabra de WhatsApp (AGENDA, LOCAL, SEGUIMIENTO, PROCESO) en `TEMA` de
   `tools/v18/pagina.mjs`; sus pantallas de ejemplo en `tools/v19/sectores`. Son la oferta del 2027: si cambia allá, cambia aquí.

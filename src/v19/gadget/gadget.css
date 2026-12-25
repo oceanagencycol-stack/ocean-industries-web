@@ -276,6 +276,20 @@ html[lang^='zh'] .pc .og__lema em {
 .og__dentro .og__p {
   margin: 0;
 }
+/* la prueba necesita su programa: mientras llega se le guarda el alto, y si no va a llegar no se ofrece */
+@media (scripting: enabled) {
+  .og:not(.og--cine, .og--viva) .og__prueba {
+    min-height: 560px;
+  }
+}
+.og--sin .og__prueba {
+  display: none;
+}
+@media (scripting: none) {
+  .og .og__prueba {
+    display: none;
+  }
+}
 .og__modes {
   display: flex;
   flex-wrap: wrap;

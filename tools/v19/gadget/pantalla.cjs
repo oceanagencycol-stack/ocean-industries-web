@@ -10,7 +10,7 @@ const SAL = path.resolve(process.argv[2] || '.')
 
 ;(async () => {
   const js = path.join(SAL, 'pantalla.js')
-  execSync(`npx esbuild src/v19/gadget/pantalla.ts --bundle --format=iife --global-name=P --outfile="${js}" --log-level=error`, { cwd: RAIZ })
+  execSync(`node_modules/.bin/rolldown src/v19/gadget/pantalla.ts --file "${js}" --format iife --name P`, { cwd: RAIZ, stdio: 'pipe' })
   const letra = fs.readFileSync(path.join(RAIZ, 'node_modules/@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2')).toString('base64')
   const b = await chromium.launch()
   const p = await b.newPage()
@@ -20,8 +20,7 @@ const SAL = path.resolve(process.argv[2] || '.')
   const url = await p.evaluate(() => {
     const k = document.createElement('canvas')
     k.width = k.height = 1536
-    const q = { mision: 'home', tinta: P.TINTA.home, foco: 0, titulo: '', lineas: [], estado: '', botones: [], avance: -1, pasos: 0, pulso: 0, texto: 0, boton: 0 }
-    P.dibujar(k.getContext('2d'), q, 1.2, 'Lexend', false)
+    P.reposo(k.getContext('2d'), 1.2)
     return k.toDataURL('image/png')
   })
   fs.writeFileSync(path.join(SAL, 'ui.png'), Buffer.from(url.split(',')[1], 'base64'))

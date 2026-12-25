@@ -871,7 +871,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           valor: t.total,
           formato: (n) => $(c.moneda === 'COP' ? Math.round(n) : redondo(n), c.moneda),
           texto: [uno ? (k.precio ? (borrador ? T.porUnidad(k.que, $(k.precio, c.moneda)) : `${k.cantidad} × ${k.que}`) : T.falta1(k.que)) : '', extra].filter(Boolean).join(' · ') || undefined,
-          filas: uno ? undefined : c.renglones.map((x, i) => ({ id: `renglon:${i}`, izq: `${F.numero(x.cantidad)} × ${x.que}`, der: x.precio ? $(redondo(x.cantidad * x.precio), c.moneda) : '?', activa: borrador && i === activo })),
+          filas: uno ? undefined : c.renglones.map((x, i) => ({ id: `renglon:${i}`, izq: x.cantidad === 1 ? x.que : `${F.numero(x.cantidad)} × ${x.que}`, der: x.precio ? $(redondo(x.cantidad * x.precio), c.moneda) : '?', activa: borrador && i === activo })),
           paso: borrador && k ? { valor: F.numero(k.cantidad), menos: 'menos', mas: 'mas' } : undefined,
           botones: borrador ? (sinP ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'si', texto: T.aprobar }, { id: 'no', texto: T.cancelar, flojo: true }]) : [{ id: 'pdf', texto: T.pdf }, { id: 'inicio', texto: T.listo, flojo: true }],
           dibujo: borrador ? undefined : 'visto',

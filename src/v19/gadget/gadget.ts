@@ -161,7 +161,7 @@ export function montarGadget(og: HTMLElement): void {
       // sin la película (red o formato) queda la versión quieta, que funciona igual
       if (cuadros && cuadros.hay > 12) return pideFoto()
       sinCine = true
-      acomoda()
+      enSuSitio(acomoda)
     })
   }
   function pideGiro() {
@@ -337,8 +337,22 @@ export function montarGadget(og: HTMLElement): void {
     if (dentro) arranca()
     despierta()
   }
+  /** al pasar de una versión a la otra la sección cambia de alto: quien iba por ahí, o más abajo, sigue mirando lo mismo */
+  function enSuSitio(cambia: () => void) {
+    const r = og.getBoundingClientRect(), medio = innerHeight / 2
+    cambia()
+    if (r.top < medio && r.bottom > medio) return scrollToY(caja.getBoundingClientRect().top + scrollY - 72, true)
+    if (r.bottom > medio) return
+    // hay navegadores que ya lo corrigen solos: se mira después y se corrige lo que falte
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const falta = og.getBoundingClientRect().bottom - r.bottom
+        if (Math.abs(falta) > 4) scrollToY(scrollY + falta, true)
+      }),
+    )
+  }
   const arranca = () => (cine() ? pideCine() : undefined)
-  ancho.addEventListener('change', acomoda)
+  ancho.addEventListener('change', () => enSuSitio(acomoda))
   addEventListener('resize', () => ((ultimo = -1), despierta()))
   document.addEventListener('visibilitychange', () => document.hidden && loop.hold('gadget', false))
 

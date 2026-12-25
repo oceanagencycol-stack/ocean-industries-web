@@ -27,7 +27,10 @@ export function mountInno(): void {
     ([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()
-      import('../../v19/gadget/gadget').then((m) => m.montarGadget(og)).catch(() => og.classList.remove('og--cine'))
+      import('../../v19/gadget/gadget').then((m) => m.montarGadget(og)).catch(() => {
+        og.classList.remove('og--cine')
+        og.classList.add('og--sin')
+      })
     },
     { rootMargin: '160% 0px' },
   )

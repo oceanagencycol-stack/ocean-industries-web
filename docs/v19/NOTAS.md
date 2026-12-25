@@ -94,9 +94,10 @@ impresionante» (10:27) y dejar la web «más que lista y segmentada para el 202
   sin JS queda la foto; todo el contenido está igual.
 - **La pantalla está viva** (`src/v19/gadget/pantalla.ts`): un lienzo que se deforma a las cuatro esquinas del vidrio (`proyectar.ts`), se toca, y
   se hace lo mismo con botones de verdad al lado. El anillo cambia de color: gira mientras trabaja, late si espera una aprobación y queda verde
-  al terminar. Se arrastra para girarlo. Todo es de ejemplo: no usa el micrófono ni envía nada, y se dice ahí mismo.
+  al terminar. Se arrastra para girarlo. Desde la tarde del 25-dic hace de verdad lo que le piden: ver la cuarta parte.
 - **Tres escenas de uso** con IA (cocina, obra, mesa), rotuladas como conceptuales, y la bitácora de ingeniería que ya estaba.
-- `/api/gadget-demo` sigue sirviendo los dos PDF de ejemplo. El formulario de correo y llamada reales salió de la página: nunca se activó.
+- `/api/gadget-demo` quedó sin enlaces en la página (los PDF ahora se arman en el navegador). El formulario de correo y llamada reales salió de la
+  página: nunca se activó.
 - Medidas que usa el código (`src/v19/gadget/datos.ts`): las escribe `empacar.py`; si cambia la película, se vuelve a correr completo.
 - Safari puede no abrir AVIF con `createImageBitmap`: `cuadros.ts` prueba entonces con una `<img>`, y si tampoco, queda la versión quieta.
 
@@ -120,6 +121,45 @@ impresionante» (10:27) y dejar la web «más que lista y segmentada para el 202
   sin saltos de diseño. No hay todavía datos de usuarios reales.
 - En el pie, el canal y su número salían pegados («WhatsApp+57…»): el enlace es flexible y se come el espacio. Hay una prueba que lo cuida.
 - Safari: `libwebkit2gtk` con WebDriver sirve para probar el motor sin un Mac (el guion está en el brain, aprendizajes).
+
+## Cuarta parte: el Ocean Gadget funciona de verdad (25-dic, tarde)
+Pedido del 25-dic (14:02): «que de verdad funcione la interacción con el gadget», optimizada, premium y sin tropiezos. Rama `mejora/gadget-vivo`.
+La prueba dejó de ser un recorrido con textos fijos: ahora entiende lo que la persona pide y lo hace con sus datos.
+
+### Qué hace
+| Se le pide | Hace |
+|---|---|
+| «Cotiza 20 camisetas a 18.500 y 5 gorras a 12.000 para Ana» | Suma, espera la aprobación y entrega el **PDF** |
+| «Mejor 30», «las gorras a 10 mil», «súmale el IVA», «quita el envío» | Cambia esa cotización; nombra el renglón y lo encuentra |
+| «Cita con Laura el martes a las 3», «una hora más tarde», «muévela al jueves» | Agenda, avisa si se cruza y entrega el archivo de **calendario** (.ics) |
+| «Recuérdame llamar a Ana a las 5», «ya la llamé» | Guarda tareas, avisa a la hora y las marca |
+| «Cuenta 5 minutos», «pausa», «súmale 2» | Temporizador con anillo y alarma, aunque la persona esté en otra parte de la página |
+| «Llegué», «¿a qué hora llegué?» | Registra llegada y salida, sin repetir |
+| «Toma nota de la reunión…» | Escucha el dictado, saca tareas y fechas y entrega el **acta** en PDF |
+| Una cuenta, la hora, la fecha, qué es OCEAN, precio, contacto | Contesta |
+
+Lo que saldría de la web (llamar, escribir, buscar en internet) **no se finge**: lo dice y ofrece dejarlo como tarea. Siempre se ve «Prototipo en
+desarrollo · carcasa conceptual».
+
+### Cómo está hecho (`src/v19/gadget/`)
+- Se le habla, se le escribe o se toca la pantalla, y las tres maneras pasan por lo mismo: `entiende.ts` convierte la frase en una orden,
+  `sistema.ts` la ejecuta y dice qué contestar y qué mostrar (`cara`), `pantalla.ts` lo dibuja y `vivo.ts` lo une con la consola, el anillo, la voz y
+  los archivos. `gadget.ts` quedó solo con la escena (película, cámara, giro).
+- `entiende.ts`, `numeros.ts` y `fechas.ts` son reglas propias en español, inglés y chino. Corren en el navegador: contestan al instante, no
+  cuestan por uso y no dependen de ningún servicio. **No adivinan**: si no entienden, dicen qué sí saben hacer.
+- La conversación tiene memoria: después de preguntar la hora, «mejor 40» sigue hablando de la cotización.
+- `documentos.ts` arma el PDF y el .ics sin librerías; solo se descarga cuando alguien pide un archivo.
+- **La voz** usa el reconocimiento del navegador (`voz.ts`): Chrome, Edge y Safari sí; Firefox no lo tiene y ahí el micrófono no se ofrece.
+  El micrófono se abre con un toque, se cierra solo y se apaga al salir de la sección. Para eso `vercel.json` permite `microphone=(self)`.
+- Contesta con la voz del equipo de la persona. Si algún día se graban las frases (`TEXTOS[idioma].voz`, sin cifras a propósito), van en
+  `public/v17/gadget/voz/<idioma>/<clave>.mp3` y se anotan en `voces.ts`; las que falten las sigue diciendo el equipo.
+- Lo que la persona pide vive en `sessionStorage` y se borra al cerrar la pestaña. A la medición solo va qué se usó (`gadget_uso`,
+  `gadget_archivo`, `gadget_micro`), nunca lo que se dijo. La política de privacidad lo explica.
+- Si el programa no carga o no hay JavaScript, la prueba no se muestra. Si la película no llega, la sección se encoge sin mover a la persona de sitio.
+
+### Si una frase falla
+Se agrega primero a las pruebas (`qa/gadget-entiende.test.mjs` para una frase suelta; `CHARLAS` en `qa/gadget-sistema.test.mjs` para una conversación) y
+después se arregla la regla. Hoy hay unas 800 frases en tres idiomas. Los textos que dice están todos en `textos.ts`.
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
