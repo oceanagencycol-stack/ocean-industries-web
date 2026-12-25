@@ -193,6 +193,17 @@ const VOZ = () => {
   ok('y lo demás funciona', /90\.000/.test((await pide(p, 'cotiza 3 vasos a 30 mil')).dice))
   await p.context().close()
 
+  console.log('Tocando antes de tiempo')
+  p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
+  await p.route(/gadget-[^/]*\.js/, async (r) => (await new Promise((ok) => setTimeout(ok, 1800)), r.continue()))
+  await p.goto(`${base}?lang=es&nointro=1`, { waitUntil: 'load' })
+  await p.evaluate(() => scrollTo({ top: document.querySelector('[data-og]').getBoundingClientRect().top + scrollY, behavior: 'instant' }))
+  await p.waitForTimeout(400)
+  await p.locator('.og__actos button').nth(2).click()
+  await p.waitForTimeout(6500)
+  ok('«Pruébalo» se cumple apenas llega el código', (await p.locator('.og__actos [aria-current]').textContent()) === 'Pruébalo')
+  await p.context().close()
+
   await b.close()
   console.log(mal ? `${mal} por revisar` : 'el gadget en verde')
   process.exitCode = mal ? 1 : 0

@@ -27,10 +27,20 @@ export function mountInno(): void {
     ([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()
-      import('../../v19/gadget/gadget').then((m) => m.montarGadget(og)).catch(() => {
-        og.classList.remove('og--cine')
-        og.classList.add('og--sin')
-      })
+      // si alguien toca «Pruébalo» antes de que llegue el código, se le cumple apenas llega
+      let tocado: HTMLButtonElement | null = null
+      const anota = (e: Event) => (tocado = (e.target as Element).closest<HTMLButtonElement>('.og__actos button, .og__modes button') ?? tocado)
+      og.addEventListener('click', anota)
+      import('../../v19/gadget/gadget')
+        .then((m) => {
+          m.montarGadget(og)
+          og.removeEventListener('click', anota)
+          tocado?.click()
+        })
+        .catch(() => {
+          og.classList.remove('og--cine')
+          og.classList.add('og--sin')
+        })
     },
     { rootMargin: '160% 0px' },
   )
