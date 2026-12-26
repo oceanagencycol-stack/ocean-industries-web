@@ -87,7 +87,7 @@ test('la película del gadget no pesa en la entrada ni retiene el scroll en el t
  // fuera de la vista no se piden cuadros ni queda memoria tomada; si el formato no se entiende, queda la versión quieta
  assert.match(g,/loop\.hold\('gadget', false\)/);assert.match(g,/cuadros\?\.soltar\(\)/);assert.match(g,/sinCine = true/)
  // quieto no gasta: la escena no retiene el bucle, y los adornos que no se ven se detienen
- assert.match(g,/loop\.hold\('gadget', !document\.hidden && \(mueve \|\| !falta\)\)/);assert.match(read('src/pilotos/c/main.ts'),/iniciarLejos\(\)/);assert.match(read('src/v18/pulido.css'),/\.is-lejos::after \{\s*animation-play-state: paused !important/)
+ assert.match(g,/loop\.hold\('gadget', !document\.hidden && \(mueve \|\| !falta\)\)/);assert.match(read('src/pilotos/c/main.ts'),/porTurnos\(\[[^\]]*iniciarLejos\]\)/);assert.match(read('src/v18/pulido.css'),/\.is-lejos::after \{\s*animation-play-state: paused !important/)
  // lo que hace la pantalla también se hace escribiendo y con botones de verdad, y la respuesta se anuncia
  const v=read('src/v19/gadget/vivo.ts')
  assert.match(v,/dice\.setAttribute\('role', 'status'\)/);assert.match(v,/forma\.addEventListener\('submit'/);assert.match(v,/b\.addEventListener\('click', \(\) => toca\(id, 'texto'\)\)/)
@@ -179,7 +179,7 @@ test('the 3D phone and laptop show their screen in the language of the page',()=
  }
 })
 
-test('Consultation form is visible without reveal animation, localized, and retains its lead contract',()=>{const c=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.match(h,/class="hero__contact" href="#contacto"/);assert.match(h,/aria-labelledby="lead-title" aria-describedby="lead-privacy"/);assert.match(h,/<textarea name="problema" required minlength="10" maxlength="1000"/);assert.match(h,/data-lead-contact hidden/);assert.match(h,/name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled/);assert.match(h,/id="lead-privacy"/)}assert.match(c,/form.noValidate = true/);assert.match(c,/contactInput.required = true/);assert.match(c,/setAttribute\('aria-invalid','true'\)/);assert.match(c,/window.open\(url.toString\(\), '_blank', 'noopener,noreferrer'\)/);assert.match(css,/\.lead__f textarea\{resize:vertical/);assert.match(css,/\.lead__when label:has\(input:checked\)/);assert.match(css,/\.lead__contact\[hidden\]/);assert.match(read('src/pilotos/c/main.ts'),/r.width === 0 \|\| r.height === 0/)});
+test('Consultation form is visible without reveal animation, localized, and retains its lead contract',()=>{const c=read('src/pilotos/c/contacto.ts'),css=read('src/pilotos/c/editorial.css');for(const file of ['index.html','en.html','zh.html']){const h=read(file);assert.match(h,/class="hero__contact" href="#contacto"/);assert.match(h,/aria-labelledby="lead-title" aria-describedby="lead-privacy"/);assert.match(h,/<textarea name="problema" required minlength="10" maxlength="1000"/);assert.match(h,/data-lead-contact hidden/);assert.match(h,/name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled/);assert.match(h,/id="lead-privacy"/)}assert.match(c,/form.noValidate = true/);assert.match(c,/contactInput.required = true/);assert.match(c,/avisar\(m, t\(falta as Falta\)\)/);assert.match(read('src/v18/aviso-campo.ts'),/setAttribute\('aria-invalid', 'true'\)/);assert.match(c,/window.open\(url.toString\(\), '_blank', 'noopener,noreferrer'\)/);assert.match(css,/\.lead__f textarea\{resize:vertical/);assert.match(css,/\.lead__when label:has\(input:checked\)/);assert.match(css,/\.lead__contact\[hidden\]/);assert.match(read('src/pilotos/c/main.ts'),/r.width === 0 \|\| r.height === 0/)});
 
 
 test('Commercial intake supports a quote without opening a calendar and validates optional metadata server-side',async()=>{const c=read('src/pilotos/c/contacto.ts');assert.match(c,/if \(ZH \|\| quote\(\)\)/);assert.match(c,/if\(submitting \|\| form.dataset.leadState==='done'\)return/);assert.match(c,/receipt.textContent=t\(ok\?'receiptOk':'receiptFail'\)/);for(const f of ['index.html','en.html','zh.html']){const h=read(f);assert.match(h,/name="intencion" value="quote"/);assert.match(h,/name="servicio" value="explore" checked disabled/);assert.match(h,/value="demo" data-contact/);assert.doesNotMatch(h,/name="cargo"[^>]*required|name="horizonte"[^>]*required/)}const {handleLead}=await import('../api/lead.js');const body={empresa:'QA Company',cargo:'Manager',problema:'Testing business scope',horizonte:'This month',lang:'en',intencion:'quote',servicio:'software',contacto:'test@example.invalid'};const req=b=>({method:'POST',headers:{'content-type':'application/json'},ip:'qa-quote',size:600,body:b});let payload;const hook=async(_u,o)=>{payload=JSON.parse(o.body);return {ok:true}};const env={LEAD_WEBHOOK_URL:'https://example.invalid/mock'};assert.equal((await handleLead(req(body),env,hook)).json.queued,true);assert.equal(payload.intencion,'quote');assert.equal(payload.servicio,'software');assert.equal((await handleLead(req({...body,contacto:''}),env,hook)).status,422);assert.equal((await handleLead(req({...body,servicio:'invalid'}),env,hook)).status,422);const legacy={...body};delete legacy.intencion;delete legacy.servicio;assert.equal((await handleLead(req(legacy),env,hook)).json.queued,true);assert.equal(payload.intencion,'demo')});
@@ -227,4 +227,33 @@ test('v18: measuring needs the real domain, no privacy signal, and never carries
  assert.match(m,/ad_storage: 'denied'/);assert.match(m,/region: EEE/)
  const sends=[...(m+read('src/v18/enviar.ts')+read('src/pilotos/c/contacto.ts')).matchAll(/track\('[a-z_]+', (\{[^}]*\})/g)].map(x=>x[1]).join(' ')
  assert.doesNotMatch(sends,/empresa|contacto:|problema|correo|telefono/)
+})
+
+// ---------------------------------------------------------------- 26-dic: el detalle
+test('26-dic: lo que se dice de dónde está OCEAN es cierto y el teléfono de la llamada está completo',()=>{
+ for(const f of ['index.html','en.html','zh.html']){
+  const h=read(f)
+  assert.doesNotMatch(h,/Base en Colombia|Based in Colombia|总部位于哥伦比亚/,f+': Miami no queda en Colombia')
+  // las dos teclas del teléfono llevan su dibujo (la de colgar salía vacía) y la pantalla de la llamada existe
+  assert.doesNotMatch(h,/<b class="gp__(?:no|yes)"><\/b>/,f)
+  assert.match(h,/data-tel data-fase="ring"/,f)
+  // el menú del teléfono termina en la acción principal del idioma
+  assert.match(h,f==='zh.html'?/class="mn__cta" href="mailto:/:/class="mn__cta" href="https:\/\/cal\.com/,f)
+ }
+})
+test('26-dic: al abrir no se mide lo que no se ve',()=>{
+ const m=read('src/pilotos/c/main.ts'),a=read('src/pilotos/c/arch.ts')
+ // el alto de la barra solo se escribe si cambió; la versión liviana no mide el dibujo; la carta se arma al pedirla
+ assert.match(m,/getPropertyValue\('--ocean-nav-height'\)\.trim\(\)!==h/);assert.match(m,/let ST = lite \?/);assert.match(a,/C \?\?= armar\(\)/)
+ for(const f of ['mountContact','mountCanales','mountLab','mountFlow','mountInno','mountDepth'])assert.match(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
+ // lo que cambia el largo de la página no espera turno
+ for(const f of ['mountEditorialLab','mountArch','mountCall'])assert.doesNotMatch(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
+})
+test('26-dic: cada campo del formulario dice qué le falta, en los tres idiomas y en las páginas internas',()=>{
+ const t=read('src/pilotos/c/i18n.ts'),i=read('src/v18/interna.ts')
+ for(const k of ['errProblem','errCompany','errShort','errContact'])assert.match(t,new RegExp(k+": \\{ es: '[^']+', en: '[^']+', zh: '[^']+' \\}"),k)
+ assert.match(i,/avisar\(q<HTMLInputElement>/);assert.equal([...i.matchAll(/problema: '[^']+', nombre: '[^']+'/g)].length,2)
+ // lo que queda guardado con cada canal existe para los ocho, en los tres idiomas
+ const c=read('src/pilotos/c/canales.ts'),q=c.slice(c.indexOf('const QUEDA'),c.indexOf('/** dónde se ve'))
+ for(const k of ['wa','call','sms','mail','meta','li','g','ads'])assert.equal([...q.matchAll(new RegExp('^    '+k+': \\[','gm'))].length,3,k)
 })

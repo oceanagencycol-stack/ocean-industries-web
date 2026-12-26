@@ -38,6 +38,7 @@ import { iniciarClips } from '../../v19/clips'
 import { ponerAnio } from '../../v19/anio'
 import { iniciarMar } from '../../v19/mar'
 import { iniciarLejos } from '../../v19/lejos'
+import { porTurnos } from '../../v19/turnos'
 import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
@@ -52,9 +53,7 @@ initScroll()
 reveals()
 mountEntradas()
 initMedir()
-iniciarMar()
 ponerAnio()
-iniciarClips()
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)]
@@ -64,7 +63,12 @@ const nav = $('[data-nav]')
 let inCall = false
 let navHidden = false
 let lastY = 0
-const updateNavHeight=()=>root.style.setProperty('--ocean-nav-height',`${Math.ceil(nav.getBoundingClientRect().height)}px`)
+// el alto de la barra ya viene en el CSS (pulido.css): solo se escribe si cambió, porque tocar una variable de la raíz obliga a
+// recalcular el estilo de toda la página (en un teléfono, un cuarto de lo que tardaba en quedar lista)
+const updateNavHeight=()=>{
+  const h=`${Math.ceil(nav.getBoundingClientRect().height)}px`
+  if(getComputedStyle(root).getPropertyValue('--ocean-nav-height').trim()!==h)root.style.setProperty('--ocean-nav-height',h)
+}
 updateNavHeight()
 if('ResizeObserver' in window)new ResizeObserver(updateNavHeight).observe(nav)
 else addEventListener('resize',updateNavHeight)
@@ -135,8 +139,12 @@ function states() {
       g,
     }
   }
-  const p1 = phone(cx, H * 0.45, H * 0.42)
-  const p2 = phone(W * 0.79, H * 0.35, H * 0.32)
+  // la entrada de Faro muestra el mismo teléfono en el mismo lugar (pulido.css): al tocar «iniciar» no salta
+  const p1 = phone(cx, H * 0.45, H * 0.5)
+  // mientras se habla cabe entre los botones de arriba y el horizonte, sin tocar ninguno
+  const telY = Math.max(H * 0.175, 142)
+  const telH = Math.max(H * 0.24, Math.min(H * 0.42, H * 0.63 - telY))
+  const p2 = phone(W * 0.79, telY + telH / 2, telH)
   const pa = phone(cx, H * 0.45, H * 0.44)
   const sw = Math.min(W * 0.38, H * 0.72)
   return {
@@ -161,7 +169,8 @@ function hideProd<T extends Record<string, unknown>>(st: T): T {
   }
   return st
 }
-let ST = hideProd(states())
+// la versión liviana no dibuja las piezas (html.lite .draw): medirlas sería trabajo perdido justo al abrir
+let ST = lite ? ({} as ReturnType<typeof states>) : hideProd(states())
 
 // los tramos del scroll en que cada estado se sostiene; entre uno y otro, la transformación
 const callEl = $('.call')
@@ -187,18 +196,18 @@ function stops(): [number, number, Key][] {
     [top(closeEl) - H * 0.05, 1e9, 'close'],
   ]
 }
-let STOPS = stops()
-callEl.addEventListener('faro:layout',()=>{STOPS=stops();loop.wake(500)})
-addEventListener('resize', () => {
-  ST = hideProd(states())
+let STOPS: ReturnType<typeof stops> = []
+if (!lite) {
   STOPS = stops()
-  placeCues()
-})
-document.fonts?.ready.then(() => { ST = hideProd(states()); STOPS = stops(); loop.wake(500) })
-// Dynamic sections (Gadget results, history and images) change subsequent scroll positions.
-if ('ResizeObserver' in window) {
-  const observer = new ResizeObserver(() => { ST = hideProd(states()); STOPS = stops(); loop.wake(500) })
-  observer.observe($('main')); observer.observe(heroArt)
+  const medir = () => { ST = hideProd(states()); STOPS = stops(); loop.wake(500) }
+  callEl.addEventListener('faro:layout',()=>{STOPS=stops();loop.wake(500)})
+  addEventListener('resize', () => { medir(); placeCues() })
+  document.fonts?.ready.then(medir)
+  // Dynamic sections (Gadget results, history and images) change subsequent scroll positions.
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(medir)
+    observer.observe($('main')); observer.observe(heroArt)
+  }
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -264,6 +273,11 @@ hBase.setAttribute('pathLength', '1')
 hBase.style.strokeDasharray = '1 1'
 const rings = $$<SVGCircleElement>('[data-ring]', svg)
 void NS
+// la pantalla del teléfono: HTML encima de la pieza, con su misma medida (alto de diseño en pulido.css)
+const tel = $('[data-tel]')
+const telT = $('[data-tel-t]', tel)
+const TEL_ALTO = 400
+let telOn = 0
 
 const attrs = (el: Element, o: Record<string, number | string>) => {
   for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? (o[k] as number).toFixed(2) : (o[k] as string))
@@ -314,6 +328,14 @@ onTick((time, dt) => {
   slabLine.style.strokeDashoffset = (1 - cur.bLine).toFixed(4)
   slabLine.style.strokeOpacity = cur.bLine > 0.001 ? '1' : '0'
   slabLine.style.fillOpacity = cur.bFill.toFixed(3)
+  telOn = Math.round(cur.bFill * cur.bCard * 100) / 100
+  tel.style.visibility = telOn > 0.02 ? 'visible' : 'hidden'
+  tel.style.opacity = String(telOn * Math.max(0, fadeShown))
+  if (telOn > 0.02) {
+    const b = cur.bh * 0.022
+    tel.style.transform = `translate(${(x + b).toFixed(2)}px, ${(y + b).toFixed(2)}px) scale(${((cur.bh - b * 2) / TEL_ALTO).toFixed(4)})`
+    tel.style.setProperty('--voz', voice.toFixed(3))
+  }
   rows.forEach((l, i) => {
     const d = clamp(cur.rows * 1.7 - i * 0.22)
     const lx = x + cur.bw * 0.1
@@ -327,7 +349,7 @@ onTick((time, dt) => {
   // los anillos: la llamada entrando
   rings.forEach((c, i) => {
     const k = (ringT + i / 3) % 1
-    attrs(c, { cx: cur.bx, cy: cur.by, r: cur.bh * 0.55 + k * innerHeight * 0.22 })
+    attrs(c, { cx: cur.bx, cy: cur.by, r: cur.bh * 0.54 + k * innerHeight * 0.18 })
     c.style.opacity = ((1 - k) * (1 - k) * cur.ring).toFixed(3)
   })
 
@@ -413,6 +435,7 @@ onTick((_t, dt) => {
   if (f !== fadeShown) {
     fadeShown = f
     svg.style.opacity = String(f)
+    tel.style.opacity = String(telOn * f)
   }
 })
 
@@ -435,9 +458,8 @@ function placeCues() {
   const over = xs.length ? xs[xs.length - 1] - c.hx1 : 0
   cueEls.forEach((li, i) => li.style.setProperty('--x', `${(xs[i] - Math.max(0, over) * (i / Math.max(1, xs.length - 1))).toFixed(1)}px`))
 }
-placeCues()
+if (!lite) placeCues()
 runIntro(() => { sheetReady = true; loop.wake(3500) })
-mountContact()
 // el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
 // y quien cambia de idioma a mitad de camino sigue en la misma sección (no vuelve a la portada)
 document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
@@ -454,16 +476,10 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
     a.href = u.toString()
   }),
 )
-mountArch()
-mountLab()
-mountInno()
-iniciarLejos()
-mountDepth()
-mountPop()
-mountNavLinks()
-mountFlow()
+// lo que cambia el largo de la página o lo que se ve al abrir, de una vez; lo demás espera su turno (al final)
 mountEditorialLab()
-mountCanales()
+mountArch()
+mountPop()
 const mobileNav = document.querySelector<HTMLDetailsElement>('.editorial-mobile-nav')
 mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.open = false }))
 addEventListener('keydown', e => { if(e.key === 'Escape' && mobileNav?.open) { mobileNav.open = false; mobileNav.querySelector('summary')?.focus() } })
@@ -483,8 +499,18 @@ document.addEventListener('pointerdown', e => { if(mobileNav?.open && !mobileNav
   document.querySelectorAll('.founder__pic, .orbe, .crew').forEach((el) => io.observe(el))
 }
 
+const reloj = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 mountCall(section, (s) => {
   call = s
   inCall = !reduced && s.p > 0.02 && s.p < 0.995
   nav.classList.toggle('is-away', inCall || navHidden)
+  if (lite) return
+  // la pantalla del teléfono dice lo mismo que la escena: quién habla, cuánto va y si ya terminó
+  const fase = s.phase === 'intro' ? 'ring' : s.phase
+  if (tel.dataset.fase !== fase) tel.dataset.fase = fase
+  if (tel.dataset.quien !== (s.who || '')) tel.dataset.quien = s.who || ''
+  const t = reloj(s.t)
+  if (telT.textContent !== t) telT.textContent = t
 })
+
+porTurnos([mountContact, mountCanales, mountLab, mountFlow, mountInno, mountDepth, mountNavLinks, iniciarClips, iniciarMar, iniciarLejos])

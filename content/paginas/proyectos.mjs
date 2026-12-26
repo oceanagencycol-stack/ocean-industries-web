@@ -31,14 +31,14 @@ export const PROYECTOS = [
       {
         id: 'arango',
         solucion: ['/desarrollo-web', 'Desarrollo web'],
-        reto: 'Que el trabajo de un filmmaker se vea en la primera pantalla y que cada pieza se abra sin salir del sitio.',
+        reto: 'Que el trabajo de un filmmaker se vea en la primera pantalla y que el sitio tenga su firma en cada paso.',
         hecho: [
-          'Un anillo en 3D con doce trabajos que gira alrededor de su retrato y se arrastra.',
-          'Los trabajos por tipo, cada uno con su video y sus fotogramas.',
-          '18 videoclips, conciertos y live sets que se reproducen en la misma página.',
-          'Una sala de proyección para ver su reel completo.',
+          'Un anillo con doce trabajos que gira alrededor de su retrato y se arrastra.',
+          'El diafragma de su logo abre el sitio, los títulos y el paso de una página a otra.',
+          '28 piezas con filtros: videoclips, conciertos, moda y marcas.',
+          'Cuatro servicios, cada uno con una escena que avanza al bajar.',
         ],
-        comprobar: 'Arrastra el anillo y abre cualquiera de los trabajos.',
+        comprobar: 'Arrastra el anillo y baja despacio: la foto pasa de blanco y negro a color y su firma se escribe.',
       },
       {
         id: 'rumbra',
@@ -137,14 +137,14 @@ export const PROYECTOS = [
       {
         id: 'arango',
         solucion: ['/web-development', 'Web development'],
-        reto: 'Show a filmmaker’s work on the first screen and let every piece open without leaving the site.',
+        reto: 'Show a filmmaker’s work on the first screen and give the site his signature at every step.',
         hecho: [
-          'A 3D ring of twelve pieces that turns around his portrait and can be dragged.',
-          'The work by type, each piece with its video and stills.',
-          '18 music videos, concerts and live sets that play on the same page.',
-          'A screening room for his full reel.',
+          'A ring of twelve pieces that turns around his portrait and can be dragged.',
+          'The iris of his logo opens the site, the headings and the way from one page to the next.',
+          '28 pieces with filters: music videos, concerts, fashion and brands.',
+          'Four services, each with a scene that moves as you scroll.',
         ],
-        comprobar: 'Drag the ring and open any of the pieces.',
+        comprobar: 'Drag the ring and scroll slowly: the photo goes from black and white to color and his signature is written.',
       },
       {
         id: 'rumbra',

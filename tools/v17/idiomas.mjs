@@ -30,7 +30,7 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     // en chino el primer canal es el correo (WhatsApp, Cal.com y Google están bloqueados en China continental):
     // la barra y la intro escriben un correo; los «o escríbenos» del LAB también. La reserva sigue a un toque en el dock.
     const MAIL = 'mailto:oceanagencycol@gmail.com?subject=OCEAN'
-    h = h.replace(/(<a class="(?:nav__cta|intro__cta)") href="https:\/\/cal\.com[^"]*" target="_blank" rel="noopener"( data-contact>)Reservar cita</g, `$1 href="${MAIL}"$2Escríbenos por correo<`)
+    h = h.replace(/(<a class="(?:nav__cta|intro__cta|mn__cta)") href="https:\/\/cal\.com[^"]*" target="_blank" rel="noopener"( data-contact>)Reservar cita</g, `$1 href="${MAIL}"$2Escríbenos por correo<`)
     h = h.replace(/<a href="https:\/\/wa\.me\/[^"]*" target="_blank" rel="noopener" data-wa data-contact>o escríbenos<\/a>/g, `<a href="${MAIL}" data-contact>o escríbenos por correo</a>`)
   }
   const miss = new Set()

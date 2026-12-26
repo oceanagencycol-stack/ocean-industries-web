@@ -12,6 +12,7 @@
  */
 import { LANG, t } from './i18n'
 import { leerContacto } from '../../v18/contacto-valida.js'
+import { avisar, quitarAviso } from '../../v18/aviso-campo'
 import { enviarLead } from '../../v18/enviar'
 import { track } from '../../v18/medir'
 import { dockYield } from '../../v18/dock-cede'
@@ -217,35 +218,36 @@ export function mountContact(): void {
     // el campo corregido deja de estar en rojo apenas vuelve a estar bien, sin esperar al envío
     const f = (e.target as HTMLElement).closest<HTMLInputElement>('[aria-invalid]')
     if (f && !bad(f.name)) {
-      f.removeAttribute('aria-invalid')
+      quitarAviso(f)
       f.closest('.lead__f')?.classList.remove('is-bad')
       if (!form.querySelector('[aria-invalid]')) err.textContent = ''
     }
   })
 
   /** ¿qué le falta a este campo? '' si está bien */
-  function bad(n: string): '' | 'errCheck' | 'errShort' | 'errContact' {
+  type Falta = 'errCheck' | 'errProblem' | 'errCompany' | 'errShort' | 'errContact'
+  function bad(n: string): '' | Falta {
     const v = val(n)
-    if (n === 'empresa') return v.length < 2 || v.length > 120 ? 'errCheck' : ''
+    if (n === 'empresa') return v.length < 2 ? 'errCompany' : v.length > 120 ? 'errCheck' : ''
     if (n === 'cargo') return v.length > 120 ? 'errCheck' : ''
-    if (n === 'problema') return !v ? 'errCheck' : v.length < 10 ? 'errShort' : v.length > 1000 ? 'errCheck' : ''
+    if (n === 'problema') return !v ? 'errProblem' : v.length < 10 ? 'errShort' : v.length > 1000 ? 'errCheck' : ''
     if (n === 'contacto') return leerContacto(v, LANG).ok ? '' : 'errContact'
     return ''
   }
   function check(): string {
     form!.querySelectorAll('.is-bad').forEach((e) => e.classList.remove('is-bad'))
-    form!.querySelectorAll('[aria-invalid]').forEach((e) => e.removeAttribute('aria-invalid'))
+    form!.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach(quitarAviso)
     const miss = ['problema', 'empresa', 'contacto', 'cargo'].map((n) => [n, bad(n)] as const).filter(([, m]) => m)
     if (!miss.length) return ''
-    for (const [n] of miss) {
-      const m = form!.querySelector<HTMLElement>(`[name="${n}"]`)!
+    for (const [n, falta] of miss) {
+      const m = form!.querySelector<HTMLInputElement>(`[name="${n}"]`)!
       m.closest('.lead__f')?.classList.add('is-bad')
-      m.setAttribute('aria-invalid','true')
+      avisar(m, t(falta as Falta))
     }
     form!.querySelector<HTMLElement>(`[name="${miss[0][0]}"]`)!.focus()
     track('form_error', { motivo: 'campos', campos: miss.map(([n]) => n).join(',') })
-    // si solo falta una cosa se dice cuál; si faltan varias, el aviso general (cada campo queda marcado)
-    return t(miss.length === 1 ? (miss[0][1] as 'errCheck') : 'errCheck')
+    // si solo falta una cosa se dice cuál; si faltan varias, el aviso general (cada campo dice lo suyo)
+    return t(miss.length === 1 ? (miss[0][1] as Falta) : 'errCheck')
   }
 
   let leadReference = ''

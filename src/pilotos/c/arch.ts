@@ -67,74 +67,80 @@ export function mountArch(): void {
   document.documentElement.classList.toggle('arch-on', mapMode)
   if (!N) return
 
-  // ---------------- la carta ----------------
-  const R = rng(17)
-  const GAP = 640
-  const centers: [number, number][] = isles.map((_, i) => [320 + i * GAP, 520 + Math.sin(i * 1.7 + 0.4) * 210 + (R() - 0.5) * 60])
-  const W0 = centers[N - 1][0] + 700
-  const world = mk('g', { class: 'chart__world' }, svg)
-  const grat = mk('g', { class: 'chart__grat' }, world)
-  for (let x = -600; x < W0 + 600; x += 260) mk('line', { x1: x, y1: -600, x2: x, y2: 1700 }, grat)
-  for (let y = -520; y < 1700; y += 260) mk('line', { x1: -800, y1: y, x2: W0 + 800, y2: y }, grat)
-  // sondas: profundidades sueltas, como en una carta de verdad
-  const snd = mk('g', { class: 'chart__snd' }, world)
-  for (let i = 0; i < N * 26; i++) {
-    const x = -200 + R() * (W0 + 400), y = 60 + R() * 920
-    if (centers.some(([cx, cy]) => Math.hypot((x - cx) / 1.4, y - cy) < 190)) continue
-    const t = mk('text', { x: x.toFixed(0), y: y.toFixed(0) }, snd)
-    t.textContent = String(Math.round(8 + R() * 90))
-  }
-  // la ruta: la carta entera, punteada y clara; lo navegado, en azul
-  const segs = route(centers)
-  const dRoute = `M${centers[0][0]} ${centers[0][1]}${segs.join('')}`
-  mk('path', { d: dRoute, class: 'chart__route' }, world)
-  const sailed = mk('path', { d: dRoute, class: 'chart__sailed' }, world)
-  const total = sailed.getTotalLength() || 1
-  const at: number[] = [0]
-  for (let i = 1; i < N; i++) {
-    const p = mk('path', { d: `M${centers[0][0]} ${centers[0][1]}${segs.slice(0, i).join('')}` })
-    svg.append(p)
-    at.push(p.getTotalLength())
-    p.remove()
-  }
-  sailed.style.strokeDasharray = `${total} ${total}`
-  // las islas: tres curvas de nivel, rocas y su nombre
-  const islandEls = centers.map(([cx, cy], i) => {
-    const g = mk('g', { class: 'chart__isle' }, world)
-    const r = 92 + R() * 30
-    const rr = rng(100 + i * 31)
-    mk('path', { d: blob(cx, cy, r * 1.55, rr, 15, 0.22), class: 'c-shoal', pathLength: 1 }, g)
-    mk('path', { d: blob(cx, cy, r, rr, 13), class: 'c-coast', pathLength: 1 }, g)
-    mk('path', { d: blob(cx + 6, cy - 4, r * 0.62, rr, 11), class: 'c-in', pathLength: 1 }, g)
-    mk('path', { d: blob(cx + 10, cy - 8, r * 0.3, rr, 9), class: 'c-in', pathLength: 1 }, g)
-    for (let k = 0; k < 4; k++) mk('circle', { cx: (cx + (rr() - 0.5) * r * 3.4).toFixed(1), cy: (cy + r * 0.9 + rr() * 50).toFixed(1), r: (1.6 + rr() * 2).toFixed(1), class: 'c-rock' }, g)
-    const name = isles[i].querySelector('.isle__name')?.textContent || ''
-    const coord = isles[i].querySelector('.isle__coord')?.textContent || ''
-    const lab = mk('g', { class: 'c-label' }, g)
-    const t = mk('text', { x: cx + r * 1.35, y: cy - r * 0.95, class: 'c-name' }, lab)
-    t.textContent = name
-    const c = mk('text', { x: cx + r * 1.35, y: cy - r * 0.95 + 20, class: 'c-coord' }, lab)
-    c.textContent = coord
-    mk('circle', { cx, cy, r: 5, class: 'c-port' }, g)
-    return g
-  })
-  const ship = mk('g', { class: 'chart__ship' }, world)
-  mk('circle', { r: 16, class: 'ship__ring' }, ship)
-  mk('circle', { r: 5.5, class: 'ship__dot' }, ship)
+  // ---------------- la carta y su índice ----------------
+  // se arman la primera vez que alguien pasa al archipiélago: la página abre en la galería y medir la ruta cuesta
+  let camX = 0, camY = 0
+  const armar = () => {
+    const R = rng(17)
+    const GAP = 640
+    const centers: [number, number][] = isles.map((_, i) => [320 + i * GAP, 520 + Math.sin(i * 1.7 + 0.4) * 210 + (R() - 0.5) * 60])
+    const W0 = centers[N - 1][0] + 700
+    const world = mk('g', { class: 'chart__world' }, svg)
+    const grat = mk('g', { class: 'chart__grat' }, world)
+    for (let x = -600; x < W0 + 600; x += 260) mk('line', { x1: x, y1: -600, x2: x, y2: 1700 }, grat)
+    for (let y = -520; y < 1700; y += 260) mk('line', { x1: -800, y1: y, x2: W0 + 800, y2: y }, grat)
+    // sondas: profundidades sueltas, como en una carta de verdad
+    const snd = mk('g', { class: 'chart__snd' }, world)
+    for (let i = 0; i < N * 26; i++) {
+      const x = -200 + R() * (W0 + 400), y = 60 + R() * 920
+      if (centers.some(([cx, cy]) => Math.hypot((x - cx) / 1.4, y - cy) < 190)) continue
+      const t = mk('text', { x: x.toFixed(0), y: y.toFixed(0) }, snd)
+      t.textContent = String(Math.round(8 + R() * 90))
+    }
+    // la ruta: la carta entera, punteada y clara; lo navegado, en azul
+    const segs = route(centers)
+    const dRoute = `M${centers[0][0]} ${centers[0][1]}${segs.join('')}`
+    mk('path', { d: dRoute, class: 'chart__route' }, world)
+    const sailed = mk('path', { d: dRoute, class: 'chart__sailed' }, world)
+    const total = sailed.getTotalLength() || 1
+    const at: number[] = [0]
+    for (let i = 1; i < N; i++) {
+      const p = mk('path', { d: `M${centers[0][0]} ${centers[0][1]}${segs.slice(0, i).join('')}` })
+      svg.append(p)
+      at.push(p.getTotalLength())
+      p.remove()
+    }
+    sailed.style.strokeDasharray = `${total} ${total}`
+    // las islas: tres curvas de nivel, rocas y su nombre
+    const islandEls = centers.map(([cx, cy], i) => {
+      const g = mk('g', { class: 'chart__isle' }, world)
+      const r = 92 + R() * 30
+      const rr = rng(100 + i * 31)
+      mk('path', { d: blob(cx, cy, r * 1.55, rr, 15, 0.22), class: 'c-shoal', pathLength: 1 }, g)
+      mk('path', { d: blob(cx, cy, r, rr, 13), class: 'c-coast', pathLength: 1 }, g)
+      mk('path', { d: blob(cx + 6, cy - 4, r * 0.62, rr, 11), class: 'c-in', pathLength: 1 }, g)
+      mk('path', { d: blob(cx + 10, cy - 8, r * 0.3, rr, 9), class: 'c-in', pathLength: 1 }, g)
+      for (let k = 0; k < 4; k++) mk('circle', { cx: (cx + (rr() - 0.5) * r * 3.4).toFixed(1), cy: (cy + r * 0.9 + rr() * 50).toFixed(1), r: (1.6 + rr() * 2).toFixed(1), class: 'c-rock' }, g)
+      const name = isles[i].querySelector('.isle__name')?.textContent || ''
+      const coord = isles[i].querySelector('.isle__coord')?.textContent || ''
+      const lab = mk('g', { class: 'c-label' }, g)
+      const t = mk('text', { x: cx + r * 1.35, y: cy - r * 0.95, class: 'c-name' }, lab)
+      t.textContent = name
+      const c = mk('text', { x: cx + r * 1.35, y: cy - r * 0.95 + 20, class: 'c-coord' }, lab)
+      c.textContent = coord
+      mk('circle', { cx, cy, r: 5, class: 'c-port' }, g)
+      return g
+    })
+    const ship = mk('g', { class: 'chart__ship' }, world)
+    mk('circle', { r: 16, class: 'ship__ring' }, ship)
+    mk('circle', { r: 5.5, class: 'ship__dot' }, ship)
 
-  // ---------------- el índice ----------------
-  const index = run.querySelector<HTMLElement>('[data-arch-index]')!
-  const dots = isles.map((isle, i) => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.className = 'arch__dot'
-    const name = isle.querySelector('.isle__name')?.textContent || ''
-    // el nombre accesible empieza por lo que se ve (WCAG 2.5.3): «01 Nombre», con «Isla» solo para el lector
-    b.innerHTML = `<span class="arch__dotn"><span class="sr">${tr('isle')} </span>${String(i + 1).padStart(2, '0')}</span><span class="arch__dotname">${name}</span>`
-    b.addEventListener('click', () => go(i))
-    index.append(b)
-    return b
-  })
+    const index = run.querySelector<HTMLElement>('[data-arch-index]')!
+    const dots = isles.map((isle, i) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'arch__dot'
+      const name = isle.querySelector('.isle__name')?.textContent || ''
+      // el nombre accesible empieza por lo que se ve (WCAG 2.5.3): «01 Nombre», con «Isla» solo para el lector
+      b.innerHTML = `<span class="arch__dotn"><span class="sr">${tr('isle')} </span>${String(i + 1).padStart(2, '0')}</span><span class="arch__dotname">${name}</span>`
+      b.addEventListener('click', () => go(i))
+      index.append(b)
+      return b
+    })
+    ;[camX, camY] = centers[0]
+    return { world, sailed, total, at, islandEls, ship, dots }
+  }
+  let C: ReturnType<typeof armar> | null = null
 
   const runTop = () => run.getBoundingClientRect().top + scrollY()
   const span = () => run.offsetHeight - innerHeight
@@ -241,7 +247,6 @@ export function mountArch(): void {
   // ---------------- el bucle: cámara, ruta e islas ----------------
   let f = 0
   let cur = -1
-  let camX = centers[0][0], camY = centers[0][1]
   let lastKey = ''
   const anchor = () => (innerWidth < 761 ? [innerWidth * 0.5, innerHeight * 0.17] : [innerWidth * 0.25, innerHeight * 0.42])
   const scaleNow = () => (innerWidth < 761 ? Math.min(0.62, innerHeight / 1500) : clamp(innerHeight / 1080, 0.56, 1))
@@ -264,6 +269,7 @@ export function mountArch(): void {
     if (!mapMode) return loop.hold('arch', false)
     const r = run.getBoundingClientRect()
     if (r.bottom < -50 || r.top > innerHeight + 50) return loop.hold('arch', false)
+    const { world, sailed, total, at, islandEls, ship, dots } = (C ??= armar())
     const p = stickyProgress(run)
     const raw = p * (N - 1)
     const i0 = Math.min(N - 2, Math.floor(raw))

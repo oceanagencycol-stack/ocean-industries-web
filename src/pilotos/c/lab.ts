@@ -92,12 +92,15 @@ function chat() {
   let name = ''
   let room = ''
 
+  // lo último que se dijo siempre queda completo a la vista: el globo crece al llegar el texto y las respuestas sugeridas le
+  // quitan alto a la conversación, así que se baja también después de esos dos cambios
+  const alFinal = () => log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
   const add = (cls: string, txt: string) => {
     const li = document.createElement('li')
     li.className = `msg ${cls}`
     li.textContent = txt
     log.append(li)
-    log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+    alFinal()
     return li
   }
   function chips(list: string[] = []) {
@@ -140,6 +143,7 @@ function chat() {
       bub.classList.remove('msg--typing')
       bub.textContent = line.replace('{n}', name || '')
       state.textContent = t('online')
+      alFinal()
     }
     if (step.done) {
       await wait(350)
@@ -151,9 +155,9 @@ function chat() {
       go.className = 'msg msg--go'
       go.innerHTML = nextLink(t('nextChat'))
       log.append(go)
-      log.scrollTo({ top: log.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
     }
     chips(step.quick)
+    alFinal()
     busy = false
   }
   form.addEventListener('submit', (e) => {
@@ -402,7 +406,7 @@ function doc() {
     const fill: [string, string][] = [
       ['cliente', 'Hotel Bahía Azul'],
       ['ciudad', LANG === 'zh' ? '卡塔赫纳' : 'Cartagena'],
-      ['proyecto', { es: 'Recepción con IA para reservas y traslados', en: 'AI receptionist for bookings and pickups', zh: '负责预订与接送的 AI 前台' }[LANG]],
+      ['proyecto', { es: 'Recepción con IA para reservas', en: 'AI receptionist for bookings', zh: '负责预订与接送的 AI 前台' }[LANG]],
     ]
     for (const [k, v] of fill) {
       const inp = $<HTMLInputElement>(`[name="${k}"]`, form)

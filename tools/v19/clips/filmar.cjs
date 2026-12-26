@@ -39,13 +39,14 @@ const GUION = {
   rumbra: { antes: { url: 'http://localhost:3088/', cuadros: 24, cruce: 12 }, url: 'http://localhost:3088/muelle.html', espera: 2500, async en(p, f) {
     if ([14, 32, 50, 68, 86].includes(f)) await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Agregar ×2/.test(b.textContent) && b.offsetParent).click())
   } },
+  // la portada de la v18: el anillo gira con la mano y, al bajar, el diafragma se abre y la firma se escribe
   arango: { url: 'http://localhost:4181/?tier=2', espera: 14000, async en(p, f) {
     // un arrastre como el de una mano: arranca suave, toma velocidad y se suelta
     const mano = (tipo, x) => p.evaluate(([tipo, x]) => (tipo === 'pointerdown' ? document.getElementById('inicio') : window).dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, clientX: x, clientY: 640 })), [tipo, x])
     if (f === 4) { this.x = 1100; await mano('pointerdown', this.x) }
-    if (f > 4 && f <= 112) { this.x += 16 * Math.sin((Math.PI * (f - 4)) / 116); await mano('pointermove', this.x) }
-    if (f === 113) await mano('pointerup', this.x)
-    if (f === 24) await p.evaluate(() => document.querySelectorAll('.orbit button[aria-label*="BTS"] video').forEach((v) => __suelta(v)))
+    if (f > 4 && f <= 62) { this.x += 17 * Math.sin((Math.PI * (f - 4)) / 62); await mano('pointermove', this.x) }
+    if (f === 63) await mano('pointerup', this.x)
+    if (f >= 66 && f <= 138) { const k = (f - 66) / 72, e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; await p.evaluate((y) => scrollTo(0, y), e * 1780) }
   } },
 }
 ;(async () => {

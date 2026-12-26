@@ -42,7 +42,7 @@ export const EMPRESA = [
       ],
       enlace: ['/?lang=es#equipo', 'Conoce al equipo'],
     },
-    perfilesH: 'Perfiles oficiales',
+    perfilesH: 'Perfiles <em>oficiales.</em>',
     perfiles: PERFILES,
     faq: [
       ['¿OCEAN fabrica equipos industriales?', 'No. OCEAN desarrolla software e inteligencia artificial. Hay otras empresas con nombres parecidos que fabrican maquinaria o equipos; el sitio oficial de OCEAN es oceanindustries.com.co.'],
@@ -88,7 +88,7 @@ export const EMPRESA = [
       ],
       enlace: ['/en#equipo', 'Meet the team'],
     },
-    perfilesH: 'Official profiles',
+    perfilesH: 'Official <em>profiles.</em>',
     perfiles: PERFILES,
     faq: [
       ['Does OCEAN make industrial equipment?', 'No. OCEAN develops software and artificial intelligence. Other companies with similar names make machinery or equipment; the official OCEAN website is oceanindustries.com.co.'],

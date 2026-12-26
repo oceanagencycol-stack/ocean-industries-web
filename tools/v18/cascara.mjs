@@ -103,7 +103,7 @@ export function barra({ lang, path, langNav, contacto = true }) {
         <nav class="ln-nav__links" aria-label="${u.secciones}">${u.barra.map(a).join('')}</nav>
         <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
         <a class="ln-nav__cta" href="${E.booking}"${fuera}>${u.reservar}</a>
-        <details class="ln-menu" data-menu><summary aria-label="${u.menu}">${ICONO.menu}</summary><nav aria-label="${u.menu}">${[...u.barra, ...extra].map(a).join('')}</nav></details>
+        <details class="ln-menu" data-menu><summary aria-label="${u.menu}">${ICONO.menu}</summary><nav aria-label="${u.menu}">${[...u.barra, ...extra].map(a).join('')}<a class="mn__cta" href="${E.booking}"${fuera}>${u.reservar}</a></nav></details>
       </div>
     </header>
 `

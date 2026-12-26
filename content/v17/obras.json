@@ -25,13 +25,13 @@
       "lugar": "Medellín y Cali, Colombia",
       "coord": "6°15′ N · 75°34′ O",
       "linea": "Videoclips, conciertos y moda: doce trabajos giran alrededor de su autor y cada uno se abre al tocarlo.",
-      "ficha": "El portafolio de un filmmaker de Medellín y Cali. La portada es un anillo de trabajos que se arrastra; después vienen un rollo de fotogramas, los trabajos por tipo y 18 videoclips, conciertos y live sets que se ven sin salir de la página.",
+      "ficha": "El portafolio de un filmmaker de Medellín y Cali. La portada es una sola toma: los trabajos giran a su alrededor, el diafragma de su logo se abre y la foto pasa de blanco y negro a color. Después vienen 28 piezas con filtros y cuatro servicios, cada uno con su propia escena.",
       "url": "https://arango-films.vercel.app",
       "dominio": "arango-films.vercel.app",
       "img": "arango",
       "clip": "arango",
       "vivo": true,
-      "nota": "Pedida como ejemplo de trabajo el 24-dic-2026. El trabajo del cliente es la portada: anillo en WebGL alrededor del retrato."
+      "nota": "Pedida como ejemplo de trabajo el 24-dic-2026. El trabajo del cliente es la portada: anillo alrededor del retrato. Textos y clip al día con la v18.3 de su sitio (26-dic-2026)."
     },
     {
       "id": "rumbra",

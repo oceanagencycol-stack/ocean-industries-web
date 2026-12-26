@@ -7,6 +7,7 @@ import './interna.css'
 import './bloques.css'
 import { leerContacto } from './contacto-valida.js'
 import { dockYield } from './dock-cede'
+import { avisar, quitarAviso } from './aviso-campo'
 import { enviarLead } from './enviar'
 import { initMedir, track } from './medir'
 import { iniciarClips } from '../v19/clips'
@@ -16,8 +17,8 @@ import { ponerAnio } from '../v19/anio'
 const root = document.documentElement
 const lang = root.lang.startsWith('en') ? 'en' : 'es'
 const TX = {
-  es: { revisa: 'Revisa los campos marcados.', corto: 'Cuéntanos un poco más (al menos 10 caracteres).', contacto: 'Déjanos un WhatsApp o un correo válido para poder responderte.', red: 'No pudimos registrar tus respuestas; siguen aquí escritas.', wa: 'Envíalas por WhatsApp', ref: 'Tu referencia', hola: 'Hola OCEAN. Quiero una cotización.', resolver: 'Quiero resolver', empresa: 'Empresa' },
-  en: { revisa: 'Please check the highlighted fields.', corto: 'Tell us a bit more (at least 10 characters).', contacto: 'Leave a valid phone number or email so we can reply.', red: 'We could not register your answers; they are still here.', wa: 'Send them on WhatsApp', ref: 'Your reference', hola: 'Hi OCEAN. I would like a quote.', resolver: 'I want to solve', empresa: 'Company' },
+  es: { problema: 'Cuéntanos en una frase qué quieres resolver.', nombre: 'Escribe el nombre de tu empresa.', revisa: 'Revisa los campos marcados.', corto: 'Cuéntanos un poco más (al menos 10 caracteres).', contacto: 'Déjanos un WhatsApp o un correo válido para poder responderte.', red: 'No pudimos registrar tus respuestas; siguen aquí escritas.', wa: 'Envíalas por WhatsApp', ref: 'Tu referencia', hola: 'Hola OCEAN. Quiero una cotización.', resolver: 'Quiero resolver', empresa: 'Empresa' },
+  en: { problema: 'Tell us in one sentence what you want to solve.', nombre: 'Enter your company name.', revisa: 'Please check the highlighted fields.', corto: 'Tell us a bit more (at least 10 characters).', contacto: 'Leave a valid phone number or email so we can reply.', red: 'We could not register your answers; they are still here.', wa: 'Send them on WhatsApp', ref: 'Your reference', hola: 'Hi OCEAN. I would like a quote.', resolver: 'I want to solve', empresa: 'Company' },
 }[lang]
 
 initMedir()
@@ -100,10 +101,11 @@ if (form) {
   contacto.disabled = false
   contacto.required = true
   const val = (n: string) => (new FormData(form).get(n) as string | null)?.trim() || ''
-  const falta = (n: string): '' | 'revisa' | 'corto' | 'contacto' => {
+  type Falta = 'problema' | 'nombre' | 'revisa' | 'corto' | 'contacto'
+  const falta = (n: string): '' | Falta => {
     const v = val(n)
-    if (n === 'problema') return !v || v.length > 1000 ? 'revisa' : v.length < 10 ? 'corto' : ''
-    if (n === 'empresa') return v.length < 2 || v.length > 120 ? 'revisa' : ''
+    if (n === 'problema') return !v ? 'problema' : v.length > 1000 ? 'revisa' : v.length < 10 ? 'corto' : ''
+    if (n === 'empresa') return v.length < 2 ? 'nombre' : v.length > 120 ? 'revisa' : ''
     return leerContacto(v, lang).ok ? '' : 'contacto'
   }
   const CAMPOS = ['problema', 'empresa', 'contacto']
@@ -115,7 +117,7 @@ if (form) {
     }
     const f = (e.target as HTMLElement).closest<HTMLInputElement>('[aria-invalid]')
     if (f && !falta(f.name)) {
-      f.removeAttribute('aria-invalid')
+      quitarAviso(f)
       if (!form.querySelector('[aria-invalid]')) err.textContent = ''
     }
   })
@@ -123,12 +125,12 @@ if (form) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (enviando) return
-    form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'))
+    form.querySelectorAll<HTMLInputElement>('[aria-invalid]').forEach(quitarAviso)
     const mal = CAMPOS.map((n) => [n, falta(n)] as const).filter(([, m]) => m)
     if (mal.length) {
-      for (const [n] of mal) q(`[name="${n}"]`).setAttribute('aria-invalid', 'true')
+      for (const [n, m] of mal) avisar(q<HTMLInputElement>(`[name="${n}"]`), TX[m as Falta])
       q(`[name="${mal[0][0]}"]`).focus()
-      err.textContent = TX[mal.length === 1 ? (mal[0][1] as 'revisa') : 'revisa']
+      err.textContent = TX[mal.length === 1 ? (mal[0][1] as Falta) : 'revisa']
       track('form_error', { motivo: 'campos', campos: mal.map(([n]) => n).join(',') })
       return
     }

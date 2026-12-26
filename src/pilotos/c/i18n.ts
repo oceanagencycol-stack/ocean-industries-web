@@ -22,6 +22,8 @@ const D = {
   visit: { es: 'Visitar', en: 'Visit', zh: '访问' },
   // el contacto
   errCheck: { es: 'Revisa los campos marcados.', en: 'Please check the highlighted fields.', zh: '请检查标出的栏目。' },
+  errProblem: { es: 'Cuéntanos en una frase qué quieres resolver.', en: 'Tell us in one sentence what you want to solve.', zh: '请用一句话说明你想解决的问题。' },
+  errCompany: { es: 'Escribe el nombre de tu empresa.', en: 'Enter your company name.', zh: '请填写公司名称。' },
   errShort: { es: 'Cuéntanos un poco más (al menos 10 caracteres).', en: 'Tell us a bit more (at least 10 characters).', zh: '请再多写一点（至少 10 个字）。' },
   errContact: { es: 'Déjanos un WhatsApp o un correo válido para poder responderte.', en: 'Leave a valid phone number or email so we can reply.', zh: '请留下有效的邮箱、电话或微信，方便我们回复。' },
   waQuote: { es: 'Hola OCEAN. Quiero una cotización.', en: 'Hi OCEAN. I would like a quote.', zh: '你好，OCEAN。我想申请报价。' },

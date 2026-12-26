@@ -42,6 +42,40 @@ const CARDS: Record<'es' | 'en' | 'zh', Record<string, Txt>> = {
   },
 }
 
+/** lo que queda guardado en cada salida (CRM, agenda y reportes) después de esa conversación; datos de ejemplo */
+const QUEDA: Record<'es' | 'en' | 'zh', Record<string, [string, string, string]>> = {
+  es: {
+    wa: ['Laura M., contacto nuevo', 'Mañana, 3:00 p. m.', 'Llegó por WhatsApp'],
+    call: ['Llamada con resumen', 'Jueves, 9:00 a. m.', 'Fuera de horario'],
+    sms: ['Visita confirmada', 'Jueves, 8:00 a. m.', 'Confirmó por SMS'],
+    mail: ['Solicitud con planos', 'Revisión hoy, 4:00 p. m.', 'Cotización en borrador'],
+    meta: ['Contacto de Instagram', 'Seguimiento mañana', 'Llegó de un comentario'],
+    li: ['Ficha de la empresa', 'Reunión propuesta', 'Llegó por LinkedIn'],
+    g: ['Reseña y pregunta', 'Seguimiento el lunes', 'Reseñas del mes'],
+    ads: ['Contacto y campaña', 'Viernes, 10:00 a. m.', 'Del anuncio a la cita'],
+  },
+  en: {
+    wa: ['Laura M., new contact', 'Tomorrow, 3:00 p.m.', 'Came from WhatsApp'],
+    call: ['Call with a summary', 'Thursday, 9:00 a.m.', 'After hours'],
+    sms: ['Visit confirmed', 'Thursday, 8:00 a.m.', 'Confirmed by text'],
+    mail: ['Request with drawings', 'Review today, 4:00 p.m.', 'Quote in draft'],
+    meta: ['Instagram contact', 'Follow-up tomorrow', 'Came from a comment'],
+    li: ['Company record', 'Meeting proposed', 'Came from LinkedIn'],
+    g: ['Review and question', 'Follow-up on Monday', 'Reviews this month'],
+    ads: ['Contact and campaign', 'Friday, 10:00 a.m.', 'From ad to appointment'],
+  },
+  zh: {
+    wa: ['Laura M.，新联系人', '明天下午 3:00', '来自 WhatsApp'],
+    call: ['通话与摘要', '周四上午 9:00', '非营业时间来电'],
+    sms: ['上门已确认', '周四上午 8:00', '短信确认'],
+    mail: ['附图纸的请求', '今天下午 4:00 审核', '报价草稿'],
+    meta: ['Instagram 联系人', '明天跟进', '来自评论'],
+    li: ['公司档案', '已建议会议', '来自 LinkedIn'],
+    g: ['评价与提问', '周一跟进', '本月评价'],
+    ads: ['联系人与广告系列', '周五上午 10:00', '从广告到预约'],
+  },
+}
+
 /** dónde se ve funcionando cada canal: la llamada de Faro o una herramienta del LAB */
 const GO: Record<string, string> = { wa: '#demo-wa', call: '#llamada', sms: '#demo-crm', mail: '#demo-quote', meta: '#demo-wa', li: '#demo-crm', g: '#demo-flow', ads: '#demo-crm' }
 
@@ -56,6 +90,7 @@ export function mountCanales(): void {
   const outs = [...hub.querySelectorAll<HTMLElement>('.hub__outs li')]
   const card = { k: hub.querySelector('[data-hub-k]')!, in: hub.querySelector('[data-hub-in]')!, out: hub.querySelector('[data-hub-out]')! }
   const go = hub.querySelector<HTMLAnchorElement>('[data-hub-go]')
+  const queda = [...hub.querySelectorAll<HTMLElement>('[data-hub-queda] dd')]
   const C = CARDS[LANG]
   const NS = 'http://www.w3.org/2000/svg'
   let sel = 0
@@ -128,6 +163,7 @@ export function mountCanales(): void {
     card.k.textContent = c.k
     card.in.textContent = c.in
     card.out.textContent = c.out
+    queda.forEach((dd, i) => (dd.textContent = QUEDA[LANG][k][i]))
     go?.setAttribute('href', GO[k])
     hub.querySelector('.hub__card')!.classList.remove('is-new')
     void (hub.querySelector('.hub__card') as HTMLElement).offsetWidth

@@ -3,6 +3,7 @@
  * Sin JS se lee como una lista de trabajos con su captura y su enlace; con JS se vuelve la carta náutica.
  * Las piezas sin captura (lo que no tiene dominio vivo o lo que tiene datos reales) llevan un dibujo tipográfico.
  */
+import { sello, selloDe } from '../../../../tools/v19/sello.mjs'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -124,13 +125,13 @@ export function anchas(total: number): (n: number) => boolean {
 }
 
 /** el video del trabajo, vacío: src/v19/clips.ts le pone el archivo cuando la tarjeta llega a la pantalla */
-export const clipHtml = (clip?: string): string => (clip ? `<video data-clip="/v17/trabajo/${clip}" muted playsinline disablepictureinpicture preload="none" width="1200" height="750" tabindex="-1" aria-hidden="true"></video>` : '')
+export const clipHtml = (clip?: string): string => (clip ? `<video data-clip="/v17/trabajo/${clip}" data-sello="${selloDe(`/v17/trabajo/${clip}.webm`)}" muted playsinline disablepictureinpicture preload="none" width="1200" height="750" tabindex="-1" aria-hidden="true"></video>` : '')
 
 /** una isla: la pieza (captura o dibujo), su nombre y su ficha */
 function isla(o: Isla, n: number, ancha = false): string {
   const on = o.aprobado === 'si'
   const piece = o.img
-    ? `<img src="/v17/trabajo/${o.img}-640.webp" srcset="/v17/trabajo/${o.img}-640.webp 640w, /v17/trabajo/${o.img}.webp 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />${clipHtml(o.clip)}`
+    ? `<img src="${sello(`/v17/trabajo/${o.img}-640.webp`)}" srcset="${sello(`/v17/trabajo/${o.img}-640.webp`)} 640w, ${sello(`/v17/trabajo/${o.img}-900.webp`)} 900w, ${sello(`/v17/trabajo/${o.img}.webp`)} 1200w" sizes="(max-width: 760px) 86vw, 44vw" width="1200" height="750" alt="${UI.portada} ${esc(o.dominio)}" loading="lazy" decoding="async" />${clipHtml(o.clip)}`
     : `<div class="piece__mock">${mockSvg(o.mock || 'web')}<span>${esc(o.nombre)}</span></div>`
   const visit = o.vivo && o.url
     ? `<a class="isle__visit" href="${esc(o.url)}" target="_blank" rel="noopener">${UI.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗︎</span></a>`

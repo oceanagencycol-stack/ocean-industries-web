@@ -4,6 +4,7 @@
  * imagen real, los datos de un vistazo, lo que incluye, para qué se usa, cómo se trabaja, qué cambia el precio, los
  * trabajos, las demostraciones, las preguntas y el formulario corto. Los bloques nuevos están en ./bloques.mjs.
  */
+import { sello } from '../v19/sello.mjs'
 import { E } from '../v17/entidad.mjs'
 import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
 import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, sectores, tabla, tarjetas, TX } from './bloques.mjs'
@@ -12,7 +13,7 @@ import { barra, cabeza, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from 
 const T = {
   es: {
     demoH: 'Pruébalo <em>ahora.</em>', demoP: 'Son nuestras herramientas con datos de ejemplo. Se usan aquí mismo, sin registrarte.', demoK: 'Demostración · datos de ejemplo',
-    faqH: 'Preguntas', relH: 'Soluciones relacionadas', relAbout: 'Soluciones', visitar: 'Visitar', todosProy: 'Ver los proyectos en detalle',
+    faqH: 'Preguntas <em>frecuentes.</em>', relH: 'Soluciones <em>relacionadas.</em>', relAbout: 'Nuestras <em>soluciones.</em>', visitar: 'Visitar', todosProy: 'Ver los proyectos en detalle',
     chH: 'Cuéntanos <em>tu caso.</em>', chP: 'Dinos qué necesitas y te respondemos por el canal que nos dejes.', directo: 'O escríbenos directo',
     problema: '¿Qué quieres resolver?', empresa: 'Empresa', contacto: 'WhatsApp o correo', contactoPh: '300 000 0000 o ana@empresa.com', empresaPh: 'Nombre de tu empresa', ayuda: 'Por aquí te respondemos.',
     enviar: 'Enviar', priv: 'Usamos estas respuestas para atender tu solicitud.', privA: 'Política de privacidad', trampa: 'Deja este campo vacío',
@@ -20,7 +21,7 @@ const T = {
   },
   en: {
     demoH: 'Try it <em>now.</em>', demoP: 'These are our own tools with sample data. Use them right here, no sign-up.', demoK: 'Demo · sample data',
-    faqH: 'Questions', relH: 'Related solutions', relAbout: 'Solutions', visitar: 'Visit', todosProy: 'See the projects in detail',
+    faqH: 'Common <em>questions.</em>', relH: 'Related <em>solutions.</em>', relAbout: 'Our <em>solutions.</em>', visitar: 'Visit', todosProy: 'See the projects in detail',
     chH: 'Tell us <em>your case.</em>', chP: 'Tell us what you need and we’ll reply on the channel you leave us.', directo: 'Or reach us directly',
     problema: 'What do you want to solve?', empresa: 'Company', contacto: 'Phone, WhatsApp or email', contactoPh: '305 555 0100 or ana@mail.com', empresaPh: 'Your company name', ayuda: 'This is where we’ll reply.',
     enviar: 'Send', priv: 'We use these answers to handle your request.', privA: 'Privacy policy', trampa: 'Leave this field empty',
@@ -102,12 +103,13 @@ const VISTA = {
   guide: [['lab', 'wa'], ['lab', 'llamada']],
 }
 
-function img({ src, chico, menor, w, h, wChico, sizes, alt, primera }) {
-  return `<img src="${src}" srcset="${menor ? `${menor}, ` : ''}${chico} ${wChico}w, ${src} ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`
+function img({ src, chico, menor, medio, w, h, wChico, sizes, alt, primera }) {
+  const de = ([ruta, ancho]) => `${sello(ruta)} ${ancho}w`
+  return `<img src="${sello(src)}" srcset="${[menor, [chico, wChico], medio, [src, w]].filter(Boolean).map(de).join(', ')}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`
 }
 const imgLab = (id, l, sizes, alt, primera) => img({ src: `/v17/lab/${id}-${l}.webp`, chico: `/v17/lab/${id}-${l}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt, primera })
 const imgSector = (id, l, sizes, primera) => img({ src: `/v17/sectores/${id}-${l}.webp`, chico: `/v17/sectores/${id}-${l}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt: SECTOR[id][l], primera })
-const imgObra = (id, sizes, alt, primera) => img({ src: `/v17/trabajo/${id}.webp`, chico: `/v17/trabajo/${id}-640.webp`, w: 1200, h: 750, wChico: 640, sizes, alt, primera })
+const imgObra = (id, sizes, alt, primera) => img({ src: `/v17/trabajo/${id}.webp`, chico: `/v17/trabajo/${id}-640.webp`, medio: [`/v17/trabajo/${id}-900.webp`, 900], w: 1200, h: 750, wChico: 640, sizes, alt, primera })
 
 export const temaDe = (r) => TEMA[r.market] || TEMA.company
 
@@ -134,7 +136,7 @@ export function pagina(r, ctx) {
   const nombreDemo = (d) => DEMO[l][d][0]
 
   const una = ([tipo, id, forzar], sizes, primera) => {
-    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-3d-${l}-1600.webp`, chico: `/v17/fotos/${id}-3d-${l}-900.webp`, menor: `/v17/fotos/${id}-3d-${l}-680.webp 680w`, w: 1600, h: 1200, wChico: 900, sizes, alt: FOTO[id][l], primera })
+    if (tipo === 'foto') return img({ src: `/v17/fotos/${id}-3d-${l}-1600.webp`, chico: `/v17/fotos/${id}-3d-${l}-900.webp`, menor: [`/v17/fotos/${id}-3d-${l}-680.webp`, 680], w: 1600, h: 1200, wChico: 900, sizes, alt: FOTO[id][l], primera })
     if (tipo === 'sector') return imgSector(id, l, sizes, primera)
     if (tipo === 'lab') return imgLab(id, forzar || l, sizes, t.captura + nombreDemo(id), primera)
     return imgObra(ctx.obra(id).img, sizes, t.portada + ctx.obra(id).nombre, primera)
@@ -180,7 +182,7 @@ export function pagina(r, ctx) {
     ? `      <section class="ln-sec" id="trabajos" aria-labelledby="h-work">
         <div class="ln-sec__cab"><h2 id="h-work">${r.worksH}</h2><p><a class="link" href="${u.barra[4][0]}">${t.todosProy}</a></p></div>
         <ul class="ln-works ln-works--${obras.length}">${obras
-          .map((o) => `<li class="ln-work"><figure><span class="ln-ventana" aria-hidden="true"><i></i><i></i><i></i><b>${esc(o.dominio)}</b></span>${imgObra(o.img, '(max-width: 760px) 92vw, 46vw', t.portada + o.nombre)}</figure><h3>${esc(o.nombre)}</h3><p class="k">${esc([o.tipo, o.lugar].filter(Boolean).join(' · '))}</p><p>${esc(o.linea)}</p><a href="${esc(o.url)}" target="_blank" rel="noopener">${t.visitar} ${esc(o.dominio)} <span aria-hidden="true">↗</span></a></li>`)
+          .map((o) => `<li class="ln-work"><figure><span class="ln-ventana" aria-hidden="true"><i></i><i></i><i></i><b>${esc(o.dominio)}</b></span>${imgObra(o.img, obras.length === 3 ? '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 30vw' : '(max-width: 620px) 92vw, 46vw', t.portada + o.nombre)}</figure><h3>${esc(o.nombre)}</h3><p class="k">${esc([o.tipo, o.lugar].filter(Boolean).join(' · '))}</p><p>${esc(o.linea)}</p><a href="${esc(o.url)}" target="_blank" rel="noopener"><span class="sub">${t.visitar} ${esc(o.dominio)}</span> <span aria-hidden="true">↗</span></a></li>`)
           .join('')}</ul>
       </section>
 `
@@ -191,7 +193,7 @@ export function pagina(r, ctx) {
         <ul class="ln-works ln-works--${demos.length}">${demos
           .map((d) => {
             const [n, que, cta] = DEMO[l][d]
-            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}">${cta} <span aria-hidden="true">→</span></a></li>`
+            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}"><span class="sub">${cta}</span> <span aria-hidden="true">→</span></a></li>`
           })
           .join('')}</ul>
       </section>

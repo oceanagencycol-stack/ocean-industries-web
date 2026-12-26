@@ -26,7 +26,7 @@ export function iniciarClips(): void {
     if (!v.firstChild)
       for (const tipo of ['webm', 'mp4']) {
         const s = document.createElement('source')
-        s.src = `${v.dataset.clip}.${tipo}`
+        s.src = `${v.dataset.clip}.${tipo}${v.dataset.sello ? `?v=${v.dataset.sello}` : ''}`
         s.type = `video/${tipo}`
         // si el navegador no entiende el primero, prueba con el segundo: solo se rinde cuando fallan los dos
         if (tipo === 'mp4') s.addEventListener('error', () => parar(v))
