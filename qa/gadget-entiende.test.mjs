@@ -15,7 +15,7 @@ export const huella = (o) => {
   const x = [o.t]
   if (o.renglones) x.push(ren(o.renglones) || '∅')
   if (o.agrega) x.push('+' + ren(o.agrega))
-  for (const k of ['cantidad', 'precio', 'quita', 'tipo', 'con', 'motivo', 'cliente', 'moneda', 'desc', 'iva', 'min', 'que', 'n', 'de', 'seg', 'nombre', 'texto', 'valor', 'si', 'cosa']) if (o[k] !== undefined) x.push(`${k}=${o[k]}`)
+  for (const k of ['cantidad', 'precio', 'quita', 'tipo', 'con', 'motivo', 'cliente', 'moneda', 'desc', 'iva', 'min', 'por', 'que', 'n', 'de', 'seg', 'nombre', 'texto', 'valor', 'si', 'cosa']) if (o[k] !== undefined) x.push(`${k}=${o[k]}`)
   if (o.cuando) x.push(f(o.cuando))
   return x.join(' | ')
 }
@@ -318,6 +318,9 @@ test('como habla la gente: 70 frases en español, 54 en inglés y 27 en chino', 
     ['qué opinas de la política', 'nose'],
     ['mándale un whatsapp a Juan', 'afuera | que=Mándale un whatsapp a Juan'],
     ['envía un correo a Laura', 'afuera | que=Envía un correo a Laura'],
+    ['comparte el acta por correo', 'enviar | por=correo | que=Comparte el acta por correo'],
+    ['mándale la cotización a Pedro por WhatsApp', 'enviar | por=whatsapp | que=Mándale la cotización a Pedro por WhatsApp'],
+    ['tengo que enviar la cotización', 'tarea | que=Enviar la cotización'],
     ['llama a Mónica', 'afuera | que=Llama a Mónica'],
     ['prende las luces', 'afuera | que=Prende las luces'],
     ['cuál es la capital de Francia', 'clima'],

@@ -82,6 +82,8 @@ export interface Boton {
   texto: string
   flojo?: boolean
   icono?: 'mic'
+  /** solo en la consola: en la pantalla redonda van dos botones y no más */
+  lado?: boolean
 }
 export interface Fila {
   id: string
@@ -112,7 +114,9 @@ export interface Cara {
   botones: Boton[]
   dibujo?: 'ondas' | 'visto'
 }
-export type Efecto = { t: 'pdf'; de: Cotizacion } | { t: 'ics'; de: Cita } | { t: 'acta'; de: Nota } | { t: 'whatsapp' } | { t: 'agenda' } | { t: 'escuchar' } | { t: 'dictar' } | { t: 'sonido'; si: boolean }
+/** algo listo para mandar, con lo que es */
+export type Listo = { cosa: 'cotizacion'; de: Cotizacion } | { cosa: 'cita'; de: Cita } | { cosa: 'nota'; de: Nota }
+export type Efecto = { t: 'pdf'; de: Cotizacion } | { t: 'ics'; de: Cita } | { t: 'google'; de: Cita } | { t: 'acta'; de: Nota } | { t: 'enviar'; que: Listo; por: 'whatsapp' | 'correo' | '' } | { t: 'whatsapp' } | { t: 'agenda' } | { t: 'escuchar' } | { t: 'dictar' } | { t: 'sonido'; si: boolean }
 export interface Respuesta {
   texto: string
   voz: Voz
@@ -202,9 +206,19 @@ export interface Opciones {
   memoria?: Memoria | null
   /** ¿este navegador puede escuchar? cambia los botones que se ofrecen */
   oye?: () => boolean
+  /** cómo sale un archivo de este equipo, y con qué se manda */
+  entrega?: Entrega
+}
+export interface Entrega {
+  /** se descarga, se pasa por el menú de compartir (iPhone) o no hay manera (dentro de otra aplicación, en Android) */
+  archivo: 'baja' | 'comparte' | 'no'
+  /** el menú de compartir del teléfono, con el archivo puesto, o WhatsApp con el texto */
+  enviar: 'menu' | 'whatsapp'
+  /** la cita: un archivo para el calendario del equipo o, donde abrirlo es un enredo, el de Google ya escrito */
+  cita: 'archivo' | 'google'
 }
 
-export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opciones) {
+export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' } }: Opciones) {
   const T: Textos = TEXTOS[lang], F = formatos(lang)
   let M: Memoria = memoria ?? enBlanco()
   let vista: Vista = { v: 'inicio' }
@@ -322,7 +336,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     c.ejemplo = false
     c.fecha = ahora()
     falta = undefined
-    return r('cotiza_aprobada', 'cotizaAprobada', T.aprobadaP($(cuentas(c).total, c.moneda)), { tono: 'listo' })
+    return r('cotiza_aprobada', 'cotizaAprobada', (entrega.archivo === 'no' ? T.aprobadaSin : T.aprobadaP)($(cuentas(c).total, c.moneda)), { tono: 'listo' })
   }
 
   // ---- agendar ----
@@ -377,8 +391,17 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     const A = raiz(a), B = raiz(b)
     return B.length > 0 && B.filter((w) => A.some((x) => x.startsWith(w) || w.startsWith(x))).length >= Math.ceil(B.length / 2)
   }
+  /** «hay que mandarla» con una cotización a la vista: en la lista queda «Mandar la cotización para Ana» */
+  function nombra(que: string): string {
+    const v = enCurso && sigue(enCurso) ? enCurso : null
+    if (!v || lang === 'zh') return que
+    const c = v.v === 'cotizacion' ? M.cotizaciones.find((x) => x.id === v.id) : undefined, k = v.v === 'cita' ? M.citas.find((x) => x.id === v.id) : undefined
+    const cosa = lang === 'es' ? (c ? `la cotización${c.cliente ? ` para ${c.cliente}` : ''}` : `la cita${k?.con ? ` con ${k.con}` : ''}`) : c ? `the quote${c.cliente ? ` for ${c.cliente}` : ''}` : `the appointment${k?.con ? ` with ${k.con}` : ''}`
+    return lang === 'es' ? que.replace(/^(\p{L}{3,}[aei]r)(?:se)?l[ao]s?(?=\s|$)/iu, `$1 ${cosa}`) : que.replace(/^(send|share|review|check|print|confirm|sign) (?:it|this|that)(?=\s|$)/i, `$1 ${cosa}`)
+  }
   function tarea(que: string, c?: Cuando): Respuesta {
     falta = undefined
+    que = nombra(que)
     const f = c?.fecha.getTime()
     const avisa = f !== undefined && Boolean(c?.hora) && f - ahora() < DIA && f > ahora()
     M.tareas.push({ id: nuevo(), que, ...(f ? { fecha: f, ...(c?.hora ? {} : { todoElDia: true }) } : {}), ...(avisa ? { aviso: true } : {}), hecha: false })
@@ -414,6 +437,33 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
     M.notas = M.notas.slice(-10)
     vista = { v: 'nota', id: n.id }
     return r('nota', 'notaLista', T.notaP(T.hallado(n.tareas.length, n.fechas.length)), { tono: 'listo' })
+  }
+
+  // ---- mandar lo que está listo ----
+  const not = () => (vista.v === 'nota' ? M.notas.find((x) => x.id === (vista as { id: number }).id) : undefined)
+  /** lo que está en pantalla, lo que se venía hablando o lo último que quedó listo. No sale nada: la persona escoge a quién */
+  function enviar(por: Extract<Efecto, { t: 'enviar' }>['por'], que: string): Respuesta {
+    const n = not()
+    const v = vista.v === 'cotizacion' || vista.v === 'cita' ? vista : enCurso && sigue(enCurso) ? enCurso : null
+    const c = !n && v?.v === 'cotizacion' ? M.cotizaciones.find((x) => x.id === v.id && !x.ejemplo) : !n && !v ? M.cotizaciones.filter((x) => x.estado === 'aprobada').at(-1) : undefined
+    const k = !n && v?.v === 'cita' ? M.citas.find((x) => x.id === v.id) : undefined
+    if (c) {
+      vista = { v: 'cotizacion', id: c.id }
+      if (c.estado === 'borrador') {
+        const x = contesta(c)
+        return falta ? x : { ...x, hizo: 'enviar_antes', voz: 'enviarAntes', texto: T.voz.enviarAntes }
+      }
+    }
+    if (k) {
+      vista = { v: 'cita', id: k.id }
+      if (k.estado === 'propuesta') {
+        const x = propone(k)
+        return falta || x.voz === 'citaCruce' ? x : { ...x, hizo: 'enviar_antes', voz: 'enviarCita', texto: T.voz.enviarCita }
+      }
+    }
+    const listo: Listo | null = n ? { cosa: 'nota', de: n } : c ? { cosa: 'cotizacion', de: c } : k ? { cosa: 'cita', de: k } : null
+    if (!listo) return que ? hacer({ t: 'afuera', que }) : nose()
+    return r('enviar', 'enviar', undefined, { efecto: { t: 'enviar', que: listo, por } })
   }
 
   function hacer(o: Orden): Respuesta {
@@ -596,6 +646,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         return dicho('persona', 'persona', { botones: [{ id: 'whatsapp', texto: T.whatsapp }, { id: 'agenda', texto: T.reunion, flojo: true }] })
       case 'clima':
         return dicho('red', 'red')
+      case 'enviar':
+        return enviar(o.por, o.que)
       case 'afuera': {
         let que = o.que.replace(/^(?:por favor|please)\s+/i, '')
         // «llama a Mónica» queda en la lista como «Llamar a Mónica»
@@ -722,7 +774,10 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         case 'pdf':
           return c?.estado === 'aprobada' ? r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: c } }) : null
         case 'ics':
-          return k?.estado === 'agendada' ? r('ics', 'aqui', undefined, { efecto: { t: 'ics', de: k } }) : null
+        case 'google':
+          return k?.estado === 'agendada' ? r(que, 'aqui', undefined, { efecto: { t: que, de: k } }) : null
+        case 'enviar':
+          return enviar('', '')
         case 'whatsapp':
         case 'agenda':
           return r(que, 'persona', undefined, { efecto: { t: que } })
@@ -852,6 +907,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
   // ------------------------------------------------------------------------------------------------ lo que se ve
   function cara(): Cara {
     const mic: Boton = oye() ? { id: 'hablar', texto: T.hablar, icono: 'mic' } : { id: 'inicio', texto: T.inicio }
+    const envia: Boton = { id: 'enviar', texto: entrega.enviar === 'menu' && entrega.archivo !== 'no' ? T.compartir : T.porWhatsapp }
     switch (vista.v) {
       case 'cotizacion': {
         const c = cot()
@@ -873,7 +929,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           texto: [uno ? (k.precio ? (borrador ? T.porUnidad(k.que, $(k.precio, c.moneda)) : `${k.cantidad} × ${k.que}`) : T.falta1(k.que)) : '', extra].filter(Boolean).join(' · ') || undefined,
           filas: uno ? undefined : c.renglones.map((x, i) => ({ id: `renglon:${i}`, izq: x.cantidad === 1 ? x.que : `${F.numero(x.cantidad)} × ${x.que}`, der: x.precio ? $(redondo(x.cantidad * x.precio), c.moneda) : '?', activa: borrador && i === activo })),
           paso: borrador && k ? { valor: F.numero(k.cantidad), menos: 'menos', mas: 'mas' } : undefined,
-          botones: borrador ? (sinP ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'si', texto: T.aprobar }, { id: 'no', texto: T.cancelar, flojo: true }]) : [{ id: 'pdf', texto: T.pdf }, { id: 'inicio', texto: T.listo, flojo: true }],
+          botones: borrador ? (sinP ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'si', texto: T.aprobar }, { id: 'no', texto: T.cancelar, flojo: true }]) : [entrega.archivo === 'no' ? envia : { id: 'pdf', texto: entrega.archivo === 'comparte' ? T.pdfComparte : T.pdf }, { id: 'inicio', texto: T.listo, flojo: true }, ...(entrega.archivo === 'baja' ? [{ ...envia, flojo: true, lado: true }] : [])],
           dibujo: borrador ? undefined : 'visto',
         }
       }
@@ -891,7 +947,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
           grande: lista ? F.hora(c.fecha) : undefined,
           texto: c.con && c.motivo ? `${quien(c)}\n${c.motivo} · ${T.dura(c.min)}` : `${quien(c)} · ${T.dura(c.min)}`,
           paso: lista ? undefined : { valor: F.hora(c.fecha), menos: 'menos', mas: 'mas', cifra: true },
-          botones: lista ? [{ id: 'ics', texto: T.ics }, { id: 'inicio', texto: T.listo, flojo: true }] : [{ id: 'si', texto: T.agendar }, { id: 'no', texto: T.cancelar, flojo: true }],
+          botones: lista ? [{ id: 'ics', texto: T.ics }, { id: 'inicio', texto: T.listo, flojo: true }, ...(entrega.cita === 'archivo' ? [{ id: 'google', texto: T.google, flojo: true, lado: true }] : []), { id: 'enviar', texto: T.porWhatsapp, flojo: true, lado: true }] : [{ id: 'si', texto: T.agendar }, { id: 'no', texto: T.cancelar, flojo: true }],
           dibujo: lista ? 'visto' : undefined,
         }
       }
@@ -941,7 +997,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true }: Opcione
         const n = M.notas.find((x) => x.id === (vista as { id: number }).id)
         if (!n) break
         const h = [...n.tareas.map((t, i) => ({ id: `h${i}`, izq: t })), ...n.fechas.map((t, i) => ({ id: `f${i}`, izq: t }))]
-        return { clave: `nota${n.id}`, modo: 'tarjeta', mision: 'memory', aro: 'listo', estado: T.hallado(n.tareas.length, n.fechas.length) || T.listo, rotulo: T.tuNota, texto: h.length ? undefined : n.texto, filas: h.length ? h : undefined, botones: [{ id: 'acta', texto: T.acta }, n.tareas.length && !n.pasada ? { id: 'atareas', texto: T.aTareas, flojo: true } : { id: 'inicio', texto: T.listo, flojo: true }] }
+        return { clave: `nota${n.id}`, modo: 'tarjeta', mision: 'memory', aro: 'listo', estado: T.hallado(n.tareas.length, n.fechas.length) || T.listo, rotulo: T.tuNota, texto: h.length ? undefined : n.texto, filas: h.length ? h : undefined, botones: [entrega.archivo === 'no' ? envia : { id: 'acta', texto: entrega.archivo === 'comparte' ? T.actaComparte : T.acta }, n.tareas.length && !n.pasada ? { id: 'atareas', texto: T.aTareas, flojo: true } : { id: 'inicio', texto: T.listo, flojo: true }, ...(entrega.archivo === 'baja' ? [{ ...envia, flojo: true, lado: true }] : [])] }
       }
       case 'dicho':
         return { clave: `dicho${vista.n}`, modo: 'tarjeta', mision: 'voice', aro: vista.aro, estado: vista.voz === 'recuerdo' ? T.recordatorio : vista.voz === 'cuenta' ? T.resultado : '', grande: vista.grande, texto: vista.texto, botones: vista.botones }

@@ -43,6 +43,8 @@ export type Orden =
   | { t: 'tarea'; que: string; cuando?: Cuando }
   | { t: 'lista'; de: 'todo' | 'tareas' | 'citas' | 'cotizaciones' }
   | { t: 'hecha' | 'quitar'; n?: number; que?: string; cosa?: 'cita' | 'cotizacion' | 'tiempo' }
+  /** «mándala por WhatsApp»: lo que está listo se deja escrito y lo envía la persona. `que`, por si no hay nada que mandar */
+  | { t: 'enviar'; por: 'whatsapp' | 'correo' | ''; que: string }
   /** algo que saldría de la web (llamar, escribir): aquí no se hace, se ofrece guardarlo como tarea */
   | { t: 'afuera'; que: string }
   | { t: 'tiempo'; seg: number; nombre?: string }
@@ -97,7 +99,7 @@ const R = {
     otraCantidad: /\b(?:cambi|baj|sub|aument|ajust|corrig)\w*\s+(?:la|esa|las)\s+cantidad(?:es)?\b/,
     total: /^(?:(?:y|entonces|ok|a ver)\s+)*(?:(?:cual (?:es|seria)\s+)?el total|total|(?:en )?cuanto (?:es|son|da|seria|serian|queda|quedo|quedaria|va|suma|vale|cuesta|sale|cobr\w*)(?:\s+(?:en|el|por|la|eso|esto|todo|total|asi|cotizacion|ya|entonces|cobro))*)$/,
     archivo: /\b(?:descarg|export|imprim)\w*|\b(?:baj|dame|pasa|manda|envia|quiero|muestra|abre|ver|genera|saca)\w*\s+(?:(?:el|la|un|en|ese|mi)\s+)*(?:pdf|archivo|documento)\b|^(?:el\s+|en\s+)?(?:pdf|archivo|documento)$|\b(?:envia|manda|pasa|comparte)mel[ao]s?\b|\b(?:al|a mi|en mi|a el) calendario\b/,
-    manda: /\b(?:envi|mand|compart|reenvi|pas)\w*l[ao]s?\b|\b(?:envi|mand|compart)\w*\s+(?:la|esta|esa|mi)\s+(?:cotizacion|cita|nota|acta)\b/,
+    manda: /\b(?:envi|mand|compart|reenvi|pas)\w*l[ao]s?\b|\b(?:envi|mand|compart)\w*\s+(?:la|el|esta|este|esa|mi)\s+(?:cotizacion|presupuesto|cita|reunion|nota|acta)\b/,
     mueve: /\b(?:muev\w*|mover\w*|cambi\w*|pas(?:a|ar|al[ao]|emos|arla)|reprogram\w*|aplaz\w*|corr(?:e|er|el[ao]|amos)|adelant\w*|atras(?:a|ar|al[ao])|pospon\w*)\b/,
     laCita: /\b(?:la|mi|esa|el|ese)\s+(?:cita|reunion|encuentro|visita|videollamada|junta|llamada)\b/,
     ver: /\b(?:muestra\w*|muestrame|abr(?:e|ir|eme)|ver|vuelv\w* a|volver a|regres\w* a|ensena\w*|busca\w*)\s+(?:(?:la|mi|esa|ultima|el|ultimo|de|nuevo)\s+)*(cotizacion|cita|reunion|nota|acta|temporizador)\b(?:\s+(?:de|para|con)\s+(.+))?$/,
@@ -212,7 +214,7 @@ const R = {
     otraCantidad: /\b(?:change|lower|raise|adjust|reduce|fix)\s+the\s+(?:quantity|amount)\b/,
     total: /^(?:(?:and|so|ok)\s+)*(?:(?:what(?:'?s| is| would be)\s+)?the total|total|how much (?:is|would|does)\s+(?:it|that|this|everything|the quote)(?:\s+(?:in total|altogether|now|be|come to|total))*)$/,
     archivo: /\b(?:download|export|print)\w*\b|\b(?:send me|give me|get me|get|open|show me|i want|generate|save)\s+(?:(?:the|a|it|as|my)\s+)*(?:pdf|file|document)\b|^(?:the\s+|as\s+)?(?:pdf|file|document)$|\b(?:send|email|text) (?:it|that|this) to me\b|\b(?:to|in|on) my calendar\b/,
-    manda: /\b(?:send|email|text|forward|share|whatsapp)\s+(?:it|this|that|them|him|her|(?:the|this|my) (?:quote|appointment|note|minutes))\b/,
+    manda: /\b(?:send|email|text|forward|share|whatsapp)\s+(?:it|this|that|them|him|her|(?:the|this|my) (?:quote|estimate|appointment|meeting|note|minutes))\b/,
     mueve: /\b(?:move|reschedule|push(?: back)?|change|postpone|delay|bring forward|switch)\b/,
     laCita: /\b(?:the|my|that)\s+(?:appointment|meeting|visit|video call|call|demo|lunch|dinner)\b/,
     ver: /\b(?:show(?: me)?|open|see|view|back to|find|bring up)\s+(?:(?:the|my|that|last|latest)\s+)*(quote|appointment|meeting|note|minutes|timer)\b(?:\s+(?:for|with|from)\s+(.+))?$/,
@@ -618,7 +620,7 @@ function ajuste(x: Texto, crudo: string, g: Reglas, ahora: Date, ctx: Contexto):
   const quita = t.match(g.quita)
   if (quita && a.desc === undefined && a.iva === undefined && !g.todo.test(quita[1])) {
     const c = cual(t, g, lang)
-    if (c.n || c.que) return { ...a, quita: c.n ?? c.que }
+    if (c.n || (c.que && !g.esto.test(c.que))) return { ...a, quita: c.n ?? c.que }
   }
   // «cámbialo a 15.000» no es un producto llamado «cámbialo»
   let r = v.renglones.length ? t : v.resto
@@ -731,11 +733,13 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
   // «agrega a mi calendario una reunión mañana a las 3» es una cita nueva; «agrégala a mi calendario», el archivo
   const avisa = g.aviso.test(plano)
   if (g.archivo.test(t) && !avisa && !cuando(t, lang, ahora) && palabras < 9) return { t: 'archivo' }
-  if (g.manda.test(t) && !avisa && !g.cotiza.test(t.slice(0, 14)) && palabras < 12) {
+  // «hay que mandarla» es algo por hacer, y «mándala mañana a las 9» también: eso no se deja listo ahora
+  const iManda = t.search(g.manda), antesDeber = t.search(g.tarea)
+  if (iManda >= 0 && !avisa && !(antesDeber >= 0 && antesDeber < iManda) && !g.cotiza.test(t.slice(0, 14)) && palabras < 12) {
     const cosa = ctx.vista === 'cotizacion' ? (lang === 'es' ? 'la cotización' : 'the quote') : ctx.vista === 'cita' ? (lang === 'es' ? 'la cita' : 'the appointment') : ''
     const m = t.match(g.manda)!
     const resto = pule(o.slice(m.index! + m[0].length))
-    return { t: 'afuera', que: cosa ? `${lang === 'es' ? 'Enviar' : 'Send'} ${cosa}${resto ? ` ${resto}` : ''}` : mayus(pule(o)) }
+    return { ...(cuando(t, lang, ahora) ? { t: 'afuera' as const } : { t: 'enviar' as const, por: medio(t) }), que: cosa ? `${lang === 'es' ? 'Enviar' : 'Send'} ${cosa}${resto ? ` ${resto}` : ''}` : mayus(pule(o)) }
   }
   if (g.mueve.test(t) && g.laCita.test(t)) {
     const c = cita({ o, t: t.replace(g.mueve, (s) => ' '.repeat(s.length)).replace(g.laCita, (s) => ' '.repeat(s.length)), lang }, g, ahora) as Extract<Orden, { t: 'cita' }>
@@ -882,7 +886,7 @@ function leerZh(frase: string, ahora: Date, ctx: Contexto): Orden {
   const ver = t.match(/^(?:打开|看看?|显示|查看|回到)(?:一下)?(?:我的|那个|那份|最后的?)?(报价|预约|会议|日程|记录|纪要|计时器)$/)
   if (ver) return { t: 'ver', cosa: /报价/.test(ver[1]) ? 'cotizacion' : /记录|纪要/.test(ver[1]) ? 'nota' : /计时/.test(ver[1]) ? 'tiempo' : 'cita' }
   // «发给Carlos»: mandar algo sale de la web
-  if (!cotiza && /(?:发给|发送给|寄给|转发给|分享给)|(?:发|寄)(?:邮件|短信|微信|出去)/.test(t)) return { t: 'afuera', que: (ctx.vista === 'cotizacion' ? '把报价' : ctx.vista === 'cita' ? '把预约' : '') + o.replace(/^(?:请|帮我|把)?(?:它|报价|这个)?/, '') }
+  if (!cotiza && /(?:发给|发送给|寄给|转发给|分享给)|(?:发|寄)(?:邮件|短信|微信|出去)|(?:用|通过)\s*(?:whatsapp|微信|邮件|邮箱).{0,4}(?:发|寄|分享)|^(?:把)?(?:它|这个|这份|报价|报价单|预约|纪要)?(?:分享|转发|发送)(?:出去|一下|报价|报价单|纪要|它)?$/.test(t)) return { t: 'enviar', por: medio(t), que: (ctx.vista === 'cotizacion' ? '把报价' : ctx.vista === 'cita' ? '把预约' : '') + o.replace(/^(?:请|帮我|把)?(?:它|报价|这个)?/, '') }
   if (/改期|改到|推迟|提前|挪到|换到/.test(t) && (ctx.vista === 'cita' || /预约|会议|会面|开会/.test(t))) {
     const con = m1(/(?:和|跟|与)([^\d,，。]{1,10}?)(?=的|改|推|提|挪|换|[\d,，。]|$)/)
     return { t: 'mover', cuando: c ?? undefined, ...(con ? { cual: con } : {}) }
@@ -979,6 +983,9 @@ function leerZh(frase: string, ahora: Date, ctx: Contexto): Orden {
   if (/(?:什么|谁|哪里|哪儿|为什么|怎么|多少|几个)/.test(t) && t.length > 4) return { t: 'clima', vaga: true }
   return { t: 'nose' }
 }
+
+/** por dónde quiere mandarlo */
+const medio = (t: string): 'whatsapp' | 'correo' | '' => (/what?s\s?app|\b(?:wsp|wpp?|whats)\b|\b(?:wasap|guasap)/.test(t) ? 'whatsapp' : /\bcorreo|\be-?mail|\bmail\b|@|邮件|邮箱/.test(t) ? 'correo' : '')
 
 /** entiende la frase en el idioma de la página y, si no, prueba con los otros: en Miami se mezclan */
 export function entender(frase: string, lang: Idioma, ahora: Date, ctx: Contexto = {}): Orden {

@@ -334,6 +334,18 @@ html[lang^='zh'] .pc .og__lema em {
   scale: 0.96;
 }
 
+/* el botón que hay que tocar para que salga algo: lo pidió por voz y el navegador exige el toque */
+.og__btn.is-llama {
+  border-color: #8fb0ff;
+  box-shadow: 0 0 0 3px rgba(143, 176, 255, 0.45);
+  animation: og-llama 1.5s ease-in-out 4;
+}
+@keyframes og-llama {
+  50% {
+    box-shadow: 0 0 0 8px rgba(143, 176, 255, 0.12);
+  }
+}
+
 /* escribirle o hablarle */
 .og__pide {
   display: flex;

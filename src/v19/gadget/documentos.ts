@@ -7,7 +7,7 @@
  */
 import logo from '../../../marca/v3/logo-sin-r.svg?raw'
 import type { Idioma } from './numeros.ts'
-import { cuentas, dinero, formatos, type Cita, type Cotizacion, type Nota } from './sistema.ts'
+import { cuentas, dinero, formatos, type Cita, type Cotizacion, type Listo, type Nota } from './sistema.ts'
 import { TEXTOS } from './textos.ts'
 
 // ------------------------------------------------------------------------------------------------------- el logotipo
@@ -274,6 +274,50 @@ export function ics(c: Cita, lang: Idioma, ahora = Date.now()): string {
   )
 }
 
+/** la misma cita, escrita en Google Calendar: la persona la revisa y la guarda allá */
+export const enlaceGoogle = (c: Cita, lang: Idioma) =>
+  `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: tituloCita(c, lang), dates: `${utc(c.fecha)}/${utc(c.fecha + c.min * 60_000)}`, ...(c.motivo ? { details: c.motivo } : {}) })}`
+/** en Android, directo a la aplicación del calendario; si no está, el enlace de siempre */
+export const enAplicacion = (u: string) => `intent://${u.slice(8)}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(u)};end`
+
+// ---------------------------------------------------------------------------------------------- lo mismo, para un mensaje
+/** lo que está listo, en texto: así va en un WhatsApp o en un correo */
+export function enTexto(x: Listo, lang: Idioma): { titulo: string; texto: string } {
+  const X = TEXTOS[lang], T = X.doc, F = formatos(lang)
+  const dos = lang === 'zh' ? '：' : ': '
+  const l: string[] = []
+  let titulo = ''
+  if (x.cosa === 'cotizacion') {
+    const c = x.de, k = cuentas(c), $ = (n: number) => dinero(n, c.moneda, lang)
+    titulo = `${T.cotizacion} ${numeroDe(c)}`
+    if (c.cliente) l.push(`${T.para}${dos}${c.cliente}`)
+    l.push('')
+    for (const r of c.renglones) l.push(`${F.numero(r.cantidad)} × ${r.que}${dos}${$(r.cantidad * r.precio)}${r.cantidad === 1 ? '' : T.cada($(r.precio))}`)
+    if (c.desc || c.iva) l.push(`${X.subtotal}${dos}${$(k.subtotal)}`)
+    if (c.desc) l.push(`${X.desc(c.desc)}${dos}-${$(k.descuento)}`)
+    if (c.iva) l.push(`${X.iva(c.iva)}${dos}${$(k.impuesto)}`)
+    l.push(`${X.totalR}${dos}${$(k.total)}`)
+  } else if (x.cosa === 'cita') {
+    titulo = tituloCita(x.de, lang)
+    l.push(`${F.dia(x.de.fecha)}, ${F.hora(x.de.fecha)} (${X.dura(x.de.min)})`)
+    if (x.de.motivo) l.push(x.de.motivo[0].toLocaleUpperCase() + x.de.motivo.slice(1))
+  } else {
+    titulo = `${T.acta}, ${F.fecha(x.de.fecha)}`
+    for (const [t, xs] of [[T.tareas, x.de.tareas], [T.fechas, x.de.fechas]] as const) if (xs.length) l.push('', t, ...xs.map((y) => `- ${y}`))
+    l.push('', T.texto, x.de.texto.length > 1500 ? `${x.de.texto.slice(0, 1497)}…` : x.de.texto)
+  }
+  return { titulo, texto: [...l, '', T.firma].join('\n').trim() }
+}
+
+/** el menú de compartir del teléfono, con el archivo puesto: ahí se guarda, se imprime o se manda */
+export async function comparte(datos: BlobPart, tipo: string, nombre: string): Promise<'si' | 'cerrado' | 'no'> {
+  try {
+    await navigator.share({ files: [new File([datos], nombre, { type: tipo })] })
+    return 'si'
+  } catch (e) {
+    return (e as DOMException).name === 'AbortError' ? 'cerrado' : 'no'
+  }
+}
 /** entrega el archivo; el nombre va sin tildes ni signos para que ningún equipo lo cambie */
 export function descarga(datos: BlobPart, tipo: string, nombre: string): void {
   const u = URL.createObjectURL(new Blob([datos], { type: tipo }))

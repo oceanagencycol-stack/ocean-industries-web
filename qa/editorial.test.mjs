@@ -90,7 +90,7 @@ test('la película del gadget no pesa en la entrada ni retiene el scroll en el t
  const v=read('src/v19/gadget/vivo.ts')
  assert.match(v,/dice\.setAttribute\('role', 'status'\)/);assert.match(v,/forma\.addEventListener\('submit'/);assert.match(v,/b\.addEventListener\('click', \(\) => toca\(id, 'texto'\)\)/)
  // el micrófono solo se abre con un toque, y se apaga si la persona se va; lo que dice no va a la medición
- assert.match(read('vercel.json'),/microphone=\(self\)/);assert.match(v,/visibilitychange', \(\) => document\.hidden/);assert.match(v,/if \(!si && \(oido\.activo \|\| habla\.hablando\)\)/)
+ assert.match(read('vercel.json'),/microphone=\(self\)/);assert.match(v,/visibilitychange', \(\) => document\.hidden/);assert.match(v,/if \(!si && \(abriendo\(\) \|\| habla\.hablando\)\)/)
  for(const [,datos] of v.matchAll(/track\('[a-z_]+', (\{[^\n]*\})\)/g))assert.doesNotMatch(datos,/frase|texto\b|cliente|\bque\b|parcial/,datos)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{

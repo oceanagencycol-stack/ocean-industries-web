@@ -9,7 +9,7 @@ import { registerHooks } from 'node:module'
 import { crearSistema, cuentas, dinero, leerNota, recuerda, enBlanco } from '../src/v19/gadget/sistema.ts'
 import { componer, cuerda, ICONOS, LADO, MISIONES, ORBE, partes, renglones, toque } from '../src/v19/gadget/pantalla.ts'
 import { TEXTOS, VOCES } from '../src/v19/gadget/textos.ts'
-import { paraLeer } from '../src/v19/gadget/voz.ts'
+import { junta, paraLeer, unaVez } from '../src/v19/gadget/voz.ts'
 
 // `?raw` lo resuelve Vite; aquí, con dos renglones
 registerHooks({
@@ -178,8 +178,8 @@ test('las frases que sugiere las entiende, en su momento y en los tres idiomas',
 // conversaciones enteras, como las diría la gente: [lo que dice, lo que hizo, la cifra que queda en la pantalla]
 const CHARLAS = {
   es: [
-    [['hola cómo estás', 'saludo'], ['cotízame una página web de cuatro millones para la panadería Doña Rosa', 'cotiza', '$ 4.000.000'], ['súmale el iva', 'cotiza_cambio', '$ 4.760.000'], ['quítale el iva', 'cotiza_cambio', '$ 4.000.000'], ['hazle un descuento del 5', 'cotiza_cambio', '$ 3.800.000'], ['rebájale el 10 por ciento', 'cotiza_cambio', '$ 3.600.000'], ['cuánto es en total', 'cotiza', '$ 3.600.000'], ['y cuánto queda', 'cotiza', '$ 3.600.000'], ['gracias', 'gracias'], ['mándasela a Carlos por WhatsApp', 'afuera'], ['muéstrame la cotización', 'cotiza', '$ 3.600.000'], ['apruébala', 'cotiza_aprobada', '$ 3.600.000'], ['cuánto es en total', 'total', '$ 3.600.000'], ['descarga el pdf', 'pdf'], ['mándala por correo a ventas@acme.com', 'afuera'], ['bórrala', 'no_encontro']],
-    [['necesito una cotización de 3 cámaras de seguridad a 250 mil cada una instalación incluida', 'cotiza', '$ 750.000'], ['es para Carlos', 'cotiza', '$ 750.000'], ['envíala por correo', 'afuera']],
+    [['hola cómo estás', 'saludo'], ['cotízame una página web de cuatro millones para la panadería Doña Rosa', 'cotiza', '$ 4.000.000'], ['súmale el iva', 'cotiza_cambio', '$ 4.760.000'], ['quítale el iva', 'cotiza_cambio', '$ 4.000.000'], ['hazle un descuento del 5', 'cotiza_cambio', '$ 3.800.000'], ['rebájale el 10 por ciento', 'cotiza_cambio', '$ 3.600.000'], ['cuánto es en total', 'cotiza', '$ 3.600.000'], ['y cuánto queda', 'cotiza', '$ 3.600.000'], ['gracias', 'gracias'], ['mándasela a Carlos por WhatsApp', 'enviar_antes', '$ 3.600.000'], ['muéstrame la cotización', 'cotiza', '$ 3.600.000'], ['apruébala', 'cotiza_aprobada', '$ 3.600.000'], ['cuánto es en total', 'total', '$ 3.600.000'], ['descarga el pdf', 'pdf'], ['mándala por correo a ventas@acme.com', 'enviar', '$ 3.600.000'], ['bórrala', 'cotiza_borrada']],
+    [['necesito una cotización de 3 cámaras de seguridad a 250 mil cada una instalación incluida', 'cotiza', '$ 750.000'], ['es para Carlos', 'cotiza', '$ 750.000'], ['envíala por correo', 'enviar_antes', '$ 750.000'], ['sí', 'cotiza_aprobada'], ['ahora sí, envíala', 'enviar']],
     [['hazme una cotización por 15 almuerzos a 18 mil y 15 jugos a 5 mil', 'cotiza', '$ 345.000'], ['quita los jugos', 'cotiza_cambio', '$ 270.000'], ['que sean 20 almuerzos', 'cotiza_cambio', '$ 360.000'], ['descarga el pdf', 'cotiza', '$ 360.000'], ['apruébala', 'cotiza_aprobada', '$ 360.000'], ['descarga el pdf', 'pdf'], ['agrégale 3 postres de 6 mil', 'cotiza_cambio', '$ 378.000']],
     [['agéndame con Carlos el lunes a las 10 de la mañana', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['mueve la cita para el jueves', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['cambia la reunión a las 4', 'cita', '4:00 p. m.'], ['sí', 'cita_agendada', '4:00 p. m.'], ['agrégala a mi calendario', 'ics'], ['hola', 'saludo'], ['mueve la cita con Carlos para el viernes a las 11', 'cita', '11:00 a. m.'], ['sí', 'cita_agendada', '11:00 a. m.'], ['hola', 'saludo'], ['mueve la cita', 'cita_pregunta', '11:00 a. m.'], ['el lunes a las 9', 'cita', '9:00 a. m.'], ['sí', 'cita_agendada', '9:00 a. m.'], ['qué citas tengo', 'lista'], ['cancela la cita', 'cita_borrada'], ['qué reuniones tengo', 'lista']],
     [['llegué al trabajo', 'llegada'], ['ya me voy', 'salida'], ['pon un temporizador de 10 minutos para el café', 'tiempo', '10:00'], ['cancélalo', 'tiempo_cancelado'], ['cuánto cuestas', 'precio'], ['cuándo sale a la venta', 'precio'], ['funcionas sin internet', 'quien'], ['qué modelo de ia usas', 'quien'], ['dónde quedan mis datos', 'datos'], ['me estás grabando', 'datos'], ['te amo', 'gracias'], ['quiero una demo', 'persona'], ['dónde están ubicados', 'ocean'], ['hacen páginas web', 'ocean'], ['qué servicios tienen', 'ocean'], ['me puedes llamar', 'persona'], ['gracias eres genial', 'gracias']],
@@ -231,7 +231,7 @@ const CHARLAS = {
     [['cita con Ana mañana a las 3', 'cita', '3:00 p. m.'], ['ahora no', 'luego'], ['muéstrame la cita', 'cita', '3:00 p. m.']],
   ],
   en: [
-    [['hey can you quote me 3 security cameras at 250 each for Miami Homes', 'cotiza', '$750'], ['add tax', 'cotiza_cambio', '$802.50'], ['give them a 5 percent discount', 'cotiza_cambio', '$762.38'], ["what's the total", 'cotiza', '$762.38'], ['send it to Carlos by email', 'afuera'], ['show me the quote', 'cotiza', '$762.38'], ['download the pdf', 'cotiza', '$762.38'], ['approve it', 'cotiza_aprobada', '$762.38'], ['download the pdf', 'pdf'], ['how much is it', 'total', '$762.38'], ['delete it', 'no_encontro']],
+    [['hey can you quote me 3 security cameras at 250 each for Miami Homes', 'cotiza', '$750'], ['add tax', 'cotiza_cambio', '$802.50'], ['give them a 5 percent discount', 'cotiza_cambio', '$762.38'], ["what's the total", 'cotiza', '$762.38'], ['send it to Carlos by email', 'enviar_antes', '$762.38'], ['show me the quote', 'cotiza', '$762.38'], ['download the pdf', 'cotiza', '$762.38'], ['approve it', 'cotiza_aprobada', '$762.38'], ['download the pdf', 'pdf'], ['how much is it', 'total', '$762.38'], ['share it on WhatsApp', 'enviar', '$762.38'], ['delete it', 'cotiza_borrada']],
     [['quote 20 shirts at 18.50 and 5 caps at 12', 'cotiza', '$430'], ['caps at 10', 'cotiza_cambio', '$420'], ['make it 8 caps', 'cotiza_cambio', '$450'], ['change the shirts to 25', 'cotiza_cambio', '$542.50'], ['shirts at 17.50', 'cotiza_cambio', '$517.50'], ['replace the caps with 12 mugs at 8', 'cotiza_cambio', '$533.50'], ['remove the mugs', 'cotiza_cambio', '$437.50'], ['add 10 more', 'cotiza_cambio', '$612.50'], ['take off 5', 'cotiza_cambio', '$525'], ['double it', 'cotiza_cambio', '$1,050'], ['half', 'cotiza_cambio', '$525'], ['the client is Carlos Gomez', 'cotiza', '$525']],
     [['schedule a meeting with Carlos on Monday at 10 am', 'cita', '10:00 AM'], ['yes', 'cita_agendada', '10:00 AM'], ['move the meeting to Thursday', 'cita', '10:00 AM'], ['yes', 'cita_agendada', '10:00 AM'], ['change it to 4', 'cita', '4:00 PM'], ['yes', 'cita_agendada', '4:00 PM'], ['add it to my calendar', 'ics'], ['hello', 'saludo'], ['push the meeting with Carlos back to Friday at 11', 'cita', '11:00 AM'], ['yes', 'cita_agendada', '11:00 AM'], ['what meetings do I have', 'lista'], ['cancel the meeting', 'cita_borrada']],
     [['remind me in 10 minutes to call my mom', 'tarea_aviso'], ['remind me to pay the electric bill tomorrow', 'tarea'], ['what do I have to do', 'lista'], ['I already paid the electric bill', 'tarea_hecha'], ['I called my mom', 'tarea_hecha'], ['set an alarm for 5', 'tarea_aviso'], ['set a timer for 10 minutes for the coffee', 'tiempo', '10:00'], ['how much is left', 'tiempo_resta'], ['cancel it', 'tiempo_cancelado']],
@@ -269,7 +269,7 @@ const CHARLAS = {
     [['quote 20 shirts at 18.50 with shipping of 15', 'cotiza', '$385'], ["I don't want the shipping", 'cotiza_cambio', '$370'], ["don't approve it yet", 'luego'], ['what do I have pending', 'lista'], ['approve it', 'cotiza', '$370'], ['yes', 'cotiza_aprobada', '$370']],
   ],
   zh: [
-    [['你好', 'saludo'], ['报价3个监控摄像头，每个250美元，给迈阿密之家', 'cotiza', 'US$750'], ['加税', 'cotiza_cambio', 'US$802.50'], ['打九折', 'cotiza_cambio', 'US$722.25'], ['一共多少钱', 'cotiza', 'US$722.25'], ['发给Carlos', 'afuera'], ['打开报价', 'cotiza', 'US$722.25'], ['下载PDF', 'cotiza', 'US$722.25'], ['批准', 'cotiza_aprobada', 'US$722.25'], ['下载PDF', 'pdf'], ['谢谢', 'gracias']],
+    [['你好', 'saludo'], ['报价3个监控摄像头，每个250美元，给迈阿密之家', 'cotiza', 'US$750'], ['加税', 'cotiza_cambio', 'US$802.50'], ['打九折', 'cotiza_cambio', 'US$722.25'], ['一共多少钱', 'cotiza', 'US$722.25'], ['发给Carlos', 'enviar_antes', 'US$722.25'], ['打开报价', 'cotiza', 'US$722.25'], ['下载PDF', 'cotiza', 'US$722.25'], ['批准', 'cotiza_aprobada', 'US$722.25'], ['下载PDF', 'pdf'], ['用WhatsApp发出去', 'enviar', 'US$722.25'], ['谢谢', 'gracias']],
     [['报价20件T恤，每件18美元，5顶帽子，每顶12美元', 'cotiza', 'US$420'], ['帽子单价10美元', 'cotiza_cambio', 'US$410'], ['帽子改成8顶', 'cotiza_cambio', 'US$440'], ['T恤改成25件', 'cotiza_cambio', 'US$530'], ['去掉帽子', 'cotiza_cambio', 'US$450'], ['再加10件', 'cotiza_cambio', 'US$630'], ['减少5件', 'cotiza_cambio', 'US$540'], ['翻倍', 'cotiza_cambio', 'US$1,080'], ['客户是王先生', 'cotiza', 'US$1,080']],
     [['下周一上午十点和Carlos开会', 'cita', '10:00'], ['好的', 'cita_agendada', '10:00'], ['改到周四', 'cita', '10:00'], ['好的', 'cita_agendada', '10:00'], ['改到下午四点', 'cita', '16:00'], ['好的', 'cita_agendada', '16:00'], ['加到我的日历', 'ics'], ['把会议推迟到周五', 'cita', '16:00'], ['取消会议', 'cita_borrada'], ['有哪些会议', 'lista']],
     [['十分钟后提醒我给妈妈打电话', 'tarea_aviso'], ['明天提醒我交电费', 'tarea'], ['我有什么任务', 'lista'], ['我已经交电费了', 'tarea_hecha'], ['计时10分钟', 'tiempo', '10:00'], ['还有多久', 'tiempo_resta'], ['取消', 'tiempo_cancelado']],
@@ -395,7 +395,11 @@ test('en la pantalla todo cabe dentro del círculo, nada se pisa y los botones r
       const renglonesY = [...new Map(cajas.map((c) => [Math.round(c[0]), c])).values()].sort((a, b) => a[0] - b[0])
       const botonY = piezas.find((p) => p.k === 'boton')?.y ?? 999
       for (const c of renglonesY) if (c[0] < botonY) assert.ok(c[1] <= botonY + 1, `${donde}: algo toca los botones`)
-      assert.ok(cara.botones.length <= 2 && cara.botones.length >= 1, donde)
+      // en la pantalla, uno o dos botones; los demás van solo en la consola y siempre después
+      const dos = cara.botones.filter((b) => !b.lado)
+      assert.ok(dos.length <= 2 && dos.length >= 1, donde)
+      assert.deepEqual(cara.botones.slice(0, dos.length), dos, donde)
+      assert.equal(piezas.filter((p) => p.k === 'boton').length, dos.length, donde)
     }
   assert.ok(n > 150)
 })
@@ -412,6 +416,108 @@ test('los iconos y la orbe responden, y escuchando, cualquier toque termina', ()
   assert.deepEqual(partes('$ 370.000').map((p) => p.s), ['$ ', '370.000'])
   assert.deepEqual(partes('3:00 p. m.').map((p) => p.s), ['3:00', ' p. m.'])
   assert.ok(renglones(medir, 'una frase larga que no cabe en un solo renglón', 40, 400, 400, false).every((r) => medir(r, 40, 400) <= 400))
+})
+
+// ---- mandar ----
+test('manda lo que está listo, y primero pide la aprobación', () => {
+  const { S, di } = gadget()
+  // sin nada que mandar no se inventa: ofrece dejarlo como tarea
+  assert.equal(di('mándala por WhatsApp').hizo, 'afuera')
+  di('cotiza 20 camisetas a 18.500 para Ana')
+  const antes = di('mándala por WhatsApp')
+  assert.equal(antes.hizo, 'enviar_antes')
+  assert.ok(antes.espera && !antes.efecto)
+  assert.equal(S.memoria().cotizaciones.at(-1).estado, 'borrador')
+  di('sí')
+  for (const [frase, por] of [['mándala por WhatsApp', 'whatsapp'], ['envíala por correo', 'correo'], ['compártela', ''], ['envíale la cotización a Ana', ''], ['mándasela por wasap', 'whatsapp'], ['#enviar', '']]) {
+    const { efecto } = di(frase)
+    assert.equal(efecto?.t, 'enviar', frase)
+    assert.equal(efecto.por, por, frase)
+    assert.equal(efecto.que.cosa, 'cotizacion', frase)
+  }
+  // una pregunta suelta no le quita el tema
+  di('¿qué hora es?')
+  assert.equal(di('mándala por WhatsApp').efecto?.que.cosa, 'cotizacion')
+  // falta el precio: primero lo pregunta
+  di('cotiza 3 sillas')
+  assert.equal(di('mándala por WhatsApp').hizo, 'cotiza_pregunta')
+  // la cita y la nota también
+  di('cita con Laura mañana a las 3')
+  assert.equal(di('mándale la cita por WhatsApp').hizo, 'enviar_antes')
+  assert.equal(di('sí', 'mándasela por WhatsApp').efecto?.que.cosa, 'cita')
+  di('toma nota: hay que enviar la propuesta el viernes')
+  assert.equal(di('comparte el acta por correo').efecto?.que.cosa, 'nota')
+  assert.equal(di('mándasela a Laura').efecto?.que.cosa, 'nota')
+  // lo que hay que mandar después es una tarea, y queda con su nombre
+  di('cotiza 20 camisetas a 18.500 para Ana', 'sí', 'hay que mandarla el lunes')
+  assert.equal(S.memoria().tareas.at(-1).que, 'Mandar la cotización para Ana')
+  assert.equal(di('mándala mañana a las 9').hizo, 'afuera')
+  // los mensajes a alguien siguen siendo cosa de afuera
+  assert.equal(di('mándale un whatsapp a Juan').hizo, 'afuera')
+  assert.equal(di('escríbele a Pedro que ya voy').hizo, 'afuera')
+})
+test('los botones dicen lo que ese equipo puede hacer', () => {
+  const ids = (entrega, ...pasos) => {
+    const { S, di } = gadget('es', { entrega })
+    di(...pasos)
+    return S.cara().botones.map((b) => (b.lado ? '+' : '') + b.texto).join(' | ')
+  }
+  const COT = ['cotiza 20 camisetas a 18.500', 'sí'], CITA = ['cita con Laura mañana a las 3', 'sí'], NOTA = ['toma nota: hay que enviar la propuesta el viernes']
+  const pc = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' }, iphone = { archivo: 'comparte', enviar: 'menu', cita: 'archivo' }, android = { archivo: 'baja', enviar: 'menu', cita: 'google' }, dentro = { archivo: 'no', enviar: 'whatsapp', cita: 'google' }
+  assert.equal(ids(pc, ...COT), 'Descargar PDF | Listo | +Enviar por WhatsApp')
+  assert.equal(ids(iphone, ...COT), 'Compartir PDF | Listo')
+  assert.equal(ids(android, ...COT), 'Descargar PDF | Listo | +Compartir')
+  assert.equal(ids(dentro, ...COT), 'Enviar por WhatsApp | Listo')
+  assert.equal(ids(pc, ...CITA), 'Al calendario | Listo | +Google Calendar | +Enviar por WhatsApp')
+  assert.equal(ids(android, ...CITA), 'Al calendario | Listo | +Enviar por WhatsApp')
+  assert.equal(ids(iphone, ...NOTA), 'Compartir acta | Pasar a tareas')
+  assert.equal(ids(dentro, ...NOTA), 'Enviar por WhatsApp | Pasar a tareas')
+  assert.match(gadget('es', { entrega: dentro }).di(...COT).texto, /abre esta página en tu navegador/)
+})
+test('el mensaje lleva las cuentas completas, dice de dónde salió y el enlace de la cita lleva la hora bien', () => {
+  const { S, di } = gadget()
+  di('cotiza 20 camisetas a 18.500 para Ana', 'agrega 5 gorras a 12.000', '10 % de descuento', 'con iva', 'sí')
+  const c = S.memoria().cotizaciones.at(-1)
+  const { titulo, texto } = A.enTexto({ cosa: 'cotizacion', de: c }, 'es')
+  assert.equal(titulo, 'Cotización OG-0001')
+  assert.equal(
+    texto.replace(/\u00a0/g, ' '),
+    ['Para: Ana', '', '20 × Camisetas: $ 370.000 ($ 18.500 c/u)', '5 × Gorras: $ 60.000 ($ 12.000 c/u)', 'Subtotal: $ 430.000', '10 % de descuento: -$ 43.000', 'IVA 19 %: $ 73.530', 'Total: $ 460.530', '', TEXTOS.es.doc.firma].join('\n'),
+  )
+  di('reunión con Laura el martes a las 3 para revisar el contrato', 'sí')
+  const k = S.memoria().citas.at(-1)
+  const u = new URL(A.enlaceGoogle(k, 'es'))
+  assert.equal(u.origin + u.pathname, 'https://calendar.google.com/calendar/render')
+  assert.equal(u.searchParams.get('text'), 'Reunión con Laura')
+  const [a, b] = u.searchParams.get('dates').split('/')
+  const hora = (s) => new Date(s.replace(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/, '$1-$2-$3T$4:$5:$6Z')).getTime()
+  assert.equal(hora(a), k.fecha)
+  assert.equal(hora(b) - hora(a), k.min * 60_000)
+  assert.match(A.enAplicacion(u.href), /^intent:\/\/calendar\.google\.com\/.*package=com\.google\.android\.calendar;S\.browser_fallback_url=https%3A%2F%2F/)
+  assert.match(A.enTexto({ cosa: 'cita', de: k }, 'es').texto, /^Martes,? 29 de diciembre, 3:00 p\. m\. \(30 min\)\nRevisar el contrato/)
+  // y en los tres idiomas sale completo, con la firma
+  for (const l of LANGS) {
+    const g = gadget(l)
+    g.di(...{ es: ['cotiza 2 sillas a 90 mil', 'sí'], en: ['quote 2 chairs at 90', 'yes'], zh: ['报价2把椅子，每把90美元', '好的'] }[l])
+    const m = A.enTexto({ cosa: 'cotizacion', de: g.S.memoria().cotizaciones.at(-1) }, l).texto
+    assert.match(m, /180/, l)
+    assert.ok(m.endsWith(TEXTOS[l].doc.firma), l)
+    assert.ok(!/undefined|NaN/.test(m), m)
+    const n = A.enTexto({ cosa: 'nota', de: { id: 9, texto: 'x'.repeat(4000), fecha: INICIO, tareas: ['uno'], fechas: ['dos'] } }, l)
+    assert.ok(n.texto.length < 1800 && n.titulo.length > 6, l)
+  }
+})
+
+// ---- lo que llega del micrófono ----
+test('une lo que va llegando del micrófono sin repetir ni perder', () => {
+  assert.equal(junta(['cotiza 20 camisetas', ' y 5 gorras']), 'cotiza 20 camisetas y 5 gorras')
+  assert.equal(junta(['Cotiza', 'cotiza veinte', 'cotiza veinte camisetas']), 'cotiza veinte camisetas')
+  assert.equal(junta(['', ' hola ', '']), 'hola')
+  assert.equal(junta(['报价20件', 'T恤，每件18美元']), '报价20件 T恤，每件18美元')
+  assert.equal(junta(['周二下午', '三点和Laura开会']), '周二下午三点和Laura开会')
+  assert.equal(unaVez('cotiza 20 camisetas cotiza 20 camisetas'), 'cotiza 20 camisetas')
+  assert.equal(unaVez('cotiza 20 camisetas a 18.500'), 'cotiza 20 camisetas a 18.500')
+  assert.equal(unaVez('no no'), 'no no')
 })
 
 // ---- los archivos ----

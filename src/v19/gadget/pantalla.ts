@@ -129,7 +129,7 @@ export function componer(cara: Cara, chica: boolean, mide: Medir, zh = false): C
   let n = 0
   const inicio = cara.modo === 'inicio'
   // ---- botones: tan anchos como su texto, sin salirse del círculo ----
-  const bs = cara.botones.slice(0, 2)
+  const bs = cara.botones.filter((b) => !b.lado).slice(0, 2)
   if (bs.length) {
     const hueco = 16, lados = chica ? 66 : 78, min = chica ? 190 : 176
     const tope = cuerda(T.by + T.bh, 18) * 2

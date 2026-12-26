@@ -269,6 +269,8 @@ export function mountCall(section: HTMLElement, onState?: (s: CallState) => void
       audio.currentTime = at
       // Start inside the actual click/tap gesture. No muted unlock or delayed second play.
       await audio.play()
+      // en iPhone, después de un audio el micrófono del Ocean Gadget puede quedar sin sonido: allá se tiene en cuenta
+      document.documentElement.dataset.sono = ''
     } catch {
       if (request !== playRequest) return
       clearTimeout(loadTimer)

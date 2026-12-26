@@ -166,7 +166,7 @@ export function runIntro(onSheet: () => void): void {
       if (!audio) audio = new Audio('/v17/intro/audio/tema-blanco.m4a')
       audio.volume = 0
       audio.currentTime = Math.min(video.currentTime, T.dur)
-      audio.play().then(() => {if(!done&&soundOn)fadeTo(audio!,0.8,700);else if(done||!soundOn)audio?.pause()}).catch(() => {})
+      audio.play().then(() => {document.documentElement.dataset.sono='';if(!done&&soundOn)fadeTo(audio!,0.8,700);else if(done||!soundOn)audio?.pause()}).catch(() => {})
     } else if (audio) fadeTo(audio, 0, 400)
   })
 

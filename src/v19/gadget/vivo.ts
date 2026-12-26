@@ -12,8 +12,9 @@
 import { calm, onScroll, scrollToY } from '../../pilotos/comun/scroll'
 import { LANG } from '../../pilotos/c/i18n'
 import { track } from '../../v18/medir'
+import { android, enApp, iphone, movil, safari } from './equipo'
 import { Pantalla } from './pantalla'
-import { cuentas, crearSistema, MISIONES, recuerda, type Mision, type Respuesta } from './sistema'
+import { cuentas, crearSistema, MISIONES, recuerda, type Efecto, type Entrega, type Mision, type Respuesta } from './sistema'
 import { Sonido } from './sonido'
 import { TEXTOS, type Voz } from './textos'
 import { VOCES_GRABADAS } from './voces'
@@ -43,6 +44,18 @@ const lee = (d: () => Storage, k: string) => {
 }
 const visita = () => sessionStorage, equipo = () => localStorage
 const crear = <K extends keyof HTMLElementTagNameMap>(t: K, clase: string, texto = '') => Object.assign(document.createElement(t), { className: clase, textContent: texto })
+/** dos frases seguidas; en chino van sin espacio */
+const junto = (...xs: string[]) => xs.filter(Boolean).join(LANG === 'zh' ? '' : ' ')
+/** ¿este equipo pasa un PDF por su menú de compartir? */
+const conMenu = () => {
+  try {
+    return Boolean(navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }))
+  } catch {
+    return false
+  }
+}
+/** ¿la persona acaba de tocar algo? sin eso el navegador no deja abrir otra aplicación ni compartir */
+const tocando = () => navigator.userActivation?.isActive ?? true
 const icono = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
 const MIC = 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4V21'
 const ALTO = 'M8 8h8v8H8z'
@@ -64,9 +77,14 @@ export interface Vivo {
 
 export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLElement; modos: HTMLButtonElement[]; lienzo: HTMLCanvasElement; aro: HTMLElement; despierta: () => void; fija: () => boolean }): Vivo {
   const { og, caja, prueba, modos, aro, despierta } = o
-  let oye = puedeOir()
+  // en un teléfono siempre se le puede hablar: si no es con la página, con el micrófono del teclado
+  let oye = puedeOir() || movil
+  let teclado = movil && !puedeOir()
   const ahora = () => Date.now()
-  const S = crearSistema({ lang: LANG, ahora, memoria: recuerda(lee(visita, MEMORIA)), oye: () => oye })
+  const menu = movil && conMenu()
+  // el iPhone abre los archivos descargados a medias: allá todo sale por el menú de compartir
+  const entrega: Entrega = { archivo: iphone && menu ? 'comparte' : android && enApp ? 'no' : 'baja', enviar: menu ? 'menu' : 'whatsapp', cita: android || (iphone && !safari) ? 'google' : 'archivo' }
+  const S = crearSistema({ lang: LANG, ahora, memoria: recuerda(lee(visita, MEMORIA)), oye: () => oye, entrega })
   const estilo = getComputedStyle(document.body)
   const P = new Pantalla(o.lienzo.getContext('2d')!, { sans: estilo.getPropertyValue('--sans') || estilo.fontFamily || 'sans-serif', display: estilo.getPropertyValue('--display') || estilo.fontFamily || 'sans-serif' }, LANG === 'zh', calm)
   void document.fonts?.ready.then(() => (P.remide(), despierta()))
@@ -149,8 +167,8 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       )
     }
     mic.hidden = !oye
-    nota.textContent = oye ? T.ui.nota : T.ui.notaSin
-    campo.placeholder = notaEscrita ? T.ui.marcaNota : oye ? T.ui.marca : T.ui.marcaSin
+    nota.textContent = oye && !teclado ? T.ui.nota : T.ui.notaSin
+    campo.placeholder = notaEscrita ? T.ui.marcaNota : teclado ? T.ui.marcaDicta : oye ? T.ui.marca : T.ui.marcaSin
     campo.maxLength = notaEscrita ? 4000 : 400
     const cara = S.cara()
     modos.forEach((b, i) => b.setAttribute('aria-pressed', String(MISIONES[i] === cara.mision && (cara.mision !== 'voice' || cara.modo !== 'inicio'))))
@@ -160,6 +178,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     if (acc.dataset.clave === clave) return
     const foco = (document.activeElement as HTMLElement | null)?.closest('.og__acc') ? (document.activeElement as HTMLElement).dataset.id : undefined
     acc.dataset.clave = clave
+    if (bs.some((b) => /^(?:pdf|acta|ics|enviar)$/.test(b.id))) void papeles()
     acc.replaceChildren(
       ...bs.map(({ id, texto, flojo }) => {
         const b = crear('button', `og__btn${flojo ? ' og__btn--flojo' : ''}`, texto)
@@ -215,6 +234,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   }
   async function responder(r: Respuesta, via: Via, frase = '') {
     const mio = ++turno
+    acc.querySelector('.is-llama')?.classList.remove('is-llama')
     if (frase) {
       tu.textContent = LANG === 'es' ? `«${frase}»` : `“${frase}”`
       tu.dataset.frase = frase
@@ -236,6 +256,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     if (!r.texto || r.calla || !sonido.activo || mudo || (via === 'solo' && !enVista)) return
     await new Promise((ok) => setTimeout(ok, r.tono === 'aviso' ? 1500 : r.tono ? 260 : 60))
     if (mio !== turno) return
+    // en iPhone, hablar encima de un micrófono que se está cerrando lo deja sordo para la próxima
+    await oido.cerrado()
+    if (mio !== turno) return
     P.oido.modo = 'habla'
     despierta()
     await habla.decir(r.voz, r.texto)
@@ -244,17 +267,22 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     // la conversación sigue sin tener que volver a tocar; un respiro, para no oírse a sí mismo
     if (via !== 'voz' || !r.espera || !oye) return
     await new Promise((ok) => setTimeout(ok, 180))
-    if (mio === turno && enVista && !document.hidden) escuchar(false, true)
+    if (mio === turno && enVista && !document.hidden) void escuchar({ seguido: true })
   }
+
+  /** los que arman el PDF, la cita y el mensaje: se piden cuando hay algo listo, para que el toque los encuentre ahí */
+  let hechos: typeof import('./documentos') | null = null
+  const papeles = async () => (hechos ??= await import('./documentos'))
 
   /** archivos, enlaces y micrófono. Devuelve true si ya no hay más que decir */
   async function efecto(r: Respuesta): Promise<boolean> {
     const e = r.efecto!
     switch (e.t) {
       case 'escuchar':
-        escuchar()
+        void escuchar()
         return true
       case 'dictar':
+        if (teclado) return alTeclado(true), true
         // primero dice qué va a hacer y después abre el micrófono
         if (sonido.activo && !mudo) {
           const mio = turno
@@ -262,7 +290,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
           await habla.decir(r.voz, r.texto)
           if (mio !== turno) return true
         }
-        escuchar(true)
+        void escuchar({ dictado: true })
         return true
       case 'sonido':
         ponSonido(e.si)
@@ -273,20 +301,64 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       case 'agenda':
         abre(AGENDA)
         return true
-      case 'pdf':
-      case 'acta':
-      case 'ics': {
-        const A = await import('./documentos')
-        if (e.t === 'pdf') A.descarga(A.pdfCotizacion(e.de, LANG), 'application/pdf', `${A.nombreArchivo(T.doc.cotizacion, A.numeroDe(e.de), e.de.cliente) || 'OG'}.pdf`)
-        else if (e.t === 'acta') A.descarga(A.pdfActa(e.de, LANG), 'application/pdf', `${A.nombreArchivo(T.doc.acta, new Date(e.de.fecha).toISOString().slice(0, 10)) || 'OG'}.pdf`)
-        else A.descarga(A.ics(e.de, LANG), 'text/calendar;charset=utf-8', `${A.nombreArchivo(A.tituloCita(e.de, LANG)) || 'OG'}.ics`)
-        track('gadget_archivo', { tipo: e.t, ...(e.t === 'pdf' ? { renglones: e.de.renglones.length, conTotal: cuentas(e.de).total > 0 } : {}) })
-        return false
-      }
+      default:
+        return saca(r, e)
     }
   }
-  function abre(u: string) {
-    const a = Object.assign(document.createElement('a'), { href: u, target: '_blank', rel: 'noopener' })
+  /** lo que sale del gadget: el PDF, el acta, la cita o un mensaje ya escrito. Cada equipo lo recibe por donde mejor le funciona */
+  async function saca(r: Respuesta, e: Extract<Efecto, { t: 'pdf' | 'acta' | 'ics' | 'google' | 'enviar' }>): Promise<boolean> {
+    const A = hechos ?? (await papeles())
+    const pdf = (que: Extract<Efecto, { t: 'enviar' }>['que']) =>
+      que.cosa === 'cotizacion'
+        ? { datos: A.pdfCotizacion(que.de, LANG), nombre: A.nombreArchivo(T.doc.cotizacion, A.numeroDe(que.de), que.de.cliente) }
+        : que.cosa === 'nota'
+          ? { datos: A.pdfActa(que.de, LANG), nombre: A.nombreArchivo(T.doc.acta, new Date(que.de.fecha).toISOString().slice(0, 10)) }
+          : null
+    const cuenta = (como: string) => track('gadget_archivo', { tipo: e.t, como, ...(e.t === 'pdf' ? { renglones: e.de.renglones.length, conTotal: cuentas(e.de).total > 0 } : {}) })
+    /** sin un toque el navegador no abre nada afuera: se dice cuál botón es */
+    const conToque = () => {
+      const b = acc.querySelector<HTMLElement>(`[data-id="${e.t}"]`) ?? acc.querySelector<HTMLElement>('[data-id="pdf"], [data-id="acta"]')
+      if (!b) return false
+      dice.textContent = r.texto = junto(r.texto, T.toca(b.textContent ?? ''))
+      b.classList.add('is-llama')
+      return false
+    }
+    if (e.t === 'google' || (e.t === 'ics' && entrega.cita === 'google')) {
+      const u = A.enlaceGoogle(e.de, LANG)
+      cuenta('google')
+      if (android && !enApp) abre(A.enAplicacion(u), '_self')
+      else abre(u)
+      return true
+    }
+    if (e.t === 'ics') {
+      cuenta(safari ? 'calendario' : 'baja')
+      // en iPhone, un .ics descargado se abre como texto: así ofrece añadirlo al calendario
+      if (safari) abre(`data:text/calendar;charset=utf-8,${encodeURIComponent(A.ics(e.de, LANG))}`, '_self')
+      else A.descarga(A.ics(e.de, LANG), 'text/calendar;charset=utf-8', `${A.nombreArchivo(A.tituloCita(e.de, LANG)) || 'OG'}.ics`)
+      return false
+    }
+    const que = e.t === 'enviar' ? e.que : e.t === 'pdf' ? { cosa: 'cotizacion' as const, de: e.de } : { cosa: 'nota' as const, de: e.de }
+    const p = pdf(que)
+    if (e.t === 'enviar' && (e.por || entrega.enviar === 'whatsapp' || !p)) {
+      if (!tocando()) return conToque()
+      const { titulo, texto } = A.enTexto(que, LANG)
+      cuenta(e.por || 'whatsapp')
+      if (e.por === 'correo') abre(`mailto:?subject=${encodeURIComponent(titulo)}&body=${encodeURIComponent(texto.replace(/\n/g, '\r\n'))}`, '_self')
+      else abre(`https://wa.me/?text=${encodeURIComponent(`*${titulo}*\n${texto}`)}`)
+      return false
+    }
+    const nombre = `${p!.nombre || 'OG'}.pdf`
+    if (e.t === 'enviar' || entrega.archivo === 'comparte') {
+      if (!tocando()) return conToque()
+      const como = await A.comparte(p!.datos, 'application/pdf', nombre)
+      if (como !== 'no') return cuenta(como === 'si' ? 'comparte' : 'cerrado'), true
+    }
+    A.descarga(p!.datos, 'application/pdf', nombre)
+    cuenta('baja')
+    return false
+  }
+  function abre(u: string, donde = '_blank') {
+    const a = Object.assign(document.createElement('a'), { href: u, target: donde, rel: 'noopener' })
     // va dentro de la sección para que la medición sepa de dónde salió
     a.hidden = true
     og.append(a)
@@ -314,9 +386,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   }
   function toca(id: string, via: Via) {
     // la orbe abre y cierra el micrófono
-    if (id === 'orbe' && oido.activo) return oido.parar()
+    if (id === 'orbe' && abriendo()) return deja()
     corta()
-    if (id === 'orbe' || id === 'hablar') return oye ? escuchar() : alCampo()
+    if (id === 'orbe' || id === 'hablar') return oye ? void escuchar() : alCampo()
     if (id === 'ejemplos') return void responder(S.ir('voice'), via)
     if (id.startsWith('ir:')) return void ir(id.slice(3) as Mision, via)
     const r = S.tocar(id)
@@ -327,7 +399,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   function ir(m: Mision, via: Via) {
     corta()
     notaEscrita = false
-    if (m === 'voice' && oye) return escuchar()
+    if (m === 'voice' && oye) return void escuchar()
     void responder(S.ir(m), via)
   }
   /** calla y deja de escuchar: lo que la persona haga ahora manda */
@@ -344,8 +416,24 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     void responder(S.ir('voice'), 'toque')
     if (matchMedia('(hover: hover)').matches) campo.focus({ preventScroll: true })
   }
+  /** con el micrófono del teclado: el mismo toque lo abre, y lo que se dicta entra por el campo */
+  function alTeclado(dictado = false) {
+    corta()
+    // el teclado solo sale si el campo se enfoca dentro del toque
+    campo.focus()
+    habla.despierta(!mudo)
+    if (!mudo) sonido.activo = true
+    pintaSonido()
+    notaEscrita = dictado
+    tu.textContent = ''
+    mostrar()
+    dice.textContent = T.ui.conTeclado
+  }
 
   // ------------------------------------------------------------------------------------------------- escuchar
+  const abriendo = () => oido.activo || P.oido.modo === 'abre'
+  /** terminar de hablar; si todavía estaba abriendo, no escuchar */
+  const deja = () => (oido.activo ? oido.parar() : (corta(), mostrar()))
   const pintaMic = () => {
     const si = P.oido.modo === 'abre' || P.oido.modo === 'oye'
     if (mic.getAttribute('aria-pressed') === String(si)) return
@@ -355,18 +443,30 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     // mientras escucha, los botones de lo anterior no estorban
     charla.classList.toggle('is-oye', si && !P.oido.encima)
   }
-  function escuchar(dictado = false, seguido = false) {
+  /** `seguido`: se abre sola después de una pregunta · `otra`: no se había oído y se le pidió que repitiera */
+  async function escuchar({ dictado = false, seguido = false, otra = false } = {}) {
     if (!oye) return alCampo()
+    if (teclado) return alTeclado(dictado)
     corta()
     const mio = turno
     const vive = () => mio === turno
     habla.despierta(!mudo)
     if (!mudo) sonido.activo = true
     pintaSonido()
-    if (!seguido) sonido.tono('abre')
+    const avisa = !seguido && !dictado && !mudo && oido.pideAviso
+    if (!seguido && !avisa) sonido.tono('abre')
     // si acaba de preguntar algo, la tarjeta se queda a la vista mientras la persona contesta
-    Object.assign(P.oido, { modo: 'abre', parcial: '', nivel: 0, titulo: '', pie: '', encima: seguido && S.cara().modo === 'tarjeta' })
+    Object.assign(P.oido, { modo: 'abre', parcial: '', nivel: 0, titulo: avisa ? T.voz.dime : '', pie: '', encima: seguido && !otra && S.cara().modo === 'tarjeta' })
     pintaMic()
+    if (!seguido) trae()
+    despierta()
+    // el micrófono del iPhone recupera el sonido si el gadget habla justo antes de abrirlo
+    if (avisa) {
+      tu.textContent = ''
+      dice.textContent = T.voz.dime
+      await habla.decir('dime', T.voz.dime)
+      if (!vive()) return
+    }
     // si el navegador está preguntando por el permiso, se explica qué hacer
     const lento = setTimeout(async () => {
       const p = await permisoMicro()
@@ -375,15 +475,13 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       if (!seguido) dice.textContent = P.oido.titulo
       despierta()
     }, 700)
-    if (!seguido) trae()
-    despierta()
     oido.escuchar(
       {
         abierto() {
           if (!vive()) return
           clearTimeout(lento)
           Object.assign(P.oido, { modo: 'oye', titulo: T.escucho, pie: T.tocaFin })
-          if (!seguido) {
+          if (!seguido || otra) {
             tu.textContent = ''
             dice.textContent = T.escucho
           }
@@ -416,24 +514,52 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
         fallo(f: Fallo) {
           clearTimeout(lento)
           if (!vive()) return
+          // a alguien a quien ya se le había oído se le pregunta, como haría una persona, y se vuelve a abrir
+          if (f === 'nada' && !seguido && !dictado && !mudo && oido.reintenta) return void deNuevo()
           P.oido.modo = 'nada'
           P.oido.encima = false
           pintaMic()
-          if (!seguido) sonido.tono('cierra')
           // si la pregunta quedó sin contestar, la tarjeta sigue ahí con sus botones: no hace falta decir nada
-          if (f === 'nada' && seguido) return mostrar()
-          if (f === 'sin' || f === 'microfono') oye = false
-          tu.textContent = ''
-          track('gadget_micro', { fallo: f })
-          const r = S.avisa(T.ui[f])
-          dice.textContent = r.texto
-          mostrar()
+          if (f === 'nada' && seguido && !otra) return mostrar()
+          if (!seguido) sonido.tono('cierra')
+          sinOir(f)
+        },
+        baja() {
+          clearTimeout(lento)
+          if (vive()) (P.oido.titulo = T.abriendo), (dice.textContent = T.ui.baja), despierta()
+        },
+        lista() {
+          if (!abriendo()) dice.textContent = T.ui.yaOigo
         },
       },
-      dictado,
+      { dictado, seguido: seguido && !otra },
     )
   }
-  mic.addEventListener('click', () => (oido.activo ? oido.parar() : escuchar()))
+  async function deNuevo() {
+    const mio = ++turno
+    tu.textContent = ''
+    dice.textContent = T.voz.repite
+    Object.assign(P.oido, { modo: 'abre', titulo: T.voz.repite, pie: '', parcial: '' })
+    pintaMic()
+    despierta()
+    await habla.decir('repite', T.voz.repite)
+    if (mio !== turno) return
+    if (enVista && !document.hidden) void escuchar({ seguido: true, otra: true })
+    else corta(), mostrar()
+  }
+  /** no se pudo oír: por qué y cómo seguir. En un teléfono siempre queda el micrófono del teclado */
+  function sinOir(f: Fallo) {
+    const sordo = f === 'nada' && oido.sordo
+    if (movil && (f !== 'nada' || sordo)) teclado = true
+    else if (f === 'sin' || f === 'microfono') oye = false
+    tu.textContent = ''
+    track('gadget_micro', { fallo: sordo ? 'sordo' : f })
+    const que = T.ui[sordo ? 'sordo' : f]
+    const r = S.avisa(f === 'baja' || (f === 'nada' && !sordo) ? que : junto(que, teclado ? T.ui.porTeclado : T.ui.porEscrito))
+    dice.textContent = r.texto
+    mostrar()
+  }
+  mic.addEventListener('click', () => (abriendo() ? deja() : void escuchar()))
   forma.addEventListener('submit', (e) => {
     e.preventDefault()
     const f = campo.value
@@ -455,13 +581,13 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   })
   campo.addEventListener('input', () => (atras = 0))
   og.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (oido.activo || habla.hablando)) {
+    if (e.key === 'Escape' && (abriendo() || habla.hablando)) {
       corta()
       mostrar()
     }
   })
   modos.forEach((b, i) => b.addEventListener('click', () => (ir(MISIONES[i], 'texto'), trae())))
-  document.addEventListener('visibilitychange', () => document.hidden && (oido.activo || habla.hablando) && (corta(), mostrar()))
+  document.addEventListener('visibilitychange', () => document.hidden && (abriendo() || habla.hablando) && (corta(), mostrar()))
 
   // ------------------------------------------------------------------------------ la alarma, si la persona ya va en otra parte
   /** con la pestaña atrás, el aviso queda también en su nombre hasta que vuelva */
@@ -575,7 +701,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       P.pulsado = undefined
       mueve = true
       if (hizo || !id || id !== era) return
-      if (id === 'parar') return oido.activo ? oido.parar() : undefined
+      if (id === 'parar') return void (abriendo() && deja())
       toca(id, 'toque')
     },
     pasa(u, v) {
@@ -593,7 +719,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     visible(si) {
       if (enVista === si) return
       enVista = si
-      if (!si && (oido.activo || habla.hablando)) {
+      if (!si && (abriendo() || habla.hablando)) {
         corta()
         mostrar()
       }
