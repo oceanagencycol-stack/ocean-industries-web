@@ -180,8 +180,8 @@ Rama `mejora/gadget-telefono`, después de publicar el gadget que funciona (`48c
 Cuando WebKit publique el arreglo, `iphoneSordo` (en `equipo.ts`) deja de aplicar solo: mira la versión de Safari.
 
 ### Lo que entrega, según el equipo
-- **iPhone:** el PDF y el acta salen por el menú de compartir (guardar, imprimir, WhatsApp). La cita se abre como evento del calendario; descargada, se
-  abría como texto.
+- **iPhone:** el PDF y el acta salen por el menú de compartir (guardar, imprimir, WhatsApp). La cita se abre como evento del calendario: un
+  `blob:` de tipo `text/calendar` **sin** `download` (un enlace `data:` lo bloquea el iPhone sin avisar, y descargada queda como un archivo suelto).
 - **Android:** el PDF se descarga y también se comparte. La cita se abre escrita en la aplicación del calendario.
 - **Computador:** descarga, y además «Google Calendar» y «Por WhatsApp».
 - **Dentro de otra aplicación, en Android:** no hay descargas ni menú de compartir; queda WhatsApp con el texto completo.

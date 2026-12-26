@@ -334,9 +334,12 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     }
     if (e.t === 'ics') {
       cuenta(safari ? 'calendario' : 'baja')
-      // en iPhone, un .ics descargado se abre como texto: así ofrece añadirlo al calendario
-      if (safari) abre(`data:text/calendar;charset=utf-8,${encodeURIComponent(A.ics(e.de, LANG))}`, '_self')
-      else A.descarga(A.ics(e.de, LANG), 'text/calendar;charset=utf-8', `${A.nombreArchivo(A.tituloCita(e.de, LANG)) || 'OG'}.ics`)
+      if (safari) {
+        // abierto, y no descargado, el iPhone ofrece añadirlo al calendario. Un enlace data: lo bloquea sin decir nada
+        const u = URL.createObjectURL(new Blob([A.ics(e.de, LANG)], { type: 'text/calendar;charset=utf-8' }))
+        abre(u, '_self')
+        setTimeout(() => URL.revokeObjectURL(u), 60_000)
+      } else A.descarga(A.ics(e.de, LANG), 'text/calendar;charset=utf-8', `${A.nombreArchivo(A.tituloCita(e.de, LANG)) || 'OG'}.ics`)
       return false
     }
     const que = e.t === 'enviar' ? e.que : e.t === 'pdf' ? { cosa: 'cotizacion' as const, de: e.de } : { cosa: 'nota' as const, de: e.de }

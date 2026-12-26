@@ -117,10 +117,15 @@ const EQUIPO = ({ cual, modo }) => {
   Object.defineProperty(navigator, 'canShare', { value: comparte ? (d) => Boolean(d?.files?.length) : undefined, configurable: true })
   Object.defineProperty(navigator, 'share', { value: comparte ? async (d) => { if (window.__cancela) throw new DOMException('no', 'AbortError'); window.__compartido.push(d.files.map((f) => `${f.name}|${f.type}|${f.size}`).join()) } : undefined, configurable: true })
   // lo que se abre afuera y lo que se baja
+  const crea = URL.createObjectURL.bind(URL)
+  URL.createObjectURL = (b) => ((window.__blob = b), crea(b))
   const clic = HTMLAnchorElement.prototype.click
   HTMLAnchorElement.prototype.click = function () {
     if (this.download) return void window.__bajadas.push(this.download)
-    if (this.target === '_blank' || /^(?:data|intent|mailto):/.test(this.href)) return void window.__abiertos.push(this.href)
+    // el iPhone bloquea los enlaces data: sin avisar: aquí no cuentan como abiertos
+    if (/^data:/.test(this.href)) return
+    if (/^blob:/.test(this.href)) return void window.__blob.text().then((t) => window.__abiertos.push(`${window.__blob.type}|${this.target}|${t}`))
+    if (this.target === '_blank' || /^(?:intent|mailto):/.test(this.href)) return void window.__abiertos.push(this.href)
     clic.call(this)
   }
 }
@@ -279,7 +284,7 @@ const EQUIPO = ({ cual, modo }) => {
     await p.locator('.og__acc [data-id="ics"]').tap()
     await p.waitForTimeout(700)
     s = await p.evaluate(() => window.__abiertos)
-    ok('la cita se abre como evento de calendario, no como texto', /^data:text\/calendar/.test(s[0] || '') && /BEGIN%3AVEVENT/.test(s[0]), s)
+    ok('la cita se abre como evento de calendario, no como texto', /^text\/calendar;charset=utf-8\|_self\|BEGIN:VCALENDAR/.test(s[0] || '') && /SUMMARY:Cita con Laura/.test(s[0]), s)
     await p.context().close()
   })
   await caso('Android: los archivos', async () => {
