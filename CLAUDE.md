@@ -16,7 +16,8 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
   teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
 - **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
   `src/v19/gadget/` (`entiende.ts` lee la frase, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
-  `qa/gadget-entiende.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge. La película en
+  `qa/gadget-entiende.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge. Cada teléfono oye y entrega archivos a su manera
+  (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs`. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.
 - **Páginas por tipo de negocio** en `content/paginas/sectores.mjs`; su palabra de WhatsApp (AGENDA, LOCAL, SEGUIMIENTO, PROCESO) en `TEMA` de
   `tools/v18/pagina.mjs`; sus pantallas de ejemplo en `tools/v19/sectores`. Son la oferta del 2027: si cambia allá, cambia aquí.
@@ -29,8 +30,9 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
 - **Contacto**: `/api/lead` → `LEAD_WEBHOOK_URL` → CRM. No se rompe el contrato (comentario inicial de `api/lead.js`) y nunca se le dice
   «recibido» a la persona sin entrega confirmada. No se hacen envíos reales de prueba.
 - **Antes de subir**: `npm run build` (corre todas las pruebas y revisa lo que se va a publicar). Con el preview arriba:
-  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`, `qa/gadget-vivo.cjs`. Si cambia un titular,
+  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`, `qa/gadget-vivo.cjs`, `qa/gadget-telefono.cjs`. Si cambia un titular,
   `NODE_PATH=$(npm root -g) npm run og` rehace las imágenes para compartir.
+- **Quieto no gasta**: una animación que se repite se detiene fuera de la vista (`src/v19/lejos.ts`) y nada pide cuadros si no se mueve.
 - La CSP solo permite lo que la web usa. Wompi, los reels y el chat de versiones viejas ya no están: si vuelven, hay que abrirla.
 
 ---

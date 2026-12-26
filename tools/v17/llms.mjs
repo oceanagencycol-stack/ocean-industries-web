@@ -60,7 +60,7 @@ ${obras.map((o) => `- [${o.nombre}](${o.url}): ${o.tipo}. ${o.linea}`).join('\n'
 ## Demonstrations
 - [Faro voice demo](${S}/en#llamada) — fictional business and sample data.
 - [Ocean LAB](${S}/en#lab) — five tools you can use with sample data: WhatsApp agent, CRM, quoter, documents and automation.
-- [Ocean Gadget](${S}/en#innovacion) — prototype of a desk device, not for sale yet. The page runs a working version in the browser: ask it by voice or text, in Spanish, English or Chinese, for a quote (PDF), a calendar appointment (.ics), a timer, a task or meeting notes. OCEAN does not receive what you ask.
+- [Ocean Gadget](${S}/en#innovacion) — prototype of a desk device, not for sale yet. The page runs a working version in the browser: ask it by voice or text, in Spanish, English or Chinese, for a quote (PDF, or ready to send from your own WhatsApp), a calendar appointment, a timer, a task or meeting notes. OCEAN does not receive what you ask.
 
 ## Contact
 ${canales}

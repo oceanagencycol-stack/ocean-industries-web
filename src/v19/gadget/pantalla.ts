@@ -579,7 +579,8 @@ export class Pantalla {
       const pasado = t - this.desde - (this.viaja ? 0.13 : this.vieja ? 0.08 : 0)
       this.piezas(this.comp, cara, this.valor, (n) => (this.quieta ? 1 : sale((pasado - n * 0.04) / 0.36)) * (1 - this.voz) ** 2, pasado)
     }
-    orbe(c, C, this.oy, this.or * (oido.encima && this.atiende ? 1.16 : 1), t, this.luz, this.pulso)
+    // a quien pidió quietud, la orbe no le respira: solo crece con la voz
+    orbe(c, C, this.oy, this.or * (oido.encima && this.atiende ? 1.16 : 1), this.quieta ? 0 : t, this.luz, this.pulso)
     if (this.verde > 0.02) this.visto(this.verde)
     if (this.voz > 0.01) this.escucha(this.voz)
 
@@ -604,7 +605,9 @@ export class Pantalla {
     // los colores y los tamaños también tienen que haber llegado: desde ahí solo se redibuja la orbe
     const llego = (a: number, b: number, e: number) => Math.abs(a - b) < e
     const asentado = this.tinta.every((v, i) => llego(v, tinta[i], 0.7)) && this.luz.every((v, i) => llego(v, luz[i], 0.7)) && llego(this.foco, foco, 0.004) && llego(this.iconos, iconos, 0.005) && llego(this.centro, centro, 0.005) && llego(this.verde, verde, 0.01) && llego(this.or, o.r, 0.15)
-    const quieto = asentado && !this.vieja && t - this.desde > 0.9 && llego(this.oy, o.y, 0.2) && !this.ondas.length && (cara.valor === undefined || this.valor === cara.valor) && this.voz < 0.01 && this.pulso < 0.02 && (this.quieta || !this.comp.piezas.some((p) => p.k === 'ondas')) && ![...this.hundido.values()].some((v) => v > 0.01)
+    // las respuestas que entran palabra por palabra tardan más en quedar completas
+    const entra = this.quieta ? 0 : this.comp.piezas.some((p) => p.k === 'texto' && p.cae) ? 1.6 : 0.9
+    const quieto = asentado && !this.vieja && t - this.desde > entra && llego(this.oy, o.y, 0.2) && !this.ondas.length && (cara.valor === undefined || this.valor === cara.valor) && this.voz < 0.01 && this.pulso < 0.02 && (this.quieta || !this.comp.piezas.some((p) => p.k === 'ondas')) && ![...this.hundido.values()].some((v) => v > 0.01)
     return !quieto
   }
 

@@ -150,7 +150,7 @@ desarrollo · carcasa conceptual».
 - La conversación tiene memoria: después de preguntar la hora, «mejor 40» sigue hablando de la cotización.
 - El reloj late en un trabajador (`reloj.worker.ts`): con la pestaña atrás la alarma suena a tiempo y el nombre de la pestaña lo dice.
 - `documentos.ts` arma el PDF y el .ics sin librerías; solo se descarga cuando alguien pide un archivo.
-- **La voz** usa el reconocimiento del navegador (`voz.ts`): Chrome, Edge y Safari sí; Firefox no lo tiene y ahí el micrófono no se ofrece.
+- **La voz** usa el reconocimiento del navegador (`voz.ts`): Chrome, Edge, Safari y, desde la 160, Firefox de computador (ver la quinta parte).
   El micrófono se abre con un toque, se cierra solo y se apaga al salir de la sección. Para eso `vercel.json` permite `microphone=(self)`.
 - Contesta con la voz del equipo de la persona. Si algún día se graban las frases (`TEXTOS[idioma].voz`, sin cifras a propósito), van en
   `public/v17/gadget/voz/<idioma>/<clave>.mp3` y se anotan en `voces.ts`; las que falten las sigue diciendo el equipo.
@@ -164,6 +164,40 @@ después se arregla la regla. Hoy hay unas 800 frases en tres idiomas. Los texto
 
 Prueba en el navegador: `node qa/gadget-vivo.cjs http://localhost:4175/` (escribirle, hablarle, tocarlo con el dedo, archivos, alarma, memoria, permiso
 negado y sin reconocimiento de voz). El texto en español de los botones ± y las cifras en voz alta también se prueban en cada build.
+
+## Quinta parte: el gadget en teléfonos difíciles, y una portada que no gasta de más (25-dic, noche)
+Rama `mejora/gadget-telefono`, después de publicar el gadget que funciona (`48c7d67`).
+
+### La voz, según el equipo (`equipo.ts` dice con cuál entró; `voz.ts` y `vivo.ts` lo manejan)
+| Equipo | Qué pasa | Qué hace el gadget |
+|---|---|---|
+| iPhone con iOS 27 | Solo la primera escucha de la pestaña recibe sonido; las demás abren y no oyen (WebKit 321436 y 326069, arreglado en su código el 14-dic-2026, sin salir todavía) | No corta la escucha, dice «Dime, te escucho» justo antes de abrir la siguiente y, si no llega nada, «No te oí bien. ¿Me lo repites?». Si aun así no oye, el micrófono abre el teclado para dictar ahí |
+| iPhone, después de oír la llamada de Faro o la música de la entrada | El micrófono puede quedar sin sonido, también en versiones anteriores | Lo mismo: habla antes de abrir (`data-sono` en `<html>`) |
+| Android | Lo que va a medias puede llegar como «terminado», con confianza cero y repitiendo lo anterior | No corta con eso y junta sin repetir (`junta`) |
+| Firefox de computador | Oye en el propio equipo con un paquete que él mismo ofrece bajar, y mientras tanto no avisa nada | Lo explica, no deja un micrófono pendiente de abrirse solo y avisa cuando ya puede oír |
+| Dentro de Instagram, Facebook, TikTok… | No hay reconocimiento de voz | El micrófono abre el teclado del teléfono, que trae el suyo |
+
+Cuando WebKit publique el arreglo, `iphoneSordo` (en `equipo.ts`) deja de aplicar solo: mira la versión de Safari.
+
+### Lo que entrega, según el equipo
+- **iPhone:** el PDF y el acta salen por el menú de compartir (guardar, imprimir, WhatsApp). La cita se abre como evento del calendario; descargada, se
+  abría como texto.
+- **Android:** el PDF se descarga y también se comparte. La cita se abre escrita en la aplicación del calendario.
+- **Computador:** descarga, y además «Google Calendar» y «Por WhatsApp».
+- **Dentro de otra aplicación, en Android:** no hay descargas ni menú de compartir; queda WhatsApp con el texto completo.
+- «Mándala por WhatsApp», «envíala por correo», «compártela»: deja el mensaje escrito y **la persona escoge a quién y lo envía**. Si no está
+  aprobada, primero lo pregunta. Si lo pidió por voz, el navegador exige un toque: el botón se ilumina.
+
+### No gastar de más
+- `src/v19/lejos.ts`: toda animación CSS que se repite se detiene mientras su elemento no se ve. Antes, puntos y anillos a diez pantallas de distancia
+  obligaban a rehacer el cuadro 60 veces por segundo todo el tiempo. No hay que anotar nada: las encuentra solo.
+- El gadget en reposo redibuja solo la orbe, a 26 cuadros por segundo; si nadie toca la página en 40 segundos, descansa y despierta con cualquier gesto.
+- `src/v18/dock-cede.ts` (el botón de contacto que no tapa texto) mira menos puntos, con menos afán si se baja rápido y cada vez más espaciado en reposo.
+- Medido en Chromium con el procesador a la cuarta parte: la portada en reposo pasó de 67 % de ocupación a 10 %; bajarla entera, de 65 % a 15 %; y con el
+  procesador a la sexta parte, el gadget pasó de 15 a unos 50 cuadros por segundo.
+
+Pruebas: `node qa/gadget-telefono.cjs http://localhost:4175/` imita cada equipo con lo que está documentado de él. **No reemplaza probar con un iPhone y un
+Android de verdad.** Firefox 162 real sí se probó (portada y gadget; sin la descarga de voz).
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
