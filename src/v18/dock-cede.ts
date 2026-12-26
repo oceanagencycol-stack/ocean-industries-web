@@ -1,7 +1,8 @@
 /**
- * El dock cede el paso (14-dic, como la v12 con la telemetría): en cada cuadro con scroll (a lo sumo cada 90 ms) y cada
- * medio segundo en reposo mide la zona del dock (con 16 px de aire) contra lo que hay debajo: cualquier línea de texto
- * visible o control que recibe el clic (`elementsFromPoint`, saltando el dock). Si la zona completa toca algo, la agenda
+ * El dock cede el paso (14-dic, como la v12 con la telemetría): mientras se baja y al parar mide la zona del dock (con 16 px
+ * de aire) contra lo que hay debajo: cualquier línea de texto visible o control que recibe el clic (`elementsFromPoint`,
+ * saltando el dock). Mirar cuesta: en un teléfono lento cada medida son decenas de milisegundos. Por eso se mira con menos
+ * afán si se va rápido y, en reposo, cada vez más espaciado mientras nada cambie. Si la zona completa toca algo, la agenda
  * se recoge en un círculo (`is-compact`); si aun así toca, queda solo ese círculo (`is-mini`, sin «+») y si ni eso cabe, el dock se retira (`is-yield`) y vuelve cuando el texto
  * pasa. `qa/dock-choques.cjs` lo prueba en cinco tamaños y tres idiomas.
  */
@@ -34,9 +35,13 @@ export function dockYield(dock: HTMLElement): void {
   const blocked = (z: Box) => {
     const seen = new Set<Element>()
     const xs: number[] = []
-    for (let x = z.left + 1; x < z.right - 1; x += 12) xs.push(x)
+    // lo más chico que hay que ver son un renglón de 16 px y un enlace de 20
+    for (let x = z.left + 1; x < z.right - 1; x += 20) xs.push(x)
     xs.push(z.right - 1)
-    for (let y = z.top + 1; y <= z.bottom - 1; y += 10)
+    const ys: number[] = []
+    for (let y = z.top + 1; y < z.bottom - 1; y += 15) ys.push(y)
+    ys.push(z.bottom - 1)
+    for (const y of ys)
       for (const x of xs) {
         const top = document.elementsFromPoint(x, y).find((e) => !dock.contains(e))
         if (!top || seen.has(top) || top === document.documentElement || top === document.body) continue
@@ -68,9 +73,12 @@ export function dockYield(dock: HTMLElement): void {
     dock.classList.toggle('is-yield', mini)
     dock.inert = mini || dock.classList.contains('is-away')
   }
+  let y0 = scrollY
+  let t0 = performance.now()
+  let afan = 130
   const ask = () => {
     if (raf) return
-    const wait = 90 - (performance.now() - last)
+    const wait = afan - (performance.now() - last)
     if (wait > 0) {
       raf = window.setTimeout(() => {
         raf = 0
@@ -80,22 +88,35 @@ export function dockYield(dock: HTMLElement): void {
     }
     raf = requestAnimationFrame(check)
   }
-  addEventListener('scroll', ask, { passive: true })
-  // al parar, lo que entra con su animación se mide otra vez a los 350 y 800 ms (sin esperar al pulso de 1 s)
-  let settle = 0
-  const afterStop = () => {
+  const alBajar = () => {
+    const t = performance.now(), dt = t - t0
+    // de pasada no se lee nada: con la página volando, se mira la mitad de veces
+    if (dt > 30) (afan = Math.abs(scrollY - y0) / dt > 1.6 ? 280 : 130), (y0 = scrollY), (t0 = t)
     ask()
-    clearTimeout(settle)
-    settle = window.setTimeout(() => {
-      check()
-      settle = window.setTimeout(check, 450)
-    }, 300)
   }
-  addEventListener('scrollend', afterStop, { passive: true })
+  addEventListener('scroll', alBajar, { passive: true })
+  // en reposo se vuelve a mirar por si algo entró solo (una animación, la vista 3D que monta tarde): a los 350 ms y, si nada
+  // cambia, cada vez más espaciado. Cualquier toque, transición o cambio lo pone alerta otra vez
+  let calma = 350
+  let reloj = 0
+  const mira = () => {
+    clearTimeout(reloj)
+    reloj = window.setTimeout(() => {
+      if (!document.hidden) check()
+      calma = Math.min(4000, calma * 1.7)
+      mira()
+    }, calma)
+  }
+  const alerta = () => {
+    if (calma > 350) (calma = 350), mira()
+  }
+  addEventListener('scrollend', () => ((afan = 130), ask(), (calma = 350), mira()), { passive: true })
+  for (const ev of ['pointerup', 'keyup', 'transitionend', 'animationend', 'toggle', 'resize']) document.addEventListener(ev, alerta, { passive: true, capture: true })
   addEventListener('resize', ask)
-  // lo que entra solo (las animaciones de entrada, la vista 3D que monta tarde) se mide cada medio segundo, sin pedir cuadros
-  setInterval(() => !document.hidden && check(), 500)
+  // hay navegadores sin `scrollend`: ahí el último scroll también deja la medida pedida
+  if (!('onscrollend' in window)) addEventListener('scroll', alerta, { passive: true })
+  mira()
   // lo que se monta tarde (la vista 3D del gadget, las fichas) pide una medida en cuanto entra al documento
-  new MutationObserver(ask).observe(document.body, { childList: true, subtree: true })
+  new MutationObserver(() => (ask(), alerta())).observe(document.body, { childList: true, subtree: true })
   ask()
 }

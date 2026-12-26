@@ -366,6 +366,12 @@ const caras = function* () {
     if (guion) di(...guion.split('|'))
     yield { l, guion, cara: S.cara(), S }
   }
+  // en otros equipos los botones dicen otra cosa, y también tienen que caber
+  for (const l of LANGS) for (const entrega of [{ archivo: 'comparte', enviar: 'menu', cita: 'archivo' }, { archivo: 'no', enviar: 'whatsapp', cita: 'google' }]) for (const guion of CASOS[l].filter((x) => x.includes('|') || /^(?:toma nota|anota|take a note|note|记笔记|cita|meeting|明天)/i.test(x))) {
+    const { S, di } = gadget(l, { entrega })
+    di(...guion.split('|'))
+    yield { l, guion: `${guion} (${entrega.archivo})`, cara: S.cara(), S }
+  }
 }
 test('en la pantalla todo cabe dentro del círculo, nada se pisa y los botones responden donde se ven', () => {
   let n = 0
@@ -464,12 +470,12 @@ test('los botones dicen lo que ese equipo puede hacer', () => {
   }
   const COT = ['cotiza 20 camisetas a 18.500', 'sí'], CITA = ['cita con Laura mañana a las 3', 'sí'], NOTA = ['toma nota: hay que enviar la propuesta el viernes']
   const pc = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' }, iphone = { archivo: 'comparte', enviar: 'menu', cita: 'archivo' }, android = { archivo: 'baja', enviar: 'menu', cita: 'google' }, dentro = { archivo: 'no', enviar: 'whatsapp', cita: 'google' }
-  assert.equal(ids(pc, ...COT), 'Descargar PDF | Listo | +Enviar por WhatsApp')
+  assert.equal(ids(pc, ...COT), 'Descargar PDF | Listo | +Por WhatsApp')
   assert.equal(ids(iphone, ...COT), 'Compartir PDF | Listo')
   assert.equal(ids(android, ...COT), 'Descargar PDF | Listo | +Compartir')
   assert.equal(ids(dentro, ...COT), 'Enviar por WhatsApp | Listo')
-  assert.equal(ids(pc, ...CITA), 'Al calendario | Listo | +Google Calendar | +Enviar por WhatsApp')
-  assert.equal(ids(android, ...CITA), 'Al calendario | Listo | +Enviar por WhatsApp')
+  assert.equal(ids(pc, ...CITA), 'Al calendario | Listo | +Google Calendar | +Por WhatsApp')
+  assert.equal(ids(android, ...CITA), 'Al calendario | Listo | +Por WhatsApp')
   assert.equal(ids(iphone, ...NOTA), 'Compartir acta | Pasar a tareas')
   assert.equal(ids(dentro, ...NOTA), 'Enviar por WhatsApp | Pasar a tareas')
   assert.match(gadget('es', { entrega: dentro }).di(...COT).texto, /abre esta página en tu navegador/)

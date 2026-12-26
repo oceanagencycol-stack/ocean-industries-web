@@ -217,7 +217,9 @@ export function montarGadget(og: HTMLElement): void {
   let f = -1
   let dentro = false
   let acto = -1
-  let espera = 0
+  /** el próximo cuadro, cuando lo único que cambia es la pantalla */
+  let cita = 0
+  let antes = 0
   const vars = new Map<string, string>()
   const pon = (n: string, v: number, d = 3) => {
     const s = v.toFixed(d)
@@ -225,7 +227,8 @@ export function montarGadget(og: HTMLElement): void {
   }
   const despierta = () => loop.wake(500)
 
-  function pasoCine(dt: number, t: number) {
+  /** los dos dicen si la escena todavía se está moviendo */
+  function pasoCine(dt: number): boolean {
     const p = stickyProgress(og)
     const r = og.getBoundingClientRect()
     pon('--m', smooth(0, 1, Math.max(clamp(r.top / innerHeight), clamp(1 - r.bottom / innerHeight))))
@@ -274,14 +277,10 @@ export function montarGadget(og: HTMLElement): void {
       }
       pon('--q', c.n === FIN && f > FIN - 0.02 && og.classList.contains('is-nitida') ? 1 : 0)
     }
-    const quieto = f === obj && giro === meta && !dedo
-    if (quieto && !aVista) espera = 0
-    else espera += dt
-    loop.hold('gadget', dentro && !document.hidden && (!quieto || aVista > 0))
-    return t
+    return f !== obj || giro !== meta || Boolean(dedo)
   }
 
-  function pasoQuieto(dt: number) {
+  function pasoQuieto(dt: number): boolean {
     giro = Math.abs(giro - meta) < 0.05 ? meta : damp(giro, meta, 9, dt)
     const w = 1280, h = 800
     const k = caja.clientWidth / (0.5625 * w)
@@ -299,19 +298,24 @@ export function montarGadget(og: HTMLElement): void {
     }
     const ver = listoYa ? Math.min(1, aVista + dt * 2.2 + (calm ? 1 : 0)) : 0
     ubicar(girado ? c!.n : FIN, x, y, k, w, h, ver)
-    loop.hold('gadget', dentro && !document.hidden && listoYa && (!calm || giro !== meta))
+    return listoYa && (ver < 1 || giro !== meta || Boolean(dedo))
   }
 
-  onTick((t, dt) => {
+  onTick((_, dt) => {
     if (!dentro) return
-    if (cine()) pasoCine(dt, t)
-    else pasoQuieto(dt)
+    const mueve = cine() ? pasoCine(dt) : pasoQuieto(dt)
     // el botón de contacto se aclara mientras tiene la escena oscura debajo
     const r = og.getBoundingClientRect()
     document.documentElement.classList.toggle('og-oscuro', r.top < innerHeight - 90 && r.bottom > innerHeight - 30)
     // el micrófono y la voz se apagan cuando la escena se va
     vivo.visible(aVista > 0.3 && r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2)
-    if (aVista > 0) vivo.pinta(dt)
+    // con la escena quieta, el próximo cuadro se pide cuando la pantalla lo necesite, no 60 veces por segundo
+    const v = cine() ? r : caja.getBoundingClientRect(), ya = performance.now()
+    const falta = aVista > 0 && v.bottom > 0 && v.top < innerHeight ? vivo.pinta(Math.min(0.3, antes ? (ya - antes) / 1000 : dt)) : Infinity
+    antes = ya
+    clearTimeout(cita)
+    loop.hold('gadget', !document.hidden && (mueve || !falta))
+    if (!mueve && falta && falta < Infinity && !document.hidden) cita = window.setTimeout(() => loop.wake(0), falta)
   })
 
   // ---- los botones que llevan a cada parte y el teclado ----

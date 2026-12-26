@@ -907,7 +907,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   // ------------------------------------------------------------------------------------------------ lo que se ve
   function cara(): Cara {
     const mic: Boton = oye() ? { id: 'hablar', texto: T.hablar, icono: 'mic' } : { id: 'inicio', texto: T.inicio }
-    const envia: Boton = { id: 'enviar', texto: entrega.enviar === 'menu' && entrega.archivo !== 'no' ? T.compartir : T.porWhatsapp }
+    const envia: Boton = { id: 'enviar', texto: entrega.archivo === 'no' ? T.enviaWhatsapp : entrega.enviar === 'menu' ? T.compartir : T.porWhatsapp }
     switch (vista.v) {
       case 'cotizacion': {
         const c = cot()

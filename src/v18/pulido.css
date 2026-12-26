@@ -837,3 +837,23 @@ html.rm .pc .call__mobile-text {
 .pc .nw {
   white-space: nowrap;
 }
+/* estos enlaces caben en una línea; Firefox redondea el ancho hacia abajo y, sin esto, les parte la última palabra */
+@media (min-width: 480px) {
+  .pc .prod__copy .editorial-link,
+  html:not(.arch-on) .pc .isle__visit {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+/* lo que late o gira, quieto mientras no se ve (src/v19/lejos.ts) */
+.is-lejos,
+.is-lejos::before,
+.is-lejos::after {
+  animation-play-state: paused !important;
+}
+/* mover el dibujo del mar dentro del retrato repinta media pantalla en cada cuadro: en un teléfono se queda quieto */
+@media (pointer: coarse) {
+  .orbe__sphere::after {
+    animation: none;
+  }
+}

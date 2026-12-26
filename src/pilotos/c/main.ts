@@ -37,6 +37,7 @@ import { initMedir } from '../../v18/medir'
 import { iniciarClips } from '../../v19/clips'
 import { ponerAnio } from '../../v19/anio'
 import { iniciarMar } from '../../v19/mar'
+import { iniciarLejos } from '../../v19/lejos'
 import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
@@ -456,6 +457,7 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
 mountArch()
 mountLab()
 mountInno()
+iniciarLejos()
 mountDepth()
 mountPop()
 mountNavLinks()

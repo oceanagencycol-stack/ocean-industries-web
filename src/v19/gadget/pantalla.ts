@@ -494,10 +494,10 @@ export class Pantalla {
   get modo(): Cara['modo'] {
     return this.atiende && !this.oido.encima ? 'voz' : (this.cara?.modo ?? 'inicio')
   }
-  /** lo que hay que mostrar ahora. Si cambia la vista, entra con su transición; si solo cambian los datos, se acomodan */
-  poner(cara: Cara, chica = this.chica) {
+  /** lo que hay que mostrar ahora. Si cambia la vista, entra con su transición; si solo cambian los datos, se acomodan. Dice si algo cambió */
+  poner(cara: Cara, chica = this.chica): boolean {
     const otra = !this.cara || cara.clave !== this.cara.clave
-    if (!otra && chica === this.chica && JSON.stringify({ ...cara, formato: 0 }) === JSON.stringify({ ...this.cara, formato: 0 })) return
+    if (!otra && chica === this.chica && JSON.stringify({ ...cara, formato: 0 }) === JSON.stringify({ ...this.cara, formato: 0 })) return false
     if (otra && this.cara && !this.quieta) this.vieja = { comp: this.comp, cara: this.cara, valor: this.valor, en: this.reloj }
     const cifra = (c: Composicion) => c.piezas.find((p): p is Extract<Pieza, { k: 'cifra' }> => p.k === 'cifra')
     const antes = this.cara, de = cifra(this.comp)
@@ -511,6 +511,7 @@ export class Pantalla {
       this.viaja = misma && !this.quieta ? { y: de.y, px: de.px } : null
       if (!misma) this.valor = cara.valor ?? 0
     }
+    return true
   }
   toque(x: number, y: number): string | null {
     return toque(x, y, this.comp, this.modo, this.conIconos)
@@ -523,6 +524,18 @@ export class Pantalla {
     if (!this.quieta) this.ondas.push({ x, y, t: this.reloj })
   }
 
+  /** en reposo solo cambia la orbe: se redibuja su pedazo (del 3 al 18 % del lienzo) y lo demás ni se toca */
+  respirar(dt: number) {
+    const { c } = this, r = this.or * 2.2
+    c.save()
+    c.beginPath()
+    c.rect(C - r, this.oy - r, r * 2, r * 2)
+    c.clip()
+    this.dibujar(dt)
+    c.restore()
+    // al restaurar, el lienzo vuelve a la letra de antes
+    this.f = ''
+  }
   /** dibuja y dice si todavía hay algo moviéndose (para saber a cuántos cuadros por segundo hace falta ir) */
   dibujar(dt: number): boolean {
     const { c, cara, oido } = this
@@ -540,13 +553,14 @@ export class Pantalla {
     this.tinta = this.tinta.map((v, i) => damp(v, tinta[i], 8, k)) as Color
     const luz = this.atiende ? TINTA.voice : tinta
     this.luz = this.luz.map((v, i) => damp(v, luz[i], 9, k)) as Color
-    this.foco = damp(this.foco, MISIONES.indexOf(mision), 11, k)
+    const foco = MISIONES.indexOf(mision), iconos = modo === 'inicio' ? 1 : enVoz || !this.conIconos ? 0 : 0.5, centro = modo === 'inicio' ? 1 : 0, verde = listo && cara.dibujo === 'visto' && !this.atiende ? 1 : 0
+    this.foco = damp(this.foco, foco, 11, k)
     this.oy = damp(this.oy, o.y, 11, k)
     this.or = damp(this.or, o.r, 11, k)
-    this.iconos = damp(this.iconos, modo === 'inicio' ? 1 : enVoz || !this.conIconos ? 0 : 0.5, 10, k)
-    this.centro = damp(this.centro, modo === 'inicio' ? 1 : 0, 14, k)
+    this.iconos = damp(this.iconos, iconos, 10, k)
+    this.centro = damp(this.centro, centro, 14, k)
     this.voz = damp(this.voz, enVoz ? 1 : 0, 12, k)
-    this.verde = damp(this.verde, listo && cara.dibujo === 'visto' && !this.atiende ? 1 : 0, 9, k)
+    this.verde = damp(this.verde, verde, 9, k)
     this.pulso = damp(this.pulso, oido.modo === 'oye' || oido.modo === 'habla' ? 0.18 + oido.nivel * 0.82 : oido.modo === 'piensa' ? 0.4 : oido.modo === 'abre' ? 0.12 : 0, oido.nivel > this.pulso ? 26 : 9, k)
     if (cara.valor !== undefined) {
       this.valor = damp(this.valor, cara.valor, 13, k)
@@ -587,7 +601,10 @@ export class Pantalla {
       c.fill()
       c.restore()
     }
-    const quieto = !this.vieja && t - this.desde > 0.9 && Math.abs(this.oy - o.y) < 0.4 && !this.ondas.length && (cara.valor === undefined || this.valor === cara.valor) && this.voz < 0.01 && this.pulso < 0.02 && ![...this.hundido.values()].some((v) => v > 0.01)
+    // los colores y los tamaños también tienen que haber llegado: desde ahí solo se redibuja la orbe
+    const llego = (a: number, b: number, e: number) => Math.abs(a - b) < e
+    const asentado = this.tinta.every((v, i) => llego(v, tinta[i], 0.7)) && this.luz.every((v, i) => llego(v, luz[i], 0.7)) && llego(this.foco, foco, 0.004) && llego(this.iconos, iconos, 0.005) && llego(this.centro, centro, 0.005) && llego(this.verde, verde, 0.01) && llego(this.or, o.r, 0.15)
+    const quieto = asentado && !this.vieja && t - this.desde > 0.9 && llego(this.oy, o.y, 0.2) && !this.ondas.length && (cara.valor === undefined || this.valor === cara.valor) && this.voz < 0.01 && this.pulso < 0.02 && (this.quieta || !this.comp.piezas.some((p) => p.k === 'ondas')) && ![...this.hundido.values()].some((v) => v > 0.01)
     return !quieto
   }
 

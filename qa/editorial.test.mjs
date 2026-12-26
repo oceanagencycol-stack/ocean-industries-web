@@ -86,11 +86,13 @@ test('la película del gadget no pesa en la entrada ni retiene el scroll en el t
  assert.match(css,/\.og--cine \.og__escena \{[^}]*position: sticky/);assert.doesNotMatch(css.slice(0,css.indexOf('/* ---- el recorrido con el scroll')),/position: sticky/)
  // fuera de la vista no se piden cuadros ni queda memoria tomada; si el formato no se entiende, queda la versión quieta
  assert.match(g,/loop\.hold\('gadget', false\)/);assert.match(g,/cuadros\?\.soltar\(\)/);assert.match(g,/sinCine = true/)
+ // quieto no gasta: la escena no retiene el bucle, y los adornos que no se ven se detienen
+ assert.match(g,/loop\.hold\('gadget', !document\.hidden && \(mueve \|\| !falta\)\)/);assert.match(read('src/pilotos/c/main.ts'),/iniciarLejos\(\)/);assert.match(read('src/v18/pulido.css'),/\.is-lejos::after \{\s*animation-play-state: paused !important/)
  // lo que hace la pantalla también se hace escribiendo y con botones de verdad, y la respuesta se anuncia
  const v=read('src/v19/gadget/vivo.ts')
  assert.match(v,/dice\.setAttribute\('role', 'status'\)/);assert.match(v,/forma\.addEventListener\('submit'/);assert.match(v,/b\.addEventListener\('click', \(\) => toca\(id, 'texto'\)\)/)
  // el micrófono solo se abre con un toque, y se apaga si la persona se va; lo que dice no va a la medición
- assert.match(read('vercel.json'),/microphone=\(self\)/);assert.match(v,/visibilitychange', \(\) => document\.hidden/);assert.match(v,/if \(!si && \(abriendo\(\) \|\| habla\.hablando\)\)/)
+ assert.match(read('vercel.json'),/microphone=\(self\)/);assert.match(v,/visibilitychange', \(\) => \{\s*if \(document\.hidden\) \(abriendo\(\) \|\| habla\.hablando\) && \(corta\(\)/);assert.match(v,/if \(!si && \(abriendo\(\) \|\| habla\.hablando\)\)/)
  for(const [,datos] of v.matchAll(/track\('[a-z_]+', (\{[^\n]*\})\)/g))assert.doesNotMatch(datos,/frase|texto\b|cliente|\bque\b|parcial/,datos)
 })
 test('Faro CTA opens the voice demonstration, not Business OS',()=>{

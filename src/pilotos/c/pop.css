@@ -36,7 +36,8 @@
   border-radius: 50%;
   background: var(--sea);
   box-shadow: 0 0 0 0 var(--sea-soft);
-  animation: pop-breathe 3.2s ease-in-out infinite;
+  /* unas pocas veces al llegar; después la página descansa */
+  animation: pop-breathe 3.2s ease-in-out 5;
 }
 @keyframes pop-breathe {
   50% {

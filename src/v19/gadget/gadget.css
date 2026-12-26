@@ -326,6 +326,7 @@ html[lang^='zh'] .pc .og__lema em {
   font-weight: 600;
 }
 .og__btn--flojo {
+  padding: 0 20px;
   background: transparent;
   border-color: var(--filo);
   color: var(--luz);

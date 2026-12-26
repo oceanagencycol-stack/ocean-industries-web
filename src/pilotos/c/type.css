@@ -203,7 +203,7 @@ body.pc :is(*, *::placeholder, *::before, *::after) {
   height: 7px;
   border-radius: 50%;
   background: var(--sea);
-  animation: pop-breathe 2.4s ease-in-out infinite;
+  animation: pop-breathe 2.4s ease-in-out 8;
 }
 .pc .call__guide {
   max-width: 46ch;

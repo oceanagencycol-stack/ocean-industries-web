@@ -62,8 +62,8 @@ const ALTO = 'M8 8h8v8H8z'
 const VA = 'M5 12h13.5M12.8 6.2 18.6 12l-5.8 5.8'
 
 export interface Vivo {
-  /** dibuja si hace falta y mueve el anillo */
-  pinta(dt: number): void
+  /** dibuja si hace falta y mueve el anillo. Dice en cuántos milisegundos hace falta el próximo cuadro (0: el que sigue) */
+  pinta(dt: number): number
   /** el dedo o el ratón, ya en coordenadas de la pantalla */
   baja(u: number, v: number, dedo: boolean): void
   cancela(): void
@@ -87,7 +87,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   const S = crearSistema({ lang: LANG, ahora, memoria: recuerda(lee(visita, MEMORIA)), oye: () => oye, entrega })
   const estilo = getComputedStyle(document.body)
   const P = new Pantalla(o.lienzo.getContext('2d')!, { sans: estilo.getPropertyValue('--sans') || estilo.fontFamily || 'sans-serif', display: estilo.getPropertyValue('--display') || estilo.fontFamily || 'sans-serif' }, LANG === 'zh', calm)
-  void document.fonts?.ready.then(() => (P.remide(), despierta()))
+  void document.fonts?.ready.then(() => (P.remide(), (mueve = true), despierta()))
   const sonido = new Sonido()
   const habla = new Habla(LANG, sonido, (v: Voz) => (VOCES_GRABADAS[LANG]?.includes(v) ? `/v17/gadget/voz/${LANG}/${v}.mp3` : null))
   const oido = new Oido(LANG)
@@ -202,6 +202,8 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   let atento = 0
   let contado = ''
   function mostrar() {
+    mueve = true
+    gesto = performance.now()
     P.poner(S.cara())
     pintaConsola()
     guarda(visita, MEMORIA, JSON.stringify(S.memoria()))
@@ -587,7 +589,11 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     }
   })
   modos.forEach((b, i) => b.addEventListener('click', () => (ir(MISIONES[i], 'texto'), trae())))
-  document.addEventListener('visibilitychange', () => document.hidden && (abriendo() || habla.hablando) && (corta(), mostrar()))
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) (abriendo() || habla.hablando) && (corta(), mostrar())
+    // hay teléfonos que sueltan el dibujo con la pestaña atrás: al volver se rehace entero
+    else (mueve = true), despierta()
+  })
 
   // ------------------------------------------------------------------------------ la alarma, si la persona ya va en otra parte
   /** con la pestaña atrás, el aviso queda también en su nombre hasta que vuelva */
@@ -628,6 +634,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
 
   // ------------------------------------------------------------------------------------------------- cada cuadro
   let mueve = true
+  /** el último gesto en la página: un rato después, la orbe deja de respirar y la pantalla no gasta nada */
+  let gesto = performance.now()
+  for (const ev of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel']) addEventListener(ev, () => (gesto = performance.now()), { passive: true })
   let debe = 0
   let minuto = 0
   let estadoAro = ''
@@ -653,19 +662,29 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       debe += dt
       minuto += dt
       // el reloj y la cuenta se miran cuatro veces por segundo; lo demás solo cambia cuando pasa algo
-      if (minuto > 0.25) {
+      if (minuto > 0.24) {
         minuto = 0
-        P.poner(S.cara())
+        if (P.poner(S.cara())) mueve = true
       }
       const m = P.oido.modo
       if (m === 'oye' || m === 'abre') P.oido.nivel = oido.nivel()
       else if (m === 'habla') P.oido.nivel = habla.nivel()
       else P.oido.nivel = 0
-      // en movimiento, todos los cuadros; quieta, la orbe respira a la mitad
-      if (!mueve && m === 'nada' && debe < 1 / 30) return
+      if (!mueve && m === 'nada') {
+        ponAro()
+        // nadie ha tocado nada en un rato (o pidió quietud): solo se mira el reloj
+        if (calm || performance.now() - gesto > 40_000) return S.espera() ? 250 : 1000
+        // quieta, la orbe respira a la mitad de cuadros
+        const falta = 1000 / 26 - debe * 1000
+        if (falta > 4) return falta
+        P.respirar(Math.min(0.06, debe))
+        debe = 0
+        return 1000 / 26
+      }
       mueve = P.dibujar(Math.min(0.05, debe))
       debe = 0
       ponAro()
+      return mueve || m !== 'nada' ? 0 : 1000 / 26
     },
     baja(u, v, dedo) {
       const id = P.toque(u, v)
@@ -714,11 +733,12 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     },
     mide(px) {
       const chica = px < 430
-      if (chica !== P.chica) P.poner(S.cara(), chica)
+      if (chica !== P.chica && P.poner(S.cara(), chica)) mueve = true
     },
     visible(si) {
       if (enVista === si) return
       enVista = si
+      mueve = true
       if (!si && (abriendo() || habla.hablando)) {
         corta()
         mostrar()
