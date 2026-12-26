@@ -196,8 +196,8 @@ Cuando WebKit publique el arreglo, `iphoneSordo` (en `equipo.ts`) deja de aplica
 - Medido en Chromium con el procesador a la cuarta parte: la portada en reposo pasó de 67 % de ocupación a 10 %; bajarla entera, de 65 % a 15 %; y con el
   procesador a la sexta parte, el gadget pasó de 15 a unos 50 cuadros por segundo.
 
-Pruebas: `node qa/gadget-telefono.cjs http://localhost:4175/` imita cada equipo con lo que está documentado de él. **No reemplaza probar con un iPhone y un
-Android de verdad.** Firefox 162 real sí se probó (portada y gadget; sin la descarga de voz).
+Pruebas: `node qa/gadget-telefono.cjs http://localhost:4175/` imita cada equipo con lo que está documentado de él, y `qa/gadget-safari.py` repite lo del
+iPhone en el motor real de Safari (cómo correrla está en el archivo). **No reemplazan probar con un iPhone y un Android de verdad.** Firefox 162 real sí se probó (portada y gadget; sin la descarga de voz).
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
