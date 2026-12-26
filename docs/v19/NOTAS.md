@@ -199,6 +199,11 @@ Cuando WebKit publique el arreglo, `iphoneSordo` (en `equipo.ts`) deja de aplica
 Pruebas: `node qa/gadget-telefono.cjs http://localhost:4175/` imita cada equipo con lo que está documentado de él, y `qa/gadget-safari.py` repite lo del
 iPhone en el motor real de Safari (cómo correrla está en el archivo). **No reemplazan probar con un iPhone y un Android de verdad.** Firefox 162 real sí se probó (portada y gadget; sin la descarga de voz).
 
+### Películas más livianas (25-dic, 23:00)
+La de entrada y la del fondo del mar están en AV1 (Chrome, Edge, Firefox), HEVC (Safari) y el H.264 de antes como respaldo. `src/v19/peli.ts` escoge;
+`tools/v19/peliculas.sh` las hace desde los originales de la rama `assets/v17-blanco`. En Chrome a 1280: de 5,0 a 2,5 MB entre las dos; en pantalla grande,
+de 7,3 a 3,3 MB. Cada versión se parece al original igual o más que la anterior (SSIM cuadro contra cuadro). Prueba: `qa/peliculas.cjs`.
+
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
   No le pesan a quien visita, pero alargan cada publicación. Antes de sacarlos: `public/email/` sí se usa, en las firmas de correo.

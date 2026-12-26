@@ -9,6 +9,7 @@
  *    reflejo de luz cruza el vidrio; al soltar vuelven a posarse.
  * 3. Capas (`[data-depth]`): elementos que se desplazan a otra velocidad (factor en el atributo, p. ej. `0.12`).
  */
+import { ponPelicula } from '../../v19/peli'
 import { calm, clamp, onScroll, reduced, saveData } from '../comun/scroll'
 
 export function mountDepth(): void {
@@ -23,11 +24,12 @@ export function mountDepth(): void {
       vid.remove()
       continue
     }
+    let corre: (() => Promise<void>) | undefined
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          if (!vid.src) vid.src = vid.dataset.src!
-          vid.play().catch(() => {})
+          corre ??= ponPelicula(vid, vid.dataset.src!.replace(/\.mp4$/, ''))
+          corre().catch(() => {})
         } else vid.pause()
       },
       { rootMargin: '30% 0px' },

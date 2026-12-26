@@ -14,6 +14,7 @@
  * JS, la página abre en la hoja. Sonido solo si se toca «Con sonido». «Saltar», Escape, la rueda o deslizar abren la
  * hoja de inmediato.
  */
+import { ponPelicula } from '../../v19/peli'
 import { lockScroll, reduced, saveData, lite } from '../comun/scroll'
 import { t } from './i18n'
 
@@ -110,7 +111,8 @@ export function runIntro(onSheet: () => void): void {
   const soundLbl = el.querySelector<HTMLElement>('[data-sound-lbl]')!
   const vert = matchMedia('(max-aspect-ratio: 4/5)').matches
   const wide = innerWidth * devicePixelRatio > 1700
-  video.src = vert ? '/v17/intro/blanco-v.mp4' : wide ? '/v17/intro/blanco-1920.mp4' : '/v17/intro/blanco-1280.mp4'
+  // la vertical solo la ve una ventana angosta de computador: queda en H.264
+  const corre = vert ? ((video.src = '/v17/intro/blanco-v.mp4'), () => video.play()) : ponPelicula(video, `/v17/intro/blanco-${wide ? 1920 : 1280}`)
   video.preload = 'auto'
 
   let done = false
@@ -275,10 +277,10 @@ export function runIntro(onSheet: () => void): void {
   video.addEventListener('playing', start, { once: true })
   video.addEventListener('playing',()=>clearTimeout(stallTimer))
   video.addEventListener('waiting',()=>{clearTimeout(stallTimer);stallTimer=window.setTimeout(()=>open(true),2500)})
-  video.addEventListener('error',()=>open(true))
   video.addEventListener('ended',()=>open(false))
   watchdog=window.setTimeout(()=>open(true),22000)
-  video.play().catch(() => open(true)) // sin autoplay, la intro no detiene a nadie
+  // sin autoplay, la intro no detiene a nadie. Si se daña a mitad de camino, también se abre la hoja
+  corre().then(() => video.addEventListener('error', () => open(true)), () => open(true))
   // red lenta: si en 3,5 s no arrancó, se abre la hoja
   startTimer=window.setTimeout(() => !el.classList.contains('is-playing') && open(true), 3500)
   addEventListener('resize', placeLogo)
