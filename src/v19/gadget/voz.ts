@@ -4,7 +4,10 @@
  * Para oír se usa el reconocimiento de voz del propio navegador: no hay servidor de OCEAN de por medio ni costo por uso. El
  * micrófono solo se abre con un toque, se cierra solo al terminar la frase y se apaga si la persona se va de la sección.
  * Cada navegador lo hace a su manera; aquí se emparejan (lo que hace cada uno se imita en qa/gadget-telefono.cjs):
- *   - Chrome y Edge avisan cuándo terminó la frase. Safari a veces no: si lleva un rato sin palabras nuevas, se cierra.
+ *   - Chrome de computador da por terminada la frase a la media segunda de silencio: quien piensa entre «cotiza» y «veinte
+ *     camisetas» se queda a medias. Ahí se le pide que siga abierto, y el final lo decide el gadget según lo que ya oyó: casi
+ *     enseguida si la orden está completa, con calma si le falta algo (`pausa`, en sistema.ts).
+ *   - Safari a veces no avisa que terminó: si lleva un rato sin palabras nuevas, se cierra.
  *   - En Android los resultados seguidos llegan repetidos, y lo que va a medias puede venir marcado como terminado: se escucha
  *     de a una frase, y al dictar se vuelve a abrir.
  *   - En iPhone, con iOS 27, solo la primera escucha de la pestaña recibe sonido: las demás abren, no oyen y no avisan (WebKit
@@ -13,7 +16,9 @@
  *   - Firefox de computador oye en el propio equipo, con un paquete que él mismo ofrece bajar la primera vez.
  *   - El navegador que abren Instagram, Facebook y otras aplicaciones no deja oír: ahí también, el micrófono del teclado.
  *   - El nivel real del micrófono solo se mide en computador con Chromium; en un teléfono, abrirlo dos veces corta el
- *     reconocimiento, así que ahí la orbe se mueve con las palabras que van llegando.
+ *     reconocimiento, así que ahí la orbe se mueve con las palabras que van llegando. Con el nivel también se sabe si el
+ *     micrófono está en silencio o si llegó voz y no se entendió: son avisos distintos.
+ *   - Si el micrófono no abre o se cierra sin decir por qué (otra pestaña o una extensión lo tenía), se intenta otra vez solo.
  *
  * Para hablar se usan las frases grabadas y, si no hay, la mejor voz que tenga el equipo.
  */
@@ -45,6 +50,7 @@ interface Reconoce extends EventTarget {
   stop(): void
   abort(): void
   onstart: (() => void) | null
+  onsoundstart?: (() => void) | null
   onspeechstart: (() => void) | null
   onresult: ((e: Evento) => void) | null
   onerror: ((e: Event & { error: string }) => void) | null
@@ -73,17 +79,27 @@ export const permisoMicro = async (): Promise<PermissionState | ''> => {
 }
 /** al dictar, cuánto silencio se espera antes de cerrar */
 const CALLADA = 18_000
+/** desde la primera palabra, lo más que dura una orden: con ruido de fondo podría no acabar nunca */
+const LARGA = 40_000
 const REGION: Record<Idioma, string> = { es: 'es-CO', en: 'en-US', zh: 'zh-CN' }
+/** en qué español (o inglés) se le pide que oiga. Muchos equipos de por aquí dicen «es-419», que el servicio no tiene en su lista */
+export function idiomasPara(lang: Idioma, equipo: readonly string[] = navigator.languages ?? []): string[] {
+  const propio = lang === 'zh' ? undefined : equipo.find((l) => new RegExp(`^${lang}[-_][a-z]{2}$`, 'i').test(l))
+  return [...new Set([propio?.replace('_', '-') ?? REGION[lang], REGION[lang], ...(lang === 'es' ? ['es-US', 'es-ES'] : []), lang])]
+}
 
 /** sin: no se puede en este navegador · permiso: la persona dijo que no · nada: no se oyó nada · red · microfono: no hay ·
- *  baja: Firefox está bajando su paquete de voz · paquete: la persona no quiso bajarlo */
-export type Fallo = 'sin' | 'permiso' | 'nada' | 'red' | 'microfono' | 'baja' | 'paquete'
+ *  baja: Firefox está bajando su paquete de voz · paquete: la persona no quiso bajarlo · trabado: no abrió, o se cerró antes de
+ *  oír · callado: abrió, pero no manda sonido · confuso: llegó voz y no se entendió */
+export type Fallo = 'sin' | 'permiso' | 'nada' | 'red' | 'microfono' | 'baja' | 'paquete' | 'trabado' | 'callado' | 'confuso'
 export interface Escucha {
   abierto(): void
   parcial(texto: string): void
   /** lo que se entendió: la mejor versión primero */
   final(versiones: string[]): void
   fallo(f: Fallo): void
+  /** cuánto silencio esperar después de esto, en milisegundos: poco si ya está completo */
+  pausa?(texto: string): number
   /** Firefox está ofreciendo o bajando su paquete de voz */
   baja?(): void
   /** y ya lo tiene */
@@ -112,7 +128,17 @@ export class Oido {
   private relojes: number[] = []
   private golpe = 0
   private ultimoGolpe = 0
-  private medidor: { ctx: AudioContext; oido: AnalyserNode; datos: Uint8Array<ArrayBuffer>; flujo: MediaStream } | null = null
+  private medidor: { ctx: AudioContext; oido: AnalyserNode; datos: Float32Array<ArrayBuffer>; flujo: MediaStream; reloj: number } | null = null
+  /** lo que se ha medido en esta escucha: desde cuándo, el pico, el piso de ruido, cuánto sonó y cuándo fue la última vez */
+  private medida = { desde: 0, pico: 0, piso: 1, sono: 0, ultima: 0 }
+  /** cómo se llama el micrófono, para poder decir cuál es el que no suena */
+  microfono = ''
+  /** cuántas veces seguidas se ha quedado sin oír */
+  van = 0
+  /** lo que fue pasando, con su momento: sirve para saber en qué paso falla (se ve con ?voz) */
+  bitacora: string[] = []
+  alApuntar: (() => void) | null = null
+  private inicio = 0
   /** cada vez que se abre, un número: lo que llegue de una vez anterior se ignora */
   private turno = 0
   private cierra: (() => void) | null = null
@@ -137,11 +163,17 @@ export class Oido {
   }
   /** abrió varias veces y nunca llegó nada: con este micrófono no se puede contar */
   get sordo(): boolean {
-    return iphone && this.callo > 1
+    return (iphone && this.callo > 1) || (android && this.van > 2)
   }
   /** en iPhone, hablar con el micrófono todavía abierto lo deja sin sonido para la próxima */
   async cerrado(): Promise<void> {
     await this.cerrando?.fin
+  }
+
+  private apunta(que: string) {
+    this.bitacora.push(`${((performance.now() - this.inicio) / 1000).toFixed(2)}  ${que}`)
+    if (this.bitacora.length > 60) this.bitacora.shift()
+    this.alApuntar?.()
   }
 
   /** `seguido`: se abrió sola después de una pregunta, y quedarse callado también es una respuesta */
@@ -151,6 +183,9 @@ export class Oido {
     if (!F) return o.fallo('sin')
     const turno = ++this.turno
     const vive = () => turno === this.turno
+    /** Chrome y Edge de computador: el final de la frase se decide aquí */
+    const largo = cromo && !movil && !dictado
+    const idiomas = idiomasPara(this.lang)
     let hecho = false
     let antes = '' // al dictar, lo que ya quedó de las tandas anteriores
     let texto = ''
@@ -159,9 +194,15 @@ export class Oido {
     let parando = false
     let abrio = false
     let bajando = false
+    let intentos = 0
+    let vueltas = 0
     /** cuándo llegaron las últimas palabras: al dictar, el silencio se cuenta aunque el micrófono se haya vuelto a abrir */
     let palabras = 0
+    let primera = 0
     this.activo = true
+    this.inicio = performance.now()
+    this.bitacora = []
+    this.medida = { desde: 0, pico: 0, piso: 1, sono: 0, ultima: 0 }
     const suelta = () => {
       for (const t of this.relojes) clearTimeout(t)
       this.relojes = []
@@ -177,15 +218,22 @@ export class Oido {
       this.activo = false
       this.r = null
       this.cierra = null
+      const m = this.medida, midio = m.desde ? performance.now() - m.desde : 0
       this.apagaMedidor()
       const todo = (antes + ' ' + texto).trim()
       if (todo) {
         this.oyo++
-        this.callo = 0
+        this.callo = this.van = 0
+        this.apunta(`frase «${todo}»`)
         o.final(dictado ? [todo] : versiones.length ? versiones : [todo])
       } else {
+        if (!error && !abrio) error = 'trabado'
+        // se abrió y no llegó ninguna palabra: ¿el micrófono no suena, o sonó y no se entendió?
+        if (!error && midio > 1800) error = m.pico < 1e-5 ? 'callado' : m.sono > 700 ? 'confuso' : ''
         // al dictar, el gadget acaba de hablar: si ni así llegó nada, no va a llegar
         if (!error && abrio && !seguido) this.callo += dictado ? 2 : 1
+        if (!seguido) this.van++
+        this.apunta(`fallo ${error || 'nada'}${midio ? ` · pico ${m.pico.toFixed(5)} · sonó ${(m.sono / 1000).toFixed(1)} s` : ''}`)
         o.fallo(error || 'nada')
       }
     }
@@ -202,24 +250,36 @@ export class Oido {
       r.interimResults = true
       r.maxAlternatives = dictado ? 1 : 4
       // en Android no existe escuchar de corrido; en iPhone, abrir varias veces es justo lo que lo deja sordo
-      r.continuous = dictado && !android
+      r.continuous = (dictado && !android) || largo
       if (zorro) r.processLocally = true
-      let otroIdioma = false
+      let otroIdioma = ''
       let acabo = false
+      let cortado = false
+      let cerroAntes = false
       const acaba = () => {
         if (acabo || !vive()) return
         acabo = true
-        if (otroIdioma) return abre(idioma.split('-')[0])
+        this.apunta('cerró')
+        if (otroIdioma) return abre(otroIdioma)
         // al dictar en un teléfono cada frase cierra el micrófono: se vuelve a abrir hasta que la persona termine
-        if (dictado && !parando && !error && (antes + texto).length < 5000) {
+        if (dictado && !parando && !error && (antes + texto).length < 5000 && abrio && vueltas++ < 12) {
+          if (texto) vueltas = 0
           if (texto) antes = `${antes} ${/[.!?。]$/.test(texto) ? texto : texto + (this.lang === 'zh' ? '。' : '.')}`.trim()
           texto = ''
           return abre(idioma)
         }
+        // no abrió, se cortó o el servicio no respondió: una vez más, que casi siempre basta
+        if (!parando && !texto && !antes && !iphone && intentos < 1 && ((!error && (!abrio || cortado)) || error === 'red')) {
+          intentos++
+          error = ''
+          return espera(280, () => abre(idioma))
+        }
+        if (cortado && !texto && !error) error = 'trabado'
         termina()
       }
       r.onstart = () => {
         if (!vive()) return
+        this.apunta(`abrió · ${idioma}`)
         // al dictar en un teléfono se abre varias veces: para la persona es una sola
         if (!abrio) {
           abrio = true
@@ -229,42 +289,63 @@ export class Oido {
         }
         espera(!dictado ? (iphone ? 5500 : 7500) : iphone && !texto && !antes ? 9000 : Math.max(600, CALLADA - (performance.now() - palabras)), para)
       }
-      r.onspeechstart = () => (this.golpea(0.4), undefined)
+      r.onsoundstart = () => vive() && this.apunta('suena')
+      r.onspeechstart = () => (this.golpea(0.4), vive() && this.apunta('voz'), undefined)
       r.onresult = (e) => {
         if (!vive() || acabo) return
         const limpia = (t: string) => (iphone ? unaVez(t.trim()) : t.trim())
-        const s = limpia(junta(Array.from({ length: e.results.length }, (_, i) => e.results[i][0].transcript)))
-        if (s && s !== texto) {
+        const tramos = Array.from({ length: e.results.length }, (_, i) => e.results[i])
+        const s = limpia(junta(tramos.map((x) => x[0].transcript)))
+        const nuevo = s !== texto
+        if (s && nuevo) {
           this.golpea(0.85)
           palabras = performance.now()
+          primera ||= palabras
         }
         texto = s
-        const ult = e.results[e.results.length - 1]
+        const ult = tramos[tramos.length - 1]
         // en Android lo que va a medias puede llegar como «terminado», pero con confianza cero
         const cerro = ult.isFinal && (!android || ult[0].confidence > 0)
-        versiones = e.results.length === 1 ? Array.from({ length: ult.length }, (_, i) => limpia(ult[i].transcript)).filter(Boolean) : [s]
+        // la frase entera con cada una de las otras maneras de oír un pedazo
+        versiones =
+          tramos.length === 1
+            ? Array.from({ length: ult.length }, (_, i) => limpia(ult[i].transcript)).filter(Boolean)
+            : [s, ...(largo ? tramos.flatMap((x, i) => Array.from({ length: Math.max(0, x.length - 1) }, (_, j) => limpia(junta(tramos.map((y, k) => (k === i ? x[j + 1] : y[0]).transcript))))) : [])].slice(0, 8)
+        this.apunta(`${cerro ? 'oyó' : 'va oyendo'} «${s}»`)
         o.parcial((antes + ' ' + s).trim())
         // callada: se cierra sola. Si el navegador ya dio la frase por terminada, casi de inmediato
-        if (!dictado) espera(cerro ? 220 : movil ? 1500 : 1800, para)
-        else espera(CALLADA, para)
+        if (parando) espera(cerro ? 250 : 900, termina)
+        else if (dictado) espera(CALLADA, para)
+        else if (!largo) espera(cerro ? 220 : movil ? 1500 : 1800, para)
+        else if (nuevo || cerro !== cerroAntes) {
+          const ms = o.pausa?.(s) ?? 1200
+          // cuando el servicio cierra un pedazo ya pasó un rato desde la última palabra
+          espera(performance.now() - primera > LARGA ? 0 : cerro ? Math.max(260, ms - 650) : ms, () => sigueSonando(0))
+        }
+        cerroAntes = cerro
       }
       r.onerror = (e) => {
         if (!vive() || acabo) return
+        this.apunta(`error ${e.error}`)
         if (e.error === 'language-not-supported') {
-          if (idioma.includes('-')) otroIdioma = true
-          else error = 'sin'
+          otroIdioma = idiomas[idiomas.indexOf(idioma) + 1] ?? ''
+          if (!otroIdioma) error = 'sin'
         } else if (e.error === 'not-allowed') error = bajando ? 'paquete' : 'permiso'
         else if (e.error === 'service-not-allowed') error = 'sin'
         else if (e.error === 'audio-capture') error = 'microfono'
         else if (e.error === 'network') error = 'red'
+        else if (e.error === 'aborted') cortado = !iphone
         // hay fallos después de los que el navegador no avisa que terminó
-        if (error || otroIdioma) espera(700, acaba)
+        if (error || otroIdioma || cortado) espera(700, acaba)
       }
       r.onend = acaba
+      this.apunta(`pide el micrófono · ${idioma}`)
+      // si el aviso del permiso queda sin contestar, no se queda abierto para siempre
+      if (!abrio) espera(45_000, () => ((error = 'permiso'), this.r?.abort(), termina()))
       try {
         r.start()
       } catch {
-        error = 'sin'
+        error = 'trabado'
         termina()
       }
     }
@@ -283,11 +364,13 @@ export class Oido {
       // hay navegadores que no avisan que terminaron
       espera(900, termina)
     }
+    /** el texto llega con retraso: si la persona todavía está hablando, se le da otro momento */
+    const sigueSonando = (vez: number) => {
+      if (vez < 5 && this.medida.ultima && performance.now() - this.medida.ultima < 260) return espera(260, () => sigueSonando(vez + 1))
+      para()
+    }
     this.cierra = para
-    // si el aviso del permiso queda sin contestar, no se queda abierto para siempre
-    espera(45_000, () => ((error = 'permiso'), this.r?.abort(), termina()))
-    const propio = navigator.languages?.find((l) => l.toLowerCase().startsWith(this.lang))
-    const idioma = this.lang === 'zh' ? REGION.zh : propio && propio.includes('-') ? propio : REGION[this.lang]
+    const idioma = idiomas[0]
     abre(idioma)
     if (zorro && F.available) {
       const estado = () => F.available!({ langs: [idioma], processLocally: true }).catch(() => 'unavailable' as const)
@@ -309,14 +392,41 @@ export class Oido {
       })
       return
     }
-    // hay navegadores que tienen la función pero no el servicio, y ni arrancan ni avisan: con el permiso dado, no se espera más.
-    // Safari pide dos permisos, y el del micrófono puede estar dado mientras la persona lee el otro: ahí no se adivina
-    window.setTimeout(async () => {
-      const p = vive() && !abrio && !hecho ? await permisoMicro() : ''
-      if (!vive() || abrio || hecho || (p !== 'denied' && !(p === 'granted' && cromo))) return
-      error = p === 'denied' ? 'permiso' : 'sin'
-      termina()
-    }, 3500)
+    // hay navegadores que tienen la función pero no el servicio, y ni arrancan ni avisan. El tiempo se cuenta desde que la persona
+    // dio el permiso, no desde el toque: leer el aviso y contestarlo se demora lo que se demore. Safari pide dos permisos, y el del
+    // micrófono puede estar dado mientras la persona lee el otro: ahí no se adivina
+    void (async () => {
+      let dado = 0
+      while (vive() && !abrio && !hecho) {
+        await new Promise((ok) => setTimeout(ok, 350))
+        const p = await permisoMicro()
+        if (!vive() || abrio || hecho) return
+        if (p === 'denied') {
+          error = 'permiso'
+          return termina()
+        }
+        if (p !== 'granted' || !cromo) dado = 0
+        else if (!dado) dado = performance.now()
+        else if (performance.now() - dado > 3500) {
+          if (!intentos) {
+            intentos++
+            dado = 0
+            this.apunta('no arrancó: otra vez')
+            const vieja = this.r
+            if (vieja) vieja.onstart = vieja.onresult = vieja.onerror = vieja.onend = vieja.onspeechstart = null
+            try {
+              vieja?.abort()
+            } catch {
+              // ya estaba cerrado
+            }
+            abre(idioma)
+          } else {
+            error = 'trabado'
+            return termina()
+          }
+        }
+      }
+    })()
   }
   /** deja que una escucha cierre por su cuenta; si se demora, se cierra */
   private aparta(r: Reconoce) {
@@ -370,32 +480,51 @@ export class Oido {
   }
   private async enciendeMedidor(turno: number) {
     try {
-      const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      // el sonido como llega, sin filtros: solo se mide, y con los filtros el silencio también daría cero
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
       if (turno !== this.turno || !this.activo) return flujo.getTracks().forEach((t) => t.stop())
+      this.microfono = (flujo.getAudioTracks()[0]?.label ?? '').replace(/^(?:default|predeterminad[oa]|communications|comunicaciones)\s*-\s*/i, '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)|\s*\((?:built-in|integrado|virtual)\)/gi, '').trim()
       const ctx = new AudioContext(), oido = ctx.createAnalyser()
-      oido.fftSize = 512
+      oido.fftSize = 1024
       oido.smoothingTimeConstant = 0.5
       ctx.createMediaStreamSource(flujo).connect(oido)
-      this.medidor = { ctx, oido, datos: new Uint8Array(oido.fftSize), flujo }
+      const reloj = window.setInterval(() => this.mide(), 100)
+      this.medidor = { ctx, oido, datos: new Float32Array(oido.fftSize), flujo, reloj }
+      this.apunta(`micrófono «${this.microfono}»${ctx.state === 'running' ? '' : ` · ${ctx.state}`}`)
+      if (ctx.state === 'suspended') await ctx.resume()
+      if (this.medidor?.ctx === ctx) this.medida.desde = performance.now()
     } catch {
       // sin medidor la orbe se mueve con las palabras
     }
+  }
+  /** cuánto suena ahora, y lo que se va sabiendo del micrófono */
+  private mide(): number {
+    const m = this.medidor, x = this.medida
+    if (!m) return 0
+    m.oido.getFloatTimeDomainData(m.datos)
+    let s = 0, pico = 0
+    for (const v of m.datos) (s += v * v), (pico = Math.max(pico, Math.abs(v)))
+    const n = Math.sqrt(s / m.datos.length), t = performance.now()
+    x.pico = Math.max(x.pico, pico)
+    if (n > 0) x.piso = Math.min(x.piso, n)
+    // voz: bastante por encima del ruido del cuarto
+    if (n > 0.012 && n > x.piso * 3) {
+      if (x.ultima) x.sono += Math.min(120, t - x.ultima)
+      x.ultima = t
+    }
+    return n
   }
   private apagaMedidor() {
     const m = this.medidor
     this.medidor = null
     if (!m) return
+    clearInterval(m.reloj)
     m.flujo.getTracks().forEach((t) => t.stop())
     void m.ctx.close().catch(() => {})
   }
   nivel(): number {
     if (!this.activo) return 0
-    if (this.medidor) {
-      this.medidor.oido.getByteTimeDomainData(this.medidor.datos)
-      let s = 0
-      for (const v of this.medidor.datos) s += ((v - 128) / 128) ** 2
-      return Math.min(1, Math.sqrt(s / this.medidor.datos.length) * 7)
-    }
+    if (this.medidor) return Math.min(1, this.mide() * 7)
     const t = performance.now()
     const cae = Math.exp(-(t - this.ultimoGolpe) / 420)
     return this.golpe * cae * (0.78 + 0.22 * Math.sin(t / 70))

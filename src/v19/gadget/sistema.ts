@@ -225,6 +225,13 @@ export interface Entrega {
   cita: 'archivo' | 'google'
 }
 
+/** con qué palabras nadie termina una frase: falta algo */
+const COLGADA: Record<Idioma, RegExp> = {
+  es: /(?:^|\s)(?:a|de|del|para|por|con|sin|y|o|e|en|entre|el|la|los|las|lo|al|un|una|unos|unas|que|mi|mis|su|cada|mas|menos|son|es|sea|sean|cuanto|cuantos|como|cuando|quiero|necesito|dime|ponle|agregale|cotiza\w*|agenda\w*|agendame|recuerdame|anotame|avisame|cambia\w*|pon|ponme|hazme)$/,
+  en: /(?:^|\s)(?:a|an|the|to|of|for|by|with|without|and|or|in|on|at|from|my|your|each|per|plus|minus|is|are|that|how|when|i|i want|i need|make|quote|schedule|book|remind|remind me|note|set|add|change|put|tell me)$/,
+  zh: /(?:给|为|每|的|和|在|跟|与|到|请|把|从|报价|提醒我?|安排|预约|多少)$/,
+}
+
 export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' }, enCasa = false }: Opciones) {
   const T: Textos = TEXTOS[lang], F = formatos(lang)
   let M: Memoria = memoria ?? enBlanco()
@@ -1295,10 +1302,45 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     sobra,
     avisa,
     tema,
-    /** ¿se entiende? sirve para escoger entre las versiones que da el micrófono */
-    capta: (frase: string) => {
+    /** de las maneras en que el micrófono oyó la frase: la primera que se entienda, y si está a medias, otra igual que esté completa */
+    mejor: (versiones: string[]) => {
+      const xs = versiones.map((x) => ({ x, o: entender(x, lang, new Date(ahora()), contexto()) }))
+      const a = xs.find(({ o }) => o.t !== 'nose' && !(o.t === 'clima' && o.vaga)) ?? xs[0]
+      const entera = (o: Orden) => (o.t === 'cotizar' ? o.renglones.length > 0 && o.renglones.every((y) => y.precio && !y.supuesta) : o.t === 'cita' ? Boolean(o.cuando?.hora) : true)
+      return (entera(a.o) ? a : (xs.find(({ o }) => o.t === a.o.t && entera(o)) ?? a)).x
+    },
+    /** cuánto silencio esperar después de lo que va diciendo, en milisegundos: poco si ya está completo, más si le falta algo */
+    pausa: (frase: string) => {
+      const p = llano(frase).replace(/[^\p{L}\p{N}%]+/gu, ' ').trim()
+      if (!p || COLGADA[lang].test(p)) return 2400
       const o = entender(frase, lang, new Date(ahora()), contexto())
-      return o.t !== 'nose' && !(o.t === 'clima' && o.vaga)
+      switch (o.t) {
+        case 'nose':
+        case 'clima':
+          return 2000
+        case 'si':
+        case 'no':
+        case 'inicio':
+        case 'repite':
+        case 'pausa':
+        case 'sigue':
+        case 'total':
+        case 'deshace':
+        case 'gracias':
+        case 'adios':
+          return 750
+        case 'cotizar':
+          // «…a 18» puede seguir en «quinientos»
+          return !o.renglones.length || o.renglones.some((x) => !x.precio) ? 2400 : /(?:\d|[零一二三四五六七八九十百千万])$/.test(p) ? 1400 : 1100
+        case 'cita':
+          return o.cuando?.hora || (falta === 'cuando' && o.cuando) ? 1100 : 2200
+        case 'tarea':
+          return !o.que ? 2400 : o.cuando ? 1200 : 1700
+        case 'nota':
+          return o.texto ? 2200 : 1200
+        default:
+          return 1100
+      }
     },
     tocar,
     ir,

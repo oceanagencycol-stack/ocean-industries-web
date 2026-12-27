@@ -170,7 +170,7 @@ test('las frases que sugiere las entiende, en su momento y en los tres idiomas',
         if (tema === 'reuniones') S.ir('memory')
         else if (antes[l][tema]) di(antes[l][tema])
         if (tema !== 'inicio') assert.equal(S.tema(), tema, `${l}: «${antes[l][tema]}» debía llevar a ${tema}`)
-        assert.ok(S.capta(f), `${l}/${tema}: «${f}»`)
+        assert.equal(S.mejor([f, 'zzz']), f, `${l}/${tema}: «${f}»`)
         const r = di(f)
         assert.notEqual(r.hizo, 'nose', `${l}/${tema}: «${f}»`)
         assert.notEqual(r.hizo, 'no_encontro', `${l}/${tema}: «${f}»`)

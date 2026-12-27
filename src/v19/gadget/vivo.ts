@@ -504,11 +504,12 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
           tu.textContent = t
           despierta()
         },
+        pausa: (t) => S.pausa(t),
         final(versiones) {
           if (!vive()) return
           sonido.tono('cierra')
-          // el micrófono da varias versiones: se usa la primera que tenga sentido
-          const frase = dictado ? versiones[0] : (versiones.find((x) => S.capta(x)) ?? versiones[0])
+          // el micrófono da varias versiones: se usa la que tenga más sentido
+          const frase = dictado ? versiones[0] : S.mejor(versiones)
           P.oido.parcial = frase
           P.oido.modo = 'piensa'
           P.oido.pie = T.pienso
@@ -531,7 +532,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
           P.oido.encima = false
           pintaMic()
           // si la pregunta quedó sin contestar, la tarjeta sigue ahí con sus botones: no hace falta decir nada
-          if (f === 'nada' && seguido && !otra) return mostrar()
+          if ((f === 'nada' || f === 'callado' || f === 'confuso') && seguido && !otra) return mostrar()
           if (!seguido) sonido.tono('cierra')
           sinOir(f)
         },
@@ -559,16 +560,42 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     else corta(), mostrar()
   }
   /** no se pudo oír: por qué y cómo seguir. En un teléfono siempre queda el micrófono del teclado */
+  let sinPermiso = false
   function sinOir(f: Fallo) {
     const sordo = f === 'nada' && oido.sordo
-    if (movil && (f !== 'nada' || sordo)) teclado = true
-    else if (f === 'sin' || f === 'microfono') oye = false
+    // una falla de paso (la red, otra pestaña con el micrófono) no alcanza para dejar de ofrecerlo: se vuelve a intentar
+    const dePaso = f === 'nada' || f === 'callado' || f === 'confuso' || f === 'baja' || ((f === 'red' || f === 'trabado') && oido.van < 2)
+    if (movil && (!dePaso || sordo)) teclado = true
+    else if (f === 'sin') oye = false
+    sinPermiso = f === 'permiso'
     tu.textContent = ''
-    track('gadget_micro', { fallo: sordo ? 'sordo' : f })
-    const que = T.ui[sordo ? 'sordo' : f]
-    const r = S.avisa(f === 'baja' || (f === 'nada' && !sordo) ? que : junto(que, teclado ? T.ui.porTeclado : T.ui.porEscrito))
+    track('gadget_micro', { fallo: sordo ? 'sordo' : f, van: oido.van, movil })
+    const que = f === 'callado' && oido.microfono ? T.sinSonido(oido.microfono) : T.ui[sordo ? 'sordo' : f]
+    // la primera vez basta con volver a tocar; si se repite, la otra manera de pedirlo
+    const sigue = teclado ? T.ui.porTeclado : f === 'permiso' && !movil ? T.ui.permisoComo : f === 'baja' || (dePaso && f !== 'red' && oido.van < 2) ? '' : T.ui.porEscrito
+    const r = S.avisa(junto(que, sigue))
     dice.textContent = r.texto
     mostrar()
+  }
+  // quien dijo que no y después lo permite en su navegador no tiene que recargar la página
+  void navigator.permissions
+    ?.query({ name: 'microphone' as PermissionName })
+    .then((p) =>
+      p.addEventListener('change', () => {
+        if (p.state !== 'granted' || !sinPermiso || abriendo()) return
+        sinPermiso = false
+        oye = puedeOir() || movil
+        teclado = movil && !puedeOir()
+        pintaConsola()
+        dice.textContent = T.ui.yaOigo
+      }),
+    )
+    .catch(() => {})
+  // con ?voz en la dirección se ve qué va pasando con el micrófono, para saber en qué paso falla un equipo
+  if (new URLSearchParams(location.search).has('voz')) {
+    const b = crear('pre', 'og__bita', '?voz')
+    prueba.append(b)
+    oido.alApuntar = () => (b.textContent = [navigator.userAgent, navigator.languages?.join(', '), ...oido.bitacora].join('\n'))
   }
   mic.addEventListener('click', () => (abriendo() ? deja() : void escuchar()))
   forma.addEventListener('submit', (e) => {
