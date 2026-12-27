@@ -123,7 +123,8 @@ const VOZ = () => {
   await mic(p)
   await p.waitForTimeout(9000)
   r = await lee(p)
-  ok('si no oye nada, lo dice y se cierra', /no te o/i.test(r.dice) && r.mic === 'false', r)
+  // el micrófono de prueba de Chromium hace un pito: suena, pero no dice nada
+  ok('si no oye nada, lo dice y se cierra', /no te o|no entendí las palabras/i.test(r.dice) && r.mic === 'false', r)
   await mic(p)
   await p.waitForTimeout(400)
   await p.evaluate(() => document.querySelector('#contacto').scrollIntoView({ behavior: 'instant' }))
@@ -131,9 +132,10 @@ const VOZ = () => {
   ok('al irse de la sección el micrófono se apaga', (await lee(p)).mic === 'false')
   await llega(p, false)
   for (const [e, que] of [['not-allowed', /permiso/i], ['network', /no respondió/i], ['audio-capture', /micrófono/i]]) {
-    await cola(p, { error: e })
+    // si el servicio no responde, lo intenta otra vez solo antes de decirlo
+    await cola(p, { error: e }, ...(e === 'network' ? [{ error: e }] : []))
     await mic(p)
-    await p.waitForTimeout(700)
+    await p.waitForTimeout(e === 'network' ? 1500 : 700)
     ok(`sin tropiezo con «${e}»`, que.test((await lee(p)).dice), await lee(p))
   }
   ok('y escribirle sigue funcionando', (await pide(p, 'cuenta 5 minutos')).aro === 'tiempo')

@@ -1,5 +1,35 @@
 import { calm, clamp, onTick, passProgress, reduced } from '../comun/scroll'
 import '../../v19/gadget/gadget.css'
+import { LANG } from './i18n'
+
+const NO_LLEGO = {
+  es: ['La prueba del gadget no terminó de cargar.', 'Cargar de nuevo'],
+  en: ['The gadget demo didn’t finish loading.', 'Load again'],
+  zh: ['Gadget 演示没有加载完成。', '重新加载'],
+}[LANG]
+
+/**
+ * El código del gadget. Si la red parpadea se vuelve a pedir, y la segunda vez con otra dirección: hay navegadores que recuerdan
+ * que falló y no lo intentan de nuevo.
+ */
+async function codigo(): Promise<typeof import('../../v19/gadget/gadget')> {
+  for (let i = 0; ; i++) {
+    try {
+      return await import('../../v19/gadget/gadget')
+    } catch (e) {
+      const url = String((e as Error)?.message).match(/https?:\/\/[^\s?'"]+\.js/)?.[0]
+      if (url) {
+        try {
+          return await import(/* @vite-ignore */ `${url}?otra=${i}`)
+        } catch {
+          // la siguiente
+        }
+      }
+      if (i > 1) throw e
+      await new Promise((ok) => setTimeout(ok, 600 * 3 ** i))
+    }
+  }
+}
 
 /** Innovación: la bitácora de versiones, que se dibuja al bajar, y la escena del Ocean Gadget, que se pide al acercarse. */
 export function mountInno(): void {
@@ -31,7 +61,7 @@ export function mountInno(): void {
       let tocado: HTMLButtonElement | null = null
       const anota = (e: Event) => (tocado = (e.target as Element).closest<HTMLButtonElement>('.og__actos button, .og__modes button') ?? tocado)
       og.addEventListener('click', anota)
-      import('../../v19/gadget/gadget')
+      codigo()
         .then((m) => {
           m.montarGadget(og)
           og.removeEventListener('click', anota)
@@ -40,6 +70,12 @@ export function mountInno(): void {
         .catch(() => {
           og.classList.remove('og--cine')
           og.classList.add('og--sin')
+          // sin su código la prueba no se ofrece: se dice, y se deja volver a pedirla
+          const p = Object.assign(document.createElement('p'), { className: 'og__p og__fallo', textContent: `${NO_LLEGO[0]} ` })
+          const b = Object.assign(document.createElement('button'), { type: 'button', className: 'og__btn', textContent: NO_LLEGO[1] })
+          b.addEventListener('click', () => ((location.hash = 'innovacion'), location.reload()))
+          p.append(b)
+          og.querySelector('[data-og-prueba]')?.before(p)
         })
     },
     { rootMargin: '160% 0px' },

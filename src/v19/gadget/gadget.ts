@@ -157,12 +157,15 @@ export function montarGadget(og: HTMLElement): void {
   function pideCine() {
     if (cuadros || sinCine) return
     cuadros = new Cuadros(medio('cine.bin'), () => ((ultimo = -1), despierta()))
-    cuadros.cargar().then(pideFoto, () => {
-      // sin la película (red o formato) queda la versión quieta, que funciona igual
-      if (cuadros && cuadros.hay > 12) return pideFoto()
-      sinCine = true
-      enSuSitio(acomoda)
-    })
+    const trae = (veces: number): Promise<void> =>
+      cuadros!.cargar().then(pideFoto, () => {
+        if (cuadros!.hay > 12) return pideFoto()
+        if (veces) return new Promise<void>((ok) => setTimeout(ok, 1200)).then(() => trae(veces - 1))
+        // sin la película (red o formato) queda la versión quieta, que funciona igual
+        sinCine = true
+        enSuSitio(acomoda)
+      })
+    void trae(1)
   }
   function pideGiro() {
     if (cine() || vuelta) return
@@ -236,9 +239,9 @@ export function montarGadget(og: HTMLElement): void {
     f = f < 0 || calm ? obj : damp(f, obj, 13, dt)
     if (Math.abs(f - obj) < 0.03) f = obj
     giro = Math.abs(giro - meta) < 0.05 ? meta : damp(giro, meta, 9, dt)
-    pon('--a', 1 - smooth(0.24, 0.32, p))
-    pon('--b', smooth(0.42, 0.5, p) * (1 - smooth(0.7, 0.76, p)))
-    pon('--c', smooth(0.86, 0.95, p))
+    pon('--a', 1 - smooth(0.27, 0.34, p))
+    pon('--b', smooth(0.355, 0.43, p) * (1 - smooth(0.73, 0.785, p)))
+    pon('--c', smooth(0.795, 0.875, p))
     const n = p < 0.34 ? 0 : p < 0.8 ? 1 : 2
     if (n !== acto) {
       acto = n
@@ -324,6 +327,8 @@ export function montarGadget(og: HTMLElement): void {
   prueba.addEventListener('focusin', (e) => {
     if (cine() && stickyProgress(og) < 0.9 && (e.target as HTMLElement).matches(':focus-visible')) irA(ACTOS[2], true)
   })
+  // la consola se ve un poco antes que la pantalla: al usarla, la escena termina de llegar
+  prueba.addEventListener('click', () => cine() && stickyProgress(og) < 0.93 && irA(ACTOS[2]))
 
   function acomoda() {
     const si_ = ancho.matches && !sinCine

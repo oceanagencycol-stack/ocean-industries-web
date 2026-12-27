@@ -285,53 +285,38 @@ export function toque(x: number, y: number, comp: Composicion, modo: Cara['modo'
 /** dónde vive la orbe en cada modo */
 export const ORBE: Record<Cara['modo'], { y: number; r: number }> = { inicio: { y: 356, r: 92 }, tarjeta: { y: 98, r: 38 }, voz: { y: 536, r: 102 } }
 
+const BLANCO = [255, 255, 255], AZUL = [25, 81, 252], VIOLETA = [150, 96, 255]
 function orbe(c: CanvasRenderingContext2D, x: number, y: number, r: number, t: number, col: readonly number[], pulso: number) {
   c.save()
   c.translate(x, y)
   c.globalCompositeOperation = 'lighter'
   const late = 1 + Math.sin(t * 1.6) * 0.018 + pulso * 0.05 + pulso * Math.sin(t * 9) * 0.02
-  // halo
-  let g = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 2.15)
-  g.addColorStop(0, rgba(col, 0.34 + pulso * 0.16))
-  g.addColorStop(0.35, rgba(col, 0.1))
-  g.addColorStop(1, rgba(col, 0))
-  c.fillStyle = g
-  c.beginPath()
-  c.arc(0, 0, r * 2.15, 0, 7)
-  c.fill()
-  // dos velos de color que giran: azul de la marca y violeta
-  const velos: [readonly number[], number, number][] = [
-    [col, 0.55, 0],
-    [[150, 96, 255], 0.5, 2.3],
-    [[25, 81, 252], 0.75, 4.4],
-  ]
-  for (const [k, a, f] of velos) {
-    const q = t * 0.55 + f
-    const dx = Math.cos(q) * r * 0.17
-    const dy = Math.sin(q * 1.17) * r * 0.13
-    g = c.createRadialGradient(dx, dy, r * 0.55, dx, dy, r * 1.13 * late)
-    g.addColorStop(0, rgba(k, a * 0.55))
-    g.addColorStop(0.72, rgba(k, a))
-    g.addColorStop(1, rgba(k, 0))
+  const R = r * late
+  /** una luz redonda que se apaga hacia afuera: ninguna termina en un borde */
+  const luz = (dx: number, dy: number, rr: number, ...ps: [en: number, k: readonly number[], a: number][]) => {
+    const g = c.createRadialGradient(dx, dy, 0, dx, dy, rr)
+    for (const [en, k, a] of ps) g.addColorStop(en, rgba(k, a))
     c.fillStyle = g
     c.beginPath()
-    c.arc(dx, dy, r * 1.13 * late, 0, 7)
+    c.arc(dx, dy, rr, 0, 7)
     c.fill()
   }
-  // núcleo de luz
-  g = c.createRadialGradient(-r * 0.14, -r * 0.2, 0, 0, 0, r * 0.98 * late)
-  g.addColorStop(0, 'rgba(255,255,255,1)')
-  g.addColorStop(0.5, 'rgba(250,252,255,.96)')
-  g.addColorStop(0.78, 'rgba(226,238,255,.62)')
-  g.addColorStop(1, 'rgba(200,222,255,0)')
-  c.fillStyle = g
-  c.beginPath()
-  c.arc(0, 0, r * late, 0, 7)
-  c.fill()
+  const claro = col.map((v) => v + (255 - v) * 0.5)
+  // el halo
+  luz(0, 0, r * 2.15, [0, col, 0.26 + pulso * 0.16], [0.42, col, 0.2 + pulso * 0.14], [0.64, col, 0.06 + pulso * 0.05], [1, col, 0])
+  // el cuerpo: del color de lo que está pasando al azul de la marca, y de ahí a nada
+  luz(0, 0, R * 1.08, [0, claro, 0.5], [0.5, col, 0.46], [0.76, AZUL, 0.62], [0.9, AZUL, 0.34], [1, AZUL, 0])
+  // corrientes de luz por dentro, que giran despacio y no se salen
+  for (const [k, a, v, f] of [[VIOLETA, 0.62, 0.5, 2.3], [claro, 0.5, -0.38, 0.4], [col, 0.6, 0.62, 4.4]] as const) {
+    const q = t * v + f
+    luz(Math.cos(q) * R * 0.42, Math.sin(q * 1.13) * R * 0.36, R * 0.62, [0, k, a], [0.45, k, a * 0.42], [1, k, 0])
+  }
+  // el centro encendido, corrido hacia arriba como en una esfera
+  luz(-R * 0.09, -R * 0.13, R * (0.74 + pulso * 0.1), [0, BLANCO, 1], [0.34, BLANCO, 0.78], [0.66, BLANCO, 0.2], [1, BLANCO, 0])
   // la voz: tres ondas alrededor, tan altas como el sonido
   if (pulso > 0.02) {
     for (let k = 0; k < 3; k++) {
-      c.strokeStyle = rgba(k === 1 ? [255, 255, 255] : col, Math.min(1, (0.62 - k * 0.15) * (0.4 + pulso)))
+      c.strokeStyle = rgba(k === 1 ? BLANCO : col, Math.min(1, (0.62 - k * 0.15) * (0.4 + pulso)))
       c.lineWidth = Math.max(1.4, (3.2 - k * 0.7) * (r / 92))
       c.beginPath()
       for (let i = 0; i <= 96; i++) {

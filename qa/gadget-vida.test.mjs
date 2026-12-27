@@ -97,6 +97,7 @@ test('la agenda: pregunta y contesta sin crear citas de más, y mueve la que uno
     [['buenas tardes necesito agendar una cita médica para mi hijo el lunes a las 7 de la mañana', 'cita', 'Cita médica para mi hijo, lunes'], ['sí', 'cita_agendada'], ['y otra el martes a la misma hora', 'cita', 'Cita médica para mi hijo, martes, 29 de diciembre, 7:00'], ['sí', 'cita_agendada'], ['a qué hora es la cita de mi hijo', 'busca', 'lunes, 28 de diciembre']],
     [['reserva una mesa para 4 el viernes a las 8', 'cita', '8:00 p. m.']],
     [['tengo una reunión con humberto a las 11 en el café', 'cita', 'en el café']],
+    [['agéndame una reunión con Humberto a las 11 en el café Quindío para revisar la propuesta', 'cita', /Reunión con Humberto.*en el café Quindío/]],
     // la que quedó sin confirmar no se pierde
     [['agéndame una reunión con Juan mañana a las 10', 'cita'], ['recuérdame comprar pan', 'tarea'], ['qué reuniones tengo', 'lista'], ['cancela la reunión con Juan', 'cita_borrada']],
     [['agendar cita con Ana el lunes a las 3', 'cita'], ['sí', 'cita_agendada'], ['cancélala', 'cita_borrada']],

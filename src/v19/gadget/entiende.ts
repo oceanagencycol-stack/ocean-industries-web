@@ -600,7 +600,9 @@ function cita({ o, t, lang }: Texto, g: Reglas, ahora: Date): Orden {
     return pule(o.slice(i, i + m[1].length)) || undefined
   }
   // «en la oficina», «por Zoom»: va al final, cuando la hora y el día ya salieron
-  const cola = r.trimEnd().match(g.enLugar)
+  // «en el café para revisar la propuesta»: el lugar va antes del motivo
+  const paraV = r.search(lang === 'es' ? /\s(?:para|a)\s+[a-z]+(?:ar|er|ir)(?:l[aeo]s?|se)?\b/ : /\s(?:to|for)\s+(?!the\b|my\b|a\b)[a-z]+/)
+  const cola = (paraV > 0 ? r.slice(0, paraV) : r).trimEnd().match(g.enLugar)
   let lugar: string | undefined
   if (cola) {
     const x = cola[1] ?? cola[2], i = cola.index! + cola[0].lastIndexOf(x)
