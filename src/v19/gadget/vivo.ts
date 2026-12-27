@@ -84,7 +84,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   const menu = movil && conMenu()
   // el iPhone abre los archivos descargados a medias: allá todo sale por el menú de compartir
   const entrega: Entrega = { archivo: iphone && menu ? 'comparte' : android && enApp ? 'no' : 'baja', enviar: menu ? 'menu' : 'whatsapp', cita: android || (iphone && !safari) ? 'google' : 'archivo' }
-  const S = crearSistema({ lang: LANG, ahora, memoria: recuerda(lee(visita, MEMORIA)), oye: () => oye, entrega })
+  // en Colombia un precio sin moneda es en pesos, y «a 18» son 18.000
+  const enCasa = LANG === 'es' && /^America\/Bogota$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone ?? '')
+  const S = crearSistema({ lang: LANG, ahora, memoria: recuerda(lee(visita, MEMORIA)), oye: () => oye, entrega, enCasa })
   const estilo = getComputedStyle(document.body)
   const P = new Pantalla(o.lienzo.getContext('2d')!, { sans: estilo.getPropertyValue('--sans') || estilo.fontFamily || 'sans-serif', display: estilo.getPropertyValue('--display') || estilo.fontFamily || 'sans-serif' }, LANG === 'zh', calm)
   void document.fonts?.ready.then(() => (P.remide(), (mueve = true), despierta()))
@@ -298,7 +300,11 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
         ponSonido(e.si)
         return !e.si
       case 'whatsapp':
-        abre(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(T.msjWa)}`)
+        abre(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(e.pide ? T.msjPide(e.pide) : T.msjWa)}`)
+        return true
+      case 'idioma':
+        // el mismo enlace de la barra: deja apuntada la preferencia y lleva a la portada en ese idioma
+        document.querySelector<HTMLAnchorElement>(`[data-lang="${e.a}"]`)?.click()
         return true
       case 'agenda':
         abre(AGENDA)

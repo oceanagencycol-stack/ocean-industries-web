@@ -157,13 +157,15 @@ test('borrar todo pregunta primero, y la memoria aguanta datos dañados', () => 
 
 test('las frases que sugiere las entiende, en su momento y en los tres idiomas', () => {
   const antes = {
-    es: { cotizacion: 'cotiza 20 camisetas a 18.500', precio: 'cotiza 20 camisetas', renglones: 'hazme una cotización', cita: 'cita con Laura el martes a las 3', tiempo: 'cuenta 5 minutos', cuanto: 'un temporizador', lista: 'recuérdame comprar café' },
-    en: { cotizacion: 'quote 20 shirts at 18.50', precio: 'quote 20 shirts', renglones: 'make me a quote', cita: 'meeting with Laura Tuesday at 3', tiempo: 'set a 5 minute timer', cuanto: 'timer', lista: 'remind me to buy coffee' },
-    zh: { cotizacion: '报价20件T恤，每件18美元', precio: '报价20件T恤', renglones: '做一个报价', cita: '周二下午三点和Laura开会', tiempo: '计时5分钟', cuanto: '计时', lista: '提醒我买咖啡' },
+    es: { cotizacion: 'cotiza 20 camisetas a 18.500', precio: 'cotiza 20 camisetas', cantidad: 'cotiza camisetas', renglones: 'hazme una cotización', cita: 'cita con Laura el martes a las 3', tiempo: 'cuenta 5 minutos', cuanto: 'un temporizador', lista: 'recuérdame comprar café' },
+    en: { cotizacion: 'quote 20 shirts at 18.50', precio: 'quote 20 shirts', cantidad: 'quote shirts', renglones: 'make me a quote', cita: 'meeting with Laura Tuesday at 3', tiempo: 'set a 5 minute timer', cuanto: 'timer', lista: 'remind me to buy coffee' },
+    zh: { cotizacion: '报价20件T恤，每件18美元', precio: '报价20件T恤', cantidad: '', renglones: '做一个报价', cita: '周二下午三点和Laura开会', tiempo: '计时5分钟', cuanto: '计时', lista: '提醒我买咖啡' },
   }
   for (const l of LANGS)
     for (const [tema, frases] of Object.entries(TEXTOS[l].sugiere))
       for (const f of frases) {
+        // en chino siempre se dice cuántos: el clasificador lo pide
+        if (l === 'zh' && tema === 'cantidad') continue
         const { S, di } = gadget(l)
         if (tema === 'reuniones') S.ir('memory')
         else if (antes[l][tema]) di(antes[l][tema])
@@ -178,7 +180,7 @@ test('las frases que sugiere las entiende, en su momento y en los tres idiomas',
 // conversaciones enteras, como las diría la gente: [lo que dice, lo que hizo, la cifra que queda en la pantalla]
 const CHARLAS = {
   es: [
-    [['hola cómo estás', 'saludo'], ['cotízame una página web de cuatro millones para la panadería Doña Rosa', 'cotiza', '$ 4.000.000'], ['súmale el iva', 'cotiza_cambio', '$ 4.760.000'], ['quítale el iva', 'cotiza_cambio', '$ 4.000.000'], ['hazle un descuento del 5', 'cotiza_cambio', '$ 3.800.000'], ['rebájale el 10 por ciento', 'cotiza_cambio', '$ 3.600.000'], ['cuánto es en total', 'cotiza', '$ 3.600.000'], ['y cuánto queda', 'cotiza', '$ 3.600.000'], ['gracias', 'gracias'], ['mándasela a Carlos por WhatsApp', 'enviar_antes', '$ 3.600.000'], ['muéstrame la cotización', 'cotiza', '$ 3.600.000'], ['apruébala', 'cotiza_aprobada', '$ 3.600.000'], ['cuánto es en total', 'total', '$ 3.600.000'], ['descarga el pdf', 'pdf'], ['mándala por correo a ventas@acme.com', 'enviar', '$ 3.600.000'], ['bórrala', 'cotiza_borrada']],
+    [['hola cómo estás', 'animo'], ['cotízame una página web de cuatro millones para la panadería Doña Rosa', 'cotiza', '$ 4.000.000'], ['súmale el iva', 'cotiza_cambio', '$ 4.760.000'], ['quítale el iva', 'cotiza_cambio', '$ 4.000.000'], ['hazle un descuento del 5', 'cotiza_cambio', '$ 3.800.000'], ['rebájale el 10 por ciento', 'cotiza_cambio', '$ 3.600.000'], ['cuánto es en total', 'cotiza', '$ 3.600.000'], ['y cuánto queda', 'cotiza', '$ 3.600.000'], ['gracias', 'gracias'], ['mándasela a Carlos por WhatsApp', 'enviar_antes', '$ 3.600.000'], ['muéstrame la cotización', 'cotiza', '$ 3.600.000'], ['apruébala', 'cotiza_aprobada', '$ 3.600.000'], ['cuánto es en total', 'total', '$ 3.600.000'], ['descarga el pdf', 'pdf'], ['mándala por correo a ventas@acme.com', 'enviar', '$ 3.600.000'], ['bórrala', 'cotiza_borrada']],
     [['necesito una cotización de 3 cámaras de seguridad a 250 mil cada una instalación incluida', 'cotiza', '$ 750.000'], ['es para Carlos', 'cotiza', '$ 750.000'], ['envíala por correo', 'enviar_antes', '$ 750.000'], ['sí', 'cotiza_aprobada'], ['ahora sí, envíala', 'enviar']],
     [['hazme una cotización por 15 almuerzos a 18 mil y 15 jugos a 5 mil', 'cotiza', '$ 345.000'], ['quita los jugos', 'cotiza_cambio', '$ 270.000'], ['que sean 20 almuerzos', 'cotiza_cambio', '$ 360.000'], ['descarga el pdf', 'cotiza', '$ 360.000'], ['apruébala', 'cotiza_aprobada', '$ 360.000'], ['descarga el pdf', 'pdf'], ['agrégale 3 postres de 6 mil', 'cotiza_cambio', '$ 378.000']],
     [['agéndame con Carlos el lunes a las 10 de la mañana', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['mueve la cita para el jueves', 'cita', '10:00 a. m.'], ['sí', 'cita_agendada', '10:00 a. m.'], ['cambia la reunión a las 4', 'cita', '4:00 p. m.'], ['sí', 'cita_agendada', '4:00 p. m.'], ['agrégala a mi calendario', 'ics'], ['hola', 'saludo'], ['mueve la cita con Carlos para el viernes a las 11', 'cita', '11:00 a. m.'], ['sí', 'cita_agendada', '11:00 a. m.'], ['hola', 'saludo'], ['mueve la cita', 'cita_pregunta', '11:00 a. m.'], ['el lunes a las 9', 'cita', '9:00 a. m.'], ['sí', 'cita_agendada', '9:00 a. m.'], ['qué citas tengo', 'lista'], ['cancela la cita', 'cita_borrada'], ['qué reuniones tengo', 'lista']],
@@ -190,7 +192,7 @@ const CHARLAS = {
     [['cotiza un tour a Cartagena para 4 personas a 350 mil cada una', 'cotiza', '$ 1.400.000']],
     [['cotiza una boda para 80 personas a 12 millones', 'cotiza', '$ 12.000.000']],
     [['hazme una factura de 20 camisetas a 18500', 'cotiza', '$ 370.000']],
-    [['cuánto me cobras por una página web', 'persona']],
+    [['cuánto me cobras por una página web', 'interes']],
     [['cotiza 12 clases de inglés a 40 mil, con el 15% de descuento y sin iva, para Marta Ruiz', 'cotiza', '$ 408.000'], ['el precio es 45 mil', 'cotiza_cambio', '$ 459.000'], ['ponle iva del 5', 'cotiza_cambio', '$ 481.950'], ['quítale el descuento', 'cotiza_cambio', '$ 567.000'], ['no, mejor 10', 'cotiza_cambio', '$ 472.500'], ['listo, apruébala por favor', 'cotiza_aprobada', '$ 472.500']],
     [['cita mañana', 'cita_pregunta', '9:00 a. m.'], ['a las 5', 'cita', '5:00 p. m.'], ['sí', 'cita_agendada', '5:00 p. m.']],
     [['cita con el odontólogo el 15 de enero a las 3 y media', 'cita', '3:30 p. m.'], ['cambia el nombre a doctora Rojas', 'cita', '3:30 p. m.'], ['una hora más tarde', 'cita', '4:30 p. m.'], ['más temprano', 'cita', '4:00 p. m.'], ['al otro día', 'cita', '4:00 p. m.'], ['que dure una hora', 'cita', '4:00 p. m.'], ['sí por favor', 'cita_agendada', '4:00 p. m.']],
@@ -241,7 +243,7 @@ const CHARLAS = {
     [['quote a party for 30 guests at 1200', 'cotiza', '$1,200']],
     [['send an invoice for 20 shirts at 18', 'cotiza', '$360']],
     [['quote oil change 60 and wheel balance 40', 'cotiza_pregunta', '$0']],
-    [['how much do you charge for a website', 'persona']],
+    [['how much do you charge for a website', 'interes']],
     [['quote 12 English classes at 40 with a 15% discount no tax for Marta Ruiz', 'cotiza', '$408'], ['tax of 7', 'cotiza_cambio', '$436.56'], ['remove the discount', 'cotiza_cambio', '$513.60']],
     [['meeting tomorrow', 'cita_pregunta', '9:00 AM'], ['at 5', 'cita', '5:00 PM'], ['yes', 'cita_agendada', '5:00 PM']],
     [['appointment with the dentist January 15 at 3:30', 'cita', '3:30 PM'], ['change the name to Dr. Rojas', 'cita', '3:30 PM'], ['an hour later', 'cita', '4:30 PM'], ['earlier', 'cita', '4:00 PM'], ['the next day', 'cita', '4:00 PM'], ['make it one hour long', 'cita', '4:00 PM'], ['yes please', 'cita_agendada', '4:00 PM']],

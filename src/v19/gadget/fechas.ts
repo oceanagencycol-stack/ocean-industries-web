@@ -10,6 +10,10 @@ export interface Cuando {
   hora: boolean
   /** la persona dijo el día, y no solo la hora */
   dia: boolean
+  /** dijo si es de la mañana o de la noche */
+  fija?: boolean
+  /** lo dijo por su nombre («el miércoles»), sin decir de qué semana: 0 es domingo */
+  semana?: number
   /** pedazos del texto que hablan de la fecha */
   usa: [number, number][]
 }
@@ -49,6 +53,7 @@ interface Hallado {
   /** dijo si es de la mañana o de la tarde */
   fija?: boolean
   dia?: Date
+  semana?: number
   exacta?: Date
   usa: [number, number][]
 }
@@ -83,7 +88,11 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
     else if (toma(/明[天早晚日]?/)) h.dia = mas(1)
     else if (toma(/今[天早晚日]/)) h.dia = mas(0)
     else if ((m = toma(new RegExp(`(${N})[天日](?:以?后|之后)`)))) h.dia = mas(chino(m[1]))
-    else if ((m = toma(/(下个?|这个?|本)?(?:周|星期|礼拜)([一二三四五六日天])/))) h.dia = semana(DIAS.zh.findIndex((x) => x.includes(m![2])), m[1]?.startsWith('下'))
+    else if ((m = toma(/(下个?|这个?|本)?(?:周|星期|礼拜)([一二三四五六日天])/))) {
+      const i = DIAS.zh.findIndex((x) => x.includes(m![2]))
+      h.dia = semana(i, m[1]?.startsWith('下'))
+      if (!m[1]) h.semana = i
+    }
     else if ((m = toma(new RegExp(`(${N})月(${N})[日号]?`)))) h.dia = delMes(chino(m[2]), chino(m[1]) - 1)
     else if ((m = toma(new RegExp(`(${N})[日号]`)))) h.dia = delMes(chino(m[1]))
     const fr = (s = ''): Franja => (/早|上|凌/.test(s) ? 'am' : /下午|中/.test(s) ? 'pm' : /晚/.test(s) ? 'noche' : '')
@@ -158,7 +167,11 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
         else if (toma(/\b(?:para )?manana\b/)) h.dia = mas(1)
         else if (toma(/\b(?:para )?hoy(?: mismo)?\b/)) h.dia = mas(0)
         else if ((m = toma(new RegExp(`\\b(?:(?:para|desde) )?(?:el )?(?:dia )?(\\d{1,2}|primero|[a-z]+(?: y [a-z]+)?) de (${M})(?: del? (\\d{4}))?\\b`)))) h.dia = delMes(m[1] === 'primero' ? 1 : n1(m[1], lang), mes(m[2], 'es'), Number(m[3] || 0))
-        else if ((m = toma(new RegExp(`\\b(?:para )?(?:(?:el|este|proximo) )*(${D})( que viene| proximo| de la (?:otra|proxima) semana)?\\b`)))) h.dia = semana(DIAS.es.indexOf(m[1]), Boolean(m[2] && /semana/.test(m[2])))
+        else if ((m = toma(new RegExp(`\\b(?:para )?(?:(?:el|este|proximo) )*(${D})( que viene| proximo| de la (?:otra|proxima) semana)?\\b`)))) {
+          const i = DIAS.es.indexOf(m[1])
+          h.dia = semana(i, Boolean(m[2] && /semana/.test(m[2])))
+          if (!m[2] && !/proximo/.test(m[0])) h.semana = i
+        }
         else if (toma(/\b(?:para )?la (?:otra|proxima) semana\b|\b(?:para )?la semana que viene\b/)) h.dia = semana(1)
         else if (toma(/\b(?:a )?fin(?:al)?(?:es)? de(?:l)? mes\b/)) h.dia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)
         else if ((m = toma(/\b(?:para )?el (?:dia )?(\d{1,2})\b(?! ?(?:%|por ciento|pesos|dolares))/))) h.dia = delMes(Number(m[1]))
@@ -168,7 +181,11 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
         else if (toma(/\b(?:for )?today\b/)) h.dia = mas(0)
         else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:the )?(${M})\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?\\b`)))) h.dia = delMes(Number(m[2]), mes(m[1], 'en'), Number(m[3] || 0))
         else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${M})\\b`)))) h.dia = delMes(Number(m[1]), mes(m[2], 'en'))
-        else if ((m = toma(new RegExp(`\\b(?:(?:on|for|this|coming) )*(next )?(${D})(?: next week)?\\b`)))) h.dia = semana(DIAS.en.indexOf(m[2]), /next week/.test(m[0]))
+        else if ((m = toma(new RegExp(`\\b(?:(?:on|for|this|coming) )*(next )?(${D})(?: next week)?\\b`)))) {
+          const i = DIAS.en.indexOf(m[2])
+          h.dia = semana(i, /next week/.test(m[0]))
+          if (!/next/.test(m[0])) h.semana = i
+        }
         else if (toma(/\b(?:for )?next week\b/)) h.dia = semana(1)
         else if (toma(/\b(?:at |by )?(?:the )?end of (?:the )?month\b/)) h.dia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)
         else if ((m = toma(/\b(?:on |for )?the (\d{1,2})(?:st|nd|rd|th)\b/))) h.dia = delMes(Number(m[1]))
@@ -189,7 +206,7 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
     else h.hora = undefined
   }
   if (h.dia && !h.hora && f.getTime() < ahora.getTime() + MIN) f = new Date(Math.ceil((ahora.getTime() + 30 * MIN) / (30 * MIN)) * 30 * MIN)
-  return { fecha: f, hora: Boolean(h.hora && !h.suave), dia: Boolean(h.dia), usa: h.usa }
+  return { fecha: f, hora: Boolean(h.hora && !h.suave), dia: Boolean(h.dia), ...(h.fija || h.suave ? { fija: true } : {}), ...(h.semana !== undefined ? { semana: h.semana } : {}), usa: h.usa }
 }
 
 /** «5 minutos», «media hora», «hora y cuarto», «1:30», «an hour and a half», «五分钟»: en segundos */

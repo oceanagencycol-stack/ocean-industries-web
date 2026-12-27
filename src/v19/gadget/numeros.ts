@@ -37,7 +37,7 @@ const CHICOS: Record<'es' | 'en', Record<string, number>> = {
 }
 /** lo que multiplica: en Colombia «lucas» son miles de pesos */
 const GRANDES: Record<'es' | 'en', Record<string, number>> = {
-  es: { mil: 1e3, k: 1e3, lucas: 1e3, millon: 1e6, millones: 1e6, docena: 12, docenas: 12 },
+  es: { mil: 1e3, k: 1e3, lucas: 1e3, barras: 1e3, millon: 1e6, millones: 1e6, palos: 1e6, docena: 12, docenas: 12 },
   en: { hundred: 100, thousand: 1e3, k: 1e3, grand: 1e3, million: 1e6, dozen: 12, dozens: 12 },
 }
 const ARTICULO = /^(?:un|una|a|an)$/
@@ -77,6 +77,12 @@ export function chino(s: string): number {
 
 const FICHA = /\d+(?:[.,'’]\d+)*|[a-zñ]+/g
 
+/**
+ * El micrófono de algunos equipos escribe los miles con un espacio («18 500»). Se unen con un punto, que ocupa lo mismo: así las
+ * posiciones siguen sirviendo. Un teléfono («300 555 0199») no es una cantidad y se deja como está.
+ */
+export const milesJuntos = (s: string): string => s.replace(/(?<![\d.,:]|\d )(\d{1,3})((?: \d{3})+)(?![\d.,:%]*\d| \d)/g, (_, a, b: string) => a + b.replace(/ /g, '.'))
+
 export function numeros(t: string, lang: Idioma): Num[] {
   if (lang === 'zh')
     return [...t.matchAll(new RegExp(`(?:\\d+(?:[.,]\\d+)*|[${ZH}])+`, 'g'))].map((m) => ({ v: chino(m[0]), i: m.index, j: m.index + m[0].length })).filter((n) => Number.isFinite(n.v))
@@ -96,9 +102,14 @@ export function numeros(t: string, lang: Idioma): Num[] {
       if (/^\d/.test(s)) {
         if (antes && antes !== 'escala') break
         const v = cifra(s)
-        if (antes === 'escala' && v >= ultima) break
+        // «a 90 mil 4 veces al mes»: ese 4 no es parte del precio
+        if (antes === 'escala' && (v >= ultima || (ultima === 1e3 && v < 100 && sig !== undefined))) break
         cur += v
         antes = 'cifra'
+      } else if (lang === 'es' && !total && cur > 0 && cur < 1000 && Number.isInteger(cur) && (antes === 'cifra' || antes === 'uno' || antes === 'diez') && (valor(s) ?? 0) >= 200 && !(antes === 'cifra' && cur >= 100)) {
+        // «a dieciocho quinientos», «a 18 quinientos»: así se dice 18.500 en la calle
+        cur = cur * 1000 + valor(s)!
+        antes = 'cien'
       } else if (medio(s) && (antes === 'y' || escala(sig ?? '') !== undefined || (lang === 'en' && /^an?$/.test(sig ?? '') && escala(f[k + 2]?.s ?? '') !== undefined))) {
         // «medio millón», «dos millones y medio», «half a dozen», «two and a half million»
         if (antes === 'y' && !cur && total) total += ultima / 2
@@ -107,8 +118,8 @@ export function numeros(t: string, lang: Idioma): Num[] {
         if (lang === 'en' && /^an?$/.test(sig ?? '')) k++
       } else if (valor(s) !== undefined) {
         const v = valor(s)!
-        // «por ciento» no es el número cien
-        if (s === 'ciento' && f[k - 1]?.s === 'por') break
+        // «por ciento» no es el número cien; «noventa mil cuatro veces», tampoco 90.004
+        if ((s === 'ciento' && f[k - 1]?.s === 'por') || (antes === 'escala' && /^(?:veces|times)$/.test(sig ?? ''))) break
         const cabe = !antes || antes === 'escala' || (antes === 'cien' && v < 100) || (antes === 'diez' && v > 0 && v < 10) || (antes === 'y' && v < 100)
         if (!cabe) break
         cur += v
@@ -125,7 +136,9 @@ export function numeros(t: string, lang: Idioma): Num[] {
       } else if (escala(s) !== undefined) {
         const e = escala(s)!
         // «lucas», «k» y las docenas necesitan un número delante («cita con Lucas» no es dinero)
-        if (!antes && /^(?:lucas|k|docenas|dozens)$/.test(s)) break
+        if (!antes && /^(?:lucas|barras|palos|k|docenas|dozens)$/.test(s)) break
+        // «5 barras de chocolate» son barras, no miles
+        if (/^(?:barras|palos)$/.test(s) && (sig === 'de' || total)) break
         if (e === 100) cur = (cur || 1) * 100
         else if (e >= 1e6 && total && !cur) total *= e
         else {
@@ -139,6 +152,8 @@ export function numeros(t: string, lang: Idioma): Num[] {
     // un «y» al final no es parte del número
     while (k > n && f[k - 1].s === y) k--
     if (k > n && antes) {
+      // «dos millones trescientos» son 2.300.000: lo que sigue al millón va en miles
+      if (lang === 'es' && ultima === 1e6 && cur >= 10 && cur < 1000 && total % 1e6 === 0) cur *= 1000
       const art = k === n + 1 && ARTICULO.test(f[n].s)
       out.push({ v: total + cur, i: f[n].i, j: f[k - 1].j, ...(art ? { art } : {}) })
       n = k

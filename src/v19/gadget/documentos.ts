@@ -262,13 +262,16 @@ export function dobla(l: string): string {
   }
   return out + (out ? '\r\n ' : '') + r
 }
+const mayus = (s: string) => s[0].toLocaleUpperCase() + s.slice(1)
+/** «en la oficina», en la casilla del lugar, es «La oficina» */
+const donde = (s: string) => mayus(s.replace(/^(?:en|por|at|in|on|via)\s+(?=\S)/i, ''))
 export function tituloCita(c: Cita, lang: Idioma): string {
   return [c.tipo, c.con ? TEXTOS[lang].con(c.con) : ''].filter(Boolean).join(' ')
 }
 export function ics(c: Cita, lang: Idioma, ahora = Date.now()): string {
   const titulo = tituloCita(c, lang)
   return (
-    ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OCEAN//Ocean Gadget//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:og-${c.fecha}-${c.id}@oceanindustries.com.co`, `DTSTAMP:${utc(ahora)}`, `DTSTART:${utc(c.fecha)}`, `DTEND:${utc(c.fecha + c.min * 60_000)}`, `SUMMARY:${escapa(titulo)}`, ...(c.motivo ? [`DESCRIPTION:${escapa(c.motivo[0].toLocaleUpperCase() + c.motivo.slice(1))}`] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapa(titulo)}`, 'TRIGGER:-PT15M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']
+    ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OCEAN//Ocean Gadget//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:og-${c.fecha}-${c.id}@oceanindustries.com.co`, `DTSTAMP:${utc(ahora)}`, `DTSTART:${utc(c.fecha)}`, `DTEND:${utc(c.fecha + c.min * 60_000)}`, `SUMMARY:${escapa(titulo)}`, ...(c.motivo ? [`DESCRIPTION:${escapa(mayus(c.motivo))}`] : []), ...(c.lugar ? [`LOCATION:${escapa(donde(c.lugar))}`] : []), 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapa(titulo)}`, 'TRIGGER:-PT15M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']
       .map(dobla)
       .join('\r\n') + '\r\n'
   )
@@ -276,7 +279,7 @@ export function ics(c: Cita, lang: Idioma, ahora = Date.now()): string {
 
 /** la misma cita, escrita en Google Calendar: la persona la revisa y la guarda allá */
 export const enlaceGoogle = (c: Cita, lang: Idioma) =>
-  `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: tituloCita(c, lang), dates: `${utc(c.fecha)}/${utc(c.fecha + c.min * 60_000)}`, ...(c.motivo ? { details: c.motivo } : {}) })}`
+  `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: tituloCita(c, lang), dates: `${utc(c.fecha)}/${utc(c.fecha + c.min * 60_000)}`, ...(c.motivo ? { details: mayus(c.motivo) } : {}), ...(c.lugar ? { location: donde(c.lugar) } : {}) })}`
 /** en Android, directo a la aplicación del calendario; si no está, el enlace de siempre */
 export const enAplicacion = (u: string) => `intent://${u.slice(8)}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(u)};end`
 
@@ -300,7 +303,8 @@ export function enTexto(x: Listo, lang: Idioma): { titulo: string; texto: string
   } else if (x.cosa === 'cita') {
     titulo = tituloCita(x.de, lang)
     l.push(`${F.dia(x.de.fecha)}, ${F.hora(x.de.fecha)} (${X.dura(x.de.min)})`)
-    if (x.de.motivo) l.push(x.de.motivo[0].toLocaleUpperCase() + x.de.motivo.slice(1))
+    if (x.de.motivo) l.push(mayus(x.de.motivo))
+    if (x.de.lugar) l.push(mayus(x.de.lugar))
   } else {
     titulo = `${T.acta}, ${F.fecha(x.de.fecha)}`
     for (const [t, xs] of [[T.tareas, x.de.tareas], [T.fechas, x.de.fechas]] as const) if (xs.length) l.push('', t, ...xs.map((y) => `- ${y}`))

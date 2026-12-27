@@ -5,7 +5,7 @@
  * Lo que hace es de verdad, con los datos de la persona: suma, calcula fechas, avisa a la hora, no repite una llegada ni
  * pisa una cita. Lo que saldría de la web (llamar, escribir) no se finge: se dice y se ofrece dejarlo como tarea.
  */
-import { entender, type Contexto, type Idioma, type Moneda, type Orden, type Renglon } from './entiende.ts'
+import { enPlural, entender, type Contexto, type Idioma, type Moneda, type Orden, type Renglon } from './entiende.ts'
 import type { Cuando } from './fechas.ts'
 import { cuando } from './fechas.ts'
 import { llano } from './numeros.ts'
@@ -36,6 +36,7 @@ export interface Cita {
   /** dijo el día */
   dia?: boolean
   min: number
+  lugar?: string
   estado: 'propuesta' | 'agendada'
 }
 export interface Tarea {
@@ -73,6 +74,8 @@ export interface Memoria {
   reloj: Reloj | null
   llegada: number | null
   salida: number | null
+  /** cómo dijo que se llama */
+  nombre?: string
 }
 export const enBlanco = (): Memoria => ({ v: 1, n: 0, cotizaciones: [], citas: [], tareas: [], notas: [], reloj: null, llegada: null, salida: null })
 
@@ -116,7 +119,7 @@ export interface Cara {
 }
 /** algo listo para mandar, con lo que es */
 export type Listo = { cosa: 'cotizacion'; de: Cotizacion } | { cosa: 'cita'; de: Cita } | { cosa: 'nota'; de: Nota }
-export type Efecto = { t: 'pdf'; de: Cotizacion } | { t: 'ics'; de: Cita } | { t: 'google'; de: Cita } | { t: 'acta'; de: Nota } | { t: 'enviar'; que: Listo; por: 'whatsapp' | 'correo' | '' } | { t: 'whatsapp' } | { t: 'agenda' } | { t: 'escuchar' } | { t: 'dictar' } | { t: 'sonido'; si: boolean }
+export type Efecto = { t: 'pdf'; de: Cotizacion } | { t: 'ics'; de: Cita } | { t: 'google'; de: Cita } | { t: 'acta'; de: Nota } | { t: 'enviar'; que: Listo; por: 'whatsapp' | 'correo' | '' } | { t: 'whatsapp'; /** lo que dijo que necesita */ pide?: string } | { t: 'agenda' } | { t: 'idioma'; a: Idioma } | { t: 'escuchar' } | { t: 'dictar' } | { t: 'sonido'; si: boolean }
 export interface Respuesta {
   texto: string
   voz: Voz
@@ -139,7 +142,7 @@ type Vista =
   | { v: 'llegada' }
   | { v: 'reuniones' }
   | { v: 'nota'; id: number }
-  | { v: 'dicho'; voz: Voz; texto: string; grande?: string; valor?: number; botones: Boton[]; aro: Aro; n: number }
+  | { v: 'dicho'; voz: Voz; texto: string; grande?: string; valor?: number; botones: Boton[]; aro: Aro; n: number; /** el resultado sin redondear */ exacto?: number }
 
 const DIA = 86_400_000
 const INFINITIVO: [RegExp, string][] = [
@@ -153,6 +156,8 @@ const INFINITIVO: [RegExp, string][] = [
   [/^apaga\b/i, 'Apagar'],
 ]
 const redondo = (n: number) => Math.round(n * 100) / 100
+/** el resultado de una cuenta: dos decimales bastan, salvo que sea menor que uno */
+const cifra = (n: number) => (Math.abs(n) >= 1 ? redondo(n) : n)
 /** subtotal, descuento, impuesto y total */
 export function cuentas(c: Pick<Cotizacion, 'renglones' | 'desc' | 'iva'>) {
   const subtotal = redondo(c.renglones.reduce((s, r) => s + r.cantidad * r.precio, 0))
@@ -208,6 +213,8 @@ export interface Opciones {
   oye?: () => boolean
   /** cómo sale un archivo de este equipo, y con qué se manda */
   entrega?: Entrega
+  /** la persona está en Colombia: un precio sin moneda va en pesos, y «a 18» son 18.000 */
+  enCasa?: boolean
 }
 export interface Entrega {
   /** se descarga, se pasa por el menú de compartir (iPhone) o no hay manera (dentro de otra aplicación, en Android) */
@@ -218,7 +225,7 @@ export interface Entrega {
   cita: 'archivo' | 'google'
 }
 
-export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' } }: Opciones) {
+export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' }, enCasa = false }: Opciones) {
   const T: Textos = TEXTOS[lang], F = formatos(lang)
   let M: Memoria = memoria ?? enBlanco()
   let vista: Vista = { v: 'inicio' }
@@ -231,13 +238,19 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   let activo = 0
   /** la cotización o la cita de la que se venía hablando: una pregunta suelta no la borra de la conversación */
   let enCurso: Extract<Vista, { v: 'cotizacion' | 'cita' }> | null = null
+  /** cómo estaba todo antes de cada cambio, para «deshaz» */
+  let antes: string[] = []
+  /** lo último que se dijo, con sus palabras; y lo que pidió de OCEAN, para que el mensaje llegue con eso */
+  let dijo = ''
+  let pide = ''
+  let ultimoToque = false
 
   const $ = (n: number, m: Moneda) => dinero(n, m, lang)
   /** «mar 3:30 p. m.» esta semana; más adelante, «5 ene 3:30 p. m.» */
   const pronta = (f: number) => (f - ahora() < 6 * DIA ? F.semana(f) : F.fechaCorta(f)) + ' ' + F.hora(f)
   const nuevo = () => ++M.n
   const mayus = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s)
-  const minus = (s: string) => (/^\p{Lu}[\p{Ll}\s]/u.test(s) ? s[0].toLocaleLowerCase() + s.slice(1) : s)
+  const minus = (s: string) => (/^\p{Lu}[\p{Ll}\s]/u.test(s) && !/^I\s/.test(s) ? s[0].toLocaleLowerCase() + s.slice(1) : s)
   const cot = () => (vista.v === 'cotizacion' ? M.cotizaciones.find((c) => c.id === (vista as { id: number }).id) : undefined)
   const cit = () => (vista.v === 'cita' ? M.citas.find((c) => c.id === (vista as { id: number }).id) : undefined)
   // «3:00 p. m.» ya trae su punto
@@ -246,13 +259,16 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
 
   const porHacer = () => M.tareas.filter((t) => !t.hecha)
   const porAprobar = () => M.cotizaciones.filter((c) => c.estado === 'borrador' && !c.ejemplo)
+  /** las que la persona pidió y todavía no ha confirmado */
+  const sinConfirmar = () => M.citas.filter((c) => c.estado === 'propuesta' && c.hora && c.fecha > ahora()).sort((a, b) => a.fecha - b.fecha)
   const porVenir = () => M.citas.filter((c) => c.estado === 'agendada' && c.fecha + c.min * 60_000 > ahora()).sort((a, b) => a.fecha - b.fecha)
   function resumen(): string {
-    const p = [porAprobar().length && T.nCot(porAprobar().length), porHacer().length && T.nTar(porHacer().length), porVenir().length && T.nCit(porVenir().length)].filter(Boolean) as string[]
+    const nc = porVenir().length + sinConfirmar().length
+    const p = [porAprobar().length && T.nCot(porAprobar().length), porHacer().length && T.nTar(porHacer().length), nc && T.nCit(nc)].filter(Boolean) as string[]
     return p.length > 1 ? p.slice(0, -1).join(', ') + T.y + p.at(-1) : (p[0] ?? '')
   }
   const cuantos = () => {
-    const n = porAprobar().length + porHacer().length + porVenir().length
+    const n = porAprobar().length + porHacer().length + porVenir().length + sinConfirmar().length
     return n ? T.nPend(n) : ''
   }
   function dicho(voz: Voz, hizo: string, o: { texto?: string; muestra?: string; grande?: string; valor?: number; botones?: Boton[]; aro?: Aro; espera?: boolean; tono?: Respuesta['tono']; efecto?: Efecto } = {}): Respuesta {
@@ -268,11 +284,18 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       falta = 'renglones'
       return r('cotiza_pregunta', 'cotizaQue', undefined, { espera: true, tono: 'pregunta' })
     }
+    // «camisetas a 18.500»: ¿cuántas?
+    const cuantas = c.renglones.findIndex((x) => x.supuesta)
+    if (cuantas >= 0) {
+      activo = cuantas
+      falta = 'cantidad'
+      return r('cotiza_pregunta', 'cotizaCuantos', T.cuantosDe(c.renglones[cuantas].que), { espera: true, tono: 'pregunta' })
+    }
     const sin = c.renglones.findIndex((x) => !x.precio)
     if (sin >= 0) {
       activo = sin
       falta = 'precio'
-      return r('cotiza_pregunta', 'cotizaPrecio', c.renglones.length > 1 ? T.falta1(c.renglones[sin].que) : undefined, { espera: true, tono: 'pregunta' })
+      return r('cotiza_pregunta', 'cotizaPrecio', c.renglones.length > 1 ? T.falta1(c.renglones[sin].que) : c.renglones[sin].cantidad === 1 && !enPlural(c.renglones[sin].que, lang) ? T.precioUno : undefined, { espera: true, tono: 'pregunta' })
     }
     falta = undefined
     c.estado = 'borrador'
@@ -280,9 +303,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     return r(cambio ? 'cotiza_cambio' : 'cotiza', cambio ? 'cotizaCambio' : 'cotizaLista', cambio ? T.totalCambio(total) : T.total(total, c.cliente ?? ''), { espera: true, tono: 'pregunta' })
   }
   /** en pesos si el precio es de miles; si no, en dólares */
-  const monedaDe = (o: Moneda | undefined, rs: Renglon[]): Moneda => o ?? (lang === 'es' && rs.some((x) => x.precio >= 1000) ? 'COP' : lang === 'es' && !rs.some((x) => x.precio) ? 'COP' : 'USD')
+  const monedaDe = (o: Moneda | undefined, rs: Renglon[]): Moneda => o ?? (enCasa && lang === 'es' ? 'COP' : lang === 'es' && rs.some((x) => x.precio >= 1000) ? 'COP' : lang === 'es' && !rs.some((x) => x.precio) ? 'COP' : 'USD')
+  /** en Colombia, «camisetas a 18» son 18.000 pesos: nadie vende a 18 pesos */
+  const enMiles = (p: number, m: Moneda | undefined) => (enCasa && lang === 'es' && !m && p > 0 && p < 100 ? p * 1000 : p)
   function cotizar(o: Extract<Orden, { t: 'cotizar' }>): Respuesta {
-    const c: Cotizacion = { id: nuevo(), renglones: o.renglones.slice(0, 12).map((x) => ({ ...x })), cliente: o.cliente, moneda: monedaDe(o.moneda, o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
+    const c: Cotizacion = { id: nuevo(), renglones: o.renglones.slice(0, 12).map((x) => ({ ...x, precio: enMiles(x.precio, o.moneda) })), cliente: o.cliente, moneda: monedaDe(o.moneda, o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
     M.cotizaciones = M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length)
     M.cotizaciones.push(c)
     activo = 0
@@ -291,7 +316,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   }
   function ajustar(o: Extract<Orden, { t: 'ajustar' }>): Respuesta {
     const c = cot()!
-    const antes = cuentas(c).total
+    const era = cuentas(c).total
+    if (o.agrega) o.agrega = o.agrega.map((k) => ({ ...k, precio: enMiles(k.precio, o.moneda) }))
+    if (o.precio !== undefined) o.precio = enMiles(o.precio, o.moneda ?? (c.moneda === 'USD' && c.renglones.some((y) => y.precio) ? 'USD' : undefined))
+    // lo que se dicta después de aprobar es otra cotización; un cambio con todas sus letras va en una copia
+    if (c.estado === 'aprobada' && o.agrega && o.quita === undefined && !o.suma) return cotizar({ t: 'cotizar', renglones: o.agrega, cliente: o.cliente, moneda: o.moneda, desc: o.desc, iva: o.iva })
     // una cotización aprobada no se toca: el cambio va en una copia nueva
     const x = c.estado === 'aprobada' ? { ...structuredClone(c), id: nuevo(), estado: 'borrador' as const, fecha: ahora() } : c
     if (x !== c) {
@@ -315,7 +344,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       activo = igual ? x.renglones.indexOf(igual) : x.renglones.length - 1
     }
     const k = x.renglones[activo]
-    if (k && o.cantidad !== undefined) k.cantidad = Math.min(999_999, Math.max(1, o.cantidad))
+    if (k && o.cantidad !== undefined) {
+      k.cantidad = Math.min(999_999, Math.max(1, o.cantidad))
+      delete k.supuesta
+    }
+    if (o.sube) for (const y of o.cual !== undefined ? [x.renglones[activo]] : x.renglones) y.precio = redondo(y.precio * (1 + o.sube / 100))
     if (k && o.precio !== undefined) {
       const primera = !x.renglones.some((y) => y.precio)
       k.precio = o.precio
@@ -327,11 +360,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     if (o.iva !== undefined) x.iva = Math.min(100, o.iva)
     x.fecha = ahora()
     // «es para Carlos» no cambia la cuenta: se dice de quién es, no «ahora son»
-    return contesta(x, falta !== 'renglones' && falta !== 'precio' && cuentas(x).total !== antes)
+    return contesta(x, falta !== 'renglones' && falta !== 'precio' && falta !== 'cantidad' && cuentas(x).total !== era)
   }
   function aprobar(c: Cotizacion): Respuesta {
     if (c.estado === 'aprobada') return r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: c } })
-    if (!c.renglones.length || c.renglones.some((x) => !x.precio)) return contesta(c)
+    if (!c.renglones.length || c.renglones.some((x) => !x.precio || x.supuesta)) return contesta(c)
     c.estado = 'aprobada'
     c.ejemplo = false
     c.fecha = ahora()
@@ -350,7 +383,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     c.hora = true
     const x = cruce(c)
     if (x) return r('cita_cruce', 'citaCruce', T.cruce(quien(x)), { espera: true, tono: 'pregunta' })
-    return r('cita', 'citaLista', T.propone(F.dia(c.fecha), F.hora(c.fecha)), { espera: true, tono: 'pregunta' })
+    const con = c.con || c.motivo || c.tipo !== T.cita ? [quien(c)] : []
+    return r('cita', 'citaLista', T.propone([...con, con.length ? F.diaBajo(c.fecha) : F.dia(c.fecha), F.hora(c.fecha), ...(c.min !== 30 ? [T.dura(c.min)] : []), ...(c.lugar ? [minus(c.lugar)] : [])]), { espera: true, tono: 'pregunta' })
   }
   function agendar(c: Cita): Respuesta {
     if (c.estado === 'agendada') return r('ics', 'aqui', undefined, { efecto: { t: 'ics', de: c } })
@@ -362,6 +396,13 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   function mueve(k: Cita, o: Extract<Orden, { t: 'mover' }>): Respuesta {
     if (o.cuando) {
       const f = new Date(o.cuando.fecha), a = new Date(k.fecha)
+      // «muévela para el miércoles» es el miércoles más cercano a la cita, no el de esta semana
+      if (o.cuando.semana !== undefined && k.dia) {
+        const d = (o.cuando.semana - a.getDay() + 7) % 7
+        const g = new Date(a.getFullYear(), a.getMonth(), a.getDate() + (d > 3 ? d - 7 : d), f.getHours(), f.getMinutes())
+        if (g.getTime() < ahora()) g.setDate(g.getDate() + 7)
+        f.setTime(g.getTime())
+      }
       // «a las 4» no cambia el día, y «el miércoles» no cambia la hora
       if (!o.cuando.dia) f.setFullYear(a.getFullYear(), a.getMonth(), a.getDate())
       else if (!o.cuando.hora && k.hora) f.setHours(a.getHours(), a.getMinutes())
@@ -376,7 +417,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       if (f.getTime() > ahora()) k.fecha = f.getTime()
       k.hora = true
     }
+    if (o.cuando?.dia) k.dia = true
     if (o.con) k.con = o.con
+    if (o.ademas) k.con = k.con ? `${k.con}${T.y}${o.ademas}` : o.ademas
+    if (o.lugar) k.lugar = o.lugar
+    if (o.motivo) k.motivo = o.motivo
     if (o.min) k.min = Math.min(720, Math.max(5, o.min))
     k.estado = 'propuesta'
     return propone(k)
@@ -477,8 +522,18 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         return c ? ajustar(o) : nose()
       case 'cita': {
         const f = o.cuando
-        const x: Cita = { id: nuevo(), tipo: mayus(o.tipo ?? (o.motivo && !o.con ? '' : T.cita)) || mayus(o.motivo ?? T.cita), con: o.con, motivo: o.tipo || o.con ? o.motivo : undefined, fecha: f ? f.fecha.getTime() : pronto(), hora: Boolean(f?.hora), dia: Boolean(f?.dia), min: o.min ?? 30, estado: 'propuesta' }
-        M.citas = M.citas.filter((y) => y.estado === 'agendada')
+        if (o.copia && k && f) {
+          const d = new Date(f.fecha), h = new Date(k.fecha)
+          if (!f.hora) d.setHours(h.getHours(), h.getMinutes(), 0, 0)
+          const x: Cita = { ...k, id: nuevo(), fecha: d.getTime(), hora: true, dia: true, estado: 'propuesta' }
+          M.citas.push(x)
+          vista = { v: 'cita', id: x.id }
+          falta = undefined
+          return propone(x)
+        }
+        const x: Cita = { id: nuevo(), tipo: mayus(o.tipo ?? (o.motivo && !o.con ? '' : T.cita)) || mayus(o.motivo ?? T.cita), con: o.con, motivo: o.tipo || o.con ? o.motivo : undefined, fecha: f ? f.fecha.getTime() : pronto(), hora: Boolean(f?.hora), dia: Boolean(f?.dia), min: o.min ?? 30, ...(o.lugar ? { lugar: o.lugar } : {}), estado: 'propuesta' }
+        // la que quedó sin confirmar no se pierde: sigue en la lista hasta que la agende o la quite
+        M.citas = M.citas.filter((y) => y.estado === 'agendada' || y.hora).slice(-20)
         M.citas.push(x)
         vista = { v: 'cita', id: x.id }
         falta = undefined
@@ -486,11 +541,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       }
       case 'mover': {
         // la que está en pantalla, la que nombró o la más próxima
-        const es = (x: Cita) => !o.cual || parecido(quien(x), o.cual)
-        const z = k && es(k) ? k : porVenir().find(es)
+        const es = (x: Cita) => (!o.cual || parecido(quien(x), o.cual)) && (!o.del || mismoDia(x.fecha, o.del.fecha))
+        const z = k && es(k) ? k : [...porVenir(), ...sinConfirmar()].find(es)
         if (!z) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
         vista = { v: 'cita', id: z.id }
-        if (!o.cuando && !o.con && !o.min && !o.corre) {
+        if (!o.cuando && !o.con && !o.min && !o.corre && !o.ademas && !o.lugar && !o.motivo) {
           falta = 'cuando'
           return r('cita_pregunta', 'citaCuando', undefined, { espera: true, tono: 'pregunta' })
         }
@@ -511,14 +566,17 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           if (z.estado === 'propuesta') return propone(z)
         }
         if (z) return r('abre', 'aqui')
-        if (n) vista = { v: 'nota', id: n.id }
+        if (n) {
+          vista = { v: 'nota', id: n.id }
+          return r('abre', 'aqui', T.lee(n.texto.length > 220 ? `${n.texto.slice(0, 217)}…` : n.texto))
+        }
         else if (o.cosa === 'tiempo' && M.reloj) vista = { v: 'tiempo' }
         else return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
         return r('abre', 'aqui')
       }
       case 'total':
         if (!c) return nose()
-        return c.estado === 'borrador' ? contesta(c) : r('total', 'aqui', T.da($(cuentas(c).total, c.moneda)))
+        return c.estado === 'borrador' ? contesta(c) : r('total', 'aqui', T.esTotal($(cuentas(c).total, c.moneda)))
       case 'archivo': {
         if (c) return c.estado === 'aprobada' ? r('pdf', 'aqui', undefined, { efecto: { t: 'pdf', de: c } }) : contesta(c)
         if (k) return k.estado === 'agendada' ? r('ics', 'aqui', undefined, { efecto: { t: 'ics', de: k } }) : propone(k)
@@ -530,8 +588,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         return tocar('atareas') ?? nose()
       case 'pregunta':
         if (!c || c.estado !== 'borrador') return nose()
-        if (o.de === 'precio') falta = 'precio'
-        return r('cotiza_pregunta', o.de === 'precio' ? 'cotizaPrecio' : 'cotizaCuantos', undefined, { espera: true, tono: 'pregunta' })
+        falta = o.de
+        return r('cotiza_pregunta', o.de === 'precio' ? 'cotizaPrecio' : o.de === 'descuento' ? 'cotizaDescuento' : 'cotizaCuantos', undefined, { espera: true, tono: 'pregunta' })
       case 'luego':
         falta = undefined
         vista = { v: 'inicio' }
@@ -544,6 +602,13 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       case 'datos':
         return dicho('datos', 'datos')
       case 'tarea':
+        if (o.varias) {
+          for (const x of o.varias) M.tareas.push({ id: nuevo(), que: x, hecha: false })
+          M.tareas = M.tareas.slice(-30)
+          falta = undefined
+          vista = { v: 'lista', de: 'tareas' }
+          return r('tarea', 'tareaLista', T.anotado(minus(o.que)), { tono: 'listo' })
+        }
         if (!o.que) {
           falta = 'tarea'
           return dicho('tareaQue', 'tarea_pregunta', { espera: true, aro: 'pregunta', tono: 'pregunta' })
@@ -553,7 +618,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         const s = resumen()
         vista = { v: 'lista', de: o.de }
         falta = undefined
-        const nada = o.de === 'todo' ? !s : o.de === 'tareas' ? !porHacer().length : o.de === 'citas' ? !porVenir().length : !M.cotizaciones.length
+        const nada = o.de === 'todo' ? !s : o.de === 'tareas' ? !porHacer().length : o.de === 'citas' ? !porVenir().length && !sinConfirmar().length : !M.cotizaciones.length
         if (nada) return dicho('nadaPendiente', 'lista')
         return r('lista', 'pendiente', o.de === 'todo' ? T.tienes(s) : undefined)
       }
@@ -564,13 +629,27 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       }
       case 'quitar': {
         if (o.cosa === 'tiempo' || (vista.v === 'tiempo' && !o.n && !o.que)) return cancelaTiempo()
+        if (o.cosa === 'nota') {
+          const x = not() ?? M.notas.at(-1)
+          if (!x) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
+          M.notas = M.notas.filter((y) => y !== x)
+          return dicho('borrada', 'nota_borrada', { texto: T.borradaP(minus(T.tuNota)) })
+        }
         if (o.cosa === 'cita') {
-          const x = k ?? porVenir()[0]
+          const es = (x: Cita) => (!o.que || parecido(quien(x), o.que)) && (!o.del || mismoDia(x.fecha, o.del.fecha))
+          const x = k && es(k) ? k : [...porVenir(), ...sinConfirmar()].find(es)
           if (!x) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
           M.citas = M.citas.filter((y) => y !== x)
           return dicho('borrada', 'cita_borrada', { texto: T.borradaP(quien(x)) })
         }
         if (o.cosa === 'cotizacion' || (c && !o.n && !o.que)) {
+          // «quítala», con un renglón a medias: se va ese renglón, no toda la cotización
+          if (c && !o.cosa && (falta === 'precio' || falta === 'cantidad') && c.renglones.length > 1) {
+            c.renglones.splice(activo, 1)
+            activo = 0
+            falta = undefined
+            return contesta(c)
+          }
           const x = c ?? M.cotizaciones.filter((y) => y.renglones.length).at(-1)
           if (!x) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
           M.cotizaciones = M.cotizaciones.filter((y) => y !== x)
@@ -600,7 +679,9 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         vista = { v: 'tiempo' }
         return r('tiempo_mas', 'tiempoMas', T.sume(T.lapso(o.seg)))
       case 'pausa':
-        if (!M.reloj || M.reloj.sono) return nose()
+        if (M.reloj?.sono || (!M.reloj && M.tareas.some(alarma))) return cancelaTiempo()
+        if (!M.reloj) return r('no_encontro', 'sinReloj', undefined, { tono: 'no' })
+        if (vista.v !== 'cotizacion' && vista.v !== 'cita') vista = { v: 'tiempo' }
         M.reloj.resta ??= queda()
         return r('tiempo_pausa', 'tiempoPausa')
       case 'sigue':
@@ -612,7 +693,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         falta = undefined
         return r('tiempo_sigue', 'tiempoSigue')
       case 'resta':
-        return M.reloj ? r('tiempo_resta', 'aqui', T.resta(T.lapso(queda()))) : nose()
+        if (M.reloj && vista.v !== 'cotizacion' && vista.v !== 'cita') vista = { v: 'tiempo' }
+        return M.reloj ? r('tiempo_resta', 'aqui', T.resta(T.lapso(queda()))) : r('no_encontro', 'sinReloj', undefined, { tono: 'no' })
       case 'llegada':
         vista = { v: 'llegada' }
         if (M.llegada && !M.salida && ahora() - M.llegada < DIA) return r('llegada_ya', 'llegadaYa', T.yaLlego(T.alas(F.hora(M.llegada))))
@@ -628,8 +710,11 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         if (o.texto) return nota(o.texto)
         vista = { v: 'reuniones' }
         return oye() ? r('dicta', 'notaDicta', undefined, { efecto: { t: 'dictar' } }) : ((falta = undefined), r('dicta', 'tareaQue', T.dictaP, { espera: true }))
-      case 'calculo':
-        return dicho('cuenta', 'calculo', { texto: T.da(F.numero(o.valor)), muestra: o.expresion.replace(/\d+(?:\.\d+)?/g, (n) => F.numero(Number(n))), grande: F.numero(o.valor), aro: 'listo', tono: 'listo' })
+      case 'calculo': {
+        const x = dicho('cuenta', 'calculo', { texto: T.da(F.numero(cifra(o.valor))), muestra: o.expresion.replace(/\d+(?:\.\d+)?/g, (n) => F.numero(cifra(Number(n)))), grande: F.numero(cifra(o.valor)), aro: 'listo', tono: 'listo' })
+        if (vista.v === 'dicho') vista.exacto = o.valor
+        return x
+      }
       case 'hora':
         return dicho('aqui', 'hora', { texto: T.son(F.hora(ahora())), muestra: F.dia(ahora()), grande: F.hora(ahora()) })
       case 'fecha':
@@ -646,6 +731,84 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         return dicho('persona', 'persona', { botones: [{ id: 'whatsapp', texto: T.whatsapp }, { id: 'agenda', texto: T.reunion, flojo: true }] })
       case 'clima':
         return dicho('red', 'red')
+      case 'oigo':
+        return c?.estado === 'borrador' || k?.estado === 'propuesta' ? r('oigo', 'oigo', undefined, { espera: true }) : dicho('oigo', 'oigo', { espera: true })
+      case 'animo':
+        return c?.estado === 'borrador' || k?.estado === 'propuesta' ? r('animo', 'animo', undefined, { espera: true }) : dicho('animo', 'animo', { espera: true })
+      case 'chiste':
+        return dicho('chiste', 'chiste')
+      case 'nombre':
+        if (o.nombre) M.nombre = o.nombre.replace(/(?:^|\s)\p{Ll}/gu, (x) => x.toLocaleUpperCase()).slice(0, 40)
+        return o.nombre ? dicho('mucho', 'nombre', { texto: T.muchoGusto(M.nombre!), espera: true }) : M.nombre ? dicho('aqui', 'nombre', { texto: T.teLlamas(M.nombre) }) : dicho('sinNombre', 'nombre', { espera: true })
+      case 'define':
+        return dicho(({ agente: 'defAgente', ia: 'defIa', automatiza: 'defAutomatiza', presencia: 'defPresencia', mando: 'defMando' } as const)[o.de], 'define', o.de === 'agente' || o.de === 'automatiza' ? { botones: [{ id: 'agenda', texto: T.reunion }, { id: 'whatsapp', texto: T.whatsapp, flojo: true }] } : {})
+      case 'demo':
+        return ir('quote')
+      case 'volumen':
+        return dicho('volumen', 'volumen')
+      case 'cuenta':
+        return dicho('queCuenta', 'cuenta', { espera: true })
+      case 'conocean':
+        return dicho('conOcean', 'persona', { botones: [{ id: 'agenda', texto: T.reunion }, { id: 'whatsapp', texto: T.whatsapp, flojo: true }], aro: 'listo' })
+      case 'perdon':
+        return dicho('perdon', 'perdon', { espera: true, botones: [...(antes.length ? [{ id: 'deshacer', texto: T.deshacer }] : []), { id: oye() ? 'hablar' : 'inicio', texto: oye() ? T.hablar : T.inicio, icono: oye() ? ('mic' as const) : undefined, flojo: Boolean(antes.length) }] })
+      case 'idioma': {
+        const otros = (['es', 'en', 'zh'] as const).filter((x) => x !== lang && (!o.a || o.a === x || o.a === lang))
+        return dicho('idiomas', 'idioma', { texto: o.a === lang ? T.yaEn : T.voz.idiomas, botones: otros.map((x, i) => ({ id: `idioma:${x}`, texto: T.lenguas[x], flojo: i > 0 })) })
+      }
+      case 'interes':
+        pide = dijo
+        return dicho(o.pregunta ? 'cuesta' : o.negocio ? 'negocio' : 'interes', 'interes', { botones: [{ id: 'agenda', texto: T.reunion }, { id: 'whatsapp', texto: T.whatsapp, flojo: true }], aro: 'listo' })
+      case 'zona': {
+        const f = (op: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(T.locale, { ...op, timeZone: o.tz }).format(ahora()).replace(/[\u00a0\u202f]/g, ' ')
+        const h = f({ hour: 'numeric', minute: '2-digit', hour12: lang !== 'zh' })
+        return dicho('aqui', 'zona', { texto: T.alla(o.lugar, h), muestra: `${o.lugar} · ${f({ weekday: 'long', day: 'numeric', month: 'long' })}`, grande: h })
+      }
+      case 'faltan': {
+        const h = new Date(ahora()), n = Math.round((o.fecha.getTime() - new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime()) / DIA)
+        return dicho('aqui', 'faltan', { texto: T.faltanDias(n, F.diaBajo(o.fecha)), muestra: F.dia(o.fecha), grande: n > 0 ? T.dias(n) : T.hoy, aro: 'listo' })
+      }
+      case 'cae':
+        return dicho('aqui', 'cae', { texto: T.cae(F.dia(o.fecha)), muestra: T.cae(F.dia(o.fecha)) })
+      case 'parte': {
+        if (!c) return nose()
+        const t = cuentas(c).total
+        if (falta) return contesta(c)
+        if (o.iva) {
+          const x = c.iva || (lang === 'es' ? 19 : 7), u = cuentas({ ...c, iva: x })
+          return r('parte', 'aqui', T.ivaSon(x, $(u.impuesto, c.moneda)), { espera: c.estado === 'borrador' })
+        }
+        return r('parte', 'aqui', o.cuotas ? T.enCuotas(o.cuotas, $(redondeaPago(t / o.cuotas, c.moneda), c.moneda)) : T.parteDe(o.pct!, $(redondeaPago((t * o.pct!) / 100, c.moneda), c.moneda)), { espera: c.estado === 'borrador' })
+      }
+      case 'nocampo':
+        return r('no_campo', 'noCampo', undefined, { espera: true, tono: 'no' })
+      case 'busca':
+        return busca(o)
+      case 'borratodas': {
+        const de = o.de !== 'esto' ? o.de : vista.v === 'lista' && vista.de !== 'todo' ? vista.de : vista.v === 'lista' && !porAprobar().length && !M.citas.length ? 'tareas' : 'todo'
+        if (de === 'todo') return hacer({ t: 'borrar' })
+        const xs = de === 'tareas' ? M.tareas : de === 'citas' ? M.citas : de === 'notas' ? M.notas : M.cotizaciones.filter((x) => !x.ejemplo)
+        if (!xs.length) return dicho('nadaPendiente', 'lista')
+        const x = dicho('borrarTodo', 'borrar_pregunta', { texto: T.borroTodas(T.clases[de]), botones: [{ id: 'si', texto: T.si }, { id: 'no', texto: T.no, flojo: true }], aro: 'pregunta', espera: true, tono: 'pregunta' })
+        alSi = () => {
+          if (de === 'tareas') M.tareas = []
+          else if (de === 'citas') M.citas = []
+          else if (de === 'notas') M.notas = []
+          else M.cotizaciones = []
+          falta = undefined
+          return dicho('borrado', 'borrado', { texto: T.borreTodas(T.clases[de]), aro: 'listo', tono: 'listo' })
+        }
+        return x
+      }
+      case 'deshace': {
+        const s = antes.pop()
+        if (!s) return (c && c.estado === 'borrador' && !c.ejemplo) || (k && k.estado === 'propuesta') ? hacer({ t: 'no' }) : hacer({ t: 'perdon' })
+        ;[M, vista, falta, activo, enCurso] = JSON.parse(s) as [Memoria, Vista, Contexto['falta'] | undefined, number, typeof enCurso]
+        falta ??= undefined
+        const q = cot(), z = cit()
+        const sigueY = q?.estado === 'borrador' && !q.ejemplo ? contesta(q) : z?.estado === 'propuesta' ? propone(z) : null
+        return r('deshace', 'deshecho', sigueY ? T.voz.deshecho + (lang === 'zh' ? '' : ' ') + sigueY.texto : undefined, { espera: Boolean(sigueY) })
+      }
       case 'enviar':
         return enviar(o.por, o.que)
       case 'afuera': {
@@ -653,7 +816,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         // «llama a Mónica» queda en la lista como «Llamar a Mónica»
         if (lang === 'es') for (const [a, b] of INFINITIVO) que = que.replace(a, b)
         que = mayus(que)
-        const x = dicho('afuera', 'afuera', { botones: [{ id: 'si', texto: T.si }, { id: 'no', texto: T.no, flojo: true }], aro: 'pregunta', espera: true, tono: 'pregunta' })
+        const x = dicho(o.casa ? 'casa' : 'afuera', 'afuera', { botones: [{ id: 'si', texto: T.si }, { id: 'no', texto: T.no, flojo: true }], aro: 'pregunta', espera: true, tono: 'pregunta' })
         alSi = () => tarea(que)
         return x
       }
@@ -691,6 +854,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           return dicho('citaCancelada', 'cita_cancelada')
         }
         if (vista.v === 'tiempo') return cancelaTiempo()
+        // «cancélala», con la cita ya agendada: se quita de verdad
+        if (/cancel|取消/.test(llano(dijo)) && (k || c)) return hacer({ t: 'quitar', cosa: k ? 'cita' : 'cotizacion' })
         return inicio()
       case 'inicio':
         return inicio()
@@ -700,15 +865,77 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         return r('sonido', o.si ? 'conSonido' : 'aqui', o.si ? undefined : T.mudo, { efecto: { t: 'sonido', si: o.si } })
       // una cortesía no quita de la pantalla lo que está esperando aprobación
       case 'saludo':
+        if (M.nombre && c?.estado !== 'borrador' && k?.estado !== 'propuesta') return dicho('saludo', 'saludo', { texto: T.hola(M.nombre), espera: true })
+        return (c?.estado === 'borrador' && !c.ejemplo) || k?.estado === 'propuesta' ? r(o.t, o.t, undefined, { espera: true }) : dicho(o.t, o.t, { espera: true })
       case 'gracias':
-        return (c?.estado === 'borrador' && !c.ejemplo) || k?.estado === 'propuesta' ? r(o.t, o.t, undefined, { espera: true }) : dicho(o.t, o.t, { espera: o.t === 'saludo' })
+        return (c?.estado === 'borrador' && !c.ejemplo) || k?.estado === 'propuesta' ? r(o.t, o.t, undefined, { espera: true }) : dicho(o.t, o.t)
       case 'adios':
         return dicho('adios', 'adios')
       default:
         return nose()
     }
   }
-  const nose = () => (vista.v === 'cotizacion' || vista.v === 'cita' ? r('nose', 'nose', undefined, { tono: 'no', espera: true }) : dicho('nose', 'nose', { aro: 'error', tono: 'no', espera: true }))
+  /** no entendió: con algo en pantalla dice cómo cambiarlo; si no, ofrece dejarlo anotado, para que nunca sea un callejón sin salida */
+  function nose(): Respuesta {
+    if (vista.v === 'cotizacion' && !falta) return r('nose', 'noseCotiza', undefined, { tono: 'no', espera: true })
+    if (vista.v === 'cotizacion' || vista.v === 'cita') return r('nose', falta ? 'nose' : 'noseCita', falta === 'precio' ? `${T.voz.nose} ${T.voz.cotizaPrecio}` : undefined, { tono: 'no', espera: true })
+    const que = dijo.trim().replace(/[.,;]+$/, '')
+    // una orden clara que aquí no se hace no es algo que no se entendió
+    if (/^(?:abr|cierr|tom[ae]|pon|reprod|enciend|prend|apag|bloque|activ|desactiv|instal|grab|cambi|open|close|take|put|play|turn|lock|install|record)\p{L}*\s+\S/iu.test(llano(que)) && que.split(/\s+/).length < 6) return dicho('noPuedo', 'nose', { tono: 'no', espera: true })
+    if (lang === 'zh' ? que.length < 6 : que.split(/\s+/).length < 3) return dicho('nose', 'nose', { aro: 'error', tono: 'no', espera: true })
+    const x = dicho('noseAnota', 'nose', { muestra: `${T.voz.noseAnota}\n«${que.length > 60 ? `${que.slice(0, 57)}…` : que}»`, botones: [{ id: 'si', texto: T.si }, { id: 'no', texto: T.no, flojo: true }], aro: 'pregunta', tono: 'no', espera: true })
+    alSi = () => tarea(mayus(que))
+    return x
+  }
+  const mismoDia = (a: number, b: Date) => new Date(a).toDateString() === b.toDateString()
+  const alarma = (t: Tarea) => Boolean(t.aviso) && !t.hecha && /^(?:alarma|alarm|闹钟)$/i.test(t.que)
+  /** los pagos en pesos van sin centavos */
+  const redondeaPago = (v: number, m: Moneda) => (m === 'COP' ? Math.round(v) : redondo(v))
+  /** lo que hay en la agenda: contesta y muestra, sin crear nada */
+  function busca(o: Extract<Orden, { t: 'busca' }>): Respuesta {
+    const una = (x: Cita, hizo = 'busca'): Respuesta => {
+      vista = { v: 'cita', id: x.id }
+      const t = [quien(x), F.diaBajo(x.fecha), F.hora(x.fecha), ...(x.lugar ? [minus(x.lugar)] : [])]
+      return x.estado === 'propuesta' ? { ...propone(x), texto: T.sinConfirmar(t) } : r(hizo, 'aqui', T.esLaCita(t))
+    }
+    const todas = [...porVenir(), ...sinConfirmar()]
+    if (o.prox || o.que) {
+      if (o.falta) {
+        const z = o.que ? todas.find((y) => parecido(`${quien(y)} ${y.motivo ?? ''}`, o.que!)) : todas[0]
+        if (!z) return o.que && todas.length ? r('no_encontro', 'noEncontre', undefined, { tono: 'no' }) : dicho('sinCitas', 'busca')
+        vista = { v: 'cita', id: z.id }
+        return r('busca', 'aqui', T.faltaPara(T.largo((z.fecha - ahora()) / 1000), quien(z)))
+      }
+      const x = o.que ? todas.find((y) => parecido(`${quien(y)} ${y.motivo ?? ''} ${y.lugar ?? ''}`, o.que!)) ?? (o.cuando ? todas.find((y) => mismoDia(y.fecha, o.cuando!.fecha)) : undefined) : todas[0]
+      return x ? una(x) : dicho('sinCitas', 'busca')
+    }
+    if (o.cuando || o.semana) {
+      const de = o.cuando?.fecha ?? new Date(ahora()), fin = new Date(de.getFullYear(), de.getMonth(), de.getDate() + (o.semana ? (7 - de.getDay()) % 7 || 7 : 0), 23, 59, 59).getTime()
+      const ini = new Date(de.getFullYear(), de.getMonth(), de.getDate()).getTime()
+      const xs = [...porVenir(), ...sinConfirmar()].filter((x) => x.fecha >= ini && x.fecha <= fin).sort((a, b) => a.fecha - b.fecha)
+      // «¿estoy libre el jueves a las 3?»
+      if (o.libre && o.cuando?.hora) {
+        const f = o.cuando.fecha.getTime(), x = xs.find((y) => y.fecha <= f && f < y.fecha + y.min * 60_000)
+        return x ? una(x) : dicho('aqui', 'busca', { texto: T.libreA(F.diaBajo(f), F.hora(f)), aro: 'listo' })
+      }
+      const ts = porHacer().filter((x) => x.fecha !== undefined && x.fecha >= ini && x.fecha <= fin)
+      const nombra1 = (f: number) => (mismoDia(f, new Date(ahora())) ? T.hoy : mismoDia(f, new Date(ahora() + DIA)) ? T.manana : T.elDia(F.diaBajo(f)))
+      const nombre = o.semana ? T.estaSemana : nombra1(ini)
+      // «¿qué tengo el miércoles?», y la cita es el miércoles de la otra semana
+      if (!xs.length && !ts.length && o.cuando?.semana !== undefined) {
+        const x = todas.find((y) => y.fecha > fin && y.fecha < fin + 13 * DIA && new Date(y.fecha).getDay() === o.cuando!.semana)
+        if (x) {
+          vista = { v: 'cita', id: x.id }
+          return x.estado === 'propuesta' ? una(x) : r('busca', 'aqui', `${T.diaLibre(nombre)} ${T.eseDia(nombra1(x.fecha), [`${quien(x)}, ${F.hora(x.fecha)}`])}`)
+        }
+      }
+      if (!xs.length && !ts.length) return dicho('aqui', 'busca', { texto: T.diaLibre(nombre), aro: 'listo' })
+      const dicta = [...xs.map((x) => `${quien(x)}, ${o.semana ? `${F.semana(x.fecha)} ` : ''}${F.hora(x.fecha)}`), ...ts.map((x) => minus(x.que))]
+      vista = { v: 'lista', de: xs.length ? 'citas' : 'tareas' }
+      return r('busca', 'aqui', T.eseDia(nombre, dicta.slice(0, 4)))
+    }
+    return todas.length ? una(todas[0]) : dicho('sinCitas', 'busca')
+  }
   function inicio(): Respuesta {
     vista = { v: 'inicio' }
     falta = undefined
@@ -716,6 +943,12 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     return r('inicio', 'saludo')
   }
   function cancelaTiempo(): Respuesta {
+    const a = M.tareas.filter(alarma)
+    if (!M.reloj && !a.length) return r('no_encontro', 'sinReloj', undefined, { tono: 'no' })
+    if (!M.reloj) {
+      M.tareas = M.tareas.filter((x) => !alarma(x))
+      return dicho('borrada', 'tarea_borrada', { texto: T.borradaP(minus(a[0].que)) })
+    }
     M.reloj = null
     falta = undefined
     vista = { v: 'inicio' }
@@ -734,18 +967,33 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       vista: vista.v === 'cotizacion' ? 'cotizacion' : vista.v === 'cita' ? 'cita' : vista.v === 'tiempo' ? 'tiempo' : vista.v === 'lista' ? 'tareas' : 'inicio',
       falta,
       ...(c?.renglones[activo] ? { renglon: c.renglones[activo], renglones: c.renglones, moneda: c.moneda } : {}),
+      ...(M.reloj ? { reloj: true } : {}),
+      ...(vista.v === 'dicho' && vista.voz === 'cuenta' && vista.exacto !== undefined ? { valor: vista.exacto } : {}),
+      ...(c?.estado === 'aprobada' || cit()?.estado === 'agendada' ? { cerrada: true } : {}),
     }
   }
+  /** corre algo y, si cambió lo que la persona tiene, deja apuntado cómo estaba */
+  function conMemoria<X>(f: () => X): X {
+    const foto = JSON.stringify([M, vista, falta ?? null, activo, enCurso]), era = JSON.stringify([M.cotizaciones, M.citas, M.tareas, M.notas])
+    const cuantosHabia = antes.length
+    const x = f()
+    if (antes.length >= cuantosHabia && era !== JSON.stringify([M.cotizaciones, M.citas, M.tareas, M.notas])) antes = [...antes, foto].slice(-12)
+    return x
+  }
   function decir(frase: string): Respuesta {
+    dijo = frase
+    return conMemoria(() => decirlo(frase))
+  }
+  function decirlo(frase: string): Respuesta {
     const cuandoEs = new Date(ahora())
     let o = entender(frase, lang, cuandoEs, contexto())
     // «¿qué hora es?» y después «mejor 30»: se sigue hablando de la cotización
     if ((o.t === 'nose' || o.t === 'clima') && enCurso && vista.v !== enCurso.v && sigue(enCurso)) {
-      const antes = vista
+      const donde = vista
       vista = enCurso
       const p = entender(frase, lang, cuandoEs, contexto())
-      if (/^(?:ajustar|mover|total|pregunta|archivo)$/.test(p.t)) o = p
-      else vista = antes
+      if (/^(?:ajustar|mover|total|pregunta|archivo|parte)$/.test(p.t)) o = p
+      else vista = donde
     }
     return anota(responde(hacer(o)))
   }
@@ -759,6 +1007,12 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
 
   /** un botón, una fila o un icono de la pantalla */
   function tocar(id: string): Respuesta | null {
+    // el «+» repetido es un solo cambio: «deshaz» vuelve a la cantidad de antes de empezar
+    if ((id === 'mas' || id === 'menos') && ultimoToque) return tocarlo(id)
+    ultimoToque = id === 'mas' || id === 'menos'
+    return conMemoria(() => tocarlo(id))
+  }
+  function tocarlo(id: string): Respuesta | null {
     const c = cot(), k = cit()
     const [que, arg] = id.split(':')
     const salida = ((): Respuesta | null => {
@@ -779,8 +1033,13 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         case 'enviar':
           return enviar('', '')
         case 'whatsapp':
+          return r(que, 'persona', undefined, { efecto: { t: que, ...(pide ? { pide } : {}) } })
         case 'agenda':
           return r(que, 'persona', undefined, { efecto: { t: que } })
+        case 'deshacer':
+          return hacer({ t: 'deshace' })
+        case 'idioma':
+          return r('idioma', 'idiomas', '', { efecto: { t: 'idioma', a: arg as Idioma } })
         case 'acta': {
           const n = vista.v === 'nota' ? M.notas.find((x) => x.id === (vista as { id: number }).id) : undefined
           return n ? r('acta', 'aqui', undefined, { efecto: { t: 'acta', de: n } }) : null
@@ -838,7 +1097,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
             if (f > ahora()) k.fecha = Math.round(f / 1_800_000) * 1_800_000
             k.hora = true
             falta = undefined
-            return r('cita_toque', 'citaLista', T.propone(F.dia(k.fecha), F.hora(k.fecha)), { calla: true })
+            return r('cita_toque', 'citaLista', T.propone([F.dia(k.fecha), F.hora(k.fecha)]), { calla: true })
           }
           if (vista.v === 'tiempo' && M.reloj?.resta != null) {
             M.reloj.resta = Math.max(60, Math.min(10_800, Math.round(M.reloj.resta / 60) * 60 + s * 60))
@@ -945,7 +1204,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           estado: lista ? T.agendada : c.hora ? T.esperaSi : T.sinFecha,
           rotulo: F.dia(c.fecha),
           grande: lista ? F.hora(c.fecha) : undefined,
-          texto: c.con && c.motivo ? `${quien(c)}\n${c.motivo} · ${T.dura(c.min)}` : `${quien(c)} · ${T.dura(c.min)}`,
+          texto: c.lugar || (c.con && c.motivo) ? `${quien(c)}\n${[c.con ? c.motivo : '', c.lugar ? minus(c.lugar) : '', T.dura(c.min)].filter(Boolean).join(' · ')}` : `${quien(c)} · ${T.dura(c.min)}`,
           paso: lista ? undefined : { valor: F.hora(c.fecha), menos: 'menos', mas: 'mas', cifra: true },
           botones: lista ? [{ id: 'ics', texto: T.ics }, { id: 'inicio', texto: T.listo, flojo: true }, ...(entrega.cita === 'archivo' ? [{ id: 'google', texto: T.google, flojo: true, lado: true }] : []), { id: 'enviar', texto: T.porWhatsapp, flojo: true, lado: true }] : [{ id: 'si', texto: T.agendar }, { id: 'no', texto: T.cancelar, flojo: true }],
           dibujo: lista ? 'visto' : undefined,
@@ -955,7 +1214,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         const de = vista.de
         const filas: Fila[] = []
         if (de === 'todo' || de === 'cotizaciones') for (const c of (de === 'todo' ? porAprobar() : M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length)).slice().reverse()) filas.push({ id: `fila:${c.id}`, izq: c.cliente ?? T.cotizacion, der: $(cuentas(c).total, c.moneda) })
-        if (de === 'todo' || de === 'citas') for (const c of porVenir()) filas.push({ id: `fila:${c.id}`, izq: quien(c), der: pronta(c.fecha) })
+        if (de === 'todo' || de === 'citas') for (const c of [...sinConfirmar(), ...porVenir()]) filas.push({ id: `fila:${c.id}`, izq: quien(c), der: c.estado === 'propuesta' ? T.sinConfirma : pronta(c.fecha) })
         if (de === 'todo' || de === 'tareas') for (const t of [...porHacer(), ...M.tareas.filter((x) => x.hecha).slice(-3)]) filas.push({ id: `fila:${t.id}`, izq: t.que, der: t.fecha ? (t.todoElDia ? (t.fecha - ahora() < 6 * DIA ? mayus(F.semana(t.fecha)) : F.fechaCorta(t.fecha)) : t.fecha - ahora() < DIA && new Date(t.fecha).getDate() === new Date(ahora()).getDate() ? F.hora(t.fecha) : pronta(t.fecha)) : undefined, hecha: t.hecha })
         if (!filas.length) break
         return { clave: `lista${de}`, modo: 'tarjeta', mision: 'home', aro: 'reposo', estado: cuantos() || T.nada, rotulo: de === 'citas' ? T.cita : de === 'cotizaciones' ? T.cotizacion : T.pendientes, filas, botones: [oye() ? mic : { id: 'agregar', texto: T.agregar }, { id: 'inicio', texto: T.inicio, flojo: true }] }
@@ -1014,7 +1273,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   /** de lo que se está hablando, para sugerir la frase que sigue */
   function tema(): keyof Textos['sugiere'] {
     const c = cot()
-    if (c?.estado === 'borrador') return falta === 'precio' ? 'precio' : falta === 'renglones' ? 'renglones' : 'cotizacion'
+    if (c?.estado === 'borrador') return falta === 'precio' ? 'precio' : falta === 'cantidad' ? 'cantidad' : falta === 'renglones' ? 'renglones' : 'cotizacion'
     if (cit()?.estado === 'propuesta') return 'cita'
     if (vista.v === 'tiempo' && M.reloj && !M.reloj.sono) return falta === 'tiempo' ? 'cuanto' : 'tiempo'
     if (vista.v === 'reuniones') return 'reuniones'
