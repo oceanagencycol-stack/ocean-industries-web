@@ -62,6 +62,9 @@ export function datosDe(p, ctx) {
         return { '@type': 'ListItem', position: i + 1, item: { '@type': 'WebSite', '@id': `${yo}#${c.id}`, name: o.nombre, url: o.url, description: [c.reto, ...c.hecho, c.nota].filter(Boolean).join(' '), genre: o.tipo, image: url(`/v17/trabajo/${o.img}.webp`), creator: { '@id': ORG_ID } } }
       }),
     })
+  } else if (p.proceso) {
+    // habla de la empresa, no de un servicio
+    principal = { '@id': ORG_ID }
   } else if (p.guia_) {
     principal = { '@id': `${yo}#articulo` }
     extra.push({

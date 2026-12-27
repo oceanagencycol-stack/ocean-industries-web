@@ -15,7 +15,7 @@ const abs = (href) => (href.startsWith('/') ? S + href.replace('?lang=es', '') :
 export function resumen(paginas, obras) {
   const P = paginas.filter((p) => !p.noindex)
   const lista = (l, f) => P.filter((p) => p.lang === l && f(p)).map((p) => `- [${p.title.replace(/ \| Ocean Industries$/, '')}](${S}/${p.slug}): ${p.description}`).join('\n')
-  const sol = (p) => p.topic && !p.about && !p.proyectos && !p.guia_, sector = (p) => !!p.sector, ciudad = (p) => !p.topic && !p.sector, otra = (p) => p.about || p.proyectos || p.guia_
+  const sol = (p) => p.topic && !p.about && !p.proyectos && !p.guia_, sector = (p) => !!p.sector, ciudad = (p) => !p.topic && !p.sector && !p.proceso, otra = (p) => p.about || p.proyectos || p.guia_ || p.proceso
   return `# ${E.name} (${E.legalName})
 
 > ${E.def.en}

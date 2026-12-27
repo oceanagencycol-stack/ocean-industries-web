@@ -4,7 +4,8 @@
  */
 import { E, ldScript } from '../v17/entidad.mjs'
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+// «50 %» no se parte entre dos líneas
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/(\d) %/g, '$1\u00a0%')
 export const wa = (txt) => `${E.whatsappHref}?text=${encodeURIComponent(txt)}`
 
 /** los enlaces y las palabras que se repiten en todas las páginas */
@@ -16,8 +17,8 @@ export const U = {
     menuExtra: [['/soluciones', 'Todas las soluciones'], ['/?lang=es#lab', 'Demos'], ['#contacto', 'Contacto']],
     pie: [
       ['Soluciones', [['/agentes-ia', 'Agentes de IA'], ['/software-empresarial', 'Software a la medida'], ['/desarrollo-web', 'Desarrollo web'], ['/marketing-crecimiento', 'Marketing estratégico'], ['/soluciones', 'Todas las soluciones']]],
-      ['Por negocio', [['/clinicas-esteticas', 'Clínicas estéticas'], ['/contratistas', 'Contratistas'], ['/seguimiento-cotizaciones', 'Empresas que cotizan']]],
-      ['Empresa', [['/sobre-ocean', 'Qué es OCEAN'], ['/proyectos', 'Proyectos'], ['/guia-probar-agente-ia', 'Guía: probar un agente de IA'], ['/?lang=es#innovacion', 'Innovación'], ['/?lang=es#founder-credentials-h', 'Conoce nuestra trayectoria']]],
+      ['Por negocio', [['/clinicas-esteticas', 'Clínicas estéticas'], ['/contratistas', 'Contratistas'], ['/seguimiento-cotizaciones', 'Empresas que cotizan'], ['/empresas', 'Empresas medianas y grandes']]],
+      ['Empresa', [['/sobre-ocean', 'Qué es OCEAN'], ['/como-trabajamos', 'Cómo trabajamos'], ['/proyectos', 'Proyectos'], ['/guia-probar-agente-ia', 'Guía: probar un agente de IA'], ['/?lang=es#innovacion', 'Innovación'], ['/?lang=es#founder-credentials-h', 'Conoce nuestra trayectoria']]],
       ['Dónde trabajamos', [['/cali', 'Cali'], ['/cartagena', 'Cartagena'], ['/miami-es', 'Miami']]],
     ],
     ruta: 'Ruta', portada: 'Inicio', soluciones: ['/soluciones', 'Soluciones'], actualizada: 'Página actualizada el',
@@ -32,8 +33,8 @@ export const U = {
     menuExtra: [['/solutions', 'All solutions'], ['/en#lab', 'Demos'], ['#contacto', 'Contact']],
     pie: [
       ['Solutions', [['/ai-agents', 'AI agents'], ['/business-software', 'Custom software'], ['/web-development', 'Web development'], ['/growth-marketing', 'Strategic marketing'], ['/solutions', 'All solutions']]],
-      ['By business', [['/aesthetic-clinics', 'Med spas and clinics'], ['/contractors', 'Contractors'], ['/sales-automation', 'Companies that quote']]],
-      ['Company', [['/about-ocean', 'About OCEAN'], ['/projects', 'Projects'], ['/ai-agent-checklist', 'Guide: testing an AI agent'], ['/en#innovacion', 'Innovation'], ['/en#founder-credentials-h', 'Explore our leadership']]],
+      ['By business', [['/aesthetic-clinics', 'Med spas and clinics'], ['/contractors', 'Contractors'], ['/sales-automation', 'Companies that quote'], ['/mid-size-companies', 'Mid-size and large companies']]],
+      ['Company', [['/about-ocean', 'About OCEAN'], ['/how-we-work', 'How we work'], ['/projects', 'Projects'], ['/ai-agent-checklist', 'Guide: testing an AI agent'], ['/en#innovacion', 'Innovation'], ['/en#founder-credentials-h', 'Explore our leadership']]],
       ['Where we work', [['/miami', 'Miami'], ['/cartagena-en', 'Cartagena']]],
     ],
     ruta: 'Breadcrumb', portada: 'Home', soluciones: ['/solutions', 'Solutions'], actualizada: 'Page updated on',
@@ -117,6 +118,9 @@ export function dock(lang, mensaje) {
 `
 }
 
+/** el canal que se usa en cada mercado va primero: WhatsApp en español, la línea de Estados Unidos en inglés (como en la portada) */
+export const deLaCasa = (lang, whatsapp, linea) => (lang === 'es' ? [whatsapp, linea] : [linea, whatsapp]).join('\n          ')
+
 /** 2026-12-24 → «24 de diciembre de 2026» o «December 24, 2026» */
 export const fechaLarga = (iso, lang) => new Intl.DateTimeFormat(lang === 'es' ? 'es-CO' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
 
@@ -127,8 +131,7 @@ export function pie({ lang, langNav, mensaje, actualizado }) {
       <div class="ln-foot__cols">
         ${u.pie.map(([h, l]) => `<nav aria-label="${h}, ${u.enPie}"><p class="ln-foot__h">${h}</p><ul>${l.map(([x, t]) => `<li>${enlace(x, t)}</li>`).join('')}</ul></nav>`).join('\n        ')}
         <div><p class="ln-foot__h">${u.contacto}</p><ul>
-          <li>${enlace(wa(mensaje), `WhatsApp <span class="nw">${E.whatsappText}</span>`)}</li>
-          <li>${enlace(`tel:${E.phoneUSHref}`, `${u.llamada} <span class="nw">${E.phoneUSText}</span>`)}</li>
+          ${deLaCasa(lang, `<li>${enlace(wa(mensaje), `WhatsApp <span class="nw">${E.whatsappText}</span>`)}</li>`, `<li>${enlace(`tel:${E.phoneUSHref}`, `${u.llamada} <span class="nw">${E.phoneUSText}</span>`)}</li>`)}
           <li>${enlace(`mailto:${E.email}`, E.email)}</li>
         </ul></div>
       </div>

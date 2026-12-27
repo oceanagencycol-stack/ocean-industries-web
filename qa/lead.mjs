@@ -79,7 +79,9 @@ assert.equal(aE164('555 0142'), null, 'sin país claro no se inventa un indicati
 assert.equal(leerContacto('wx_ocean88', 'es').ok, false); assert.equal(leerContacto('wx_ocean88', 'zh').tipo, 'wechat')
 // cargo y plazo opcionales: nunca llegan vacíos al CRM
 r = await handleLead(req({ empresa: 'Hotel Ejemplo', problema: 'de noche nadie contesta', contacto: '3001234567', intencion: 'quote', servicio: 'ai', lang: 'es' }), env, fakeFetch)
-assert.equal(r.status, 202); assert.equal(sent.body.cargo, 'Sin indicar'); assert.equal(sent.body.horizonte, 'Sin indicar')
+assert.equal(r.status, 202); assert.equal(sent.body.cargo, 'Sin indicar'); assert.equal(sent.body.horizonte, 'Sin indicar'); assert.equal(sent.body.tamano, 'Sin indicar')
+r = await handleLead(req({ ...ok, tamano: '51 a 200 personas', entrada: '/empresas' }), env, fakeFetch)
+assert.equal(sent.body.tamano, '51 a 200 personas'); assert.equal(sent.body.entrada, '/empresas')
 r = await handleLead(req({ ...ok, cargo: 'x'.repeat(121) }), env, fakeFetch)
 assert.equal(r.status, 422); assert.deepEqual(r.json.fields, ['cargo'])
 // la campaña llega limpia y corta; lo que no se conoce no pasa

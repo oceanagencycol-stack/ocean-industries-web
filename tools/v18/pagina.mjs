@@ -8,7 +8,7 @@ import { sello } from '../v19/sello.mjs'
 import { E } from '../v17/entidad.mjs'
 import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
 import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, sectores, tabla, tarjetas, TX } from './bloques.mjs'
-import { barra, cabeza, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
+import { barra, cabeza, deLaCasa, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
 
 const T = {
   es: {
@@ -49,6 +49,10 @@ Object.assign(TEMA, {
   contratistas: { servicio: 'web', ej: { es: 'Ej.: mi web no trae llamadas', en: 'E.g., my website does not bring calls' }, wa: { es: 'LOCAL. Hola OCEAN, soy contratista y quiero que revisen mi web.', en: 'LOCAL. Hi OCEAN, I am a contractor and I would like a website review.' } },
   cotizaciones: { servicio: 'automation', ej: { es: 'Ej.: enviamos cotizaciones y nadie les hace seguimiento', en: 'E.g., we send quotes and nobody follows up' }, wa: { es: 'SEGUIMIENTO. Hola OCEAN, queremos ordenar el seguimiento de nuestras cotizaciones.', en: 'Hi OCEAN, we would like to organize our quote follow-up.' } },
 })
+Object.assign(TEMA, {
+  empresas: { servicio: 'software', ej: { es: 'Ej.: cada sede lleva su propio inventario y los números no cuadran', en: 'E.g., each location keeps its own stock sheet and the numbers never match' }, wa: { es: 'PROCESO. Hola OCEAN, tenemos una empresa con varias áreas y queremos revisar un proceso.', en: 'PROCESS. Hi OCEAN, we run a company with several teams and want to review a process.' } },
+  proceso: { servicio: 'explore', ej: { es: 'Ej.: necesitamos conectar ventas, bodega y contabilidad', en: 'E.g., we need to connect sales, warehouse and accounting' }, wa: { es: 'Hola OCEAN, leí cómo trabajan y quiero hablar de un proyecto.', en: 'Hi OCEAN, I read how you work and I would like to discuss a project.' } },
+})
 TEMA['washington-dc'] = { servicio: 'explore', ej: TEMA.voice.ej, wa: { es: 'Hola OCEAN, quiero conversar.', en: 'Hi OCEAN, I would like to talk.' } }
 
 /** las demostraciones del LAB: [nombre, qué se hace, el botón] y su ancla en la portada */
@@ -71,7 +75,7 @@ const DEMO = {
   },
 }
 // la llamada ya suena dentro de las páginas de agentes, Miami y Cartagena: allí las demostraciones son las otras
-const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], clinicas: ['wa', 'crm', 'flow'], contratistas: ['quote', 'crm', 'flow'], cotizaciones: ['quote', 'crm', 'flow'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
+const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], clinicas: ['wa', 'crm', 'flow'], contratistas: ['quote', 'crm', 'flow'], cotizaciones: ['quote', 'crm', 'flow'], empresas: ['crm', 'flow', 'doc'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
 const ancla = (d) => (d === 'llamada' ? '#llamada' : `#demo-${d}`)
 
 const FOTO = {
@@ -85,6 +89,8 @@ const SECTOR = {
   contratista: { es: 'Web de ejemplo de una empresa de aire acondicionado, con el botón de llamar y el número de licencia a la vista.', en: 'Sample website for an air conditioning company, with the call button and the license number in sight.' },
   'contratista-reporte': { es: 'Reporte de ejemplo: de dónde llegaron las llamadas y solicitudes del mes.', en: 'Sample report: where the month’s calls and requests came from.' },
   cotizaciones: { es: 'Tablero de ejemplo con las cotizaciones abiertas, su responsable y el próximo paso. Una lleva nueve días sin respuesta.', en: 'Sample board with open quotes, their owner and the next step. One has gone nine days without a reply.' },
+  empresa: { es: 'Tablero de ejemplo de una empresa con cuatro sedes: ventas, pedidos, inventario y tres asuntos que necesitan una decisión.', en: 'Sample dashboard for a company with four locations: sales, orders, stock and three items that need a decision.' },
+  'empresa-aprobacion': { es: 'Compra de ejemplo que espera la aprobación de gerencia, con el motivo y lo que revisó la IA.', en: 'Sample purchase waiting for management’s approval, with the reason and what the AI checked.' },
   'cotizaciones-aviso': { es: 'Aviso de ejemplo para el vendedor, con el resumen de lo que ya se habló.', en: 'Sample alert for the rep, with a summary of the conversation so far.' },
 }
 /** la imagen de la portada de cada página: una base y una pieza real por encima */
@@ -99,6 +105,8 @@ const VISTA = {
   clinicas: [['sector', 'clinica'], ['sector', 'clinica-chat']],
   contratistas: [['sector', 'contratista'], ['sector', 'contratista-reporte']],
   cotizaciones: [['sector', 'cotizaciones'], ['sector', 'cotizaciones-aviso']],
+  empresas: [['sector', 'empresa'], ['sector', 'empresa-aprobacion']],
+  proceso: [['lab', 'doc'], ['sector', 'empresa-aprobacion']],
   index: [['lab', 'crm'], ['lab', 'wa']],
   guide: [['lab', 'wa'], ['lab', 'llamada']],
 }
@@ -193,7 +201,7 @@ export function pagina(r, ctx) {
         <ul class="ln-works ln-works--${demos.length}">${demos
           .map((d) => {
             const [n, que, cta] = DEMO[l][d]
-            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}"><span class="sub">${cta}</span> <span aria-hidden="true">→</span></a></li>`
+            return `<li class="ln-work ln-work--demo"><figure>${imgLab(d, l, '(max-width: 760px) 92vw, 30vw', t.captura + n)}</figure><h3>${esc(n)}</h3><p class="k">${t.demoK}</p><p>${esc(que)}</p><a href="${inicio}${ancla(d)}"><span class="sub">${cta}</span>&nbsp;<span aria-hidden="true">→</span></a></li>`
           })
           .join('')}</ul>
       </section>
@@ -233,7 +241,7 @@ export function pagina(r, ctx) {
           perfiles(r)
 
   return (
-    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.sector ? 'sector' : r.topic ? 'solucion' : 'ciudad' }) +
+    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about || r.proceso ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.sector ? 'sector' : r.topic ? 'solucion' : 'ciudad' }) +
     `  <body class="in">
 ${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main id="main" tabindex="-1">
 ` +
@@ -258,8 +266,7 @@ function contacto(l, tema, mensaje) {
           <p>${t.chP}</p>
           <p class="ln-contacto__h" id="h-directo">${t.directo}</p>
           <ul class="ln-ch" aria-labelledby="h-directo">
-            <li>${enlace(wa(mensaje), `<b>WhatsApp</b><span>${E.whatsappText}</span>`, ' data-lead-wa')}</li>
-            <li>${enlace(`tel:${E.phoneUSHref}`, `<b>${u.llamada}</b><span>${E.phoneUSText}</span>`)}</li>
+            ${deLaCasa(l, `<li>${enlace(wa(mensaje), `<b>WhatsApp</b><span>${E.whatsappText}</span>`, ' data-lead-wa')}</li>`, `<li>${enlace(`tel:${E.phoneUSHref}`, `<b>${u.llamada}</b><span>${E.phoneUSText}</span>`)}</li>`)}
             <li>${enlace(`mailto:${E.email}`, `<b>${u.correo}</b><span>${E.email}</span>`)}</li>
           </ul>
         </div>

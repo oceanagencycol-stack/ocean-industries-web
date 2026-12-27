@@ -94,7 +94,7 @@ export function saber(r, l) {
     'saber', r.saberH, 'ln-saber',
     `%h
         <ul class="ln-grid">${r.saber.map(([h, p, [n, u]]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="ln-fuente">${t.fuente} <a href="${esc(u)}"${fuera} data-fuente><span class="sub">${esc(n)}</span> <span aria-hidden="true">↗</span></a></p></li>`).join('')}</ul>
-        <p class="ln-nota">${esc(r.nota)}${r.guia ? ` <a href="${r.guia[0]}"><span class="sub">${esc(r.guia[1])}</span> <span aria-hidden="true">→</span></a>` : ''}</p>`,
+        <p class="ln-nota">${esc(r.nota)}${r.guia ? ` <a href="${r.guia[0]}"><span class="sub">${esc(r.guia[1])}</span>&nbsp;<span aria-hidden="true">→</span></a>` : ''}</p>`,
   )
 }
 
@@ -114,7 +114,7 @@ export function tarjetas(r, de) {
         <ul class="ln-works ln-works--2">${r.tarjetas
           .map(([slug, linea]) => {
             const x = de(slug)
-            return `<li class="ln-work"><figure>${x.img}</figure><h3>${esc(x.nombre)}</h3><p>${esc(linea)}</p><a href="/${slug}"><span class="sub">${esc(x.ver)}</span> <span aria-hidden="true">→</span></a></li>`
+            return `<li class="ln-work"><figure>${x.img}</figure><h3>${esc(x.nombre)}</h3><p>${esc(linea)}</p><a href="/${slug}"><span class="sub">${esc(x.ver)}</span>&nbsp;<span aria-hidden="true">→</span></a></li>`
           })
           .join('')}</ul>`,
   )

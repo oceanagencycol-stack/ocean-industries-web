@@ -189,6 +189,7 @@
           <a href="/clinicas-esteticas"><strong>Clínicas estéticas</strong><span>Citas por WhatsApp, a toda hora.</span><i aria-hidden="true">↗</i></a>
           <a href="/contratistas"><strong>Contratistas</strong><span>Webs que reciben llamadas.</span><i aria-hidden="true">↗</i></a>
           <a href="/seguimiento-cotizaciones"><strong>Empresas que cotizan</strong><span>Seguimiento a cada cotización.</span><i aria-hidden="true">↗</i></a>
+          <a class="market-links__ancha" href="/empresas"><strong>Empresas medianas y grandes</strong><span>Varias áreas o sedes en un solo sistema, por etapas.</span><i aria-hidden="true">↗</i></a>
         </nav>
         <nav class="market-links" aria-label="Soluciones por ciudad">
           <p class="market-links__label">Soluciones por ciudad</p>
@@ -608,8 +609,15 @@
             <label class="lead__f lead__f--wide"><span class="lead__l">¿Qué quieres resolver?</span><textarea name="problema" required minlength="10" maxlength="1000" rows="4" placeholder="Ej.: de noche nadie contesta las reservas"></textarea></label>
             <label class="lead__f"><span class="lead__l">Empresa</span><input name="empresa" autocomplete="organization" required minlength="2" maxlength="120" placeholder="Nombre de tu empresa" /></label>
             <label class="lead__f lead__contact" data-lead-contact hidden><span class="lead__l" data-contact-label>WhatsApp o correo</span><input name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled placeholder="300 000 0000 o ana@empresa.com" /><small data-contact-help>Por aquí te respondemos.</small></label>
-            <details class="lead__more"><summary>Agregar cargo y plazo <span>(opcional)</span></summary><div class="lead__moregrid">
+            <details class="lead__more"><summary>Agregar cargo, tamaño y plazo <span>(opcional)</span></summary><div class="lead__moregrid">
               <label class="lead__f"><span class="lead__l">Tu cargo</span><input name="cargo" autocomplete="organization-title" maxlength="120" placeholder="Ej.: gerente de operaciones" /></label>
+              <fieldset class="lead__f lead__when">
+                <legend class="lead__l">¿Cuántas personas trabajan en la empresa?</legend>
+                <label><input type="radio" name="tamano" value="1 a 10 personas" /><span>1 a 10</span></label>
+                <label><input type="radio" name="tamano" value="11 a 50 personas" /><span>11 a 50</span></label>
+                <label><input type="radio" name="tamano" value="51 a 200 personas" /><span>51 a 200</span></label>
+                <label><input type="radio" name="tamano" value="Más de 200 personas" /><span>Más de 200</span></label>
+              </fieldset>
               <fieldset class="lead__f lead__when">
                 <legend class="lead__l">¿Cuándo te gustaría implementarlo?</legend>
                 <label><input type="radio" name="horizonte" value="Este mes" /><span>Este mes</span></label>
@@ -646,6 +654,7 @@
             <li class="chans__mail"><a href="mailto:oceanagencycol@gmail.com" data-contact><b>Correo</b><span>oceanagencycol@gmail.com</span></a></li>
           </ul>
           <!--CONTACTO_ZH-->
+          <p class="close__mas"><a href="/como-trabajamos">Cómo trabajamos: contrato, datos y seguridad<span aria-hidden="true">&nbsp;↗</span></a></p>
         </div>
       </section>
     </main>
@@ -654,8 +663,8 @@
       <p class="foot__sea" aria-hidden="true"><span>De lo más alto</span> <em>a lo más profundo.</em></p>
       <div class="foot__cols">
         <nav class="foot__col" aria-label="Soluciones, pie de página"><p class="foot__h">Soluciones</p><ul><li><a href="/agentes-ia">Agentes de IA</a></li><li><a href="/software-empresarial">Software a la medida</a></li><li><a href="/desarrollo-web">Desarrollo web</a></li><li><a href="/marketing-crecimiento">Marketing estratégico</a></li><li><a href="/soluciones">Todas las soluciones</a></li></ul></nav>
-        <nav class="foot__col" aria-label="Por negocio, pie de página"><p class="foot__h">Por negocio</p><ul><li><a href="/clinicas-esteticas">Clínicas estéticas</a></li><li><a href="/contratistas">Contratistas</a></li><li><a href="/seguimiento-cotizaciones">Empresas que cotizan</a></li></ul></nav>
-        <nav class="foot__col" aria-label="Empresa, pie de página"><p class="foot__h">Empresa</p><ul><li><a href="/sobre-ocean">Qué es OCEAN</a></li><li><a href="/proyectos">Proyectos</a></li><li><a href="/guia-probar-agente-ia">Guía: probar un agente de IA</a></li><li><a href="#innovacion">Innovación</a></li><li><a href="#equipo">El equipo</a></li></ul></nav>
+        <nav class="foot__col" aria-label="Por negocio, pie de página"><p class="foot__h">Por negocio</p><ul><li><a href="/clinicas-esteticas">Clínicas estéticas</a></li><li><a href="/contratistas">Contratistas</a></li><li><a href="/seguimiento-cotizaciones">Empresas que cotizan</a></li><li><a href="/empresas">Empresas medianas y grandes</a></li></ul></nav>
+        <nav class="foot__col" aria-label="Empresa, pie de página"><p class="foot__h">Empresa</p><ul><li><a href="/sobre-ocean">Qué es OCEAN</a></li><li><a href="/como-trabajamos">Cómo trabajamos</a></li><li><a href="/proyectos">Proyectos</a></li><li><a href="/guia-probar-agente-ia">Guía: probar un agente de IA</a></li><li><a href="#innovacion">Innovación</a></li><li><a href="#equipo">El equipo</a></li></ul></nav>
         <nav class="foot__col" aria-label="Ciudades, pie de página"><p class="foot__h">Dónde trabajamos</p><ul><li data-solo="es"><a href="/cali">Cali</a></li><li><a href="/cartagena">Cartagena</a></li><li><a href="/miami-es">Miami</a></li></ul></nav>
         <div class="foot__col foot__col--ch"><p class="foot__h">Contacto</p><ul class="foot__ch" aria-label="Contacto">
           <li class="chans__wa"><a href="https://wa.me/573122766853?text=Hola%20OCEAN%2C%20quiero%20ver%20una%20demostraci%C3%B3n." target="_blank" rel="noopener" data-wa data-contact>WhatsApp <span class="nw">+57 312 276 6853</span></a></li>

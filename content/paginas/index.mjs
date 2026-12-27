@@ -18,10 +18,13 @@ import { EMPRESA } from './empresa.mjs'
 import { SOLUCIONES } from './soluciones.mjs'
 import { PROYECTOS } from './proyectos.mjs'
 import { GUIA } from './guia.mjs'
-import { SECTORES } from './sectores.mjs'
+import { SECTORES as POR_NEGOCIO } from './sectores.mjs'
+import { COMO, GRANDES } from './empresas.mjs'
 
-export const PAGINAS = [...SOLUCIONES, ...AGENTES, ...SOFTWARE, ...WEB, ...MARKETING, ...SECTORES, ...CIUDADES, ...PROYECTOS, ...GUIA, ...EMPRESA]
-export { AGENTES, SOFTWARE, WEB, MARKETING, CIUDADES, EMPRESA, SOLUCIONES, PROYECTOS, GUIA, SECTORES }
+const SECTORES = [...POR_NEGOCIO, ...GRANDES]
+
+export const PAGINAS = [...SOLUCIONES, ...AGENTES, ...SOFTWARE, ...WEB, ...MARKETING, ...SECTORES, ...CIUDADES, ...PROYECTOS, ...GUIA, ...EMPRESA, ...COMO]
+export { AGENTES, SOFTWARE, WEB, MARKETING, CIUDADES, EMPRESA, SOLUCIONES, PROYECTOS, GUIA, SECTORES, COMO }
 
 export const porSlug = (slug) => {
   const p = PAGINAS.find((x) => x.slug === slug)

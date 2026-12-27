@@ -38,9 +38,9 @@ test('Los proyectos: solo aprobados, cada uno con lo que se puede comprobar', ()
 
 test('Por tipo de negocio: cada página habla de un solo público, se llega desde la portada y el pie, y el mensaje trae su palabra', () => {
   // la palabra con que el equipo y Valeria reconocen el caso (oferta 2027)
-  const palabra = { 'clinicas-esteticas': 'AGENDA', contratistas: 'LOCAL', 'seguimiento-cotizaciones': 'SEGUIMIENTO', 'software-empresarial': 'PROCESO' }
+  const palabra = { 'clinicas-esteticas': 'AGENDA', contratistas: 'LOCAL', 'seguimiento-cotizaciones': 'SEGUIMIENTO', 'software-empresarial': 'PROCESO', empresas: 'PROCESO' }
   for (const [slug, k] of Object.entries(palabra)) assert.match(read(slug + '.html'), new RegExp(`wa\\.me/\\d+\\?text=${k}\\.`), slug)
-  assert.equal(SECTORES.length, 6)
+  assert.equal(SECTORES.length, 8)
   for (const p of SECTORES) {
     const h = read(p.slug + '.html'), ld = JSON.parse(h.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph']
     assert.equal(ld.find((x) => x['@type'] === 'Service').audience.audienceType, p.publico, p.slug)

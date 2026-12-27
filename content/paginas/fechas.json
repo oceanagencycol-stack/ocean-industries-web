@@ -1,13 +1,13 @@
 {
  "soluciones": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "92bcd82668f2"
+  "actualizado": "2026-12-27",
+  "huella": "1e6d61e9cbbf"
  },
  "solutions": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "3df1c4a0b0ae"
+  "actualizado": "2026-12-27",
+  "huella": "58cf7a0c74b7"
  },
  "agentes-ia": {
   "publicado": "2026-12-13",
@@ -21,13 +21,13 @@
  },
  "software-empresarial": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-25",
-  "huella": "419f388b91ed"
+  "actualizado": "2026-12-27",
+  "huella": "54fe2e9ab521"
  },
  "business-software": {
   "publicado": "2026-12-13",
-  "actualizado": "2026-12-25",
-  "huella": "1cd1a458239d"
+  "actualizado": "2026-12-27",
+  "huella": "890514a5bf2f"
  },
  "desarrollo-web": {
   "publicado": "2026-12-15",
@@ -78,6 +78,16 @@
   "publicado": "2026-12-25",
   "actualizado": "2026-12-25",
   "huella": "dc39a069c347"
+ },
+ "empresas": {
+  "publicado": "2026-12-27",
+  "actualizado": "2026-12-27",
+  "huella": "290f32ace000"
+ },
+ "mid-size-companies": {
+  "publicado": "2026-12-27",
+  "actualizado": "2026-12-27",
+  "huella": "c726f916b0ad"
  },
  "cartagena": {
   "publicado": "2026-12-10",
@@ -139,29 +149,39 @@
   "actualizado": "2026-12-26",
   "huella": "fae2729c05b7"
  },
+ "como-trabajamos": {
+  "publicado": "2026-12-27",
+  "actualizado": "2026-12-27",
+  "huella": "de01965bb466"
+ },
+ "how-we-work": {
+  "publicado": "2026-12-27",
+  "actualizado": "2026-12-27",
+  "huella": "f358516e01ef"
+ },
  "inicio-es": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "138bb889fe89"
+  "actualizado": "2026-12-27",
+  "huella": "ba3b5c785382"
  },
  "inicio-en": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "d3f76d6b0485"
+  "actualizado": "2026-12-27",
+  "huella": "31e425ef95bc"
  },
  "inicio-zh": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "c04275e4bc70"
+  "actualizado": "2026-12-27",
+  "huella": "943305889ee6"
  },
  "privacidad": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "bc4f8a4cd712"
+  "actualizado": "2026-12-27",
+  "huella": "0ed92afeeeeb"
  },
  "privacy": {
   "publicado": "2026-12-24",
-  "actualizado": "2026-12-26",
-  "huella": "0096e2f1e23d"
+  "actualizado": "2026-12-27",
+  "huella": "d646d5988272"
  }
 }

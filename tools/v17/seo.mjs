@@ -59,9 +59,9 @@ const principales = (l) => PAGINAS.filter((x) => x.lang === l && ['voice', 'oper
 function rutaDe(p) {
   const u = U[p.lang]
   const r = [[inicio[p.lang], u.portada]]
-  if (!p.indice && !p.proyectos && !p.about && !p.noindex) r.push(u.soluciones)
+  if (!p.indice && !p.proyectos && !p.about && !p.proceso && !p.noindex) r.push(u.soluciones)
   if (p.padre) r.push([`/${p.padre}`, porSlug(p.padre).name])
-  r.push([`/${p.slug}`, p.name])
+  r.push([`/${p.slug}`, p.miga ?? p.name])
   return r
 }
 /** el selector de idioma: la misma página donde existe; si no, la portada de ese idioma */

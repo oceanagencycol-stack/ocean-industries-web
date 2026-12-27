@@ -6,7 +6,7 @@
 import { E, grafo } from '../v17/entidad.mjs'
 import { barra, cabeza, ICONO, pie, U, wa } from './cascara.mjs'
 
-const FECHA = { es: '25 de diciembre de 2026', en: 'December 25, 2026' }
+const FECHA = { es: '27 de diciembre de 2026', en: 'December 27, 2026' }
 /** PENDIENTE de Juan: razón social, NIT y dirección. Vacío = no se muestra; nunca se inventa. */
 const RESPONSABLE = { razonSocial: '', nit: '', direccion: '' }
 
@@ -18,12 +18,12 @@ const legal = {
     intro: `Esta web es de Ocean Industries, que opera la marca OCEAN desde Cali, Colombia. Aquí está todo lo que la web recibe cuando la usas. No vendemos datos ni los usamos para publicidad de terceros, y la web nunca te pide contraseñas ni datos de tarjetas.`,
     secciones: [
       ['Lo que nos llega', [
-        ['Formularios', 'Lo que quieres resolver, el nombre de tu empresa y un WhatsApp, teléfono o correo para responderte. Si los agregas, también tu cargo y para cuándo lo necesitas. Con la solicitud se guardan la página desde la que escribes, el país aproximado y, si llegaste por una campaña o por otro sitio, cuál fue.'],
+        ['Formularios', 'Lo que quieres resolver, el nombre de tu empresa y un WhatsApp, teléfono o correo para responderte. Si los agregas, también tu cargo, cuántas personas trabajan en la empresa y para cuándo lo necesitas. Con la solicitud se guardan la página desde la que escribes, la primera que abriste, el país aproximado y, si llegaste por una campaña o por otro sitio, cuál fue.'],
         ['Agenda', 'Las citas se reservan en Cal.com. Recibimos tu nombre, tu correo, el horario que elijas y las notas que lleves del formulario.'],
         ['WhatsApp, llamadas, SMS y correo', 'Si nos escribes o nos llamas, recibimos tu número o tu correo y lo que nos cuentes, como en cualquier conversación.'],
         ['Medición', 'En el dominio oficial usamos Google Analytics 4 para saber qué secciones se leen y qué botones se usan. No incluye lo que escribes ni sirve para mostrarte anuncios. Si tu navegador pide no ser rastreado, no se carga. En el Espacio Económico Europeo, el Reino Unido y Suiza funciona sin cookies.'],
         ['El Ocean Gadget de la portada', 'Lo que le pides (cotizaciones, citas, tareas o notas) y los archivos que te da se hacen en tu navegador y se borran al cerrar la pestaña: no nos llegan. Si tocas compartir, WhatsApp, correo o Google Calendar, esos datos pasan a la aplicación que escogiste y los envías tú. El micrófono solo se abre si lo tocas. La voz la convierte en texto el servicio de tu propio navegador (el de Google en Chrome o el de Apple en Safari, por ejemplo) o el dictado de tu teclado, con sus condiciones, y OCEAN no recibe el audio.'],
-        ['Tu navegador', 'Si eliges un idioma, lo guardamos en una cookie durante un año. También se anota, solo mientras la pestaña está abierta, que ya viste la introducción. Lo que marques en la guía de pruebas y si apagaste el sonido del Ocean Gadget se guarda en tu navegador y no nos llega.'],
+        ['Tu navegador', 'Si eliges un idioma, lo guardamos en una cookie durante un año. También se anota, solo mientras la pestaña está abierta, que ya viste la introducción y desde dónde llegaste a la web. Lo que marques en la guía de pruebas y si apagaste el sonido del Ocean Gadget se guarda en tu navegador y no nos llega.'],
       ]],
       ['Para qué y con quién', [
         ['Para qué', 'Para responderte, preparar la llamada, la demostración o la propuesta que pediste, y mejorar la web.'],
@@ -44,12 +44,12 @@ const legal = {
     intro: `This website belongs to Ocean Industries, which operates the OCEAN brand from Cali, Colombia. Here is everything the site receives when you use it. We don’t sell data or use it for third-party advertising, and the site never asks for passwords or card details.`,
     secciones: [
       ['What we receive', [
-        ['Forms', 'What you want to solve, your company name and a phone, WhatsApp or email so we can reply. If you add them, also your role and timing. Along with the request we keep the page you wrote from, the approximate country and, if you came from a campaign or another site, which one.'],
+        ['Forms', 'What you want to solve, your company name and a phone, WhatsApp or email so we can reply. If you add them, also your role, how many people work at the company and your timing. Along with the request we keep the page you wrote from, the first one you opened, the approximate country and, if you came from a campaign or another site, which one.'],
         ['Calendar', 'Calls are booked on Cal.com. We receive your name, your email, the time you pick and any notes carried over from the form.'],
         ['WhatsApp, calls, texts and email', 'If you write or call, we receive your number or email and what you tell us, as in any conversation.'],
         ['Analytics', 'On the official domain we use Google Analytics 4 to learn which sections are read and which buttons are used. It does not include what you type and is not used to show you ads. If your browser asks not to be tracked, it does not load. In the European Economic Area, the United Kingdom and Switzerland it runs without cookies.'],
         ['The Ocean Gadget on the home page', 'What you ask it (quotes, appointments, tasks or notes) and the files it gives you are made in your browser and erased when you close the tab: they never reach us. If you tap share, WhatsApp, email or Google Calendar, that information goes to the app you chose, and you are the one who sends it. The microphone only opens if you tap it. Your own browser’s service (Google’s in Chrome or Apple’s in Safari, for example) or your keyboard’s dictation turns speech into text under its own terms, and OCEAN does not receive the audio.'],
-        ['Your browser', 'If you choose a language, we remember it in a cookie for one year. We also note, only while the tab is open, that you already saw the intro. What you check in the testing guide, and whether you muted the Ocean Gadget, is saved in your browser and never reaches us.'],
+        ['Your browser', 'If you choose a language, we remember it in a cookie for one year. We also note, only while the tab is open, that you already saw the intro and how you reached the site. What you check in the testing guide, and whether you muted the Ocean Gadget, is saved in your browser and never reaches us.'],
       ]],
       ['Why, and with whom', [
         ['Why', 'To reply, prepare the call, demo or proposal you asked for, and improve the site.'],

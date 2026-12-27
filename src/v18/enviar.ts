@@ -10,6 +10,7 @@ export interface Lead {
   problema: string
   contacto: string
   cargo?: string
+  tamano?: string
   horizonte?: string
   intencion: 'demo' | 'quote'
   servicio: string
@@ -21,8 +22,26 @@ export interface Recibo {
 }
 const UUID = /^[a-f0-9-]{36}$/i
 
-/** de dónde llegó la visita (solo las etiquetas de campaña y el sitio de origen), para saber qué trae clientes */
+/**
+ * De dónde llegó la visita (solo las etiquetas de campaña, el sitio de origen y la primera página), para saber qué trae clientes.
+ * Se anota al entrar y dura lo que dure la pestaña: quien llega por un correo a la página de contratistas y escribe tres páginas
+ * después sigue contando para ese correo.
+ */
+const LLAVE = 'ocean-origen'
 function origen(): Record<string, string> {
+  const ahora = leeOrigen()
+  try {
+    const antes = JSON.parse(sessionStorage.getItem(LLAVE) ?? 'null') as Record<string, string> | null
+    // otra campaña en la misma visita reemplaza a la anterior
+    if (antes && !ahora.utm_source) return antes
+    const o = { ...ahora, entrada: location.pathname.slice(0, 80) }
+    sessionStorage.setItem(LLAVE, JSON.stringify(o))
+    return o
+  } catch {
+    return ahora
+  }
+}
+function leeOrigen(): Record<string, string> {
   const q = new URLSearchParams(location.search)
   const out: Record<string, string> = {}
   for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) {
@@ -35,6 +54,8 @@ function origen(): Record<string, string> {
   } catch {}
   return out
 }
+
+origen()
 
 export async function enviarLead(lead: Lead): Promise<Recibo> {
   const no: Recibo = { ok: false, referencia: '' }

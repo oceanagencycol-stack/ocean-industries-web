@@ -23,6 +23,8 @@ export const FUENTE = {
   saludFL: ['Florida Senate, s. 408.051', 'https://www.flsenate.gov/Laws/Statutes/2024/408.051'],
   llamadasFL: ['Florida Senate, s. 501.616', 'https://www.flsenate.gov/Laws/Statutes/2026/501.616'],
   perfilGoogle: ['Google Business Profile', 'https://support.google.com/business/answer/9157481'],
+  g2: ['G2, 2026 Buyer Behavior Report', 'https://company.g2.com/news/buyer-behavior-2026'],
+  irs: ['Internal Revenue Service', 'https://www.irs.gov/pub/irs-pdf/iw8.pdf'],
   ftc: ['Federal Trade Commission', 'https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials'],
 }
 
@@ -36,6 +38,13 @@ export const REVISADO_SECTORES = '2026-12-25'
 export const NOTA_SECTORES = {
   es: 'Información general, revisada el 25 de diciembre de 2026. No es asesoría legal.',
   en: 'General information, reviewed on December 25, 2026. It is not legal advice.',
+}
+
+/** las de empresas medianas y grandes, y la de cómo trabajamos */
+export const REVISADO_EMPRESAS = '2026-12-27'
+export const NOTA_EMPRESAS = {
+  es: 'Información general, revisada el 27 de diciembre de 2026. No es asesoría legal ni tributaria.',
+  en: 'General information, reviewed on December 27, 2026. It is not legal or tax advice.',
 }
 
 /** titulares que se repiten: la segunda voz va en <em> */

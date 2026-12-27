@@ -1457,3 +1457,36 @@ html.rm .pc .ventana__win {
 .ventana__note {
   opacity: calc((var(--open, 0) - 0.62) * 2.7);
 }
+
+/* 27-dic · empresas medianas y grandes: su fila ocupa todo el ancho de los negocios, y en el cierre se llega a cómo trabajamos */
+@media (min-width: 901px) {
+  .pc .market-links .market-links__ancha {
+    grid-column: 2 / -1;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+}
+.pc .close__mas {
+  margin: 14px 0 0;
+}
+.pc .close__mas a {
+  display: inline-block;
+  padding-block: 11px;
+  color: var(--ink);
+  font: 500 15px/1.4 var(--sans);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.3s;
+}
+@media (hover: hover) {
+  .pc .close__mas a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* las opciones cortas caben de a dos también en el teléfono */
+@media (min-width: 340px) and (max-width: 760px) {
+  .pc .lead__moregrid .lead__when {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

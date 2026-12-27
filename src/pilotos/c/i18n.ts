@@ -30,6 +30,7 @@ const D = {
   waHello: { es: 'Hola OCEAN. Quiero una demostración.', en: 'Hi OCEAN. I would like a demo.', zh: '你好，OCEAN。我想预约一次演示。' },
   fCompany: { es: 'Empresa', en: 'Company', zh: '公司' },
   fRole: { es: 'Cargo', en: 'Role', zh: '职位' },
+  fSize: { es: 'Tamaño', en: 'Company size', zh: '公司规模' },
   fProblem: { es: 'Quiero resolver', en: 'I want to solve', zh: '想解决的问题' },
   fWhen: { es: 'Cuándo', en: 'When', zh: '时间' },
   fContact: { es: 'Contacto', en: 'Contact', zh: '联系方式' },

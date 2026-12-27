@@ -29,7 +29,7 @@ export const SOFTWARE = [
     usesH: H.es.usos,
     uses: [
       ['Constructoras y contratistas', 'Cotizaciones, avance de obra, materiales, recibos y documentos de cada proyecto en un mismo lugar.'],
-      ['Distribuidoras y comercio', 'Existencias por bodega, pedidos, compras y alertas cuando un producto está por agotarse.'],
+      ['Distribuidoras y varias sedes', 'Existencias por bodega, pedidos, compras y alertas cuando un producto está por agotarse.', '/empresas'],
       ['Empresas de servicios', 'Solicitudes, visitas, responsables y seguimiento al cliente, desde el primer contacto hasta la factura.', '/seguimiento-cotizaciones'],
       ['Organizaciones y medios', 'Paneles para publicar, recibir aportes o administrar miembros, con permisos para cada persona.'],
     ],
@@ -99,7 +99,7 @@ export const SOFTWARE = [
     usesH: H.en.usos,
     uses: [
       ['Builders and contractors', 'Estimates, job progress, materials, receipts and documents for every project in one place.', '/contractors'],
-      ['Distributors and retail', 'Stock by warehouse, orders, purchasing and alerts when an item is running low.'],
+      ['Distributors and several locations', 'Stock by warehouse, orders, purchasing and alerts when an item is running low.', '/mid-size-companies'],
       ['Service companies', 'Requests, visits, owners and customer follow-up, from first contact to invoice.', '/sales-automation'],
       ['Organizations and media', 'Panels to publish, receive contributions or manage members, with permissions for each person.'],
     ],
