@@ -31,7 +31,7 @@ import { runIntro } from './intro'
 import { mountDepth, mountNavLinks, mountPop } from './depth'
 import { mountFlow } from './flow'
 import { mountCanales } from './canales'
-import { mountContact } from './contacto'
+import { mountContact, mountDock } from './contacto'
 import { mountEntradas } from '../../v18/entradas'
 import { initMedir } from '../../v18/medir'
 import { iniciarClips } from '../../v19/clips'
@@ -479,6 +479,8 @@ document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>
 // lo que cambia el largo de la página o lo que se ve al abrir, de una vez; lo demás espera su turno (al final)
 mountEditorialLab()
 mountArch()
+mountInno()
+mountContact()
 mountPop()
 const mobileNav = document.querySelector<HTMLDetailsElement>('.editorial-mobile-nav')
 mobileNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { mobileNav.open = false }))
@@ -513,4 +515,4 @@ mountCall(section, (s) => {
   if (telT.textContent !== t) telT.textContent = t
 })
 
-porTurnos([mountContact, mountCanales, mountLab, mountFlow, mountInno, mountDepth, mountNavLinks, iniciarClips, iniciarMar, iniciarLejos])
+porTurnos([mountDock, mountCanales, mountLab, mountFlow, mountDepth, mountNavLinks, iniciarClips, iniciarMar, iniciarLejos])

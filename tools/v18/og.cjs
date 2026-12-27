@@ -9,7 +9,8 @@ const sharp = require('sharp')
 const { readFileSync, readdirSync, mkdirSync } = require('node:fs')
 const { resolve } = require('node:path')
 const ROOT = resolve(__dirname, '../..')
-const b64 = (f, mime) => `data:${mime};base64,${readFileSync(resolve(ROOT, f)).toString('base64')}`
+// las imágenes de los HTML llevan su sello (?v=…): el archivo es lo de antes
+const b64 = (f, mime) => `data:${mime};base64,${readFileSync(resolve(ROOT, f.split('?')[0])).toString('base64')}`
 const letra = (fam, dir) =>
   readdirSync(resolve(ROOT, `node_modules/@fontsource-variable/${dir}/files`))
     .filter((f) => /-(latin|latin-ext)-wght-normal\.woff2$/.test(f))
@@ -19,7 +20,7 @@ const FUENTES = letra('Unbounded', 'unbounded') + letra('Lexend', 'lexend')
 const marca = (f) => readFileSync(resolve(ROOT, 'marca/v3', f), 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<svg /, '<svg class="m" ')
 const SIMBOLO = marca('simbolo-simetrico.svg'), LOGO = marca('logo-sin-r.svg')
 // dónde está lo importante de cada foto (si no se dice, arriba a la izquierda: así se lee una web)
-const FOCO = { 'fotos/telefono': '65% 50%', 'fotos/portatil': '15% 50%', 'lab/llamada': '61% 50%' }
+const FOCO = { 'lab/doc-': '86% 50%', 'fotos/telefono': '65% 50%', 'fotos/portatil': '15% 50%', 'lab/llamada': '61% 50%' }
 const limpio = (h) => h.replace(/<(?!\/?em\b)[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 
 const paginas = [
@@ -46,7 +47,7 @@ const paginas = [
     const retrato = /ln-vis--retrato/.test(h)
     // sin imagen propia en la portada (los proyectos): la primera captura de la página
     // los sitios de los clientes se ven completos, uno sobre otro: recortados, una cara quedaba a la mitad
-    const webs = /trabajo/.test(src || '') ? [...new Set([...h.matchAll(/<img src="(\/v17\/trabajo\/[\w-]+\.webp)"/g)].map((m) => m[1]))].slice(0, 2) : []
+    const webs = /trabajo/.test(src || '') ? [...new Set([...h.matchAll(/<img src="(\/v17\/trabajo\/[\w-]+\.webp)(?:\?v=\w+)?"/g)].map((m) => m[1]))].slice(0, 2) : []
     const vista = inicio ? `<div class="sim">${SIMBOLO}</div>` : webs.length > 1 ? `<div class="pila">${webs.map((x) => `<img src="${b64('public' + x, 'image/webp')}">`).join('')}</div>` : retrato ? `<div class="ret"><img src="${b64('public' + src, 'image/webp')}"></div>` : `<div class="vis ${/trabajo/.test(src) ? 'web' : ''}"><img src="${b64('public' + src, 'image/webp')}" style="object-position:${FOCO[Object.keys(FOCO).find((k) => src.includes(k))] || 'left top'}"></div>`
     await p.setContent(`<!doctype html><html lang="${h.match(/<html lang="([^"]+)"/)[1]}"><style>${FUENTES}
       *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;color:#111316;font-family:Lexend,'Noto Sans CJK SC',sans-serif;background:radial-gradient(90% 90% at 78% 8%,#fbfaf6 0%,transparent 60%),radial-gradient(70% 70% at 6% 104%,#e4e0d6 0%,transparent 70%),#f4f2ec}

@@ -27,7 +27,7 @@ const archivo = (ruta) => {
 }
 
 test('están todas las páginas y ninguna de desarrollo', () => {
-  for (const p of ['index', 'en', 'zh', 'privacidad', 'privacy', '404', 'agentes-ia', 'ai-agents', 'sobre-ocean', 'about-ocean', 'miami', 'cartagena', 'cali', 'soluciones', 'solutions', 'proyectos', 'projects', 'guia-probar-agente-ia', 'ai-agent-checklist']) assert.ok(H[`${p}.html`], p)
+  for (const p of ['index', 'en', 'zh', 'privacidad', 'privacy', '404', 'agentes-ia', 'ai-agents', 'sobre-ocean', 'about-ocean', 'miami', 'cartagena', 'cali', 'soluciones', 'solutions', 'proyectos', 'projects', 'guia-probar-agente-ia', 'ai-agent-checklist', 'empresas', 'mid-size-companies', 'como-trabajamos', 'how-we-work']) assert.ok(H[`${p}.html`], p)
   for (const f of paginas) assert.doesNotMatch(f, /^(dev-|piloto)/, f)
 })
 
@@ -50,10 +50,22 @@ test('todo archivo que se pide existe', () => {
     for (const [, v] of h.matchAll(/\b(?:src|href|poster|data-src|data-hd|data-sd)="(\/[^"#?]+\.[a-z0-9]{2,11})(?:[?#][^"]*)?"/gi)) pide.add(v)
     for (const [, set] of h.matchAll(/\bsrcset="([^"]+)"/g)) if (!set.startsWith('data:')) for (const x of set.split(',')) pide.add(x.trim().split(/\s+/)[0])
     for (const [, u] of h.matchAll(/url\((?:'|")?(\/[^'")]+)/g)) pide.add(u)
-    for (const v of pide) assert.ok(existsSync(D + decodeURIComponent(v)), `${f}: falta ${v}`)
+    for (const v of pide) assert.ok(existsSync(D + decodeURIComponent(v.split('?')[0])), `${f}: falta ${v}`)
     const og = h.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
     if (f !== '404.html') assert.ok(og?.startsWith(SITIO) && existsSync(D + og.slice(SITIO.length)), `${f}: imagen para compartir ${og}`)
   }
+})
+
+test('lo que lleva sello (?v=…) lleva el de su contenido: quien ya vino no ve la captura vieja', () => {
+  const ya = new Map()
+  let n = 0
+  for (const [f, h] of Object.entries(H))
+    for (const [, ruta, v] of h.matchAll(/["\s,](\/v17\/[^"\s,?]+)\?v=([0-9a-f]+)/g)) {
+      if (!ya.has(ruta)) ya.set(ruta, createHash('sha256').update(readFileSync(D + ruta)).digest('hex').slice(0, 8))
+      assert.equal(v, ya.get(ruta), `${f}: ${ruta}`)
+      n++
+    }
+  assert.ok(n > 100, `solo ${n} imágenes con sello`)
 })
 
 test('cada enlace interno llega: la página existe y el ancla también', () => {
@@ -92,7 +104,7 @@ test('los idiomas se señalan entre sí y el mapa del sitio dice lo mismo', () =
 
 test('los datos estructurados se leen y ningún trabajo sin aprobar se sirve', () => {
   for (const [f, h] of Object.entries(H)) for (const [, j] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(j), f)
-  const si = new Set(JSON.parse(leer('content/v17/obras.json')).islas.filter((o) => o.aprobado === 'si').flatMap((o) => [`${o.img}.webp`, `${o.img}-640.webp`, ...(o.clip ? [`${o.clip}.webm`, `${o.clip}.mp4`] : [])]))
+  const si = new Set(JSON.parse(leer('content/v17/obras.json')).islas.filter((o) => o.aprobado === 'si').flatMap((o) => [`${o.img}.webp`, `${o.img}-640.webp`, `${o.img}-900.webp`, ...(o.clip ? [`${o.clip}.webm`, `${o.clip}.mp4`] : [])]))
   const servidos = readdirSync(`${D}/v17/trabajo`)
   for (const f of servidos) assert.ok(si.has(f), `sin aprobar: ${f}`)
   for (const f of si) assert.ok(servidos.includes(f), `falta: ${f}`)

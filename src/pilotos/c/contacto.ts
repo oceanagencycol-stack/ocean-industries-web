@@ -125,7 +125,8 @@ function buildDock(dock: HTMLElement): void {
   dock.addEventListener('focusin', refreshWa)
 }
 
-export function mountContact(): void {
+/** el botón flotante: se arma aparte, por turnos, porque mirar qué hay debajo de él cuesta y no cambia el largo de la página */
+export function mountDock(): void {
   const dock = document.querySelector<HTMLElement>('[data-dock-bar]')
   const form = document.querySelector<HTMLFormElement>('[data-lead]')
   if (dock && form) {
@@ -158,6 +159,10 @@ export function mountContact(): void {
     buildDock(dock)
     dockYield(dock)
   }
+}
+
+export function mountContact(): void {
+  const form = document.querySelector<HTMLFormElement>('[data-lead]')
   if (!form) return
 
   const err = form.querySelector<HTMLElement>('[data-lead-err]')!
@@ -199,6 +204,7 @@ export function mountContact(): void {
       [t('fProblem'), val('problema')],
       [t('fCompany'), val('empresa')],
       [t('fRole'), val('cargo')],
+      [t('fSize'), val('tamano')],
       [t('fWhen'), val('horizonte')],
       [t('fContact'), conContacto ? val('contacto') : ''],
     ] as [string, string][]).filter(([, v]) => v)
@@ -261,6 +267,7 @@ export function mountContact(): void {
       servicio: val('servicio') || 'explore',
       empresa: val('empresa'),
       cargo: val('cargo'),
+      tamano: val('tamano'),
       problema: val('problema'),
       horizonte: val('horizonte'),
       sitio: val('sitio'),

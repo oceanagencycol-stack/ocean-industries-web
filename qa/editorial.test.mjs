@@ -245,9 +245,9 @@ test('26-dic: al abrir no se mide lo que no se ve',()=>{
  const m=read('src/pilotos/c/main.ts'),a=read('src/pilotos/c/arch.ts')
  // el alto de la barra solo se escribe si cambió; la versión liviana no mide el dibujo; la carta se arma al pedirla
  assert.match(m,/getPropertyValue\('--ocean-nav-height'\)\.trim\(\)!==h/);assert.match(m,/let ST = lite \?/);assert.match(a,/C \?\?= armar\(\)/)
- for(const f of ['mountContact','mountCanales','mountLab','mountFlow','mountInno','mountDepth'])assert.match(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
+ for(const f of ['mountDock','mountCanales','mountLab','mountFlow','mountDepth'])assert.match(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
  // lo que cambia el largo de la página no espera turno
- for(const f of ['mountEditorialLab','mountArch','mountCall'])assert.doesNotMatch(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
+ for(const f of ['mountEditorialLab','mountArch','mountCall','mountInno','mountContact'])assert.doesNotMatch(m,new RegExp('porTurnos\\(\\[[^\\]]*'+f),f)
 })
 test('26-dic: cada campo del formulario dice qué le falta, en los tres idiomas y en las páginas internas',()=>{
  const t=read('src/pilotos/c/i18n.ts'),i=read('src/v18/interna.ts')
