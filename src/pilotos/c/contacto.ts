@@ -55,7 +55,8 @@ type Ch = 'wa' | 'cal' | 'tel' | 'sms' | 'mail' | 'wechat'
 const ORDER_BY_LANG: Record<typeof LANG, Ch[]> = {
   es: ['wa', 'cal', 'tel', 'sms', 'mail'],
   en: ['cal', 'tel', 'sms', 'wa', 'mail'],
-  zh: ['mail', 'wechat', 'cal', 'wa', 'tel'],
+  // 'wechat' entra después de 'mail' cuando exista el número: un canal que dice «próximamente» no le sirve a nadie
+  zh: ['mail', 'cal', 'wa', 'tel'],
 }
 function channel(c: Ch): { href: string | null; label: string; sub: string; ext: boolean } {
   switch (c) {

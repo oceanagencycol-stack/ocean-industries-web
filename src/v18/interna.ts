@@ -45,9 +45,9 @@ if (menu) {
 // ---- la llamada de ejemplo y la guía: cada una trae lo suyo solo donde está ----
 const tel = document.querySelector<HTMLElement>('[data-llamada]')
 ponerAnio()
-if (tel) void import('./llamada').then((m) => m.initLlamada(tel))
+if (tel) void import('./llamada').then((m) => m.initLlamada(tel)).catch(() => undefined)
 const guia = document.querySelector<HTMLElement>('[data-guia]')
-if (guia) void import('./guia').then((m) => m.initGuia(guia))
+if (guia) void import('./guia').then((m) => m.initGuia(guia)).catch(() => undefined)
 
 // ---- las entradas: un gesto corto cuando cada bloque llega; quien pide quietud no ve ninguna ----
 const con = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection

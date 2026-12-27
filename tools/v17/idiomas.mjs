@@ -66,11 +66,9 @@ for (const [lang, meta] of Object.entries(LANGS)) {
     const eq = /(<h2 id="team-h"[^>]*>\s*<span class="ln"><span>)团队(<\/span><\/span>\s*<span class="ln"><span><em>)OCEAN。/
     if (!eq.test(h)) throw new Error('[idiomas] zh: cambió el titular del equipo')
     h = h.replace(eq, '$1OCEAN$2团队。')
-    h = h.replace(
-      '<!--CONTACTO_ZH-->',
-      '<!-- WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental) -->\n' +
-        '            <p class="lead__cn" data-wechat>邮箱（首选）：<a href="mailto:oceanagencycol@gmail.com?subject=OCEAN" data-contact>oceanagencycol@gmail.com</a>　·　微信：微信号即将公布</p>',
-    )
+    // WECHAT: pendiente de Juan (WhatsApp, Cal.com y Google están bloqueados en China continental). Cuando exista el número va
+    // aquí como un canal más; mientras tanto no se anuncia: el correo ya es el primer canal y el formulario recibe su WeChat
+    h = h.replace('<!--CONTACTO_ZH-->', '')
   }
   h = '<!-- generado por tools/v17/idiomas.mjs desde index.html: no editar a mano -->\n' + h
   if (miss.size) {

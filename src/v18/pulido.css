@@ -1090,6 +1090,32 @@ html:not(.arch-on) .pc .isle__visit:hover {
   .pc .gp__screen {
     border-radius: 3.15vh;
   }
+  /* el teléfono mide lo que mida la pantalla y lo de adentro crece con él: en un celular acostado se salía de la carcasa */
+  .pc .call__gate-phone {
+    container-type: size;
+  }
+  .pc :is(.gp__time, .gp__state) {
+    font-size: 2.8cqh;
+  }
+  .pc .gp__who {
+    font-size: 5cqh;
+  }
+  .pc .gp__wave {
+    height: 10.2cqh;
+    gap: 0.7cqh;
+  }
+  .pc .gp__wave i {
+    width: 0.7cqh;
+    border-radius: 1cqh;
+  }
+  .pc .gp__keys b {
+    width: 9.8cqh;
+    height: 9.8cqh;
+  }
+  .pc .gp__keys svg {
+    width: 4.7cqh;
+    height: 4.7cqh;
+  }
 }
 @media (max-width: 760px) {
   .pc .gp__no svg {
@@ -1335,9 +1361,13 @@ html.rm .draw__tel {
 .pc .founder__facts {
   gap: 12px 24px;
 }
+/* se miden con su propia columna, que no crece con la pantalla: en monitores grandes «Más de 8 años» se montaba sobre la siguiente */
+.pc .founder__credentials {
+  container-type: inline-size;
+}
 @media (min-width: 761px) {
   .pc .founder__facts dt {
-    font-size: clamp(17px, 1.62vw, 27px);
+    font-size: clamp(16px, 3.5cqi, 22px);
     white-space: nowrap;
   }
 }
@@ -1489,4 +1519,34 @@ html.rm .pc .ventana__win {
   .pc .lead__moregrid .lead__when {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* en la tableta el nombre de la fila va arriba y los enlaces de a dos: antes el tercero caía debajo del nombre */
+@media (min-width: 761px) and (max-width: 900px) {
+  .pc .market-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc .market-links__label {
+    grid-column: 1 / -1;
+  }
+  .pc .market-links a {
+    align-self: start;
+  }
+  /* con el símbolo al lado, el botón y la frase no caben en un renglón: la frase baja entera */
+  .pc .hero__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+  .pc .hero__row .btn {
+    justify-self: start;
+  }
+  .pc .hero__contact {
+    margin-top: -14px;
+  }
+}
+/* el chat de prueba cabe en 320 px: lo de adentro se acomoda al ancho y no lo empuja */
+.pc .lab .chat {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pc .chat__in input {
+  min-width: 0;
 }

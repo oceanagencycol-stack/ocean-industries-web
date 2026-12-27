@@ -12,6 +12,8 @@
 import { calm, onScroll, scrollToY } from '../../pilotos/comun/scroll'
 import { LANG } from '../../pilotos/c/i18n'
 import { track } from '../../v18/medir'
+// va con el gadget (5 KB) y no aparte: pedirlo al tocar «Descargar PDF» fallaba si se había cortado la red o la web se había actualizado
+import * as A from './documentos'
 import { android, enApp, iphone, movil, safari } from './equipo'
 import { Pantalla } from './pantalla'
 import { cuentas, crearSistema, MISIONES, recuerda, type Efecto, type Entrega, type Mision, type Respuesta } from './sistema'
@@ -180,7 +182,6 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     if (acc.dataset.clave === clave) return
     const foco = (document.activeElement as HTMLElement | null)?.closest('.og__acc') ? (document.activeElement as HTMLElement).dataset.id : undefined
     acc.dataset.clave = clave
-    if (bs.some((b) => /^(?:pdf|acta|ics|enviar)$/.test(b.id))) void papeles()
     acc.replaceChildren(
       ...bs.map(({ id, texto, flojo }) => {
         const b = crear('button', `og__btn${flojo ? ' og__btn--flojo' : ''}`, texto)
@@ -274,10 +275,6 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     if (mio === turno && enVista && !document.hidden) void escuchar({ seguido: true })
   }
 
-  /** los que arman el PDF, la cita y el mensaje: se piden cuando hay algo listo, para que el toque los encuentre ahí */
-  let hechos: typeof import('./documentos') | null = null
-  const papeles = async () => (hechos ??= await import('./documentos'))
-
   /** archivos, enlaces y micrófono. Devuelve true si ya no hay más que decir */
   async function efecto(r: Respuesta): Promise<boolean> {
     const e = r.efecto!
@@ -315,7 +312,6 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   }
   /** lo que sale del gadget: el PDF, el acta, la cita o un mensaje ya escrito. Cada equipo lo recibe por donde mejor le funciona */
   async function saca(r: Respuesta, e: Extract<Efecto, { t: 'pdf' | 'acta' | 'ics' | 'google' | 'enviar' }>): Promise<boolean> {
-    const A = hechos ?? (await papeles())
     const pdf = (que: Extract<Efecto, { t: 'enviar' }>['que']) =>
       que.cosa === 'cotizacion'
         ? { datos: A.pdfCotizacion(que.de, LANG), nombre: A.nombreArchivo(T.doc.cotizacion, A.numeroDe(que.de), que.de.cliente) }

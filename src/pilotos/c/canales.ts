@@ -109,6 +109,8 @@ export function mountCanales(): void {
     stage.classList.toggle('hub--narrow',!wide)
     const cx = W * (wide ? 0.4 : 0.5), cy = H * (wide ? 0.5 : 0.36)
     const R = Math.min(wide ? W * 0.28 : Math.max(0,W / 2 - 43), H * (wide ? 0.39 : 0.26))
+    // en un teléfono angosto la órbita se estira hacia arriba y hacia abajo: en redondo, un canal tapaba el nombre del otro
+    const Ry = wide ? R : Math.max(R, Math.min(H * 0.28, R * 1.45))
     // los canales ocupan la órbita menos el hueco por donde salen los hilos hacia el CRM, la agenda y los reportes
     const gap = wide ? 0 : Math.PI / 2, half = (wide ? 62 : 48) * (Math.PI / 180)
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
@@ -117,7 +119,7 @@ export function mountCanales(): void {
     core.style.top = `${cy}px`
     wires = chs.map((b, i) => {
       const a = gap + half + (i / (chs.length - 1)) * (Math.PI * 2 - half * 2)
-      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R
+      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * Ry
       b.style.left = `${x}px`
       b.style.top = `${y}px`
       // el hilo se curva un poco hacia el centro (como un cable que cuelga)
