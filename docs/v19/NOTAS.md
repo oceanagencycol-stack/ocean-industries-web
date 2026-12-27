@@ -204,6 +204,37 @@ La de entrada y la del fondo del mar están en AV1 (Chrome, Edge, Firefox), HEVC
 `tools/v19/peliculas.sh` las hace desde los originales de la rama `assets/v17-blanco`. En Chrome a 1280: de 5,0 a 2,5 MB entre las dos; en pantalla grande,
 de 7,3 a 3,3 MB. Cada versión se parece al original igual o más que la anterior (SSIM cuadro contra cuadro). Prueba: `qa/peliculas.cjs`.
 
+## Sexta parte: el gadget entiende y espera, y una puerta para empresas grandes (26 y 27-dic)
+Rama `mejora/pulido-dic26`.
+
+### El gadget: qué fallaba y qué cambió
+- **Cortaba a la gente.** Chrome de computador cierra la escucha a los 0,5 s de silencio. Ahora escucha de corrido y es el gadget el que decide cuándo
+  terminó la frase: espera más si quedó a medias («cotiza 20…»), menos si ya se entiende (`S.pausa`).
+- **Se rendía en silencio.** El reloj arranca cuando la persona da el permiso, no cuando toca; si el micrófono no abre, lo intenta otra vez solo. Y si no se
+  puede, dice qué pasó: no abrió, no llega sonido de tal micrófono, oyó pero no entendió las palabras, falló la red.
+- **Entendía poco.** «Son 3 palos», «mejor el jueves», «quítale el último», «¿cuánto es eso con IVA?», «divídelo en tres», saludos y preguntas sobre él mismo.
+  Lo que se sale de lo que hace vive en `charla.ts`; lo que se agregó se prueba en `qa/gadget-vida.test.mjs`.
+- **Si la red fallaba, quedaba vacío.** Ahora vuelve a pedir su código y su película; si no llegan, lo dice y deja un botón para cargar de nuevo. El PDF, el acta
+  y la cita viajan con él (antes se pedían al tocar «Descargar»).
+- **La orbe** tiene luz propia y sin borde duro, y los textos de la película ya no se pisan al bajar.
+- Para mirar un micrófono que no responde: `/?voz#innovacion` muestra en pantalla lo que va pasando, sin mandar nada a ninguna parte.
+- Prueba nueva: `qa/gadget-voz.cjs` imita a Chrome de computador. **Falta oírlo con voces y micrófonos de verdad.**
+
+### Empresas medianas y grandes, y «Cómo trabajamos» (`content/paginas/empresas.mjs`)
+- `/empresas` y `/mid-size-companies`: software a la medida por etapas. `/como-trabajamos` y `/how-we-work`: contrato, cuentas, datos, accesos, pagos y salida; lo
+  que revisan gerencia, finanzas, sistemas y legal antes de firmar.
+- **Lo que dicen es un compromiso, no un adorno.** Si cambia la forma de contratar, de alojar o de manejar las claves, se cambia ahí el mismo día.
+- Las cifras de afuera llevan fuente y fecha (`REVISADO_EMPRESAS` en `comun.mjs`).
+- El formulario de la portada pregunta, si la persona quiere, cuántas personas trabajan en la empresa (`tamano`), y la solicitud lleva la primera página de la
+  visita (`entrada`) y la campaña aunque se haya navegado después. Los dos son campos nuevos y opcionales del contrato de `/api/lead`.
+- En inglés, la línea de Estados Unidos va antes que WhatsApp también en las páginas internas.
+
+### Tamaños que no se habían mirado
+768, 844 × 390 (celular acostado), 320, 1920 y 2560: filas de soluciones en la tableta, el teléfono de Faro que se salía de su carcasa en pantallas bajas, los
+canales y el chat a 320, y las cifras del fundador, que se montaban en monitores grandes.
+
+`qa/dist.test.mjs` ahora también revisa que cada imagen lleve el sello (`?v=`) de su contenido.
+
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
   No le pesan a quien visita, pero alargan cada publicación. Antes de sacarlos: `public/email/` sí se usa, en las firmas de correo.

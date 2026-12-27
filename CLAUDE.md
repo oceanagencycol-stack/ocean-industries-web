@@ -1,8 +1,8 @@
 # CLAUDE.md — ocean-industries-web
 
-## Estado actual: v19 (24 y 25-dic-2026), la v18 con contenido para buscadores e IA, tres trabajos más, el Ocean Gadget en 3D y páginas por tipo de negocio
+## Estado actual: v19 (24 al 27-dic-2026), la v18 con contenido para buscadores e IA, tres trabajos más, el Ocean Gadget en 3D y páginas por tipo de negocio y para empresas grandes
 Lee esto primero; lo que sigue más abajo es la historia (v5–v17) y conserva reglas de marca y de honestidad que siguen vigentes.
-Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO; trabajos, 3D, clips y pie; Ocean Gadget y páginas por tipo de negocio) y `docs/v18/NOTAS.md` (diseño, contacto, medición).
+Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO; trabajos, 3D, clips y pie; Ocean Gadget; páginas por tipo de negocio, para empresas y «Cómo trabajamos») y `docs/v18/NOTAS.md` (diseño, contacto, medición).
 La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pedido del 24-dic: se mejora la que ya teníamos, no se rehace).
 
 - **Comunicación con Juan en español.** Contenido de la web en español (fuente), inglés y chino. Producción (`main`) solo con visto
@@ -15,12 +15,14 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
   `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`; su clip en `tools/v19/clips`; el
   teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
 - **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
-  `src/v19/gadget/` (`entiende.ts` lee la frase, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
-  `qa/gadget-entiende.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge. Cada teléfono oye y entrega archivos a su manera
+  `src/v19/gadget/` (`entiende.ts` lee la frase, `charla.ts` la conversación, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
+  `qa/gadget-entiende.test.mjs`, a `qa/gadget-vida.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. La voz se prueba con `qa/gadget-voz.cjs`; `/?voz` muestra qué hace el micrófono. Lo que saldría de la web no se finge. Cada teléfono oye y entrega archivos a su manera
   (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs` y `qa/gadget-safari.py`. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.
 - **Páginas por tipo de negocio** en `content/paginas/sectores.mjs`; su palabra de WhatsApp (AGENDA, LOCAL, SEGUIMIENTO, PROCESO) en `TEMA` de
   `tools/v18/pagina.mjs`; sus pantallas de ejemplo en `tools/v19/sectores`. Son la oferta del 2027: si cambia allá, cambia aquí.
+- **`/empresas` y `/como-trabajamos`** (con su versión en inglés) en `content/paginas/empresas.mjs`: lo que dicen de contrato, cuentas, claves, datos y pagos es un
+  compromiso de OCEAN con el cliente. Si deja de ser cierto, se cambia ahí primero.
 - **Una cifra o una norma de afuera lleva fuente y fecha de revisión** (`content/paginas/comun.mjs`). Sin precios, plazos ni
   resultados prometidos.
 - **Las fechas de las páginas** salen de `content/paginas/fechas.json`: `npm run paginas` lo actualiza solo cuando cambia un texto; se
