@@ -247,8 +247,8 @@ const CHROME = ({ permiso, sonido, idiomas }) => {
   })
   await caso('Nadie habla', {}, async (p) => {
     await mic(p)
-    const r = await hasta(p, (r) => /no te oí/i.test(r.dice), 12_000)
-    ok('se cierra solo y lo dice', r.tardo > 0 && r.mic && r.aro !== 'escucha', r)
+    const r = await hasta(p, (r) => /no te oí/i.test(r.dice) && r.aro !== 'escucha', 12_000)
+    ok('se cierra solo y lo dice', r.tardo > 0 && r.mic, r)
   })
   await caso('Varias maneras de oír lo mismo', {}, async (p) => {
     await di(p, ['agéndame', 900, ['con laura del martes han las tres', 'con Laura el martes a las tres']])

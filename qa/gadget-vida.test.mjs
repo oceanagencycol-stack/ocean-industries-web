@@ -10,6 +10,8 @@ import assert from 'node:assert/strict'
 import { crearSistema } from '../src/v19/gadget/sistema.ts'
 import { llano, milesJuntos, numeros } from '../src/v19/gadget/numeros.ts'
 
+// quien publica corre esto en otro país: la hora de la persona es la de Colombia, sea cual sea la de la máquina
+process.env.TZ = 'America/Bogota'
 const INICIO = new Date(2026, 11, 27, 10, 5).getTime()
 function platica(lang, charlas, op = {}) {
   const mal = []
