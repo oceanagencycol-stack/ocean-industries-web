@@ -32,7 +32,17 @@ export function dockYield(dock: HTMLElement): void {
     }
     return false
   }
+  /** la pantalla del gadget es un dibujo: sus botones y su texto no se ven desde aquí, pero tampoco se tapan. Es redonda */
+  const enPantalla = (z: Box): boolean => {
+    const p = document.querySelector<HTMLElement>('.og__pantalla')
+    if (!p || Number(p.style.opacity || 0) < 0.5) return false
+    const r = p.getBoundingClientRect(), rx = (r.width / 2) * 0.86, ry = (r.height / 2) * 0.86
+    if (!rx || !ry) return false
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    return ((Math.max(z.left, Math.min(x, z.right)) - x) / rx) ** 2 + ((Math.max(z.top, Math.min(y, z.bottom)) - y) / ry) ** 2 < 1
+  }
   const blocked = (z: Box) => {
+    if (enPantalla(z)) return true
     const seen = new Set<Element>()
     const xs: number[] = []
     // lo más chico que hay que ver son un renglón de 16 px y un enlace de 20

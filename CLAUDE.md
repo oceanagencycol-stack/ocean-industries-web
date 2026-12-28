@@ -15,9 +15,9 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
   `content/v17/obras.json` (solo salen los `aprobado: si`) y su caso en `content/paginas/proyectos.mjs`; su clip en `tools/v19/clips`; el
   teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
 - **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
-  `src/v19/gadget/` (`entiende.ts` lee la frase, `charla.ts` la conversación, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
+  `src/v19/gadget/` (`trato.ts` pasa el usted y el vos a una sola forma, `entiende.ts` lee la frase, `charla.ts` la conversación, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
   `qa/gadget-entiende.test.mjs`, a `qa/gadget-vida.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. La voz se prueba con `qa/gadget-voz.cjs`; `/?voz` muestra qué hace el micrófono. Lo que saldría de la web no se finge. Cada teléfono oye y entrega archivos a su manera
-  (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs` y `qa/gadget-safari.py`. La película en
+  (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs` y `qa/gadget-safari.py`; que la pantalla llegue en cualquier tamaño y con la red colgada, con `qa/gadget-llega.cjs`. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.
 - **Páginas por tipo de negocio** en `content/paginas/sectores.mjs`; su palabra de WhatsApp (AGENDA, LOCAL, SEGUIMIENTO, PROCESO) en `TEMA` de
   `tools/v18/pagina.mjs`; sus pantallas de ejemplo en `tools/v19/sectores`. Son la oferta del 2027: si cambia allá, cambia aquí.

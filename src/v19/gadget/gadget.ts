@@ -147,20 +147,27 @@ export function montarGadget(og: HTMLElement): void {
   let video: HTMLVideoElement | null = null
   let visto = false // ya terminó (o se saltó) el video del teléfono
   const cine = () => og.classList.contains('og--cine')
-  function pideFoto() {
-    if (quieta.src) return
-    quieta.addEventListener('load', () => (og.classList.add('is-nitida'), despierta()), { once: true })
-    quieta.srcset = `${medio('frente-1200.webp')} 1200w, ${medio('frente-2400.webp')} 2400w`
+  function pideFoto(veces = 2) {
+    if (quieta.src && veces === 2) return
+    quieta.onload = () => (og.classList.add('is-nitida'), despierta())
+    // si la foto no baja, se pide otra vez; y si tampoco, la pantalla llega igual: con ella se puede hacer todo
+    quieta.onerror = () => {
+      if (veces) setTimeout(() => (quieta.removeAttribute('srcset'), quieta.removeAttribute('src'), pideFoto(veces - 1)), 1500)
+      else og.classList.add('is-nitida'), despierta()
+    }
     quieta.sizes = cine() ? '1500px' : '130vw'
+    if (veces) quieta.srcset = `${medio('frente-1200.webp')} 1200w, ${medio('frente-2400.webp')} 2400w`
     quieta.src = medio('frente-1200.webp')
   }
   function pideCine() {
     if (cuadros || sinCine) return
-    cuadros = new Cuadros(medio('cine.bin'), () => ((ultimo = -1), despierta()))
+    cuadros = new Cuadros(medio('cine.bin'), () => ((ultimo = -1), despierta()), 18, FIN)
     const trae = (veces: number): Promise<void> =>
-      cuadros!.cargar().then(pideFoto, () => {
-        if (cuadros!.hay > 12) return pideFoto()
-        if (veces) return new Promise<void>((ok) => setTimeout(ok, 1200)).then(() => trae(veces - 1))
+      cuadros!.cargar().then(() => pideFoto(), (e: Error) => {
+        // con el primer tramo del archivo ya está todo el recorrido, aunque avance a saltos
+        if (cuadros!.tiene(FIN)) return pideFoto()
+        // si esperó y no llegó nada, no se hace esperar otra vez
+        if (veces && !(e.name === 'AbortError' && cuadros!.vacio)) return new Promise<void>((ok) => setTimeout(ok, 1200)).then(() => trae(veces - 1))
         // sin la película (red o formato) queda la versión quieta, que funciona igual
         sinCine = true
         enSuSitio(acomoda)
@@ -219,6 +226,8 @@ export function montarGadget(og: HTMLElement): void {
   // ---- cada cuadro ----
   let f = -1
   let dentro = false
+  /** el aparato está en la mitad de la ventana */
+  let enMira = false
   let acto = -1
   /** el próximo cuadro, cuando lo único que cambia es la pantalla */
   let cita = 0
@@ -314,6 +323,7 @@ export function montarGadget(og: HTMLElement): void {
     vivo.visible(aVista > 0.3 && r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2)
     // con la escena quieta, el próximo cuadro se pide cuando la pantalla lo necesite, no 60 veces por segundo
     const v = cine() ? r : caja.getBoundingClientRect(), ya = performance.now()
+    enMira = v.top < innerHeight * 0.6 && v.bottom > innerHeight * 0.4
     const falta = aVista > 0 && v.bottom > 0 && v.top < innerHeight ? vivo.pinta(Math.min(0.3, antes ? (ya - antes) / 1000 : dt)) : Infinity
     antes = ya
     clearTimeout(cita)
@@ -362,7 +372,19 @@ export function montarGadget(og: HTMLElement): void {
   }
   const arranca = () => (cine() ? pideCine() : undefined)
   ancho.addEventListener('change', () => enSuSitio(acomoda))
-  addEventListener('resize', () => ((ultimo = -1), despierta()))
+  let ancho0 = innerWidth
+  addEventListener('resize', () => {
+    ultimo = -1
+    despierta()
+    const giro_ = Math.abs(innerWidth - ancho0) > 80, seguia = enMira
+    ancho0 = innerWidth
+    if (!giro_ || !seguia || cine()) return
+    // al girar el teléfono la página cambia de alto y Safari no guarda el sitio: quien lo estaba usando lo sigue viendo
+    setTimeout(() => {
+      const k = caja.getBoundingClientRect()
+      if (k.bottom < innerHeight * 0.4 || k.top > innerHeight * 0.6) scrollToY(k.top + scrollY - Math.max(12, (innerHeight - k.height) / 2), true)
+    }, 150)
+  })
   document.addEventListener('visibilitychange', () => document.hidden && loop.hold('gadget', false))
 
   // de lejos se piden los cuadros; al verse, corre
@@ -382,11 +404,12 @@ export function montarGadget(og: HTMLElement): void {
   ).observe(og)
   const io = new IntersectionObserver(
     ([e]) => {
-      if (!e.isIntersecting || cine()) return
+      // en un celular acostado el aparato puede no caber entero: basta con que ocupe casi toda la ventana
+      if (cine() || !(e.intersectionRatio >= 0.55 || e.intersectionRect.height > innerHeight * 0.7)) return
       io.disconnect()
       correVideo()
     },
-    { threshold: 0.55 },
+    { threshold: [0.2, 0.3, 0.4, 0.55] },
   )
 
   acomoda()

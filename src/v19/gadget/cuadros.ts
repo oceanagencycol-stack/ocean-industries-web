@@ -25,12 +25,12 @@ async function abrirFoto(b: Blob): Promise<Foto> {
   }
 }
 const cierra = (f?: Foto) => f && 'close' in f && f.close()
+/** si en este tiempo no llega ni un byte, la descarga se quedó colgada: se suelta y se pide otra vez */
+const COLGADA = 9_000
 
 export class Cuadros {
   w = 1280
   h = 800
-  /** cuántos cuadros se pueden pintar ya */
-  hay = 0
   private crudo = new Map<number, Blob>()
   private abiertos = new Map<number, Foto>()
   private abriendo = new Set<number>()
@@ -39,9 +39,32 @@ export class Cuadros {
     private url: string,
     private alLlegar: () => void,
     private tope = 18,
+    /** el último cuadro del recorrido: los de girar (los que siguen) no sirven para reemplazar uno de estos, ni al revés */
+    private fin = Infinity,
   ) {}
 
-  async cargar(signal?: AbortSignal): Promise<void> {
+  tiene(i: number): boolean {
+    return this.crudo.has(i)
+  }
+  get vacio(): boolean {
+    return !this.crudo.size
+  }
+
+  async cargar(): Promise<void> {
+    const corta = new AbortController()
+    let reloj = 0
+    const vive = () => {
+      clearTimeout(reloj)
+      reloj = window.setTimeout(() => corta.abort(), COLGADA)
+    }
+    vive()
+    try {
+      await this.lee(corta.signal, vive)
+    } finally {
+      clearTimeout(reloj)
+    }
+  }
+  private async lee(signal: AbortSignal, vive: () => void): Promise<void> {
     const r = await fetch(this.url, { signal })
     if (!r.ok || !r.body) throw new Error(`gadget: ${r.status}`)
     const lector = r.body.getReader()
@@ -53,6 +76,7 @@ export class Cuadros {
     let fin = 0
     for (;;) {
       const { done, value } = await lector.read()
+      vive()
       if (value) {
         if (n + value.length > buf.length) {
           const mas = new Uint8Array(Math.max(buf.length * 2, n + value.length))
@@ -77,7 +101,6 @@ export class Cuadros {
         if (!k) this.abiertos.set(cab.i[0], await abrirFoto(blob))
         this.crudo.set(cab.i[k], blob)
         fin += cab.t[k++]
-        this.hay = k
         this.alLlegar()
       }
       if (done) break
@@ -88,10 +111,14 @@ export class Cuadros {
   private cerca(i: number, donde: Map<number, unknown>): number {
     if (donde.has(i)) return i
     for (let d = 1; d < 130; d++) {
-      if (donde.has(i - d)) return i - d
-      if (donde.has(i + d)) return i + d
+      if (donde.has(i - d) && this.junto(i, i - d)) return i - d
+      if (donde.has(i + d) && this.junto(i, i + d)) return i + d
     }
-    return -1
+    // todavía no hay ninguno girado: se queda de frente
+    return i > this.fin && donde.has(this.fin) ? this.fin : -1
+  }
+  private junto(a: number, b: number): boolean {
+    return a > this.fin === b > this.fin
   }
 
   /** el cuadro abierto más parecido al que se pide; de paso abre ese y sus vecinos en la dirección del movimiento */
@@ -99,7 +126,7 @@ export class Cuadros {
     const paso = this.yendo < 0 || i >= this.yendo ? 1 : -1
     this.yendo = i
     this.abrir(this.cerca(i, this.crudo))
-    for (let d = 1; d <= 5; d++) this.abrir(i + d * paso)
+    for (let d = 1; d <= 5; d++) if (this.junto(i, i + d * paso)) this.abrir(i + d * paso)
     this.abrir(i - paso)
     const n = this.cerca(i, this.abiertos)
     return n < 0 ? null : { n, img: this.abiertos.get(n)! }

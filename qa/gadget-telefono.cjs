@@ -143,7 +143,13 @@ const EQUIPO = ({ cual, modo }) => {
       const o = document.querySelector(tel ? '[data-og-caja]' : '[data-og]'), r = o.getBoundingClientRect()
       scrollTo({ top: r.top + scrollY + (tel ? -60 : 0.98 * (r.height - innerHeight)), behavior: 'instant' })
     }, tel)
-    await p.waitForFunction(() => document.querySelector('.og__pantalla')?.style.opacity?.startsWith('1'), null, { timeout: 30_000 })
+    await p.waitForFunction(() => document.querySelector('.og__pantalla')?.style.opacity?.startsWith('1'), null, { timeout: 30_000 }).catch(async (e) => {
+      const en = await p.evaluate(() => {
+        const o = document.querySelector('[data-og]'), r = o.getBoundingClientRect()
+        return { y: scrollY, seccion: [r.top, r.bottom].map(Math.round), clase: o.className, pantalla: document.querySelector('.og__pantalla')?.style.opacity, visible: document.visibilityState, html: document.documentElement.className }
+      })
+      throw new Error(`la pantalla no llegó: ${JSON.stringify(en)} ${e.message}`)
+    })
     await p.waitForTimeout(400)
     return p
   }

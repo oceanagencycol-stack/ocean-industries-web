@@ -34,10 +34,19 @@ def acaba(im,f=0):
     d=255-(255-im)*(255-np.clip(b,0,255))/255-FONDO; m,ap=mascara(w,h,f)
     mesa=(d@np.array([.114,.587,.299],np.float32))[...,None]*TINTA_MESA
     return FONDO+(d*ap+mesa*(1-ap))*m
-def orden(n):
-    v=[];
-    for paso,ini in ((8,0),(8,4),(4,2),(2,1)): v+=[i for i in range(ini,n,paso) if i not in v]
-    return v
+def orden(n,fin=103):
+    """primero uno de cada ocho y el último (con eso ya se puede recorrer y llegar a la pantalla), después los del medio, y al
+    final los de girar, del más parecido a la vista de frente al más girado"""
+    v=[]
+    for paso,ini in ((8,0),(8,4),(4,2),(2,1)): v+=[i for i in range(ini,fin+1,paso) if i not in v]+([fin] if fin not in v else [])
+    return v+sorted(range(fin+1,n),key=lambda i:abs(i-113.5))
+def reordena():
+    """python3 empacar.py --orden: cambia el orden de los cuadros de cine.bin sin volver a comprimirlos, y la versión en datos.ts"""
+    r=f'{SAL}/cine.bin'; b=open(r,'rb').read(); n=struct.unpack('<I',b[:4])[0]; h=json.loads(b[4:4+n]); p=4+n; F={}
+    for i,t in zip(h['i'],h['t']): F[i]=b[p:p+t]; p+=t
+    paquete(r,[(i,F[i]) for i in orden(len(F))],h['w'],h['h'])
+    d=os.path.join(AQUI,'../../../src/v19/gadget/datos.ts'); s=open(d,encoding='utf8').read(); v=hashlib.sha1(open(r,'rb').read()).hexdigest()[:8]
+    a=s.split("VERSION = '")[1][:8]; open(d,'w',encoding='utf8').write(s.replace(a,v,1)); print('versión',a,'→',v)
 def avif(im,q): b=io.BytesIO(); Image.fromarray(cv2.cvtColor(im,cv2.COLOR_BGR2RGB)).save(b,'AVIF',quality=q,speed=4,subsampling='4:2:0'); return b.getvalue()
 def webp(im,q): b=io.BytesIO(); Image.fromarray(cv2.cvtColor(im,cv2.COLOR_BGR2RGB)).save(b,'WEBP',quality=q,method=6); return b.getvalue()
 def paquete(ruta,cuadros,w,h):
@@ -89,7 +98,8 @@ export const PANTALLA: Record<number, number[]> = {{{P}}}
 /** cristal, pantalla, anillo, placa, parlante y cuerpo: [x, y] */
 export const CAPAS: Record<number, [number, number][]> = {{{C}}}
 ''')
-if __name__=='__main__':
+if __name__=='__main__' and sys.argv[1:]==['--orden']: reordena()
+elif __name__=='__main__':
     from multiprocessing import Pool
     from tempfile import mkdtemp
     CU,GR=sys.argv[1:3]; TMP=mkdtemp(prefix='disco-'); os.makedirs(SAL,exist_ok=True); grano(); D=carga(f'{CU}/datos.json')

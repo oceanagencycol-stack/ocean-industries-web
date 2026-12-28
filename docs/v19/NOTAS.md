@@ -204,7 +204,7 @@ La de entrada y la del fondo del mar están en AV1 (Chrome, Edge, Firefox), HEVC
 `tools/v19/peliculas.sh` las hace desde los originales de la rama `assets/v17-blanco`. En Chrome a 1280: de 5,0 a 2,5 MB entre las dos; en pantalla grande,
 de 7,3 a 3,3 MB. Cada versión se parece al original igual o más que la anterior (SSIM cuadro contra cuadro). Prueba: `qa/peliculas.cjs`.
 
-## Sexta parte: el gadget entiende y espera, y una puerta para empresas grandes (26 y 27-dic)
+## Sexta parte: el gadget entiende y espera, y una puerta para empresas grandes (26 al 28-dic)
 Rama `mejora/pulido-dic26`.
 
 ### El gadget: qué fallaba y qué cambió
@@ -214,8 +214,21 @@ Rama `mejora/pulido-dic26`.
   puede, dice qué pasó: no abrió, no llega sonido de tal micrófono, oyó pero no entendió las palabras, falló la red.
 - **Entendía poco.** «Son 3 palos», «mejor el jueves», «quítale el último», «¿cuánto es eso con IVA?», «divídelo en tres», saludos y preguntas sobre él mismo.
   Lo que se sale de lo que hace vive en `charla.ts`; lo que se agregó se prueba en `qa/gadget-vida.test.mjs`.
+- **Solo entendía de tú.** Aquí casi todo el mundo habla de usted o de vos: «cotíceme», «agéndelo», «córralo media hora», «me regala una cotización», «hágame
+  acuerdo», «pa’ Laura», «tipo 5», «hágale pues». `trato.ts` pasa esas formas a una sola antes de leer la frase, y así cada regla se escribe una vez. A la
+  persona se le sigue mostrando lo que dijo.
+- **A quién va, y dicho como se habla.** «Cotízale a María 10 camisas», «hazle una cotización al señor Ruiz por 2 mesas», «send Laura a quote for 3 chairs».
+  En el documento va «Señora Gloria»; en la frase, «para la señora Gloria», «con el contador», «con don Carlos». Al anotar dice para cuándo quedó («el
+  martes, 5 de enero»), para que se note si entendió otro día.
+- **Las cuentas de un negocio:** con IVA y sin él, con descuento, repartidas entre varios o en cuotas, y seguir desde el último resultado («la mitad de eso»).
+- **Las listas se parten:** «comprar leche, pan y huevos» son tres tareas, y «ya compré la leche» tacha solo la leche.
 - **Si la red fallaba, quedaba vacío.** Ahora vuelve a pedir su código y su película; si no llegan, lo dice y deja un botón para cargar de nuevo. El PDF, el acta
   y la cita viajan con él (antes se pedían al tocar «Descargar»).
+- **La pantalla no llegaba nunca** en celulares acostados de 360 a 380 px de alto (el video esperaba a que se viera más de la mitad del aparato, y no cabía),
+  ni cuando la descarga de la película se quedaba colgada o fallaba la foto. Ahora, con el celular acostado, el aparato queda fijo a un lado y la prueba pasa
+  al otro; si en 9 s no llega nada, se sigue sin película; y al girar el teléfono no se pierde el sitio. El archivo de cuadros trae primero el recorrido
+  completo y el de frente, y al final los de girar (`empacar.py --orden` los reordena sin volver a comprimir). Prueba: `qa/gadget-llega.cjs`.
+- **El botón de contacto** ya no tapa la pantalla del gadget: `dock-cede.ts` la cuenta como si fuera texto.
 - **La orbe** tiene luz propia y sin borde duro, y los textos de la película ya no se pisan al bajar.
 - Para mirar un micrófono que no responde: `/?voz#innovacion` muestra en pantalla lo que va pasando, sin mandar nada a ninguna parte.
 - Prueba nueva: `qa/gadget-voz.cjs` imita a Chrome de computador. **Falta oírlo con voces y micrófonos de verdad.**
