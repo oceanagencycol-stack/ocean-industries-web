@@ -5,6 +5,7 @@
 # Hace falta: apt install webkit2gtk-driver xvfb · pip install selenium
 # Uso, con la vista previa arriba: xvfb-run -a -s "-screen 0 1400x1200x24" python3 qa/gadget-safari.py http://localhost:4175/ [carpeta]
 # Termina en «el gadget en Safari, en verde».
+# Si el motor se cierra solo («Session terminated without a reply»), es la tarjeta gráfica imitada: anteponer GALLIUM_DRIVER=softpipe.
 import sys
 import time
 
