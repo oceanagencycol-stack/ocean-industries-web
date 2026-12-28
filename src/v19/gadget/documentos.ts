@@ -266,6 +266,7 @@ const mayus = (s: string) => s[0].toLocaleUpperCase() + s.slice(1)
 /** «en la oficina», en la casilla del lugar, es «La oficina» */
 const donde = (s: string) => mayus(s.replace(/^(?:en|por|at|in|on|via)\s+(?=\S)/i, ''))
 export function tituloCita(c: Cita, lang: Idioma): string {
+  if (lang === 'zh' && c.con) return `与${c.con}的${c.tipo}`
   return [c.tipo, c.con ? TEXTOS[lang].con(c.con) : ''].filter(Boolean).join(' ')
 }
 export function ics(c: Cita, lang: Idioma, ahora = Date.now()): string {

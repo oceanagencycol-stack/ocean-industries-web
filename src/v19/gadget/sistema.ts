@@ -266,7 +266,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   const cit = () => (vista.v === 'cita' ? M.citas.find((c) => c.id === (vista as { id: number }).id) : undefined)
   // «3:00 p. m.» ya trae su punto
   const r = (hizo: string, voz: Voz, texto = T.voz[voz], mas: Partial<Respuesta> = {}): Respuesta => ({ hizo, voz, texto: texto.replace(/\.\.(?=\s|$)/g, '.'), ...mas })
-  const quien = (c: Cita) => [c.tipo, c.con ? T.con(c.con) : '', c.motivo && !c.con ? c.motivo : ''].filter(Boolean).join(' ')
+  const quien = (c: Cita) => lang === 'zh' && c.con ? `与${c.con}的${c.tipo}` : [c.tipo, c.con ? T.con(c.con) : '', c.motivo && !c.con ? c.motivo : ''].filter(Boolean).join(' ')
 
   const porHacer = () => M.tareas.filter((t) => !t.hecha)
   const porAprobar = () => M.cotizaciones.filter((c) => c.estado === 'borrador' && !c.ejemplo)

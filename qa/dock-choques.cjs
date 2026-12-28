@@ -56,7 +56,8 @@ const AIR = 4 // margen de la prueba: el dock cede con 16 px; aquí se cuenta to
           for (let n = walker.nextNode(); n; n = walker.nextNode()) {
             if (!n.data.trim()) continue
             const pe = n.parentElement
-            if (!pe || dock.contains(pe) || pe.closest('script,style,noscript,svg,[aria-hidden="true"]')) continue
+            // `.sr` es solo para lectores de pantalla: mide un píxel y no se ve
+            if (!pe || dock.contains(pe) || pe.closest('script,style,noscript,svg,.sr,[aria-hidden="true"]')) continue
             range.selectNodeContents(n)
             const rb = range.getBoundingClientRect()
             if (rb.bottom < 0 || rb.top > innerHeight) continue
