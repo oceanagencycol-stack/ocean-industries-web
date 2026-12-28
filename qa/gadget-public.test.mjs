@@ -72,9 +72,9 @@ test('los cuadros de la película están completos y en orden de urgencia; cada 
   const b=bytes(f),largo=b.readUInt32LE(0),cab=JSON.parse(b.subarray(4,4+largo))
   assert.deepEqual([cab.w,cab.h,cab.i.length,cab.t.length,new Set(cab.i).size],[w,h,n,n,n],f)
   assert.equal(b.length,4+largo+cab.t.reduce((a,x)=>a+x,0),f);assert.ok(b.length<tope,`${f}: ${b.length} bytes`)
-  // cada cuadro empieza como un AVIF; con los primeros 16 ya se puede recorrer la película
+  // cada cuadro empieza como un AVIF; con los primeros 14 ya se puede recorrer la película y llegar a la pantalla; los de girar, al final
   let o=4+largo;for(const t of cab.t){assert.equal(b.toString('latin1',o+4,o+12),'ftypavif',f);o+=t}
-  if(f==='cine.bin'){const p=cab.i.slice(0,16).sort((x,y)=>x-y);for(let i=1;i<p.length;i++)assert.equal(p[i]-p[i-1],8)}
+  if(f==='cine.bin'){assert.deepEqual(cab.i.slice(0,14),[0,8,16,24,32,40,48,56,64,72,80,88,96,103]);assert.ok(cab.i.slice(0,104).every(i=>i<=103))}
   // en cada cuadro en que la pantalla se puede ver o girar se sabe dónde está
   for(const i of cab.i)if(i>=96)assert.equal(datos.PANTALLA[i].length,8,f+': '+i)
  }

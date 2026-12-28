@@ -83,7 +83,11 @@ test('la película del gadget no pesa en la entrada ni retiene el scroll en el t
  // el recorrido fijo es solo para puntero fino, ventana ancha y sin pedido de quietud
  for(const f of [inno,g])assert.match(f,/hover: hover\) and \(pointer: fine\)/)
  assert.match(inno,/!calm && matchMedia/);assert.match(g,/let sinCine = calm/);assert.match(g,/if \(calm\) return acaba\(\)/)
- assert.match(css,/\.og--cine \.og__escena \{[^}]*position: sticky/);assert.doesNotMatch(css.slice(0,css.indexOf('/* ---- el recorrido con el scroll')),/position: sticky/)
+ assert.match(css,/\.og--cine \.og__escena \{[^}]*position: sticky/);{
+  // con el celular acostado el aparato acompaña a la prueba, sin alargar la sección: es lo único fijo fuera del recorrido
+  const antes=css.slice(0,css.indexOf('/* ---- el recorrido con el scroll')),acostado=antes.indexOf('@media (orientation: landscape) and (max-height: 540px) and (max-width: 999px)')
+  assert.ok(acostado>0);assert.doesNotMatch(antes.slice(0,acostado),/position: sticky/);assert.equal(antes.slice(acostado).match(/position: sticky/g).length,1)
+ }
  // fuera de la vista no se piden cuadros ni queda memoria tomada; si el formato no se entiende, queda la versión quieta
  assert.match(g,/loop\.hold\('gadget', false\)/);assert.match(g,/cuadros\?\.soltar\(\)/);assert.match(g,/sinCine = true/)
  // quieto no gasta: la escena no retiene el bucle, y los adornos que no se ven se detienen
