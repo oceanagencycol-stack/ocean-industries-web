@@ -61,6 +61,7 @@ const R = {
     quiere: new RegExp(`(?:\\b(?:quiero|quisiera|queremos|quisieramos|necesito|necesitamos|(?:me|nos) (?:gustaria|interesa\\w*|sirve|serviria)|(?:estoy|estamos) interesad\\w+|busco|buscamos|(?:estoy|estamos|ando) buscando|requiero|requerimos|(?:me |nos )?(?:pueden|podrian|puedes) (?:hacer|crear|desarrollar|disenar|montar|ayudar)\\w*)\\b.*\\b${COSAS.es}\\b)|\\b(?:automatizar|digitalizar|modernizar) (?:mi|nuestr[oa]|la|el|un|una)\\b`),
     lo: /^(?:(?:hola|si|pues|bueno|entonces|ocean|yo)\s+)*(?:(?:lo|la|me lo) (?:quiero|llevo)|quiero (?:uno|una|ese|este|tenerlo|tener uno|uno de (?:esos|estos))|me interesa\w*(?: (?:el|este|ese|su|tu))?(?: (?:ocean )?(?:gadget|aparato|dispositivo|producto|prototipo|equipo))?|(?:me|nos) interesa(?: mucho)?)(?:\s+para mi \w+)?$/,
     tengo: new RegExp(`^(?:(?:hola|pues|mira|oye|es que|yo)\\s+)*(?:tengo|tenemos|manejo|soy (?:duen[oa]|gerente|socio|administrador\\w*) de|trabajo en|(?:estoy|estamos) (?:montando|abriendo|empezando|creando))\\s+(?:un|una|mi|el|la|unos|unas|dos|tres)\\s+(?:\\w+\\s+){0,2}?${NEGOCIO.es}s?\\b(?!.*\\b(?:cita|reunion)\\b)`),
+    trabajan: /^(?:(?:hola|buenas|oye|y|ocean)\s+)*(?:(?:ustedes|uds|tu)\s+)?(?:trabajan?s?|atienden|le (?:trabajan|hacen))\s+(?:con|para|a)\s+(?!voz\b|internet\b|audio\b|la voz\b|mi voz\b)[a-z]/,
     conUstedes: /\b(?:trabajar|cotizar|contratar\w*|empezar|arrancar|hacer (?:un |algo |mi )?\w*|proyecto) con (?:ustedes|ocean|la agencia)\b|\bcontratar(?:los|las|te)\b|\bser (?:su )?cliente\b/,
     cuesta: new RegExp(`\\b(?:cuanto|que precio|precio|valor)\\b.*\\b(?:cuesta|vale|cobran?|cobras|cobrarian|sale|saldria|costaria|valdria|tiene|de)\\b.*\\b${COSAS.es}\\b`),
     paraMi: new RegExp(`\\b(?:para|de) (?:mi|mis|nuestr[oa]s?) (?:\\w+ )?${NEGOCIO.es}\\b`),
@@ -86,6 +87,7 @@ const R = {
     quiere: new RegExp(`(?:\\b(?:(?:i|we)(?:'d| would| do|'m|'re| am| are)?\\s*(?:want|need|like|love|looking for|interested in)|looking for|interested in|(?:can|could) you (?:guys )?(?:build|make|create|develop|design|help)\\w*)\\b.*\\b${COSAS.en}\\b)|\\bautomate (?:my|our|the|a)\\b`),
     lo: /^(?:(?:hi|yes|ok|well|so|ocean)\s+)*(?:i(?:'d)? (?:want|like|love|need) (?:one|it|this|that|one of (?:those|these))|i'?m interested(?: in (?:it|this|the (?:ocean )?gadget|the device))?)(?:\s+for my \w+)?$/,
     tengo: new RegExp(`^(?:(?:hi|hello|well|so)\\s+)*(?:i|we)(?:'m|'re| am| are)?\\s*(?:have|own|run|manage|opening|starting|work (?:at|for))\\s+(?:an?|my|the|two|three)\\s+(?:\\w+\\s+){0,2}?${NEGOCIO.en}s?\\b(?!.*\\b(?:appointment|meeting)\\b)`),
+    trabajan: /^(?:(?:hi|hey|hello|so|and|ocean)\s+)*do you (?:guys )?(?:also )?(?:work|deal) (?:with|for) (?!me\b|voice|the voice|audio|internet|siri|alexa)[a-z]/,
     conUstedes: /\b(?:work|start|do (?:a|something)\s*\w*|project) with (?:you(?: guys)?|ocean)\b|\bhire (?:you|ocean)\b|\b(?:be|become) (?:a )?(?:client|customer)\b/,
     cuesta: new RegExp(`\\b(?:how much|what|price|cost)\\b.*\\b(?:cost|charge|price|is|would|does|of|for)\\b.*\\b${COSAS.en}\\b`),
     paraMi: new RegExp(`\\bfor (?:my|our) (?:\\w+ )?${NEGOCIO.en}\\b`),
@@ -176,7 +178,7 @@ export const bien = (plano: string, lang: 'es' | 'en') => R[lang].bien.test(plan
 /** quiere algo de OCEAN. `cotiza`: la frase también pide una cotización; ahí solo cuenta si es para su propio negocio */
 export function interes(plano: string, lang: 'es' | 'en', cotiza: boolean): Charla | null {
   const g = R[lang]
-  if (g.conUstedes.test(plano)) return { t: 'interes' }
+  if (g.conUstedes.test(plano) || g.trabajan.test(plano)) return { t: 'interes' }
   if (cotiza) return g.cosas.test(plano) && g.paraMi.test(plano) ? { t: 'interes' } : null
   if (/\bgadget\b/.test(plano) && !g.lo.test(plano)) return null
   if (g.cuesta.test(plano)) return { t: 'interes', pregunta: true }

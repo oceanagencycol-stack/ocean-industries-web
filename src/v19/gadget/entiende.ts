@@ -6,6 +6,7 @@
  * No adivina: si no está seguro devuelve `nose`, y el gadget dice qué sí sabe hacer. Los casos están en
  * qa/gadget-entiende.test.mjs; una frase que falle en la vida real se agrega allá primero.
  */
+import { conQuien, trato } from './trato.ts'
 import { bien, corta, cortaZh, interes, interesZh, loQuiere, queja, quejaZh, type Charla, suelta } from './charla.ts'
 import { cuando, duracion, type Cuando } from './fechas.ts'
 import { llano, milesJuntos, numeros, type Idioma, type Num } from './numeros.ts'
@@ -76,8 +77,8 @@ export type Orden =
 /** las palabras de cada idioma; la forma de leerlas es una sola */
 const R = {
   es: {
-    cotiza: /(?:\b(?:haz|hag|hac|prepar|arm|cre[ae]|gener|mand|envi|sac|dame|quiero|necesito|quisiera|ponme)\w*\s+)?(?:(?:me|una?|la|el|otr[ao]|est[ae]|nuev[ao]|que)\s+)*\b(?:[ck]oti[zsc]|presupuest|proforma|factura)\w*/,
-    relleno: /^(?:(?:hola|oye|hey|ok|buen[ao]s?(?: dias?| tardes?| noches?)?|listo|entonces|por favor|porfa|quiero|quisiera|necesito|me|puedes|podrias|dame|ponme|hazme|hacer|haga[ns]?|ayud\w*|colabor\w*|favor|que|vend\w*|compr\w*|cobr\w*|cuanto|sale[n]?|cuestan?|valen?|son|serian|seria|para|de|por|con|a|en|y|tambien|ademas)\b[\s,]*)+/,
+    cotiza: /(?:\b(?:haz|hag|hac|prepar|arm|cre[ae]|gener|mand|envi|sac|saqu|dame|deme|dar|quiero|necesito|quisiera|ponme|regal|facilit|colabor|ayud|pas)\w*\s+)?(?:\b(?:me|le|nos|con|una?|la|el|otr[ao]|est[ae]|nuev[ao]|que)\s+)*\b(?:[ck]oti[zsc]|presupuest|proforma|factura)\w*/,
+    relleno: /^(?:(?:hola|oye|hey|ok|buen[ao]s?(?: dias?| tardes?| noches?)?|listo|entonces|por favor|porfa|quiero|quisiera|necesito|me|puedes|podrias|dame|ponme|hazme|hacer|haga[ns]?|ayud\w*|colabor\w*|favor|que|regal\w*|facilit\w*|hag\w*|haz\w*|pued\w*|podri\w*|usted|vos|nos|le|parce\w*|vea|mire|mira|oiga|(?:el |un )?precio|vend\w*|compr\w*|cobr\w*|cuanto|sale[n]?|cuestan?|valen?|son|serian|seria|para|de|por|con|a|en|y|tambien|ademas)\b[\s,]*)+/,
     aPrecio: /(?:^|\s)(?:a|por|x|valen?|cuestan?|precio(?: de)?|a razon de|cada un[oa] a|sale[n]? a)\s*$/,
     dePrecio: /(?:^|\s)(?:de|en)\s*$/,
     trasPrecio: /^\s*(?:pesos|dolar(?:es)?|usd|cop|lucas)?(?:\s*(?:colombianos|americanos))?\s*(?:,?\s*(?:cada un[oa]|c\/u|por unidad|la unidad|por persona|unidad))?/,
@@ -107,8 +108,8 @@ const R = {
     quita: /\b(?:quit|sac|borr|elimin)\w*\s+(?:(?:el|la|los|las)\s+)?(.+)$/,
     cantidad: /\b(?:cantidad|unidades|que sean|sean|son|mejor|cambia\w*|ponle|pon|dejal[oa]\w*|sub[ei]\w*|baj[ae]\w*|solo|eran|digo|perdon|me equivoque|queda\w*|quede)\b/,
     precio: /\bprecio\b|\bcada un[oa]\b|\bc\/u\b|\bpesos\b|\bdolar/,
-    menos: /\b(?:rest|quit|baj|rebaj|sac)\w*l[ae]s?\s+(?:otr[ao]s\s+)?(@)(?!\s*(?:%|por ciento))|(@)\s+(?:\w+\s+)?menos\b/,
-    mas: /\b(?:sum|sub|agreg|anad|aument)\w*l[ae]s?\s+(?:otr[ao]s\s+)?(@)(?!\s*(?:%|por ciento))\s*(?:mas\b|$)|(@)\s+(?:\w+\s+)?mas\b|\botr[ao]s\s+(@)/,
+    menos: /\b(?:rest|quit|baj|rebaj|sac)\w*\s+(?:(?:otr[ao]s|un[ao]s)\s+)?(@)(?!\s*(?:%|por ciento))|^\s*(?:(?:y|pero|no)\s+)*menos\s+(@)(?!\s*(?:%|por ciento))|(@)\s+(?:\w+\s+)?menos\b/,
+    mas: /\b(?:sum|sub|agreg|anad|aument|ech|met)\w*\s+(?:(?:otr[ao]s|un[ao]s)\s+)?(@)(?!\s*(?:%|por ciento))\s*(?:mas\b|$)|^\s*(?:y\s+)?mas\s+(@)\s*$|(@)\s+(?:\w+\s+)?mas\b|\botr[ao]s\s+(@)/,
     veces: [[/\b(?:el )?doble\b|\bduplic\w*/, 2], [/\bla mitad\b/, 0.5], [/\b(?:el )?triple\b/, 3]] as [RegExp, number][],
     cambia: /\b(?:cambi|reemplaz|sustitu)\w*\s+(.+?)\s+por\s+(.+)$/,
     extra: /^\s*(?:(?:y|pero)\s+)?(?:con|mas|agreg\w*|anad\w*|sum\w*|inclu\w*|pon\w*|cobr\w*)\s+(?:(?:el|la|un|una|los|las)\s+)?([a-z][a-z ]{3,30}?)\s+(?:de|a|por|en)\s+\$?\s*(@)/,
@@ -127,6 +128,7 @@ const R = {
     archivo: /\b(?:descarg|export|imprim)\w*|\b(?:baj|dame|pasa|manda|envia|quiero|muestra|abre|ver|genera|saca)\w*\s+(?:(?:el|la|un|en|ese|mi)\s+)*(?:pdf|archivo|documento)\b|^(?:el\s+|en\s+)?(?:pdf|archivo|documento)$|\b(?:envia|manda|pasa|comparte)mel[ao]s?\b|\b(?:al|a mi|en mi|a el) calendario\b/,
     manda: /\b(?:envi|mand|compart|reenvi|pas)\w*l[ao]s?\b|\b(?:envi|mand|compart)\w*\s+(?:la|el|esta|este|esa|mi)\s+(?:cotizacion|presupuesto|cita|reunion|nota|acta)\b/,
     mueve: /\b(?:muev\w*|mover\w*|cambi\w*|pas(?:a|ar|al[ao]|emos|arla)|reprogram\w*|aplaz\w*|corr(?:e|er|el[ao]|amos)|adelant\w*|atras(?:a|ar|al[ao])|pospon\w*)\b/,
+    corrida: /\b(corr|atras|retras|aplaz|pospon|muev|adelant)\w*\s+(?:(?:la|el|esa|ese)\s+(?:cita|reunion|llamada|visita)\s+)?(?:(?:por|unos|unas|otr[ao]s?|como)\s+)*(?=(?:una?|media|\d+|dos|tres|quince|veinte|treinta|cuarenta|cuarto)\b[^,;]*(?:hora|minuto|dia))/,
     laCita: /\b(?:la|mi|esa|el|ese)\s+(?:cita|reunion|encuentro|visita|videollamada|junta|llamada)\b/,
     pasala: /\bpas(?:al[ao]|arl[ao]|emosl[ao]|ela|elo)\b/,
     lugar: /^(?:(?:y|ok|si|pero|mejor)\s+)*(?:(?:que\s+)?(?:sea|es|sera|va a ser|quede|queda)|hazl[ao]|hagamosl[ao]|ponl[ao]|cambial[ao]\s+a)?\s*(virtual|presencial|(?:por|en|via)\s+(?:zoom|google meet|meet|teams|whatsapp|telefono|videollamada)|en\s+(?:la|el|mi|su|nuestra|nuestro|un|una|casa)\b.+)$/,
@@ -135,8 +137,9 @@ const R = {
     invita: /^(?:(?:y|tambien|ok)\s+)*(?:invita(?:le|r)?(?:\s+tambien)?(?:\s+a)?|(?:agrega|suma|incluye|anade)(?:le|r)?\s+(?:tambien\s+)?a|(?:va|viene)\s+tambien|tambien\s+(?:va|viene))\s+(?!mis?\b|las?\b|los\b|el\b|una?\b|\d)([a-z][a-z ]{1,40})$/,
     delPara: /\b(?:del?|de la del)\s+(?:dia\s+)?(.+?)\s+(?:para|al|a)\s+(?:el\s+|la\s+|las\s+)?(.+)$/,
     busca: /^(?:(?:y|oye|entonces|dime|ocean)\s+)*(?:a que horas?|cuando|que dia|donde|con quien)\b.*\b(?:citas?|reunion(?:es)?|llamadas?|videollamadas?|visitas?|juntas?|encuentros?|almuerzo|cena|desayuno|tengo)\b/,
+    cuenta_: /^(?:(?:hola|oye|ya|es que|que|y|ah|ocean)\s+)*(?:tengo|tenemos|(?:me|nos) (?:dieron|pusieron|toca))\s+(?:(?:una?|la|el|mi)\s+)?(?:cita|reunion|encuentro|visita|videollamada|junta|llamada|almuerzo|cena|desayuno|clase|entrevista|consulta|examen|vuelo)\b/,
     prox: /\b(?:cual es|cuando es|que es|dime|muestra\w*)?\s*(?:mi|la|el)?\s*(?:proxim|siguiente)[ao]?\s+(?:cita|reunion|llamada|videollamada|visita|junta|compromiso|evento)\b|^(?:(?:y|oye)\s+)*que (?:me toca|viene|sigue)(?: (?:ahora|despues))?$/,
-    dia_: /^(?:(?:y|oye|entonces|dime|ocean)\s+)*(?:(?:que|cuant[ao]s?|cuales)\b.*\b(?:tengo|hay|tenemos|agenda|citas|reuniones|compromisos|programad[ao]|agendad[ao])\b|(?:tengo|hay|tenemos)\s+(?:algo|alguna?|citas?|reuniones|compromisos|espacio|tiempo|planes)\b|(?:estoy|estare|voy a estar|estamos|ando)\s+(?:libre|ocupad[ao]|disponible)\b|como (?:esta|va|tengo|pinta)\b)/,
+    dia_: /^(?:(?:y|oye|entonces|dime|ocean)\s+)*(?:(?:que|cuant[ao]s?|cuales)\b.*\b(?:tengo|hay|tenemos|agenda|citas|reuniones|compromisos|programad[ao]|agendad[ao]|(?:me|nos) toca)\b|(?:tengo|hay|tenemos)\s+(?:algo|alguna?|citas?|reuniones|compromisos|espacio|tiempo|planes)\b|(?:estoy|estare|voy a estar|estamos|ando)\s+(?:libre|ocupad[ao]|disponible)\b|como (?:esta|va|tengo|pinta)\b)/,
     libre: /\b(?:libre|ocupad[ao]|disponible|espacio|tiempo)\b/,
     semana: /\b(?:esta|la|mi) semana\b/,
     queReloj: '(?:temporizador|cronometro|reloj|alarmas?|conteo|cuenta regresiva|cuenta atras|timer|pomodoro)',
@@ -145,7 +148,7 @@ const R = {
     restaReloj: /^(?:(?:y|oye|dime|ocean)\s+)*cuant[oa]s?\s*(?:tiempo|minutos|segundos)?\s*(?:(?:le|me|nos|se)\s+)?(?:falta|faltan|queda|quedan|lleva|va)(?:\s+(?:al|del|de|en el|en|para que|para)\b.*)?$/,
     enLista: /^(?:(?:por favor|porfa|ocean)\s+)*(?:agreg|anad|pon|apunt|anot|met|sum|guard)\w*\s+(?:a|en)\s+(?:mi|la|mis|las)\s+(?:lista(?: de (?:compras|mercado|tareas|pendientes|super))?|tareas|pendientes)\s*(?::|,|que\b)?\s*(?=\S)/,
     borraTodas: /\b(?:borr|elimin|quit|cancel|limpi|vaci)\w*\s+(?:tod[ao]s?\s+)(?:(?:las|mis|los|la|mi)\s+)?(tareas|pendientes|lista|citas|reuniones|agenda|cotizaciones|notas)\b|\b(?:borr|elimin|limpi|vaci|cancel)\w*\s+(?:(?:la|mi|mis|las|los)\s+)?(tareas|pendientes|lista|citas|reuniones|agenda|cotizaciones|notas)$|^(?:borr|elimin|quit|cancel)\w*l[ao]s?\s+tod[ao]s?$|^(?:borr|elimin|quit|cancel)\w*\s+tod[ao]s$/,
-    ya: /^(?:listo|lista|ya|hecho|hecha|termine)\s+(?:con\s+)?(?:(?:lo|la|el)\s+)?(?:de|del)\s+(?:la\s+|el\s+)?(.+)$|^(?:lo|la|el)\s+(?:de|del)\s+(?:la\s+|el\s+)?(.+?)\s+(?:ya|listo|lista)(?:\s+(?:esta|quedo))?$/,
+    ya: /^(?:listo|lista|ya|hecho|hecha|termine)\s+(?:con\s+)?(?:(?:lo|la|el)\s+)?(?:de|del)\s+(?:la\s+|el\s+)?(.+)$|^(?:lo|la|el)\s+(?:de|del)\s+(?:la\s+|el\s+)?(.+?)\s+(?:ya|listo|lista)(?:\s+(?:esta|quedo))?$|^(?:list|hech)[ao]s?\s+(?:el|la|los|las)\s+(.+)$/,
     pendiente: /^pendiente\s*:?\s+(?:de\s+)?(?=[a-z]+[aei]r\b)/,
     verNota: /\bque (?:anote|apunte|dicte|dice (?:la|mi) nota|hay en (?:la|mi|mis) notas?)\b|\b(?:lee|leeme|leer|muestra\w*|ver|abre|abreme|cuales son|donde estan?|quiero ver)\s+(?:(?:la|las|mi|mis|ultima)\s+)*(?:notas?|apuntes?)\b/,
     raiz: /\braiz (?:cuadrada )?(?:de |del )?(@)$/,
@@ -156,7 +159,7 @@ const R = {
 
     cita: /\b(a[gj]end\w*|citas?|reuni\w*|reunir\w*|program[ae]\w*|apart[ae]\w*|reserv\w*|cuadr[ae]\w*|encuentro|visita\w*|videollamada|junta|llamada)\b/,
     citaTipo: /\b(cita (?:medica|odontologica|psicologica|virtual|presencial|de (?:trabajo|negocios|seguimiento))|cita|reunion (?:virtual|presencial|de (?:trabajo|equipo|ventas|seguimiento))|reunion|encuentro|visita|videollamada|junta|llamada|reserva|almuerzo|cena|desayuno)\b/,
-    con: /\bcon\s+((?:(?:el|la|los|las|mi)\s+)?[^,;.]+?)(?=$|[,;.]|\s{2,}|\s+(?:para|por|sobre|a las?|en|el|y que)\b)/,
+    con: /\bcon\s+((?:(?:el|la|los|las|mi)\s+)?[^,;.]+?)(?=$|[,;.]|\s{2,}|\s+(?:para|por|sobre|a las?|en|el|y que|tod[ao]s|cada)\b)/,
     motivo: /\b(?:para|sobre|por|acerca de)\s+(?!\s)([^,;.]+?)(?=$|[,;.]|\s{2,})/,
     citaVerbos: /\b(?:ahora|entonces|tambien|luego|despues|oye|ok|buenos dias|buenas (?:tardes|noches)|hola|a[gj]end\w*|program\w*|apart\w*|cuadr\w*|reserv\w*|reunir\w*|tengo|hay|tenemos|anot\w*|apunt\w*|agreg\w*|pon\w*|crea\w*|haz\w*|quiero|necesito|me|una?|la|el|mi|nueva|favor|por)\b/g,
     dura: /\b(?:de|por|durante)\s+(?=(?:una?|media|\d|dos|tres|quince|veinte|treinta|cuarenta|noventa)\b[^,;]*?(?:hora|minuto))/,
@@ -164,7 +167,7 @@ const R = {
     tarea: /\b(?:recuerda ?me|recordar\w*|recuerdame|recuerdeme|acuerda ?me|acuerdese|haz\w* acuerdo|que no se me olvide|no (?:me )?dejes olvidar|no (?:te )?olvid(?:ar|es)|(?:pon|crea|haz|hac|program|agreg|deja|quiero|necesito)\w*\s+(?:un|otro|el)\s+recordatorio|(?:un |nuevo )?recordatorio|(?:agreg|anad|cre|pon|anot|apunt|nuev|guard)\w*\s+(?:(?:una|otra|la|nueva|esta|como|a la lista|a mis tareas|en la lista)\s+)*(?:tareas?|pendientes?)|(?:agreg|anad|pon|anot|apunt)\w*\s+(?:a la lista|a mis tareas|en la lista)|nueva tarea|tarea|anota|anotame|apunta|apuntame|tengo que|hay que|debo)\b\s*[:,]?\s*(?:que\s+(?=(?:tengo|debo|hay)))?/,
     alarma: /\b(?:alarma|despiert\w*|avisa\w*|alertame)\b/,
     nota: /\b(?:tom[ae]\w*\s+(?:una\s+)?nota|toma apuntes|nueva nota|guard\w*\s+(?:esto|lo siguiente)|(?:escrib|guard|grab|cre|hac|haz)\w*\s+(?:una\s+|la\s+)?(?:nota|acta|minuta)|grab\w*\s+(?:una\s+|la\s+|esta\s+)?reunion|(?:empez|empiez|inici|comenz|comienz)\w*\s+(?:la\s+|una\s+)?reunion|dict\w+|acta|minuta|(?:anota|apunta)\s+que)\b\s*(?:(?:de|para|en)\s+(?:la|una|esta|mi)\s+reunion)?\s*[:,]?\s*(?:que\s+)?/,
-    lista: /\bque (?:mas )?(?:tengo|hay|queda|falta|sigue|me falta|me queda)\b|\bque (?:tareas|citas|cotizaciones|reuniones|recordatorios)\b|\bpendientes?\b|\bmis (?:tareas|citas|cotizaciones)\b|\blista de\b|\bresumen\b|\bcomo va\b|\bmi (?:agenda|dia|lista)\b|\bmuestra\w*\s+(?:las|mis|la|los)\b|\b(?:que|cuant[ao]s) (?:tareas|citas|cotizaciones|pendientes)\b|\bcuanto (?:llevo|he|hemos|va)\b/,
+    lista: /\bque (?:mas )?(?:tengo|tenemos|hay|queda|falta|sigue|me falta|me queda)\b|\bque (?:mas )?(?:(?:me|nos) )?toca(?: hacer)?(?=$| (?:hoy|manana|ahora|esta)\b)|\bque (?:hago|hacemos|debo hacer|hay que hacer)(?=$| (?:hoy|manana|ahora)\b)|\bque (?:tareas|citas|cotizaciones|reuniones|recordatorios)\b|\bpendientes?\b|\bmis (?:tareas|citas|cotizaciones)\b|\blista de\b|\bresumen\b|\bcomo va\b|\bmi (?:agenda|dia|lista)\b|\bmuestra\w*\s+(?:las|mis|la|los)\b|\b(?:que|cuant[ao]s) (?:tareas|citas|cotizaciones|pendientes)\b|\bcuanto (?:llevo|he|hemos|va)\b/,
     deTareas: /\btareas?\b|\blista\b/,
     deCitas: /\bcitas?\b|\bagenda\b|\breuniones\b/,
     deCotizaciones: /\bcotiza(?:ciones|do|da)\b/,
@@ -182,22 +185,29 @@ const R = {
     pausa: /\b(?:paus\w*|deten\w*|para|paral[ao]|pare|frena\w*|espera)\b/,
     reinicia: /\b(?:reinici\w*|(?:de|desde el) (?:nuevo|cero|principio)|otra vez|vuelve a empezar)\b/,
     jornada: /\ba que hora (?:llegue|entre|sali)\b|\bcuanto (?:tiempo )?llevo\b/,
-    sigue_: /\b(?:sigue|continua\w*|reanud\w*|dale|segui\w*)\b/,
+    sigue_: /\b(?:sigue(?:le)?|continua\w*|reanud\w*|dale|segui\w*)\b/,
 
     llegada: /\b(?:ya )?llegue\b|\bacabo de llegar\b|\b(?:registr|marc|anot)\w*\s+(?:mi\s+|la\s+|una\s+)?(?:llegada|entrada|asistencia)\b|^(?:mi\s+)?(?:llegada|entrada|asistencia)$|\bcheck ?in\b|\bya estoy en\b/,
     salida: /\bya me fui\b|\b(?:registr|marc|anot)\w*\s+(?:mi\s+|la\s+|una\s+)?salida\b|^(?:mi\s+)?salida$|\bcheck ?out\b|^(?:ya )?me voy\b/,
 
     calcula: /\b(?:cuanto (?:es|son|da|seria|suma)|calcula\w*|suma\w*|resta\w*|multiplica\w*|divide\w*)\b/,
-    opera: [[/\bmultiplicado por\b|\bpor\b|\bveces\b|×|\bx\b/g, '*'], [/\bdividid[oa]\s+(?:por|entre|en)\b|\bentre\b|\bsobre\b|÷/g, '/'], [/\bmas\b/g, '+'], [/\bmenos\b/g, '-']] as [RegExp, string][],
+    reparte: /\b(?:(?:de a )?cuanto (?:(?:me|le|les|nos) )?(?:toca|sale|queda|corresponde)(?: a cada un[oa])?\s+(?:si|al)\s+)?(?:dividimos|dividir|divido|repart(?:imos|ir|o|e)|partimos|partir)\b/g,
+    opera: [[/\bmultiplicado por\b|\bpor\b|\bveces\b|×|\bx\b/g, '*'], [/\bdividid[oa](?:\s+(?:por|entre|en))?\b|\bentre\b|\bsobre\b|÷/g, '/'], [/\bmas\b/g, '+'], [/\bmenos\b/g, '-']] as [RegExp, string][],
     porciento: /(@)\s*(?:%|por ciento)\s*(?:de|del)\s*(?:\$\s*)?(@)/,
+    // «1.250.000 más IVA», «119 mil sin IVA», «80 mil con el 20 % de descuento»
+    masPct: /(@)\s*(?:pesos\s+)?(?:mas|con)\s+(?:el\s+)?(?:iva(?:\s+del?)?(?:\s+(@)\s*(?:%|por ciento))?|(@)\s*(?:%|por ciento)\s+de\s+iva)$/,
+    sinPct: /(@)\s*(?:pesos\s+)?(?:sin|quitandole)\s+(?:el\s+)?iva$/,
+    soloPct: /\biva\s+(?:de|del|a|sobre|para)\s+(?:\$\s*)?(@)$/,
+    dePct: /(@)\s*(?:pesos\s+)?(?:con|menos)\s+(?:el\s+|un\s+)?(?:descuento\s+del?\s+)?(@)\s*(?:%|por ciento)(?:\s+(?:de\s+)?(?:descuento|menos|rebaja))$|(@)\s*(?:pesos\s+)?con\s+(?:el\s+|un\s+)?descuento\s+del?\s+(@)\s*(?:%|por ciento)$/,
+    pctDe: /(@)\s*(?:%|por ciento)\s+de\s+(?:descuento|rebaja)\s+(?:de|del|a|en|sobre|para)\s+(?:\$\s*)?(@)/,
     fraccion: [[/\bla mitad de\s*(?:\$\s*)?(@)/, 0.5], [/\bel doble de\s*(?:\$\s*)?(@)/, 2], [/\bel triple de\s*(?:\$\s*)?(@)/, 3], [/\bla (?:tercera parte|tercio) de\s*(?:\$\s*)?(@)/, 1 / 3], [/\bun tercio de\s*(?:\$\s*)?(@)/, 1 / 3], [/\bun cuarto de\s*(?:\$\s*)?(@)/, 0.25]] as [RegExp, number][],
 
     esto: /^(?:es[aeo]|est[aeo]|l[ao])$/,
     aLista: /\b(?:pas|agreg|anad|pon|guard)\w*(?:l[ao]s?)?\s+(?:(?:las|esas|estas)\s+tareas\s+)?(?:a|en)\s+(?:mis?|las?)\s+(?:tareas|lista|pendientes)\b/,
 
-    hora: /\bque horas? (?:es|son|tienes)\b|\bdime la hora\b|^la hora$/,
+    hora: /\bque horas? (?:es|son|tienes|tiene)\b|\b(?:dime|dame) la hora\b|^la hora$/,
     fecha: /\bque (?:dia|fecha) (?:es|estamos|tenemos)\b|\ba (?:como|cuanto) estamos\b|\bla fecha\b/,
-    ayuda: /\bque hace(?: el| este)? (?:ocean )?(?:gadget|aparato)\b|\bque (?:mas )?(?:puedes|sabes|haces|se puede|puedo)\b|\bayuda\b|\bcomo (?:funcionas?|te uso|se usa)\b|\bpara que sirves?\b|\bopciones\b|\bejemplos?\b|\bque te (?:digo|pido|puedo)\b/,
+    ayuda: /\bque hace(?: el| este)? (?:ocean )?(?:gadget|aparato)\b|\ben que (?:(?:me|nos) )?(?:puedes|podrias) (?:ayudar|servir|colaborar)\w*|\bque (?:mas )?(?:puedes|sabes|haces|se puede|puedo)\b|\bayuda\b|\bcomo (?:funcionas?|te uso|se usa)\b|\bpara que sirves?\b|\bopciones\b|\bejemplos?\b|\bque te (?:digo|pido|puedo)\b/,
     quien: /\bquien eres\b|\b(?:cuenta|habla|dime|platica)\w*\s+(?:algo\s+)?(?:de|sobre) (?:ti|vos|usted|el (?:ocean )?gadget)\b|\bcuantos anos tienes\b|\b(?:de )?donde (?:estas|eres|vives)\b|\bcomo te llamas\b|\bque eres\b|\bpresentate\b|\beres (?:una |un )?(?:ia|robot|inteligencia|persona|real)\b|\btu nombre\b|^(?:tu )?eres\b|\bque es (?:esto|este|el gadget|el ocean gadget)\b|\bsin (?:internet|conexion)\b|\bque (?:modelo|ia|inteligencia|tecnologia)\b.*\b(?:usas?|eres|tienes?)\b/,
     datos: /\b(?:mis datos|privacidad|me (?:grabas?|estas grabando|escuchas siempre|espias)|donde (?:queda|guardas|va) (?:lo que|mi|todo)|guardas (?:lo que|mi)|es seguro)\b/,
     ocean: /\b(?:hacen|desarrollan|venden|trabajan con)\s+(?:(?:paginas|sitios|tiendas|agentes)\b|webs?\b|software\b|apps?\b|aplicaciones\b|automatiza\w*|bots?\b|chatbots?\b|marketing\b|publicidad\b|ia\b)|\bdonde (?:estan|quedan|se ubican|es la oficina)\b|\bque (?:hacen|ofrecen)\b|\b(?:que (?:es|hace|hacen|ofrece)|quien(?:es)? (?:es|son)|(?:habla|cuenta)\w* de|sobre)\b.*\bocean\b|\bque hacen ustedes\b|\bque servicios\b|\bquien te (?:hizo|creo|invento|construyo)\b/,
@@ -209,12 +219,13 @@ const R = {
     pregunta: /^(?:y\s+)?(?:cual|cuales|quien|quienes|donde|cuando|por que|porque|como|cuanto|cuantos|cuantas|que)\b/,
 
     si: /^(?:(?:pues|ah|y|que)\s+)?(?:si+|sip|sisas|claro|dale|listo|ok|okay|okey|oki|hagale|hagamosle|de una|de acuerdo|perfecto|perfecta|correcto|exacto|confirm\w*|aprueb\w*|aprob\w*|acept\w*|adelante|eso es|esta bien|me sirve|guarda\w*|agenda\w*|vale|bueno|hazlo|asi esta bien|me gusta|excelente|genial|por supuesto)\b/,
+    hazlo: /^(?:(?:si+|listo|lista|dale|ok|okey|bueno|claro|de una|hagale|perfecto|entonces|ya|pues|por favor|porfa)\s+)*(?:agend|aprueb|confirm|guard|acept|apart|program|reserv|haz)\w*l[ao]s?(?:\s+(?:asi|ya|pues|por favor|porfa|gracias|en (?:la|mi) agenda|en el calendario))*(?:\s+y\s+(?:dame|mandame|descarg\w*|baj\w*|gener\w*|sac\w*|pasame|enviame|muestrame)\b.*)?$/,
     todavia: /^(?:no\b.*\b(?:todavia|aun|ahora)|todavia no|aun no|ahora no|por ahora no|dejal[ao] (?:asi|pendiente|para despues))\b/,
     noVacio: /\b(?:no|gracias|quiero|por|ahora|todavia|aun|la|lo|las|los|me|se|te|es|asi|apruebes|aprueba|guardes|agendes|hagas|gusta|sirve|convence|es[aeo]|est[aeo]|nada|mejor|senor|importa|necesito|hace|falta|mas|ya|pues|porfa|favor|de|para|dejal[ao]|dejemosl[ao]|cancel\w*|olvidal[ao])\b/g,
     no: /^(?:no\b|nop\b|cancel\w*|olvida\w*|dejal[ao]\w*|mejor no|negativ\w*|rechaz\w*|descart\w*|detente|alto|stop|para ya|ya no|nada)/,
     inicio: /^(?:(?:ve|vuelve|volver|ir|regresa\w*|llevame)\s+(?:a|al)?\s*(?:la\s+)?)?(?:inicio|atras|centro de mando|menu|pantalla principal|volver|salir|vuelve|regresa)$/,
     borrar: /\b(?:borr|elimin|limpi|reinici)\w*\s+(?:absolutamente\s+)?(?:todo|la memoria|los datos|mis datos)\b|\bempez\w+ de (?:nuevo|cero)\b/,
-    repite: /\b(?:repite\w*|repetir|otra vez|no (?:te )?(?:oi|escuche|entendi)|que dijiste|como dijiste)\b/,
+    repite: /\b(?:repite\w*|repetir|otra vez|no (?:(?:te|le) )?(?:oi|escuche|entendi)|que (?:dijiste|dijo)|como (?:dijiste|dijo))\b/,
     callar: /\b(?:silencio|callate|sin (?:sonido|voz)|no hables|apaga (?:el sonido|la voz)|quita (?:el sonido|la voz)|mudo)\b/,
     hablar: /\b(?:activa|prende|enciende|pon) (?:el sonido|la voz)\b|\bmas (?:duro|alto|fuerte)\b|\bno te (?:oigo|escucho)\b|\bsub\w* el volumen\b|\bhabla\s*(?:en voz alta|me)?$|\bcon (?:sonido|voz)\b/,
     saludo: /^(?:hola|buen[ao]s?(?:\s+(?:dias?|tardes?|noches?))?|que mas|que hubo|quiubo|hey|hello|hi|saludos|como estas|que tal)\b/,
@@ -222,7 +233,7 @@ const R = {
     adios: /^(?:chao|chau|apagate|duermete|descansa|adios|hasta (?:luego|manana|pronto)|nos vemos|bye)\b/,
   },
   en: {
-    cotiza: /(?:\b(?:make|prepare|create|build|draft|send|get|give|write|do|need|want|generate|put together)\s+(?:me\s+|up\s+)?)?(?:(?:a|an|the|new|another|me)\s+)*\b(?:quot(?:e|ation|es|ing)|estimate|price out|invoice)\b/,
+    cotiza: /(?:\b(?:make|prepare|create|build|draft|send|get|give|write|do|need|want|generate|put together)\s+(?:me\s+|up\s+)?)?(?:\b(?:a|an|the|new|another|me)\s+)*\b(?:quot(?:e|ation|es|ing)|estimate|price out|invoice)\b/,
     relleno: /^(?:(?:hi|hey|hello|ok|okay|please|so|i|i'd|id|like|want|need|to|can|could|you|give|get|me|sell|buy|charge|for|of|with|at|and|also|plus|add|it's|its|a price on)\b[\s,]*)+/,
     aPrecio: /(?:^|\s)(?:at|for|@|x|costs?|costing|priced at|price(?: of)?|worth|each at)\s*$/,
     dePrecio: /(?:^|\s)(?:of|in)\s*$/,
@@ -272,6 +283,7 @@ const R = {
     total: /^(?:(?:and|so|ok)\s+)*(?:(?:what(?:'?s| is| would be)\s+)?the total|total|how much (?:is|would|does)\s+(?:it|that|this|everything|the quote)(?:\s+(?:in total|altogether|now|be|come to|total))*)$/,
     archivo: /\b(?:download|export|print)\w*\b|\b(?:send me|give me|get me|get|open|show me|i want|generate|save)\s+(?:(?:the|a|it|as|my)\s+)*(?:pdf|file|document)\b|^(?:the\s+|as\s+)?(?:pdf|file|document)$|\b(?:send|email|text) (?:it|that|this) to me\b|\b(?:to|in|on) my calendar\b/,
     manda: /\b(?:send|email|text|forward|share|whatsapp)\s+(?:it|this|that|them|him|her|(?:the|this|my) (?:quote|estimate|appointment|meeting|note|minutes))\b/,
+    corrida: /\b(push|delay|postpone|move|bring)\s+(?:(?:it|that|this|the (?:appointment|meeting|call))\s+)?(?:(?:back|up|forward|by|another)\s+)*(?=(?:an?|half|\d+|two|three|fifteen|twenty|thirty)\b[^,;]*(?:hour|minute|day))/,
     mueve: /\b(?:move|reschedule|push(?: back)?|change|postpone|delay|bring forward|switch)\b/,
     laCita: /\b(?:the|my|that)\s+(?:appointment|meeting|visit|video call|call|demo|lunch|dinner)\b/,
     pasala: /\b(?:move|push|bring) it\b/,
@@ -281,6 +293,7 @@ const R = {
     invita: /^(?:(?:and|also|ok)\s+)*(?:invite|include)\s+(?:also\s+)?(?!the\b|an?\b|it\b|that\b|this\b|them\b|my\b|\d)([a-z][a-z ]{1,40}?)(?:\s+(?:too|as well))?$/,
     delPara: /\bfrom\s+(.+?)\s+to\s+(.+)$/,
     busca: /^(?:(?:and|hey|so|tell me|ocean)\s+)*(?:what time|when|what day|where|who)\b.*\b(?:appointments?|meetings?|calls?|visits?|lunch|dinner|demo)\b/,
+    cuenta_: /^(?:(?:hey|hi|ok|so|and|ocean)\s+)*(?:i have|i'?ve got|i got|we have|we'?ve got)\s+(?:(?:an?|the|my)\s+)?(?:[a-z']+\s+){0,2}(?:appointment|meeting|visit|call|demo|lunch|dinner|class|interview|exam|flight)\b/,
     prox: /\b(?:my|the)?\s*next\s+(?:appointment|meeting|call|visit|event)\b|^(?:(?:and|so)\s+)*what'?s next$/,
     dia_: /^(?:(?:and|hey|so|tell me|ocean)\s+)*(?:(?:what|how many|which)\b.*\b(?:have|on|schedule|calendar|appointments|meetings|scheduled|booked)\b|do i have\b|(?:am i|will i be)\s+(?:free|busy|available)\b|is there anything\b|how(?:'s| is) my\b)/,
     libre: /\b(?:free|busy|available)\b/,
@@ -301,7 +314,7 @@ const R = {
     ver: /\b(?:show(?: me)?|open|see|view|back to|find|bring up)\s+(?:(?:the|my|that|last|latest)\s+)*(quote|appointment|meeting|note|minutes|timer)\b(?:\s+(?:for|with|from)\s+(.+))?$/,
 
     cita: /\b(schedule\w*|appointment|meet(?:ing)?|book\w*|calendar|call with|visit|set up|arrange|video call|demo with|lunch|dinner|reserve\w*)\b/,
-    citaTipo: /\b(appointment|meeting|visit|video call|call|demo|lunch|dinner)\b/,
+    citaTipo: /\b((?:(?:dentist|doctor'?s?|medical|dental|vet|hair|eye|nail|therapy|business|sales|team|client|staff|board|follow-?up|kick-?off|planning|project|budget|discovery|virtual|zoom|phone)\s+)?(?:appointment|meeting|visit|video call|call|demo|lunch|dinner))\b/,
     con: /\bwith\s+((?:(?:the|my)\s+)?[^,;.]+?)(?=$|[,;.]|\s{2,}|\s+(?:to|about|for|on|at|in|regarding)\b)/,
     motivo: /\b(?:about|to|for|regarding)\s+(?!\s)([^,;.]+?)(?=$|[,;.]|\s{2,})/,
     citaVerbos: /\b(?:now|then|also|hey|ok|hi|hello|schedule\w*|book\w*|set|up|arrange|create|make|put|add|reserve\w*|please|can|you|i|i've|got|have|need|want|meet|me|a|an|the|my|new|on|calendar|to)\b/g,
@@ -330,12 +343,18 @@ const R = {
     jornada: /\bwhat time did i (?:arrive|get here|leave|check in)\b|\bhow long have i been\b/,
     sigue_: /\b(?:resume|continue|go on|keep going|unpause)\b/,
 
-    llegada: /\bi(?:'m| am| just)? (?:here|arrived|in)\b|\b(?:log|register|record|mark)\s+(?:my\s+|an?\s+)?arrival\b|^(?:my\s+)?arrival$|\bcheck(?:ing)? ?(?:me )?in\b|\bclock(?:ing)? (?:me )?in\b/,
+    llegada: /\bi(?:'m| am| just)? (?:here|arrived|in)\b|\bi(?:'ve| have)? (?:just )?(?:got|arrived|made it) (?:here|in|(?:to|at|in) (?:the |my )?(?:office|work|store|shop|site|clinic|studio|job|warehouse))\b|\bi(?:'m| am) (?:now )?at (?:the |my )?(?:office|work|store|shop|site|clinic|studio|job|warehouse)\b|\b(?:log|register|record|mark)\s+(?:my\s+|an?\s+)?arrival\b|^(?:my\s+)?arrival$|\bcheck(?:ing)? ?(?:me )?in\b|\bclock(?:ing)? (?:me )?in\b/,
     salida: /\b(?:log|register|record|mark)\s+(?:my\s+|an?\s+)?(?:departure|exit)\b|\bcheck(?:ing)? ?(?:me )?out\b|\bclock(?:ing)? (?:me )?out\b|\bi'?m leaving\b/,
 
     calcula: /\b(?:how much is|what(?:'s| is)|calculate|add up|multiply|divide|subtract|compute)\b/,
+    reparte: /\b(?:how much (?:is it |do we each pay |does each (?:one )?pay )?(?:if|when)\s+(?:we|i)\s+)?split\b/g,
     opera: [[/\bmultiplied by\b|\btimes\b|×|\bx\b/g, '*'], [/\bdivided by\b|\bover\b|÷/g, '/'], [/\bplus\b/g, '+'], [/\bminus\b/g, '-']] as [RegExp, string][],
     porciento: /(@)\s*(?:%|percent)\s*of\s*(?:\$\s*)?(@)/,
+    masPct: /(@)\s*(?:dollars\s+)?(?:plus|with)\s+(?:an?\s+)?(@)\s*(?:%|percent)\s+(?:sales\s+)?tax$/,
+    sinPct: null,
+    soloPct: null,
+    dePct: /(@)\s*(?:dollars\s+)?(?:with|minus|less)\s+(?:an?\s+)?(@)\s*(?:%|percent)(?:\s+(?:off|discount))$/,
+    pctDe: /(@)\s*(?:%|percent)\s+(?:off|discount)\s+(?:of\s+|on\s+)?(?:\$\s*)?(@)/,
     fraccion: [[/\bhalf of\s*(?:\$\s*)?(@)/, 0.5], [/\b(?:double|twice)\s*(?:\$\s*)?(@)/, 2], [/\btriple\s*(?:\$\s*)?(@)/, 3], [/\ba third of\s*(?:\$\s*)?(@)/, 1 / 3], [/\ba quarter of\s*(?:\$\s*)?(@)/, 0.25]] as [RegExp, number][],
 
     esto: /^(?:it|that|this|them)$/,
@@ -354,6 +373,7 @@ const R = {
     clima: /\b(?:weather|rain|temperature|forecast|news|music|song|search|google|look up|translate|recommend)\b/,
     pregunta: /^(?:and\s+)?(?:what|which|who|whose|where|when|why|how)\b/,
 
+    hazlo: /^(?:(?:yes|yeah|yep|ok|okay|sure|great|perfect|please|go ahead and)\s+)*(?:book|schedule|approve|confirm|save|accept)\s+(?:it|that|this)(?:\s+(?:please|now|thanks))*(?:\s+and\s+(?:send|give|download|show)\b.*)?$/,
     si: /^(?:(?:oh|well|and)\s+)?(?:yes|yeah|yep|yup|sure|ok|okay|go ahead|do it|perfect|go for it|let'?s do it|correct|exactly|confirm\w*|approve\w*|accept\w*|sounds good|looks good|that works|right|great|save it|book it|of course|please do|absolutely)\b/,
     todavia: /^(?:(?:don'?t|do not|no|not)\b.*\b(?:yet|now)|not yet|leave it (?:pending|for later)|hold on)\b/,
     noVacio: /\b(?:no|not|thanks|thank|you|don'?t|do|want|it|that|this|now|yet|approve|save|book|like|need|please|it's|its|okay|fine|never|mind|leave|for|the|time|being|i|cancel)\b/g,
@@ -463,6 +483,15 @@ function venta({ o, t, lang }: Texto, g: Reglas, ahora: Date, pidio = false): Ve
   if (g.dolar.test(t)) v.moneda = 'USD'
   else if (g.peso.test(t)) v.moneda = 'COP'
 
+  // «hazle una cotización a Óscar de 3 sillas a 80 mil»: primero dice a quién
+  // y «quote Laura 3 chairs at 80», «send Laura a quote for 3 chairs», si va con mayúscula
+  const n1 = pidio ? numeros(t, lang).find((x) => !x.art) : undefined
+  const aQuien = n1 && t.slice(0, n1.i).match(lang === 'es' ? /^([\s,]*(?:(?:quiero|necesito|quisiera|me|por favor|porfa)\s+)*al?\s+)((?!por\b|precio|costo|detal|mejor|mismo)(?:(?:la|el|los|las|don|dona|sra?_?|dra?_?|ing_?|lic_?|arq_?)\s+)*[a-z]+(?:\s+[a-z]+){0,3}?)\s+(?:de|por|con|para)\s+$/ : /^([\s,]*(?:(?:please|can|could|you|i|need|want|to|send|make|give|get|write|prepare|draft)\s+)*)((?:(?:mr|mrs|ms|dr)_? )?[a-z]+(?: (?!for\b)[a-z]+)?)\s+(?:for\s+)?$/)
+  if (aQuien) {
+    const i = aQuien[1].length, s = pule(o.slice(i, i + aQuien[2].length)).replace(new RegExp(g.articulo.source, 'i'), '')
+    if (!paraQue(s, lang) && (lang === 'es' || (/^\p{Lu}/u.test(s) && o.slice(0, i).trim()))) (v.cliente = mayus(s)), (t = borra(t, 0, aQuien[0].length))
+  }
+
   const ns = numeros(t, lang)
   const usados: [number, number][] = []
   let desde = 0
@@ -490,7 +519,7 @@ function venta({ o, t, lang }: Texto, g: Reglas, ahora: Date, pidio = false): Ve
     const letras = (s: string) => s.replace(/[^\p{L}]/gu, '').length
     // «una torta y dos cajas de vino a 60 mil»: el precio es del vino; el de la torta falta
     for (;;) {
-      const c = ns.find((x) => !x.art && x.i > inicia(desde) && x.j <= fin && /(?:\b(?:y|mas|and|plus)|,)\s*$/.test(t.slice(desde, x.i)) && letras(t.slice(inicia(desde), x.i)) > 3 && /^\s*[a-z]{3}/.test(t.slice(x.j, fin)))
+      const c = ns.find((x) => !x.art && x.i > inicia(desde) && x.j <= fin && /(?:\b(?:y|mas|and|plus)|,)\s*$/.test(t.slice(desde, x.i)) && letras(t.slice(inicia(desde), x.i)) > 3 && /^\s*(?:[a-z]{3}|[a-z]-[a-z])/.test(t.slice(x.j, fin)))
       if (!c || !ns.some((x) => x.i >= inicia(desde) && x.i < inicia(desde) + 1)) break
       const a0 = inicia(desde), n0 = ns.find((x) => x.i === a0)!, corte = a0 + t.slice(a0, c.i).replace(/(?:\b(?:y|mas|and|plus)|,)\s*$/, '').length
       const suelto = pule(queda(o, t, n0.j, corte)).replace(new RegExp(g.articulo.source, 'i'), '')
@@ -500,7 +529,7 @@ function venta({ o, t, lang }: Texto, g: Reglas, ahora: Date, pidio = false): Ve
       usados.push([a0, c.i])
       desde = c.i
     }
-    let q = ns.find((x) => x.i >= inicia(desde) && x.j <= fin && /^\s*[a-z]{2}/.test(t.slice(x.j, fin)))
+    let q = ns.find((x) => x.i >= inicia(desde) && x.j <= fin && /^\s*(?:[a-z]{2}|[a-z]-[a-z])/.test(t.slice(x.j, fin)))
     // «ladrillos, 500 a 1.200»: la cantidad va después del nombre
     const tras_ = ns.find((x) => !x.art && x.i >= desde && x.j <= fin && !t.slice(x.j, fin).trim())
     if (!fuerte && !q) continue
@@ -537,8 +566,8 @@ function venta({ o, t, lang }: Texto, g: Reglas, ahora: Date, pidio = false): Ve
   let resto = t
   for (const [i, j] of usados) resto = borra(resto, i, j, '\u0001')
   // «cotízale 10 camisas a 60.000 a María Gómez»: un nombre propio después del precio
-  const c = resto.match(g.cliente) ?? (v.renglones.length && lang === 'es' ? [...resto.matchAll(/\u0001\s*a\s+([^,;.\u0001]+)/g)].find((m) => /\p{Lu}/u.test(o[m.index + m[0].length - m[1].length])) : null)
-  if (c && c[1]) {
+  const c = resto.match(g.cliente) ?? (lang === 'es' && pidio && v.renglones.length ? resto.match(/^[\s,]*(?:(?:quiero|necesito|quisiera|me|puedes|por favor|porfa)\s+)*al?\s+((?!por\b|precio|costo|detal|mejor|mismo)(?:(?:la|el|los|las|don|dona|sra?_?|dra?_?|ing_?|lic_?|arq_?)\s+)*[a-z]+(?:\s+[a-z]+){0,3})(?=\s*\u0001)/) : null) ?? (v.renglones.length && lang === 'es' ? [...resto.matchAll(/\u0001\s*a\s+([^,;.\u0001]+)/g)].find((m) => /\p{Lu}/u.test(o[m.index + m[0].length - m[1].length])) : null)
+  if (c && c[1] && !v.cliente) {
     const i = c.index! + c[0].length - c[1].length
     let j = i + c[1].length
     // «para mañana» no es un cliente, ni «para 20 personas»
@@ -611,7 +640,7 @@ function cita({ o, t, lang }: Texto, g: Reglas, ahora: Date): Orden {
     lugar = pule(o.slice(cola.index!, cola.index! + cola[0].length))
     r = borra(r, cola.index!, cola.index! + cola[0].length)
   }
-  const con = de(r.match(g.con))?.replace(new RegExp(g.articulo.source, 'i'), '')
+  const con = de(r.match(g.con))
   const tipo = r.match(g.citaTipo)
   if (tipo) r = borra(r, tipo.index!, tipo.index! + tipo[0].length)
   const mPara = r.match(g.motivo)
@@ -628,7 +657,7 @@ function cita({ o, t, lang }: Texto, g: Reglas, ahora: Date): Orden {
     const x = a >= 0 ? pule(queda(o, s2, a, b)) : ''
     if (x.replace(/[^\p{L}]/gu, '').length > 2) motivo = x
   }
-  return { t: 'cita', ...(tipo ? { tipo: mayus(pule(o.slice(tipo.index!, tipo.index! + tipo[0].length))) } : {}), ...(con ? { con: mayus(con) } : {}), ...(motivo ? { motivo } : {}), ...(c ? { cuando: c } : {}), ...(min ? { min } : {}), ...(lugar ? { lugar } : {}) }
+  return { t: 'cita', ...(tipo ? { tipo: mayus(pule(o.slice(tipo.index!, tipo.index! + tipo[0].length))) } : {}), ...(con ? { con: conQuien(con, lang) } : {}), ...(motivo ? { motivo } : {}), ...(c ? { cuando: c } : {}), ...(min ? { min } : {}), ...(lugar ? { lugar } : {}) }
 }
 
 function cual(t: string, g: Reglas, lang: Idioma): { n?: number; que?: string } {
@@ -650,6 +679,14 @@ function calculo({ t, lang }: Texto, g: Reglas): Orden | null {
     const e = conArroba(t.trimEnd(), lang).caza(rx)
     if (e?.v.length) return fin(e.v[0] ** (k || e.v[1]), `${e.v[0]} ^ ${k || e.v[1]}`)
   }
+  // con impuesto, sin él, y con descuento: las cuentas de todos los días de un negocio
+  const w = conArroba(t.replace(/[\s?.]+$/, ''), lang), pct = (rx: RegExp | null) => (rx ? w.caza(rx)?.v : undefined)
+  const mas = pct(g.masPct), sin = pct(g.sinPct), solo = pct(g.soloPct), con = pct(g.dePct), de_ = pct(g.pctDe)
+  if (mas) return fin(mas[0] * (1 + (mas[1] ?? g.ivaBase) / 100), `${mas[0]} + ${mas[1] ?? g.ivaBase}%`)
+  if (sin) return fin(sin[0] / (1 + g.ivaBase / 100), `${sin[0]} ÷ ${1 + g.ivaBase / 100}`)
+  if (solo) return fin((solo[0] * g.ivaBase) / 100, `${g.ivaBase}% × ${solo[0]}`)
+  if (con?.length === 2) return fin(con[0] * (1 - con[1] / 100), `${con[0]} − ${con[1]}%`)
+  if (de_?.length === 2) return fin(de_[1] * (1 - de_[0] / 100), `${de_[1]} − ${de_[0]}%`)
   const p = a.caza(g.porciento)
   if (p?.v.length === 2) return fin((p.v[0] * p.v[1]) / 100, `${p.v[0]}% × ${p.v[1]}`)
   for (const [rx, k] of g.fraccion) {
@@ -661,8 +698,11 @@ function calculo({ t, lang }: Texto, g: Reglas): Orden | null {
   let s = t
   if (por) s = s.replace(/\b(?:por|by|entre)\b/g, ` ${por} `)
   else if (/^\s*(?:sum|add)\w*\b/.test(t)) s = s.replace(/(\d)\s*(?:,|\by\b|\band\b|\bcon\b)\s*(?=\d)/g, '$1 + ')
-  s = s.replace(new RegExp(g.calcula.source, 'g'), ' ')
+  // «¿cuánto me toca si dividimos 180 mil entre 4?», «300 mil en 3 cuotas»
+  s = s.replace(g.reparte, ' ').replace(new RegExp(g.calcula.source, 'g'), ' ')
+  if (/\b(?:divid|repart|part|split)\w*/.test(t)) s = s.replace(/\b(?:en|in|into|among|between)\b(?=\s*[a-z\d]+\s*(?:$|[a-z]+\s*$))/, ' / ').replace(/\b(?:personas?|partes?|cuotas?|meses|socios|amigos|people|parts|payments|months|friends|ways)\s*[?.]?\s*$/, '')
   for (const [rx, op] of g.opera) s = s.replace(rx, ` ${op} `)
+  s = s.replace(/([-+*/]\s*)(?:el|los|las|unos|otros|the|another)\b/g, '$1')
   const ns = numeros(s, lang).filter((n) => !n.art)
   if (ns.length < 2) return null
   // tiene que quedar solo número, operación, número: si sobra una palabra, no es una cuenta
@@ -704,6 +744,17 @@ function nombrado(t: string, rs: Renglon[] | undefined): { i: number; fin: numbe
     mejor = { i, n: hits.length, de: Math.min(...hits.map((m) => m.index!)), fin: Math.max(...hits.map((m) => m.index! + m[0].length)) }
   }
   return mejor
+}
+
+/** «quítale 5 y súmale el IVA» son dos cosas: esto deja solo la primera */
+function sinExtras(t: string, g: Reglas, lang: Idioma): string {
+  let s = t
+  for (const rx of [g.descuento, g.iva]) {
+    const m = conArroba(s, lang).caza(rx)
+    if (m) s = borra(s, m.i, m.j)
+  }
+  const blanco = (x: string) => ' '.repeat(x.length)
+  return s.replace(g.sinDescuento, blanco).replace(g.sinIva, blanco).replace(/(?:[\s,;]+(?:y|and|pero|but))?[\s,;.]*$/, '')
 }
 
 /** lo que se puede corregir de la cotización que está en pantalla */
@@ -755,8 +806,9 @@ function ajuste(x: Texto, crudo: string, g: Reglas, ahora: Date, ctx: Contexto):
   const act = nom ? ctx.renglones![nom.i] : ctx.renglon
   if (nom && ctx.renglones!.length > 1) a.cual = nom.i
   // «súmale 10», «quítale 5», «el doble»: sobre lo que hay. Un número con cara de precio cambia el precio
-  if (act && !v.dichos && a.desc === undefined && a.iva === undefined) {
-    const k = conArroba(t, lang)
+  const solo = sinExtras(t, g, lang)
+  if (act && !v.dichos && /[a-z@\d]/.test(solo)) {
+    const t = solo, k = conArroba(t, lang)
     for (const [rx, signo] of [[g.menos, -1], [g.mas, 1]] as const) {
       const m = k.caza(rx)
       if (m?.v.length !== 1) continue
@@ -790,10 +842,12 @@ function ajuste(x: Texto, crudo: string, g: Reglas, ahora: Date, ctx: Contexto):
     // «agrega 5 gorras»: un producto nuevo, sin precio todavía
     if (!nom && g.agrega.test(t) && /^\s*[a-z]{3}/.test(tras) && !/^\s*(?:mas|more|unidades|units|pesos|dolar|dollar)/.test(tras) && !/\$\s*$/.test(antes)) return { ...a, agrega: sinPrecio(x, r.replace(g.agrega, (s) => ' '.repeat(s.length)), g) }
     const cerca = (p: number) => (p > 0 ? Math.abs(Math.log(n / p)) : 99)
+    // «la alineación a 50», sin decir que cambie la cantidad, es lo que vale
+    const vale = nom ? nom.fin <= ns[0].i && g.aPrecio.test(antes) && !g.cantidad.test(antes) && !g.mueve.test(antes) : lang === 'es' && Boolean(act?.precio) && /^[\s,]*(?:(?:y|no|que|mejor|pero|perdon|entonces)[\s,]+)*a\s+\$?\s*$/.test(antes) && !/[a-z]{3}/.test(tras.replace(/\b(?:mil|pesos|cada un[oa])\b/g, ''))
     // «cámbialo a 25» es la cantidad y «cámbialo a 15.000» es el precio: decide lo que diga y, si no dice, a cuál se parece
     // «8 gorras»: el número pegado al nombre es la cantidad
     const suyo = nom && nom.de >= ns[0].j && !r.slice(ns[0].j, nom.de).trim()
-    const precio = !suyo && (g.precio.test(r) || /\$\s*$/.test(antes) || g.esPrecio.test(tras) || (act ? ctx.falta === 'precio' || (!/\b(?:unidades|units|cantidad|quantity)\b/.test(r) && cerca(act.precio) < cerca(act.cantidad)) : false))
+    const precio = !suyo && (vale || g.precio.test(r) || /\$\s*$/.test(antes) || g.esPrecio.test(tras) || (act ? ctx.falta === 'precio' || (!/\b(?:unidades|units|cantidad|quantity)\b/.test(r) && cerca(act.precio) < cerca(act.cantidad)) : false))
     const sueltas = r.replace(/[^a-z]/g, ' ').split(/\s+/).filter((w) => w.length > 3).length
     if (precio && (ctx.falta === 'precio' || g.precio.test(r) || g.cantidad.test(r) || nom || sueltas < 3)) a.precio = n
     else if (n > 0 && (g.cantidad.test(r) || nom || sueltas < 2)) {
@@ -806,24 +860,34 @@ function ajuste(x: Texto, crudo: string, g: Reglas, ahora: Date, ctx: Contexto):
   }
   if (v.moneda && a.precio === undefined && !ns.length && /\b(?:en|in|a|to)\b/.test(t)) a.moneda = v.moneda
   else if (a.precio !== undefined) a.moneda = v.moneda
-  return hay({ ...a, t: undefined, cual: undefined }) ? a : null
+  if (hay({ ...a, t: undefined, cual: undefined })) return a
+  // «me equivoqué, son gorras»: el mismo renglón con otro nombre
+  const otro = lang === 'es' && act && ctx.renglones?.length === 1 && !ns.length ? pl.match(/^(?:(?:no|ay|uy|perdon|me equivoque|digo|pero|mejor)[\s,]+)*(?:son|eran|es|era|quise decir|digo)\s+(?:(?:un|una|unos|unas|de)\s+)?((?!para|todo|eso|esto|asi|mas\b|menos|muy|mucho|poco|car[ao]|barat|bien|mal\b|correct|perfect|verdad|igual|lo\b|l[ao]s\b|el\b)[a-z][a-z ]{2,28})$/) : null
+  if (otro) {
+    const i = llano(x.o).lastIndexOf(otro[1])
+    return { t: 'ajustar', quita: 1, agrega: [{ que: mayus(pule(i >= 0 ? x.o.slice(i, i + otro[1].length) : otro[1])), cantidad: act!.cantidad, precio: act!.precio }], moneda: ctx.moneda }
+  }
+  return null
 }
 
 const CUENTA = /\b(?:cuent\w*|temporizador|cronometr\w*|avisa\w*|pomodoro|timer|countdown|count|remind)\b/
 const POR_HORAS = /^(?:horas?|hours?)\b|小时/i
 
 /** como llega del micrófono: con el nombre del aparato delante, repeticiones y los miles separados por un espacio */
-function limpia(frase: string): string {
+function limpia(frase: string, lang: 'es' | 'en'): string {
   let o = frase.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 600)
+  // «pa’ Laura», «pal señor Ruiz»; «mi pa» es el papá
+  if (lang === 'es') o = o.replace(/(?<!\p{L}|\b(?:mi|tu|su)\s)pa['’´`]?l\s+(?=\p{L})/giu, 'para el ').replace(/(?<!\p{L}|\b(?:mi|tu|su)\s)pa(?:['’´`]\s*|\s+)(?=[\p{L}\d])/giu, 'para ')
   const nombre = /^(?:(?:oye|hey|ey|ok|okay|hola|hi|hello)[\s,]+(?:ocean|oc[ée]ano?|oshan|osean|ocian)|(?:ocean|oshan|osean|ocian)(?=\s*,|\s+(?:cot|agen|recu|an[oó]t|apun|cuen|pon|haz|dime|qu[eé]\b|cu[aá]n|c[oó]mo|me\b|quier|neces|quote|sched|remind|set|add|what|how|can)))(?:\s+gadget)?[\s,:;.!¡¿-]+(?=\S)/i
   o = o.replace(nombre, '').replace(/^(?:(?:e+h*|m+h*|a+h+|este|pues)[\s,.]+)+(?=\S{2,}.*\s)/i, '')
   // «cotiza cotiza 20 camisetas»: el micrófono a veces repite la primera palabra
-  return milesJuntos(o.replace(/^(\p{L}{4,})[\s,]+\1(?=\s)/iu, '$1'))
+  o = milesJuntos(o.replace(/^(\p{L}{4,})[\s,]+\1(?=\s)/iu, '$1'))
+  return lang === 'es' ? trato(o) : o
 }
 
 function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Orden {
   const g: Reglas = R[lang]
-  const o = limpia(frase)
+  const o = limpia(frase, lang)
   // «Dr. Pérez»: ese punto no termina la frase
   const t = llano(o).replace(/[¿¡?!]/g, ' ').replace(/\b(dra?|sra?|mrs?|ms|ing|lic|arq)\./g, '$1_')
   const x: Texto = { o, t, lang }
@@ -849,6 +913,8 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
 
   // ---- 1. lo que se está mirando manda ----
   const sinNo = /^(?:no|si|yes|ok|listo|dale|mejor)\b[\s,]*/
+  // «sí, agéndala», «listo, apruébala y dame el PDF»: aprueba lo que está ahí, aunque la frase nombre la acción
+  if (pendiente && !ctx.cerrada && !ctx.falta && g.hazlo.test(plano)) return { t: 'si' }
   const borraT = plano.match(g.borraTodas)
   if (borraT) {
     const de = borraT[1] ?? borraT[2] ?? ''
@@ -907,15 +973,18 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
     const sobre = plano.match(g.asuntoEs)
     if (sobre && palabras < 14 && !g.mueve.test(t.slice(0, 6))) return { t: 'mover', motivo: delOriginal(o, sobre[1]) }
     const va = plano.match(g.invita)
-    if (va && !cuando(t, lang, ahora) && palabras < 7) return { t: 'mover', ademas: mayus(delOriginal(o, va[1])) }
+    if (va && !cuando(t, lang, ahora) && palabras < 7) return { t: 'mover', ademas: conQuien(delOriginal(o, va[1]), lang) }
     // «pásala para las 10» la mueve; «pásala por WhatsApp» la manda
     const pasa = g.pasala.test(t) && Boolean(cuando(t, lang, ahora))
     if (!otra && !(g.manda.test(t) && !pasa) && !g.archivo.test(t) && !g.quitar.test(t) && !g.ver.test(plano)) {
       const n = t.match(g.nombre)
-      if (n) return { t: 'mover', con: mayus(pule(o.slice(n.index! + n[0].length - n[1].length)).replace(new RegExp(g.articulo.source, 'i'), '')) }
+      if (n) return { t: 'mover', con: conQuien(pule(o.slice(n.index! + n[0].length - n[1].length)), lang) }
       // «una hora más tarde», «al otro día», «más temprano»
       const signo = g.luego.test(t) ? 1 : g.antes_.test(t) ? -1 : 0
       if (signo && palabras < 9 && !cuando(t.replace(g.otroDia, ' '), lang, ahora)?.dia) return { t: 'mover', corre: signo * (g.otroDia.test(t) ? 1440 : Math.round((duracion(t, lang)?.seg ?? 1800) / 60)) }
+      // «córrela media hora», «adelántala una hora»: se mueve lo que diga, y no es lo que dura
+      const co = t.match(g.corrida), cuanto_ = co && palabras < 9 ? duracion(t, lang) : null
+      if (co && cuanto_) return { t: 'mover', corre: (/^adelant/.test(co[1]) || /\b(?:up|forward|earlier)\b/.test(co[0]) ? -1 : 1) * Math.round(cuanto_.seg / 60) }
       // «mueve la cita para el jueves» no es una cita nueva
       const mueve = g.mueve.test(t)
       let tt = mueve ? t.replace(g.mueve, (s) => ' '.repeat(s.length)).replace(g.laCita, (s) => ' '.repeat(s.length)) : t
@@ -981,6 +1050,8 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
   }
   // «¿cuánto falta para la cita?»
   if (/^(?:y\s+)?(?:cuanto (?:tiempo )?(?:falta|queda) para|how long (?:until|till|to))\s+\S/.test(plano) && palabras < 12) return { t: 'busca', ...buscaT(), falta: true }
+  // «tengo cita con el médico el martes a las 9» lo está contando: se agenda. «¿tengo algo el martes?» pregunta
+  if (!/[¿?]/.test(o) && g.cuenta_.test(plano) && cuando(t, lang, ahora)?.hora) return cita(x, g, ahora)
   if (!g.quitar.test(t) && !g.mueve.test(t)) {
     if (g.prox.test(plano)) return { t: 'busca', prox: true }
     if (g.busca.test(plano)) return { t: 'busca', ...buscaT() }
@@ -1008,6 +1079,13 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
     const texto = pule(o.slice(nota.index! + nota[0].length)).replace(/^(?:de\s+)?(?:esto|eso|lo siguiente|this|the following)$/i, '')
     return texto.length > 3 ? { t: 'nota', texto: mayus(texto) } : { t: 'nota' }
   }
+  // «la mitad de eso», «y el 10 %»: sobre el último resultado
+  if (ctx.valor !== undefined && !conCotiza && palabras < 9) {
+    const u = plano.replace(/^(?:(?:y|ok|entonces|and|then|cuanto (?:es|seria|da)|cual (?:es|seria)|dame|dime|how much is|what'?s|what is)\s+)+/, '').replace(/\s+(?:de|of)\s+(?:eso|esto|es[ae] (?:valor|total|resultado|cifra)|that|it|this)$/, '').replace(/^(double|twice|triple)\s+(?:that|it)$/, '$1')
+    const parte = lang === 'es' ? /^(?:la mitad|el doble|el triple|(?:un|el) tercio|la tercera parte|un cuarto|(?:el |un )?\S+(?: por ciento| ?%))$/.test(u) : /^(?:half|double|twice|triple|a (?:third|quarter)|\S+(?: percent| ?%))$/.test(u)
+    const c = parte ? calculo({ o: '', t: lang === 'es' ? `${u.replace(/^el tercio/, 'un tercio')} de ${ctx.valor}` : /^(?:double|twice|triple)$/.test(u) ? `${u} ${ctx.valor}` : `${u} of ${ctx.valor}`, lang }, g) : null
+    if (c) return c
+  }
   // «y menos 10.000», «divídelo entre 3»: sigue la cuenta de antes
   if (ctx.valor !== undefined && !conCotiza && palabras < 9 && numeros(t, lang).filter((n) => !n.art).length === 1) {
     const t2 = t.replace(/^\s*(?:(?:y|a eso|eso|and|that|then|ok)\s+)*/, '').replace(/^(?:sum|agreg|add)\w*\s*/, 'mas ').replace(/^(?:rest|quit|subtract|take)\w*\s*/, 'menos ').replace(/^multipl\w*\s+(?:(?:it|eso|esto|todo)\s+)?(?:por|by)?\s*/, 'por ').replace(/^divid\w*\s+(?:(?:it|eso|esto|todo)\s+)?(?:entre|en|por|by)?\s*/, 'entre ')
@@ -1022,16 +1100,17 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
   const cuentas = conCotiza ? null : calculo(x, g)
   if (cuentas) return cuentas
   if (g.lista.test(plano) && g.deCotizaciones.test(plano)) return { t: 'lista', de: 'cotizaciones' }
-  const alista = lang === 'es' ? t.match(/^\s*(?:agreg|anad|pon|anot|apunt)\w*\s+(.+?)\s+(?:a|en)\s+(?:la lista|mis tareas|mis pendientes|pendientes)\s*$/) : t.match(/^\s*(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my|the)\s+(?:list|tasks|to-?dos?)\s*$/)
+  const alista = lang === 'es' ? t.match(/^\s*(?:agreg|anad|pon|anot|apunt|met|sum)\w*\s+(.+?)\s+(?:a|en)\s+(?:(?:la|mi)\s+lista(?:\s+(?:de|del|para el)\s+[a-z ]{3,20})?|mis tareas|(?:mis |los )?pendientes)\s*$/) : t.match(/^\s*(?:(?:please|can you|could you)\s+)*(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my|the)\s+(?:(?:shopping|grocery|groceries|to-?do|task)\s+)?(?:list|tasks|to-?dos?)\s*$/)
   if (alista) {
     const i = alista[0].indexOf(alista[1])
-    return { t: 'tarea', ...asunto({ o, t: ' '.repeat(i) + alista[1], lang }, g, ahora) }
+    const r = asunto({ o, t: ' '.repeat(i) + alista[1], lang }, g, ahora), partes = porPartes(r.que, lang, true)
+    return { t: 'tarea', ...r, ...(partes ? { varias: partes } : {}) }
   }
   const pen = t.match(g.pendiente)
   if (pen) return { t: 'tarea', ...asunto({ o, t: borra(t, 0, pen[0].length), lang }, g, ahora) }
   if (ctx.vista === 'tareas') {
     const m = plano.match(g.ya)
-    if (m) return { t: 'hecha', que: m[1] ?? m[2] }
+    if (m) return { t: 'hecha', que: m[1] ?? m[2] ?? m[3] }
   }
   if (!conCotiza && g.afuera.test(plano)) return { t: 'afuera', que: mayus(pule(o)) }
   if (!esTarea || conCotiza) {
@@ -1070,7 +1149,8 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
     // «avísame a las 5 que tengo que recoger a la niña»: lo que va antes solo dice que avise
     const antes = t.slice(0, esTarea.index!).replace(g.alarma, (s) => ' '.repeat(s.length)).replace(/\b(?:que|porque|that|because)\s*$/, (s) => ' '.repeat(s.length))
     const r = asunto({ o, t: borra(antes + t.slice(esTarea.index!), esTarea.index!, esTarea.index! + esTarea[0].length), lang }, g, ahora)
-    if (r.que || !g.lista.test(plano)) return { t: 'tarea', ...r }
+    const partes = r.que && !r.cuando ? porPartes(r.que, lang) : undefined
+    if (r.que || !g.lista.test(plano)) return { t: 'tarea', ...r, ...(partes ? { varias: partes } : {}) }
   }
   const lista = (): Orden => ({ t: 'lista', de: g.deCotizaciones.test(t) ? 'cotizaciones' : g.deCitas.test(t) ? 'citas' : g.deTareas.test(t) ? 'tareas' : 'todo' })
   if (g.quitar.test(t) && (palabras > 1 || /^(?:borr|elimin|quit|delet|eras|remov)/.test(plano))) {
@@ -1121,8 +1201,11 @@ function leer(frase: string, lang: 'es' | 'en', ahora: Date, ctx: Contexto): Ord
   const q = queja(plano, lang)
   if (q) return q
   // «agrega leche», sin nada abierto: a la lista
-  const suma = !pendiente && palabras < 6 ? t.match(lang === 'es' ? /^\s*(?:agrega|agregar|anade|anadir|suma)(?:me|le)?\s+(?=[a-z]{3})/ : /^\s*add\s+(?=[a-z]{3})/) : null
-  if (suma && !/\b(?:to|a)\s/.test(t.slice(suma[0].length))) return { t: 'tarea', ...asunto({ o, t: borra(t, 0, suma[0].length), lang }, g, ahora) }
+  const suma = !pendiente && palabras < 12 ? t.match(lang === 'es' ? /^\s*(?:agrega|agregar|anade|anadir|suma)(?:me|le)?\s+(?=[a-z]{3})/ : /^\s*add\s+(?=[a-z]{3})/) : null
+  if (suma && !/\b(?:to|a)\s/.test(t.slice(suma[0].length))) {
+    const r = asunto({ o, t: borra(t, 0, suma[0].length), lang }, g, ahora), partes = porPartes(r.que, lang, true)
+    return { t: 'tarea', ...r, ...(partes ? { varias: partes } : {}) }
+  }
   // una pregunta cualquiera se contesta con la verdad: aquí no hay internet
   if (g.pregunta.test(plano) && palabras > 2 && !/\b(?:opinas|piensas|crees|think|opinion)\b/.test(plano)) return { t: 'clima', vaga: true }
   return { t: 'nose' }
@@ -1142,6 +1225,16 @@ function deUnDia(t: string, g: Reglas, lang: 'es' | 'en', ahora: Date): { cuando
 }
 
 /** el asunto de una tarea, sin su fecha ni sus muletillas */
+/** «comprar leche, pan y huevos» son tres cosas: así «ya compré la leche» tacha solo la leche */
+function porPartes(que: string, lang: Idioma, enLista = false): string[] | undefined {
+  // «agrega leche, huevos y pan a la lista» no dice el verbo
+  const m = que.match(lang === 'es' ? /^(comprar|traer|llevar|pedir|recoger|pagar|conseguir)\s+(.+)$/i : /^(buy|get|bring|order|pick up|pay)\s+(.+)$/i) ?? (enLista ? ['', '', que] : null)
+  if (!m) return
+  const xs = m[2].split(lang === 'es' ? /\s*,\s*(?:y\s+)?|\s+[ye]\s+/i : /\s*,\s*(?:and\s+)?|\s+and\s+/i).map((x) => x.trim())
+  const verbo = lang === 'es' ? /^(?!mar\b|lugar\b|collar|celular|azucar)\p{L}{2,}(?:ar|er|ir)\b/iu : /^(?:call|send|pay|go|write|talk|buy|get)\b/i
+  if (xs.length < 2 || xs.length > 12 || xs.some((x) => x.length < 2 || x.split(' ').length > 3 || verbo.test(llano(x)))) return
+  return xs.map((x) => mayus(`${m[1]} ${x}`.trim()))
+}
 function asunto({ o, t, lang }: Texto, g: Reglas, ahora: Date): { que: string; cuando?: Cuando } {
   const c = cuando(t, lang, ahora)
   const r = c ? tapa(t, c.usa) : t

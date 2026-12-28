@@ -10,6 +10,7 @@ import type { Cuando } from './fechas.ts'
 import { cuando } from './fechas.ts'
 import { llano } from './numeros.ts'
 import { TEXTOS, type Textos, type Voz } from './textos.ts'
+import { nombrado } from './trato.ts'
 
 export type Mision = 'home' | 'quote' | 'voice' | 'nfc' | 'memory'
 export const MISIONES: Mision[] = ['home', 'quote', 'voice', 'nfc', 'memory']
@@ -232,6 +233,9 @@ const COLGADA: Record<Idioma, RegExp> = {
   zh: /(?:给|为|每|的|和|在|跟|与|到|请|把|从|报价|提醒我?|安排|预约|多少)$/,
 }
 
+/** «IVA 19 %» y «30 min» no se parten en dos renglones */
+const junto = (x: string): string => x.replace(/ /g, '\u00a0')
+
 export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega = { archivo: 'baja', enviar: 'whatsapp', cita: 'archivo' }, enCasa = false }: Opciones) {
   const T: Textos = TEXTOS[lang], F = formatos(lang)
   let M: Memoria = memoria ?? enBlanco()
@@ -307,14 +311,15 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     falta = undefined
     c.estado = 'borrador'
     const total = $(cuentas(c).total, c.moneda)
-    return r(cambio ? 'cotiza_cambio' : 'cotiza', cambio ? 'cotizaCambio' : 'cotizaLista', cambio ? T.totalCambio(total) : T.total(total, c.cliente ?? ''), { espera: true, tono: 'pregunta' })
+    return r(cambio ? 'cotiza_cambio' : 'cotiza', cambio ? 'cotizaCambio' : 'cotizaLista', cambio ? T.totalCambio(total) : T.total(total, nombrado(c.cliente ?? '', lang)), { espera: true, tono: 'pregunta' })
   }
   /** en pesos si el precio es de miles; si no, en dólares */
   const monedaDe = (o: Moneda | undefined, rs: Renglon[]): Moneda => o ?? (enCasa && lang === 'es' ? 'COP' : lang === 'es' && rs.some((x) => x.precio >= 1000) ? 'COP' : lang === 'es' && !rs.some((x) => x.precio) ? 'COP' : 'USD')
-  /** en Colombia, «camisetas a 18» son 18.000 pesos: nadie vende a 18 pesos */
-  const enMiles = (p: number, m: Moneda | undefined) => (enCasa && lang === 'es' && !m && p > 0 && p < 100 ? p * 1000 : p)
+  /** en Colombia, «camisetas a 18» y «sillas a 120» van en miles. «500 volantes a 300» no: de a muchos y baratos, son pesos */
+  const enMiles = (p: number, m: Moneda | undefined, cuantos = 1, rs: Renglon[] = []) =>
+    enCasa && lang === 'es' && !m && p > 0 && (p < 100 || (p < 1000 && cuantos < 50 && !rs.some((x) => x.precio > 0 && x.precio < 1000))) ? p * 1000 : p
   function cotizar(o: Extract<Orden, { t: 'cotizar' }>): Respuesta {
-    const c: Cotizacion = { id: nuevo(), renglones: o.renglones.slice(0, 12).map((x) => ({ ...x, precio: enMiles(x.precio, o.moneda) })), cliente: o.cliente, moneda: monedaDe(o.moneda, o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
+    const c: Cotizacion = { id: nuevo(), renglones: o.renglones.slice(0, 12).map((x) => ({ ...x, precio: enMiles(x.precio, o.moneda, x.cantidad) })), cliente: o.cliente, moneda: monedaDe(o.moneda, o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
     M.cotizaciones = M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length)
     M.cotizaciones.push(c)
     activo = 0
@@ -324,8 +329,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   function ajustar(o: Extract<Orden, { t: 'ajustar' }>): Respuesta {
     const c = cot()!
     const era = cuentas(c).total
-    if (o.agrega) o.agrega = o.agrega.map((k) => ({ ...k, precio: enMiles(k.precio, o.moneda) }))
-    if (o.precio !== undefined) o.precio = enMiles(o.precio, o.moneda ?? (c.moneda === 'USD' && c.renglones.some((y) => y.precio) ? 'USD' : undefined))
+    if (o.agrega) o.agrega = o.agrega.map((k) => ({ ...k, precio: enMiles(k.precio, o.moneda, k.cantidad, c.renglones) }))
+    if (o.precio !== undefined) o.precio = enMiles(o.precio, o.moneda ?? (c.moneda === 'USD' && c.renglones.some((y) => y.precio) ? 'USD' : undefined), o.cantidad ?? c.renglones[o.cual ?? activo]?.cantidad, c.renglones)
     // lo que se dicta después de aprobar es otra cotización; un cambio con todas sus letras va en una copia
     if (c.estado === 'aprobada' && o.agrega && o.quita === undefined && !o.suma) return cotizar({ t: 'cotizar', renglones: o.agrega, cliente: o.cliente, moneda: o.moneda, desc: o.desc, iva: o.iva })
     // una cotización aprobada no se toca: el cambio va en una copia nueva
@@ -438,7 +443,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
 
   // ---- tareas ----
   function parecido(a: string, b: string): boolean {
-    const raiz = (s: string) => llano(s).split(/[^\p{L}\d]+/u).filter((w) => w.length > 2).map((w) => w.slice(0, Math.max(3, Math.min(5, w.length - 1))))
+    const raiz = (s: string) => llano(s).split(/[^\p{L}\d]+/u).filter((w) => w.length > 2 && !/^(?:los|las|una|mis|del|con|para|the|and|with|for)$/.test(w)).map((w) => w.slice(0, Math.max(3, Math.min(5, w.length - 1))))
     if (/\p{Script=Han}/u.test(b)) return a.includes(b)
     const A = raiz(a), B = raiz(b)
     return B.length > 0 && B.filter((w) => A.some((x) => x.startsWith(w) || w.startsWith(x))).length >= Math.ceil(B.length / 2)
@@ -448,7 +453,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     const v = enCurso && sigue(enCurso) ? enCurso : null
     if (!v || lang === 'zh') return que
     const c = v.v === 'cotizacion' ? M.cotizaciones.find((x) => x.id === v.id) : undefined, k = v.v === 'cita' ? M.citas.find((x) => x.id === v.id) : undefined
-    const cosa = lang === 'es' ? (c ? `la cotización${c.cliente ? ` para ${c.cliente}` : ''}` : `la cita${k?.con ? ` con ${k.con}` : ''}`) : c ? `the quote${c.cliente ? ` for ${c.cliente}` : ''}` : `the appointment${k?.con ? ` with ${k.con}` : ''}`
+    const cosa = lang === 'es' ? (c ? `la cotización${c.cliente ? ` para ${nombrado(c.cliente, lang)}` : ''}` : `la cita${k?.con ? ` con ${k.con}` : ''}`) : c ? `the quote${c.cliente ? ` for ${c.cliente}` : ''}` : `the appointment${k?.con ? ` with ${k.con}` : ''}`
     return lang === 'es' ? que.replace(/^(\p{L}{3,}[aei]r)(?:se)?l[ao]s?(?=\s|$)/iu, `$1 ${cosa}`) : que.replace(/^(send|share|review|check|print|confirm|sign) (?:it|this|that)(?=\s|$)/i, `$1 ${cosa}`)
   }
   function tarea(que: string, c?: Cuando): Respuesta {
@@ -459,7 +464,9 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     M.tareas.push({ id: nuevo(), que, ...(f ? { fecha: f, ...(c?.hora ? {} : { todoElDia: true }) } : {}), ...(avisa ? { aviso: true } : {}), hecha: false })
     M.tareas = M.tareas.slice(-30)
     vista = { v: 'lista', de: 'tareas' }
-    return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), T.alas(F.hora(f))), { tono: 'listo' }) : r('tarea', 'tareaLista', T.anotado(minus(que)), { tono: 'listo' })
+    // que se oiga para cuándo quedó: así se nota si entendió otro día
+    const dia = f === undefined ? '' : mismoDia(f, new Date(ahora())) ? T.hoy : mismoDia(f, new Date(ahora() + DIA)) ? T.manana : T.elDia(F.diaBajo(f))
+    return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), T.alas(F.hora(f))), { tono: 'listo' }) : r('tarea', 'tareaLista', dia ? T.anotadoPara(minus(que), minus(dia), c?.hora ? T.alas(F.hora(f!)) : undefined) : T.anotado(minus(que)), { tono: 'listo' })
   }
   function completa(t: Tarea): Respuesta {
     t.hecha = !t.hecha
@@ -661,7 +668,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           if (!x) return r('no_encontro', 'noEncontre', undefined, { tono: 'no' })
           M.cotizaciones = M.cotizaciones.filter((y) => y !== x)
           falta = undefined
-          return dicho('borrada', 'cotiza_borrada', { texto: T.borradaP(minus(T.cotizacion) + (x.cliente ? ` ${minus(T.para(x.cliente))}` : '')) })
+          return dicho('borrada', 'cotiza_borrada', { texto: T.borradaP(minus(T.cotizacion) + (x.cliente ? ` ${minus(T.para(nombrado(x.cliente, lang)))}` : '')) })
         }
         if (vista.v === 'nota' && !o.n && !o.que) {
           const x = (vista as { id: number }).id
@@ -1097,7 +1104,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
             const n = c.renglones[activo]
             const p = n.cantidad >= 1000 ? 100 : n.cantidad >= 100 ? 10 : n.cantidad >= 20 && s > 0 ? 5 : n.cantidad > 20 ? 5 : 1
             n.cantidad = Math.max(1, Math.min(999_999, Math.round((n.cantidad + s * p) / p) * p || 1))
-            return r('cotiza_toque', 'cotizaCambio', falta || c.ejemplo ? '' : T.total($(cuentas(c).total, c.moneda), c.cliente ?? ''), { calla: true })
+            return r('cotiza_toque', 'cotizaCambio', falta || c.ejemplo ? '' : T.total($(cuentas(c).total, c.moneda), nombrado(c.cliente ?? '', lang)), { calla: true })
           }
           if (k && k.estado === 'propuesta') {
             const f = k.fecha + s * 1_800_000
@@ -1180,15 +1187,15 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
         if (!c) break
         const t = cuentas(c), borrador = c.estado === 'borrador', uno = c.renglones.length === 1, k = c.renglones[Math.min(activo, c.renglones.length - 1)]
         const sinP = c.renglones.some((x) => !x.precio)
-        const extra = [c.desc ? T.desc(c.desc) : '', c.iva ? T.iva(c.iva) : ''].filter(Boolean).join(' · ')
-        if (!c.renglones.length) return { clave: `cot${c.id}?`, modo: 'tarjeta', mision: 'quote', aro: 'pregunta', estado: T.cotizacion, rotulo: c.cliente ? T.para(c.cliente) : T.cotizacion, texto: T.voz.cotizaQue, botones: oye() ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'no', texto: T.cancelar, flojo: true }] }
+        const extra = [c.desc ? junto(T.desc(c.desc)) : '', c.iva ? junto(T.iva(c.iva)) : ''].filter(Boolean).join(' · ')
+        if (!c.renglones.length) return { clave: `cot${c.id}?`, modo: 'tarjeta', mision: 'quote', aro: 'pregunta', estado: T.cotizacion, rotulo: c.cliente ? T.para(nombrado(c.cliente, lang)) : T.cotizacion, texto: T.voz.cotizaQue, botones: oye() ? [mic, { id: 'no', texto: T.cancelar, flojo: true }] : [{ id: 'no', texto: T.cancelar, flojo: true }] }
         return {
           clave: `cot${c.id}${c.estado}`,
           modo: 'tarjeta',
           mision: 'quote',
           aro: borrador ? (c.ejemplo ? 'reposo' : 'pregunta') : 'listo',
           estado: c.ejemplo ? T.ejemplo : !borrador ? T.aprobada : sinP ? T.esperaPrecio : T.esperaSi,
-          rotulo: c.cliente ? T.para(c.cliente) : T.cotizacion,
+          rotulo: c.cliente ? T.para(nombrado(c.cliente, lang)) : T.cotizacion,
           grande: $(t.total, c.moneda),
           valor: t.total,
           formato: (n) => $(c.moneda === 'COP' ? Math.round(n) : redondo(n), c.moneda),
@@ -1211,7 +1218,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           estado: lista ? T.agendada : c.hora ? T.esperaSi : T.sinFecha,
           rotulo: F.dia(c.fecha),
           grande: lista ? F.hora(c.fecha) : undefined,
-          texto: c.lugar || (c.con && c.motivo) ? `${quien(c)}\n${[c.con ? c.motivo : '', c.lugar ? minus(c.lugar) : '', T.dura(c.min)].filter(Boolean).join(' · ')}` : `${quien(c)} · ${T.dura(c.min)}`,
+          texto: c.lugar || (c.con && c.motivo) ? `${quien(c)}\n${[c.con ? c.motivo : '', c.lugar ? minus(c.lugar) : '', junto(T.dura(c.min))].filter(Boolean).join(' · ')}` : `${quien(c)}${quien(c).length > 17 ? '\n' : ' · '}${junto(T.dura(c.min))}`,
           paso: lista ? undefined : { valor: F.hora(c.fecha), menos: 'menos', mas: 'mas', cifra: true },
           botones: lista ? [{ id: 'ics', texto: T.ics }, { id: 'inicio', texto: T.listo, flojo: true }, ...(entrega.cita === 'archivo' ? [{ id: 'google', texto: T.google, flojo: true, lado: true }] : []), { id: 'enviar', texto: T.porWhatsapp, flojo: true, lado: true }] : [{ id: 'si', texto: T.agendar }, { id: 'no', texto: T.cancelar, flojo: true }],
           dibujo: lista ? 'visto' : undefined,

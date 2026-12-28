@@ -95,7 +95,7 @@ export function renglones(mide: Medir, s: string, px: number, peso: number, anch
   // un punto de separación no cierra el renglón
   for (let i = 0; i < out.length - 1; i++) out[i] = out[i].replace(/\s·$/, '')
   // una palabra sola en el último renglón se ve huérfana
-  if (!zh && out.length > 1 && !out.at(-1)!.includes(' ') && out.at(-1)!.length < 9) {
+  if (!zh && out.length > 1 && !/\s/.test(out.at(-1)!) && out.at(-1)!.length < 9) {
     const a = out.at(-2)!.split(' ')
     if (a.length > 2) {
       const p = a.pop()!
