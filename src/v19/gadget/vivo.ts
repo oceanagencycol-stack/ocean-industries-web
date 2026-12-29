@@ -7,6 +7,7 @@
  * Reglas de la casa:
  *  - El micrófono solo se abre con un toque y se cierra solo. Si la persona se va de la sección o de la pestaña, se apaga.
  *  - Suena desde que la persona le habla, no antes; el botón «Sonido» manda. La alarma de un temporizador sí suena.
+ *  - Habla siempre con la misma voz natural (`habla.ts`), nunca con la del equipo de la persona.
  *  - Los datos viven en esta visita (sessionStorage). No salen del navegador, y a la medición solo va qué se usó.
  */
 import { calm, onScroll, scrollToY } from '../../pilotos/comun/scroll'
@@ -15,12 +16,14 @@ import { track } from '../../v18/medir'
 // va con el gadget (5 KB) y no aparte: pedirlo al tocar «Descargar PDF» fallaba si se había cortado la red o la web se había actualizado
 import * as A from './documentos'
 import { android, enApp, iphone, movil, safari } from './equipo'
+import { Habla } from './habla'
+import { elige, microfonos, permisoMicro } from './micro'
+import { nube } from './nube'
 import { Pantalla } from './pantalla'
 import { cuentas, crearSistema, MISIONES, recuerda, type Efecto, type Entrega, type Mision, type Respuesta } from './sistema'
-import { Sonido } from './sonido'
-import { TEXTOS, type Voz } from './textos'
-import { VOCES_GRABADAS } from './voces'
-import { Habla, Oido, permisoMicro, puedeOir, type Fallo } from './voz'
+import { Sonido, usoDelAudio } from './sonido'
+import { TEXTOS } from './textos'
+import { Oido, puedeOir, type Fallo } from './voz'
 
 const T = TEXTOS[LANG]
 const MEMORIA = 'og-memoria'
@@ -93,7 +96,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   const P = new Pantalla(o.lienzo.getContext('2d')!, { sans: estilo.getPropertyValue('--sans') || estilo.fontFamily || 'sans-serif', display: estilo.getPropertyValue('--display') || estilo.fontFamily || 'sans-serif' }, LANG === 'zh', calm)
   void document.fonts?.ready.then(() => (P.remide(), (mueve = true), despierta()))
   const sonido = new Sonido()
-  const habla = new Habla(LANG, sonido, (v: Voz) => (VOCES_GRABADAS[LANG]?.includes(v) ? `/v17/gadget/voz/${LANG}/${v}.mp3` : null))
+  const habla = new Habla(LANG, sonido)
   const oido = new Oido(LANG)
   let mudo = lee(equipo, SONIDO) === 'no'
   /** al dictar una nota sin micrófono, lo siguiente que se escriba entra entero */
@@ -125,7 +128,12 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   const dice = crear('p', 'og__dice')
   dice.setAttribute('role', 'status')
   const acc = crear('div', 'og__acc')
-  charla.append(tu, dice, acc)
+  /** los otros micrófonos conectados, cuando el de siempre no suena */
+  const micros = crear('div', 'og__micros')
+  micros.setAttribute('role', 'group')
+  micros.setAttribute('aria-label', T.ui.otroMicro)
+  micros.hidden = true
+  charla.append(tu, dice, micros, acc)
   const pie = crear('div', 'og__pie')
   const son = crear('button', 'og__son', T.ui.sonido)
   son.type = 'button'
@@ -147,6 +155,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     sonido.activo = si
     guarda(equipo, SONIDO, si ? null : 'no')
     if (!si) habla.callar()
+    else habla.prepara()
     pintaSonido()
   }
   son.addEventListener('click', () => {
@@ -171,7 +180,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       )
     }
     mic.hidden = !oye
-    nota.textContent = oye && !teclado ? T.ui.nota : T.ui.notaSin
+    nota.textContent = nube.puesta ? T.ui.notaViva : oye && !teclado ? T.ui.nota : T.ui.notaSin
     campo.placeholder = notaEscrita ? T.ui.marcaNota : teclado ? T.ui.marcaDicta : oye ? T.ui.marca : T.ui.marcaSin
     campo.maxLength = notaEscrita ? 4000 : 400
     const cara = S.cara()
@@ -378,7 +387,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     const f = frase.trim()
     if (!f) return
     corta()
-    habla.despierta(sonido.activo && !mudo)
+    habla.despierta()
     if (notaEscrita) {
       notaEscrita = false
       void responder(S.dictado(f), via, f)
@@ -412,6 +421,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   /** calla y deja de escuchar: lo que la persona haga ahora manda */
   function corta() {
     turno++
+    micros.hidden = true
     oido.abortar()
     habla.callar()
     P.oido.modo = 'nada'
@@ -428,7 +438,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     corta()
     // el teclado solo sale si el campo se enfoca dentro del toque
     campo.focus()
-    habla.despierta(!mudo)
+    habla.despierta()
     if (!mudo) sonido.activo = true
     pintaSonido()
     notaEscrita = dictado
@@ -457,8 +467,8 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     corta()
     const mio = turno
     const vive = () => mio === turno
-    habla.despierta(!mudo)
-    if (!mudo) sonido.activo = true
+    habla.despierta()
+    if (!mudo) (sonido.activo = true), habla.prepara()
     pintaSonido()
     const avisa = !seguido && !dictado && !mudo && oido.pideAviso
     if (!seguido && !avisa) sonido.tono('abre')
@@ -481,6 +491,10 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
       P.oido.titulo = p === 'granted' ? T.abriendo : T.permiso
       if (!seguido) dice.textContent = P.oido.titulo
       despierta()
+      // en un computador la pregunta sale arriba, chiquita, y es fácil no verla
+      if (p === 'granted' || movil) return
+      await new Promise((ok) => setTimeout(ok, 6000))
+      if (vive() && P.oido.modo === 'abre' && (await permisoMicro()) === 'prompt') dice.textContent = T.ui.permisoBusca
     }, 700)
     oido.escuchar(
       {
@@ -559,19 +573,36 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
   let sinPermiso = false
   function sinOir(f: Fallo) {
     const sordo = f === 'nada' && oido.sordo
-    // una falla de paso (la red, otra pestaña con el micrófono) no alcanza para dejar de ofrecerlo: se vuelve a intentar
-    const dePaso = f === 'nada' || f === 'callado' || f === 'confuso' || f === 'baja' || ((f === 'red' || f === 'trabado') && oido.van < 2)
+    // una falla de paso (la red, otra aplicación con el micrófono) no alcanza para dejar de ofrecerlo: se vuelve a intentar
+    const dePaso = /^(?:nada|callado|confuso|baja|cerrado|ocupado)$/.test(f) || ((f === 'red' || f === 'trabado') && oido.van < 2)
     if (movil && (!dePaso || sordo)) teclado = true
     else if (f === 'sin') oye = false
-    sinPermiso = f === 'permiso'
+    sinPermiso = f === 'permiso' || f === 'sistema' || f === 'cerrado'
     tu.textContent = ''
-    track('gadget_micro', { fallo: sordo ? 'sordo' : f, van: oido.van, movil })
-    const que = f === 'callado' && oido.microfono ? T.sinSonido(oido.microfono) : T.ui[sordo ? 'sordo' : f]
+    track('gadget_micro', { fallo: sordo ? 'sordo' : f, van: oido.van, movil, viva: nube.si })
+    const que = f === 'callado' && oido.microfono ? T.sinSonido(oido.microfono) : f === 'sistema' && /Macintosh/.test(navigator.userAgent) ? T.ui.sistemaMac : T.ui[sordo ? 'sordo' : f]
     // la primera vez basta con volver a tocar; si se repite, la otra manera de pedirlo
     const sigue = teclado ? T.ui.porTeclado : f === 'permiso' && !movil ? T.ui.permisoComo : f === 'baja' || (dePaso && f !== 'red' && oido.van < 2) ? '' : T.ui.porEscrito
     const r = S.avisa(junto(que, sigue))
     dice.textContent = r.texto
     mostrar()
+    if (!movil && /^(?:callado|ocupado|confuso|nada)$/.test(f)) void ofreceMicros()
+  }
+  /** con más de uno conectado, el que no suena suele no ser el que la persona cree: se escoge aquí mismo */
+  async function ofreceMicros() {
+    const mio = turno
+    const otros = (await microfonos()).filter((m) => m.nombre !== oido.microfono).slice(0, 4)
+    if (mio !== turno || !otros.length) return
+    micros.replaceChildren(
+      crear('span', '', T.ui.otroMicro),
+      ...otros.map((m) => {
+        const b = crear('button', 'og__btn og__btn--flojo', m.nombre)
+        b.type = 'button'
+        b.addEventListener('click', () => (elige(m.id), void escuchar()))
+        return b
+      }),
+    )
+    micros.hidden = false
   }
   // quien dijo que no y después lo permite en su navegador no tiene que recargar la página
   void navigator.permissions
@@ -776,6 +807,7 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
         mostrar()
       }
       if (si) afuera?.remove()
+      else usoDelAudio('nada')
     },
   }
 }

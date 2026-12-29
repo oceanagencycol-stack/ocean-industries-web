@@ -1,9 +1,15 @@
 /**
- * Oír y hablar.
+ * Oír.
  *
- * Para oír se usa el reconocimiento de voz del propio navegador: no hay servidor de OCEAN de por medio ni costo por uso. El
- * micrófono solo se abre con un toque, se cierra solo al terminar la frase y se apaga si la persona se va de la sección.
- * Cada navegador lo hace a su manera; aquí se emparejan (lo que hace cada uno se imita en qa/gadget-telefono.cjs):
+ * Hay dos maneras, y se escoge sola:
+ *   - La **voz en vivo** (`oidovivo.ts`), si el sitio la tiene encendida: abre el micrófono de frente y funciona igual en todos los
+ *     navegadores. Es la primera que se intenta.
+ *   - El **reconocimiento del propio navegador** (este archivo), que no cuesta y no necesita nada de OCEAN. Queda de respaldo, y es la
+ *     única si la voz en vivo está apagada o no contesta.
+ *
+ * El micrófono solo se abre con un toque, se cierra solo al terminar la frase y se apaga si la persona se va de la sección.
+ *
+ * Con el navegador, cada uno lo hace a su manera; aquí se emparejan (lo que hace cada uno se imita en qa/gadget-telefono.cjs):
  *   - Chrome de computador da por terminada la frase a la media segunda de silencio: quien piensa entre «cotiza» y «veinte
  *     camisetas» se queda a medias. Ahí se le pide que siga abierto, y el final lo decide el gadget según lo que ya oyó: casi
  *     enseguida si la orden está completa, con calma si le falta algo (`pausa`, en sistema.ts).
@@ -15,17 +21,16 @@
  *     escucha y que el gadget hable justo antes de abrir la siguiente. Si aun así no oye, queda el micrófono del teclado.
  *   - Firefox de computador oye en el propio equipo, con un paquete que él mismo ofrece bajar la primera vez.
  *   - El navegador que abren Instagram, Facebook y otras aplicaciones no deja oír: ahí también, el micrófono del teclado.
- *   - El nivel real del micrófono solo se mide en computador con Chromium; en un teléfono, abrirlo dos veces corta el
- *     reconocimiento, así que ahí la orbe se mueve con las palabras que van llegando. Con el nivel también se sabe si el
- *     micrófono está en silencio o si llegó voz y no se entendió: son avisos distintos.
- *   - Si el micrófono no abre o se cierra sin decir por qué (otra pestaña o una extensión lo tenía), se intenta otra vez solo.
- *
- * Para hablar se usan las frases grabadas y, si no hay, la mejor voz que tenga el equipo.
+ *   - En un computador con Chromium el micrófono se abre también de frente, al tiempo: así se mide su nivel y, si no abre, se sabe por
+ *     qué. En un teléfono, abrirlo dos veces corta el reconocimiento: ahí la orbe se mueve con las palabras que van llegando.
+ *   - Si el micrófono no abre o se cierra sin decir por qué (otra pestaña o una extensión lo tenía), se intenta otra vez solo, y si
+ *     tampoco, se abre de frente un momento para averiguar la causa (`micro.ts`).
  */
 import type { Idioma } from './numeros.ts'
-import type { Sonido } from './sonido.ts'
-import type { Voz } from './textos.ts'
 import { android, cromo, enApp, iphone, iphoneDelicado, iphoneSordo, movil, zorro } from './equipo.ts'
+import { abrirMicro, captura, elegido, hayMicro, permisoMicro, SinMicro, type Captura, type Causa } from './micro.ts'
+import { nube } from './nube.ts'
+import { OidoVivo } from './oidovivo.ts'
 
 interface Alternativa {
   transcript: string
@@ -46,7 +51,8 @@ interface Reconoce extends EventTarget {
   continuous: boolean
   interimResults: boolean
   maxAlternatives: number
-  start(): void
+  /** Chrome acepta un micrófono escogido; los demás no miran lo que se les pasa y usan el de siempre */
+  start(pista?: MediaStreamTrack): void
   stop(): void
   abort(): void
   onstart: (() => void) | null
@@ -64,19 +70,8 @@ const deVentana = () => {
   const w = window as unknown as { SpeechRecognition?: Fabrica; webkitSpeechRecognition?: Fabrica }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
-export function puedeOir(): boolean {
-  const d = document as Document & { featurePolicy?: { allowsFeature(f: string): boolean }; permissionsPolicy?: { allowsFeature(f: string): boolean } }
-  const p = d.permissionsPolicy ?? d.featurePolicy
-  return Boolean(deVentana()) && !enApp && isSecureContext && (!p || p.allowsFeature('microphone'))
-}
-/** qué dijo la persona sobre el micrófono: ya lo permitió, lo negó, o el navegador le está preguntando */
-export const permisoMicro = async (): Promise<PermissionState | ''> => {
-  try {
-    return (await navigator.permissions.query({ name: 'microphone' as PermissionName })).state
-  } catch {
-    return ''
-  }
-}
+const conNavegador = () => Boolean(deVentana()) && !enApp
+export const puedeOir = (): boolean => hayMicro() && (conNavegador() || nube.si)
 /** al dictar, cuánto silencio se espera antes de cerrar */
 const CALLADA = 18_000
 /** desde la primera palabra, lo más que dura una orden: con ruido de fondo podría no acabar nunca */
@@ -90,8 +85,9 @@ export function idiomasPara(lang: Idioma, equipo: readonly string[] = navigator.
 
 /** sin: no se puede en este navegador · permiso: la persona dijo que no · nada: no se oyó nada · red · microfono: no hay ·
  *  baja: Firefox está bajando su paquete de voz · paquete: la persona no quiso bajarlo · trabado: no abrió, o se cerró antes de
- *  oír · callado: abrió, pero no manda sonido · confuso: llegó voz y no se entendió */
-export type Fallo = 'sin' | 'permiso' | 'nada' | 'red' | 'microfono' | 'baja' | 'paquete' | 'trabado' | 'callado' | 'confuso'
+ *  oír · callado: abrió, pero no manda sonido · confuso: llegó voz y no se entendió. Y las de `micro.ts`: cerrado, sistema, ocupado,
+ *  retenido */
+export type Fallo = Causa | 'nada' | 'red' | 'baja' | 'paquete' | 'trabado' | 'callado' | 'confuso'
 export interface Escucha {
   abierto(): void
   parcial(texto: string): void
@@ -121,24 +117,19 @@ export function junta(partes: string[]): string {
 /** hay iPhones que entregan la frase dos veces seguidas */
 export const unaVez = (s: string) => s.replace(/^(.{8,}?)[\s,.]+\1$/iu, '$1')
 
-export class Oido {
+/** el reconocimiento del navegador */
+class OidoNavegador {
   activo = false
   private lang: Idioma
   private r: Reconoce | null = null
   private relojes: number[] = []
   private golpe = 0
   private ultimoGolpe = 0
-  private medidor: { ctx: AudioContext; oido: AnalyserNode; datos: Float32Array<ArrayBuffer>; flujo: MediaStream; reloj: number } | null = null
-  /** lo que se ha medido en esta escucha: desde cuándo, el pico, el piso de ruido, cuánto sonó y cuándo fue la última vez */
-  private medida = { desde: 0, pico: 0, piso: 1, sono: 0, ultima: 0 }
+  /** el micrófono abierto de frente, para medirlo */
+  private medidor: Captura | null = null
   /** cómo se llama el micrófono, para poder decir cuál es el que no suena */
   microfono = ''
-  /** cuántas veces seguidas se ha quedado sin oír */
-  van = 0
-  /** lo que fue pasando, con su momento: sirve para saber en qué paso falla (se ve con ?voz) */
-  bitacora: string[] = []
-  alApuntar: (() => void) | null = null
-  private inicio = 0
+  private apunta: (que: string) => void
   /** cada vez que se abre, un número: lo que llegue de una vez anterior se ignora */
   private turno = 0
   private cierra: (() => void) | null = null
@@ -149,8 +140,9 @@ export class Oido {
   private callo = 0
   private paquete = 0
 
-  constructor(lang: Idioma) {
+  constructor(lang: Idioma, apunta: (que: string) => void) {
     this.lang = lang
+    this.apunta = apunta
   }
 
   /** conviene hablar justo antes de abrir: es lo que le devuelve el sonido al micrófono del iPhone */
@@ -161,19 +153,13 @@ export class Oido {
   get reintenta(): boolean {
     return iphone && this.oyo > 0 && this.callo === 1
   }
-  /** abrió varias veces y nunca llegó nada: con este micrófono no se puede contar */
+  /** en iPhone abrió varias veces y nunca llegó nada: con este micrófono no se puede contar */
   get sordo(): boolean {
-    return (iphone && this.callo > 1) || (android && this.van > 2)
+    return iphone && this.callo > 1
   }
   /** en iPhone, hablar con el micrófono todavía abierto lo deja sin sonido para la próxima */
   async cerrado(): Promise<void> {
     await this.cerrando?.fin
-  }
-
-  private apunta(que: string) {
-    this.bitacora.push(`${((performance.now() - this.inicio) / 1000).toFixed(2)}  ${que}`)
-    if (this.bitacora.length > 60) this.bitacora.shift()
-    this.alApuntar?.()
   }
 
   /** `seguido`: se abrió sola después de una pregunta, y quedarse callado también es una respuesta */
@@ -199,10 +185,11 @@ export class Oido {
     /** cuándo llegaron las últimas palabras: al dictar, el silencio se cuenta aunque el micrófono se haya vuelto a abrir */
     let palabras = 0
     let primera = 0
+    /** por qué no abrió el micrófono de frente, si no abrió */
+    let causa: Causa | '' = ''
+    /** en un computador el micrófono se abre también de frente: se mide, y si falla se sabe por qué */
+    const deFrente = !movil && cromo && hayMicro()
     this.activo = true
-    this.inicio = performance.now()
-    this.bitacora = []
-    this.medida = { desde: 0, pico: 0, piso: 1, sono: 0, ultima: 0 }
     const suelta = () => {
       for (const t of this.relojes) clearTimeout(t)
       this.relojes = []
@@ -218,24 +205,41 @@ export class Oido {
       this.activo = false
       this.r = null
       this.cierra = null
-      const m = this.medida, midio = m.desde ? performance.now() - m.desde : 0
+      const m = this.medidor?.nivel, midio = m?.desde ? performance.now() - m.desde : 0
       this.apagaMedidor()
       const todo = (antes + ' ' + texto).trim()
       if (todo) {
         this.oyo++
-        this.callo = this.van = 0
+        this.callo = 0
         this.apunta(`frase «${todo}»`)
         o.final(dictado ? [todo] : versiones.length ? versiones : [todo])
       } else {
         if (!error && !abrio) error = 'trabado'
         // se abrió y no llegó ninguna palabra: ¿el micrófono no suena, o sonó y no se entendió?
-        if (!error && midio > 1800) error = m.pico < 1e-5 ? 'callado' : m.sono > 700 ? 'confuso' : ''
+        if (!error && m && midio > 1800) error = m.mudo ? 'callado' : m.sono > 700 ? 'confuso' : ''
         // al dictar, el gadget acaba de hablar: si ni así llegó nada, no va a llegar
         if (!error && abrio && !seguido) this.callo += dictado ? 2 : 1
-        if (!seguido) this.van++
-        this.apunta(`fallo ${error || 'nada'}${midio ? ` · pico ${m.pico.toFixed(5)} · sonó ${(m.sono / 1000).toFixed(1)} s` : ''}`)
-        o.fallo(error || 'nada')
+        this.apunta(`fallo ${error || 'nada'}${m && midio ? ` · pico ${m.pico.toFixed(5)} · sonó ${(m.sono / 1000).toFixed(1)} s` : ''}`)
+        if (causa) o.fallo(causa)
+        else if (error === 'trabado' || error === 'permiso' || error === 'microfono') void averigua(error)
+        else o.fallo(error || 'nada')
       }
+    }
+    /** el navegador no dijo por qué: se abre el micrófono de frente un momento y se mira */
+    const averigua = async (f: Fallo) => {
+      const p = await permisoMicro()
+      // preguntándole otra vez a la persona no se averigua nada, y en un teléfono puede dejar sordo el que sigue
+      if (!movil && hayMicro() && p !== 'prompt')
+        try {
+          const flujo = await abrirMicro({ vive })
+          flujo.getTracks().forEach((t) => t.stop())
+          // el micrófono está bien: lo que no contestó es el servicio de voz del navegador
+          if (f !== 'microfono') f = 'red'
+        } catch (e) {
+          if (e instanceof SinMicro && e.causa !== 'sin') f = e.causa
+          this.apunta(`causa: ${f}${e instanceof Error ? ` · ${e.message}` : ''}`)
+        }
+      if (vive()) o.fallo(f)
     }
     const abre = (idioma: string) => {
       let r: Reconoce
@@ -285,7 +289,6 @@ export class Oido {
           abrio = true
           palabras = performance.now()
           o.abierto()
-          if (!movil && cromo) void this.enciendeMedidor(turno)
         }
         espera(!dictado ? (iphone ? 5500 : 7500) : iphone && !texto && !antes ? 9000 : Math.max(600, CALLADA - (performance.now() - palabras)), para)
       }
@@ -343,7 +346,10 @@ export class Oido {
       // si el aviso del permiso queda sin contestar, no se queda abierto para siempre
       if (!abrio) espera(45_000, () => ((error = 'permiso'), this.r?.abort(), termina()))
       try {
-        r.start()
+        // con un micrófono escogido aquí se le pasa ese; si no, que use el de siempre
+        const pista = elegido() ? this.medidor?.flujo.getAudioTracks()[0] : undefined
+        if (pista) r.start(pista)
+        else r.start()
       } catch {
         error = 'trabado'
         termina()
@@ -366,12 +372,25 @@ export class Oido {
     }
     /** el texto llega con retraso: si la persona todavía está hablando, se le da otro momento */
     const sigueSonando = (vez: number) => {
-      if (vez < 5 && this.medida.ultima && performance.now() - this.medida.ultima < 260) return espera(260, () => sigueSonando(vez + 1))
+      const u = this.medidor?.nivel.ultima
+      if (vez < 5 && u && performance.now() - u < 260) return espera(260, () => sigueSonando(vez + 1))
       para()
     }
     this.cierra = para
     const idioma = idiomas[0]
-    abre(idioma)
+    if (deFrente) {
+      void (async () => {
+        const mide = this.mide(vive).catch((e: unknown) => {
+          if (!vive() || hecho || abrio) return
+          causa = e instanceof SinMicro && e.causa !== 'sin' ? e.causa : ''
+          this.apunta(`de frente no abrió: ${causa || 'sin'}${e instanceof Error ? ` · ${e.message}` : ''}`)
+          if (causa) this.r?.abort(), termina()
+        })
+        // si todavía no ha dado el permiso, o escogió otro micrófono, primero se abre este; si ya lo dio, los dos al tiempo
+        if (elegido() || (await permisoMicro()) !== 'granted') await mide
+        if (vive() && !hecho) abre(idioma)
+      })()
+    } else abre(idioma)
     if (zorro && F.available) {
       const estado = () => F.available!({ langs: [idioma], processLocally: true }).catch(() => 'unavailable' as const)
       void estado().then((e) => {
@@ -478,160 +497,103 @@ export class Oido {
     this.golpe = v
     this.ultimoGolpe = performance.now()
   }
-  private async enciendeMedidor(turno: number) {
-    try {
-      // el sonido como llega, sin filtros: solo se mide, y con los filtros el silencio también daría cero
-      const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      if (turno !== this.turno || !this.activo) return flujo.getTracks().forEach((t) => t.stop())
-      this.microfono = (flujo.getAudioTracks()[0]?.label ?? '').replace(/^(?:default|predeterminad[oa]|communications|comunicaciones)\s*-\s*/i, '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)|\s*\((?:built-in|integrado|virtual)\)/gi, '').trim()
-      const ctx = new AudioContext(), oido = ctx.createAnalyser()
-      oido.fftSize = 1024
-      oido.smoothingTimeConstant = 0.5
-      ctx.createMediaStreamSource(flujo).connect(oido)
-      const reloj = window.setInterval(() => this.mide(), 100)
-      this.medidor = { ctx, oido, datos: new Float32Array(oido.fftSize), flujo, reloj }
-      this.apunta(`micrófono «${this.microfono}»${ctx.state === 'running' ? '' : ` · ${ctx.state}`}`)
-      if (ctx.state === 'suspended') await ctx.resume()
-      if (this.medidor?.ctx === ctx) this.medida.desde = performance.now()
-    } catch {
-      // sin medidor la orbe se mueve con las palabras
-    }
-  }
-  /** cuánto suena ahora, y lo que se va sabiendo del micrófono */
-  private mide(): number {
-    const m = this.medidor, x = this.medida
-    if (!m) return 0
-    m.oido.getFloatTimeDomainData(m.datos)
-    let s = 0, pico = 0
-    for (const v of m.datos) (s += v * v), (pico = Math.max(pico, Math.abs(v)))
-    const n = Math.sqrt(s / m.datos.length), t = performance.now()
-    x.pico = Math.max(x.pico, pico)
-    if (n > 0) x.piso = Math.min(x.piso, n)
-    // voz: bastante por encima del ruido del cuarto
-    if (n > 0.012 && n > x.piso * 3) {
-      if (x.ultima) x.sono += Math.min(120, t - x.ultima)
-      x.ultima = t
-    }
-    return n
+  /** abre el micrófono de frente, sin filtros: solo se mide, y con los filtros el silencio también daría cero */
+  private async mide(vive: () => boolean) {
+    const flujo = await abrirMicro({ crudo: true, vive })
+    const c = await captura(flujo).catch(() => null)
+    if (!c) return
+    if (!vive() || !this.activo) return c.cierra()
+    this.medidor = c
+    this.microfono = c.nombre
+    this.apunta(`micrófono «${c.nombre}»`)
   }
   private apagaMedidor() {
-    const m = this.medidor
+    this.medidor?.cierra()
     this.medidor = null
-    if (!m) return
-    clearInterval(m.reloj)
-    m.flujo.getTracks().forEach((t) => t.stop())
-    void m.ctx.close().catch(() => {})
   }
   nivel(): number {
     if (!this.activo) return 0
-    if (this.medidor) return Math.min(1, this.mide() * 7)
+    if (this.medidor) return Math.min(1, this.medidor.nivel.ahora * 7)
     const t = performance.now()
     const cae = Math.exp(-(t - this.ultimoGolpe) / 420)
     return this.golpe * cae * (0.78 + 0.22 * Math.sin(t / 70))
   }
 }
 
-// ------------------------------------------------------------------------------------------------------------- hablar
-/** «$ 370.000» se lee «370.000 pesos» */
-export function paraLeer(s: string, lang: Idioma): string {
-  if (lang === 'es')
-    return (
-      s
-        // sin los puntos de los miles: una voz mexicana leería 370.000 como «trescientos setenta»
-        .replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1')
-        .replace(/US\$\s?([\d.,]*\d)/g, '$1 dólares')
-        .replace(/\$\s?([\d.,]*\d)/g, '$1 pesos')
-        .replace(/(\d)\s?%/g, '$1 por ciento')
-        // «3:00 p. m.» también cierra la frase: ese punto se conserva
-        .replace(/([ap]\. m\.)(?=\s+[¿¡\p{Lu}]|$)/gu, '$1.')
-        .replace(/(\d{1,2})(:\d{2}) p\. m\./g, (_, h, m) => `${h}${m === ':00' ? '' : m} ${h === '12' ? 'del mediodía' : Number(h) > 6 ? 'de la noche' : 'de la tarde'}`)
-        .replace(/(\d{1,2})(:\d{2}) a\. m\./g, (_, h, m) => `${h}${m === ':00' ? '' : m} de la ${h === '12' ? 'noche' : Number(h) < 5 ? 'madrugada' : 'mañana'}`)
-        .replace(/\b1 min\b/g, '1 minuto')
-        .replace(/(\d) min\b/g, '$1 minutos')
-        .replace(/\b1 h\b/g, '1 hora')
-        .replace(/(\d) h\b/g, '$1 horas')
-        .replace(/(\d) s\b/g, '$1 segundos')
-    )
-  if (lang === 'en') return s.replace(/COP\s?([\d.,]*\d)/g, '$1 pesos').replace(/\b1 min\b/g, '1 minute').replace(/(\d) min\b/g, '$1 minutes').replace(/\b1 h\b/g, '1 hour').replace(/(\d) h\b/g, '$1 hours').replace(/(\d) s\b/g, '$1 seconds')
-  return s.replace(/US\$\s?([\d.,]*\d)/g, '$1美元').replace(/COP\s?([\d.,]*\d)/g, '$1比索')
-}
-const JUGUETES = /\b(?:albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|abuel[ao]|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|espeak)\b/i
-function mejorVoz(lang: Idioma): SpeechSynthesisVoice | null {
-  const gusta = lang === 'es' ? ['es-co', 'es-us', 'es-mx', 'es-419'] : lang === 'en' ? ['en-us'] : ['zh-cn', 'cmn-hans-cn']
-  const nota = (v: SpeechSynthesisVoice) => {
-    const l = v.lang.toLowerCase().replace('_', '-')
-    const i = gusta.indexOf(l)
-    return (i < 0 ? 0 : 3 - i * 0.4) + (/natural|neural|premium|enhanced|mejorada|online/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/paulina|m[oó]nica|samantha|tingting|marisol|soledad/i.test(v.name) ? 1.5 : 0) - (JUGUETES.test(v.name) ? 20 : 0)
-  }
-  const cs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang) || (lang === 'zh' && /^cmn/i.test(v.lang)))
-  return cs.sort((a, b) => nota(b) - nota(a))[0] ?? null
-}
+/** El oído del gadget: escoge con cuál de las dos maneras oír, y lleva la cuenta de cómo ha ido */
+export class Oido {
+  private vivo: OidoVivo
+  private propio: OidoNavegador
+  private usa: OidoVivo | OidoNavegador
+  /** cuántas veces seguidas se ha quedado sin oír */
+  van = 0
+  /** lo que fue pasando, con su momento: sirve para saber en qué paso falla (se ve con ?voz). Nunca sale de este navegador */
+  bitacora: string[] = []
+  alApuntar: (() => void) | null = null
+  private inicio = 0
 
-export class Habla {
-  hablando = false
-  private lang: Idioma
-  private sonido: Sonido
-  private grabada: (v: Voz) => string | null
-  private turno = 0
-  private ultimaPalabra = 0
-  private lista = false
-  constructor(lang: Idioma, sonido: Sonido, grabada: (v: Voz) => string | null) {
-    this.lang = lang
-    this.sonido = sonido
-    this.grabada = grabada
-  }
-  /** dentro del toque de la persona: en iPhone la voz solo queda permitida si algo se dijo en ese momento, y basta una vez */
-  despierta(vaASonar = true) {
-    this.sonido.despierta()
-    if (!('speechSynthesis' in window)) return
-    speechSynthesis.getVoices()
-    if (!movil || !vaASonar || this.lista) return
-    this.lista = true
-    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 }))
-  }
-  /** dice la frase y termina cuando acaba (o cuando la callan) */
-  async decir(voz: Voz, texto: string): Promise<void> {
-    this.callar()
-    const turno = this.turno
-    const vive = () => turno === this.turno
-    this.hablando = true
-    const url = this.grabada(voz)
-    if (url && (await this.sonido.clip(url, vive))) {
-      if (vive()) this.hablando = false
-      return
+  constructor(lang: Idioma) {
+    const apunta = (que: string) => {
+      this.bitacora.push(`${((performance.now() - this.inicio) / 1000).toFixed(2)}  ${que}`)
+      if (this.bitacora.length > 60) this.bitacora.shift()
+      this.alApuntar?.()
     }
-    if (vive() && 'speechSynthesis' in window && texto.trim()) {
-      await new Promise<void>((ok) => {
-        const u = new SpeechSynthesisUtterance(paraLeer(texto, this.lang))
-        const v = mejorVoz(this.lang)
-        try {
-          if (v) u.voice = v
-        } catch {
-          // sin esa voz, el navegador usa la suya
-        }
-        u.lang = v?.lang ?? REGION[this.lang]
-        u.rate = 1.04
-        u.onboundary = () => (this.ultimaPalabra = performance.now())
-        u.onstart = u.onboundary
-        u.onend = u.onerror = () => ok()
-        // hay equipos sin voces en ese idioma que nunca avisan que terminaron
-        setTimeout(ok, 1800 + texto.length * 95)
-        speechSynthesis.speak(u)
-      })
-    }
-    if (vive()) this.hablando = false
+    this.vivo = new OidoVivo(lang, apunta)
+    this.usa = this.propio = new OidoNavegador(lang, apunta)
   }
-  callar() {
-    this.turno++
-    this.hablando = false
-    this.sonido.calla()
-    if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel()
+  private get enVivo() {
+    return nube.si && hayMicro()
+  }
+  get activo(): boolean {
+    return this.usa.activo
+  }
+  get microfono(): string {
+    return this.usa.microfono
+  }
+  // lo del iPhone solo le pasa al reconocimiento del navegador
+  get pideAviso(): boolean {
+    return !this.enVivo && this.propio.pideAviso
+  }
+  get reintenta(): boolean {
+    return !this.enVivo && this.propio.reintenta
+  }
+  get sordo(): boolean {
+    return !this.enVivo && (this.propio.sordo || (android && this.van > 2))
+  }
+  cerrado(): Promise<void> {
+    return this.propio.cerrado()
+  }
+
+  escuchar(o: Escucha, { dictado = false, seguido = false } = {}): void {
+    this.abortar()
+    this.inicio = performance.now()
+    this.bitacora = []
+    const cuenta: Escucha = {
+      ...o,
+      final: (v) => ((this.van = 0), o.final(v)),
+      fallo: (f) => {
+        if (!seguido) this.van++
+        o.fallo(f)
+      },
+    }
+    const conElPropio = (respaldo = false) => {
+      this.usa = this.propio
+      if (!conNavegador()) return cuenta.fallo(respaldo ? 'red' : 'sin')
+      // viniendo de la voz en vivo ya hubo permiso: si ahora dice que no, es que quiere otro toque
+      this.propio.escuchar(respaldo ? { ...cuenta, fallo: (f) => cuenta.fallo(f === 'permiso' ? 'trabado' : f) } : cuenta, { dictado, seguido })
+    }
+    if (!this.enVivo) return conElPropio()
+    this.usa = this.vivo
+    this.vivo.escuchar(cuenta, { dictado }, () => conElPropio(true))
+  }
+  parar(): void {
+    this.usa.parar()
+  }
+  abortar(): void {
+    this.vivo.abortar()
+    this.propio.abortar()
   }
   nivel(): number {
-    if (!this.hablando) return 0
-    const v = this.sonido.nivel()
-    if (v) return v
-    const t = performance.now()
-    return t - this.ultimaPalabra < 900 ? 0.34 + 0.3 * Math.abs(Math.sin(t / 95)) * Math.abs(Math.sin(t / 233)) : 0.08
+    return this.usa.nivel()
   }
 }

@@ -12,8 +12,11 @@
 // El núcleo (`atiende`) es puro: lo usan esta función, la respuesta simulada de `vite preview` y las pruebas.
 
 const API = 'https://api.elevenlabs.io/v1'
-/** la voz de cada idioma. En español es la misma del aparato de verdad */
-export const VOCES = { es: 'EYBbN7OENxAX5QX56IiW', en: 'ERYLdjEaddaiN9sDjaMX', zh: 'EYBbN7OENxAX5QX56IiW' }
+/**
+ * La voz de cada idioma, la misma de las frases grabadas (`public/v19/voz`): Kate en español, que es la del aparato de verdad;
+ * Olivia en inglés; Yating Lin en mandarín. Si se cambia una, hay que volver a grabar sus frases.
+ */
+export const VOCES = { es: 'EYBbN7OENxAX5QX56IiW', en: 'ERYLdjEaddaiN9sDjaMX', zh: '5eoK8NqMBsMdqUmImHNs' }
 const MODELO = 'eleven_v4_turbo'
 const OIDO = 'scribe_v3_live'
 const FORMATOS = { pcm: ['pcm_24000', 'application/octet-stream'], mp3: ['mp3_44100_64', 'audio/mpeg'] }
@@ -72,11 +75,7 @@ export async function atiende(req, env, pide = globalThis.fetch, ahora = Date.no
     }
   }
   if (!b || typeof b !== 'object' || Array.isArray(b) || !Object.hasOwn(VOCES, b.lang)) return no(422, 'fields')
-  if (env.VOZ_APAGADA === '1' || !env.ELEVENLABS_API_KEY) {
-    // PRUEBA (esta rama nada más): ¿la variable existe y viene vacía, o ni siquiera llega? Solo sí o no, nunca el valor
-    const hay = (k) => (env[k] === undefined ? 'no llega' : env[k] === '' ? 'vacía' : /^\s|\s$/.test(env[k]) ? 'con espacios' : 'con valor')
-    return no(503, 'apagada', env.VERCEL_ENV === 'preview' ? { hay: Object.fromEntries(['ELEVENLABS_API_KEY', 'LEAD_WEBHOOK_URL', 'BAJA_WEBHOOK_URL', 'N8N_WEBHOOK_URL', 'VOZ_APAGADA'].map((k) => [k, hay(k)])) } : {})
-  }
+  if (env.VOZ_APAGADA === '1' || !env.ELEVENLABS_API_KEY) return no(503, 'apagada')
   const clave = { 'xi-api-key': env.ELEVENLABS_API_KEY }
   const ensayo = env.VERCEL_ENV !== 'production'
 

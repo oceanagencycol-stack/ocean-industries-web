@@ -434,7 +434,7 @@ html[lang^='zh'] .pc .og__lema em {
 /* lo que se dijo y lo que contestó: alto fijo, para que nada salte */
 .og__charla {
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   gap: 5px;
   min-height: 132px;
   padding: 6px 4px 0;
@@ -466,6 +466,28 @@ html[lang^='zh'] .pc .og__lema em {
   align-items: end;
   gap: 8px 10px;
   padding-top: 9px;
+}
+/* otros micrófonos conectados, cuando el de siempre no suena */
+.og__micros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 7px;
+}
+.og__micros[hidden] {
+  display: none;
+}
+.og__micros span {
+  width: 100%;
+  color: var(--luz-2);
+  font: 400 14px/1.4 var(--sans);
+}
+.og__micros .og__btn {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .og__pie {
   display: flex;
