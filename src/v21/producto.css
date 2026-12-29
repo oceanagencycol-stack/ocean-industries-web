@@ -1,0 +1,159 @@
+/* Las páginas de producto (clínicas, hoteles e inmobiliarias). Mismos tokens, letra y medidas de interna.css. Nada entra subiendo ni se
+   mueve al pasar el puntero: se ordena con espacio y rayas. */
+
+/* ---------- la imagen de la portada: la lámina, o el computador y el teléfono de la demo ---------- */
+.ln-vis--lamina {
+  padding: 0;
+}
+.ln-vis--equipos {
+  padding: 0 0 clamp(16px, 2.4vw, 36px) 15%;
+}
+.ln-vis--equipos .ln-vis__base img {
+  border-radius: 14px;
+}
+.ln-vis--equipos .ln-vis__sobre {
+  left: 0;
+  right: auto;
+  width: 27%;
+  animation: none;
+}
+.ln-vis--equipos .ln-vis__sobre img {
+  aspect-ratio: 390 / 844;
+  border: clamp(3px, 0.4vw, 6px) solid var(--ink);
+  border-radius: clamp(14px, 1.7vw, 26px);
+}
+
+/* ---------- el problema, por horas ---------- */
+.ln-problema {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 6vw, 104px);
+  align-items: start;
+}
+.ln-problema__txt p {
+  max-width: 32ch;
+  margin-top: 18px;
+}
+.ln-problema li {
+  display: grid;
+  grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr);
+  gap: 6px 28px;
+  padding: 24px 0;
+}
+.ln-problema li:first-child {
+  padding-top: 6px;
+  border-top: 0;
+}
+.ln-problema b {
+  padding-top: 0.2em;
+  color: rgba(244, 242, 236, 0.78);
+  font-weight: 450;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.ln-problema li p {
+  max-width: 54ch;
+  color: var(--paper);
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.5;
+}
+
+/* ---------- el recorrido en tres pasos ---------- */
+.ln-recorrido ol {
+  counter-reset: paso;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(20px, 2.4vw, 36px);
+  margin-top: clamp(28px, 5vh, 52px);
+}
+.ln-recorrido li {
+  counter-increment: paso;
+}
+.ln-recorrido img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.ln-recorrido h3 {
+  margin: 20px 0 8px;
+  font-size: 19px;
+}
+.ln-recorrido h3::before {
+  content: counter(paso) '. ';
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.ln-recorrido li p {
+  max-width: 46ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ---------- la demostración: qué es y qué probar en ella ---------- */
+.ln-prueba {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(32px, 6vw, 104px);
+  align-items: start;
+}
+.ln-prueba__txt > p {
+  max-width: 44ch;
+  margin-top: 18px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.ln-prueba li {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.ln-prueba h3 {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.ln-prueba__que > p {
+  max-width: 62ch;
+  margin-top: 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.ln-prueba__que > p a {
+  color: var(--ink);
+  font-weight: 550;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- las normas, en renglones ---------- */
+.ln-fuentes .ln-fuente {
+  margin-top: 8px;
+  font-size: 13.5px;
+}
+.ln-fuentes .ln-nota {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .ln-problema li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .ln-problema,
+  .ln-prueba {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ln-fuentes .ln-nota {
+    grid-column: 1;
+  }
+}
+@media (max-width: 760px) {
+  .ln-recorrido ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+}

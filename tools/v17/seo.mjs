@@ -53,6 +53,8 @@ const F = fechas({
 
 // ---------------------------------------------------------------- las páginas
 const inicio = { es: '/?lang=es', en: '/en' }
+/** las páginas por tipo de negocio, para enlazarlas entre sí */
+const negocios = (l) => PAGINAS.filter((x) => x.lang === l && x.sector)
 const principales = (l) => PAGINAS.filter((x) => x.lang === l && ['voice', 'operations', 'web', 'growth'].includes(x.market))
 
 /** Inicio / Soluciones / (la página de la que depende) / esta página */
@@ -87,7 +89,7 @@ for (const p of PAGINAS) {
     fecha: F[p.slug],
     langNav: idiomas(p),
     alternates: pares(p).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u}" />`).join('\n    '),
-    topics: p.indice ? [] : principales(p.lang).filter((x) => x !== p).map((x) => [`/${x.slug}`, x.name]),
+    topics: p.indice ? [] : (p.problema ? negocios : principales)(p.lang).filter((x) => x !== p).map((x) => [`/${x.slug}`, x.name]),
   }
   ctx.ld = datosDe(p, ctx)
   out(`${p.slug}.html`, pagina(p, ctx))

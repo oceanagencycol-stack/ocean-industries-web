@@ -58,7 +58,8 @@ export const enlace = (href, txt, extra = '') => `<a href="${esc(href)}"${/^http
 /**
  * @param {{ lang: 'es'|'en', path: string, title: string, description?: string, robots?: string, alternates?: string,
  *   og?: string, ld?: object, grupo: string, identidad?: { sector: string, producto: string, origen: string } | null }} p
- *   `identidad` (content/paginas/demos.mjs) queda en <html>: de ahí la toman la medición y el formulario
+ *   `identidad` (content/paginas/demos.mjs) queda en <html>: de ahí la toman la medición y el formulario. Las páginas que la llevan son las
+ *   de producto y suman su hoja de estilos; las demás no la descargan
  */
 export function cabeza(p) {
   if (p.title.length > 60) throw new Error(`[paginas] título largo (${p.title.length}): ${p.title}`)
@@ -90,7 +91,7 @@ export function cabeza(p) {
     <meta name="twitter:card" content="summary_large_image" />
     ` : ''}${p.ld ? ldScript(p.ld) + '\n    ' : ''}<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
     <script type="module" src="/src/v18/interna.ts"></script>
-  </head>
+    ${p.identidad ? '<link rel="stylesheet" href="/src/v21/producto.css" />\n  ' : ''}</head>
 `
 }
 

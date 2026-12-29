@@ -1,7 +1,7 @@
 /**
  * Las tres demostraciones de producto de 2027 y cómo se identifica cada sector. Es el único lugar donde se cambian.
  *
- * DEMOS es la dirección pública de cada demo, o `null` mientras Juan no la apruebe:
+ * DEMOS es la dirección pública de cada demo, o `null` mientras no esté aprobada para publicarse:
  *   - con `null`, el botón principal de la página dice «Pedir la demostración» y abre WhatsApp con la palabra de origen;
  *   - con la dirección (https, sin parámetros), el botón la abre en otra pestaña con `?origen=<ORIGEN>&idioma=<es|en>`.
  * Las demos llevan `noindex`: no van en el mapa del sitio ni en llms.txt.

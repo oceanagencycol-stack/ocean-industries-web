@@ -6,6 +6,7 @@
  */
 import { sello } from '../v19/sello.mjs'
 import { E } from '../v17/entidad.mjs'
+import { demostracion, fuentes, imagenesDeProducto, problema, recorrido, vistaDeProducto } from '../v21/bloques.mjs'
 import { enlacesDe } from '../v21/enlaces.mjs'
 import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
 import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, sectores, tabla, tarjetas, TX } from './bloques.mjs'
@@ -14,7 +15,7 @@ import { barra, cabeza, deLaCasa, dock, enlace, esc, fechaLarga, ICONO, pie, U, 
 const T = {
   es: {
     demoH: 'Pruébalo <em>ahora.</em>', demoP: 'Son nuestras herramientas con datos de ejemplo. Se usan aquí mismo, sin registrarte.', demoK: 'Demostración · datos de ejemplo',
-    faqH: 'Preguntas <em>frecuentes.</em>', relH: 'Soluciones <em>relacionadas.</em>', relAbout: 'Nuestras <em>soluciones.</em>', visitar: 'Visitar', todosProy: 'Ver los proyectos en detalle',
+    faqH: 'Preguntas <em>frecuentes.</em>', relH: 'Soluciones <em>relacionadas.</em>', relAbout: 'Nuestras <em>soluciones.</em>', relNegocio: 'Para otros <em>negocios.</em>', visitar: 'Visitar', todosProy: 'Ver los proyectos en detalle',
     chH: 'Cuéntanos <em>tu caso.</em>', chP: 'Dinos qué necesitas y te respondemos por el canal que nos dejes.', directo: 'O escríbenos directo',
     problema: '¿Qué quieres resolver?', empresa: 'Empresa', contacto: 'WhatsApp o correo', contactoPh: '300 000 0000 o ana@empresa.com', empresaPh: 'Nombre de tu empresa', ayuda: 'Por aquí te respondemos.',
     enviar: 'Enviar', priv: 'Usamos estas respuestas para atender tu solicitud.', privA: 'Política de privacidad', trampa: 'Deja este campo vacío',
@@ -22,7 +23,7 @@ const T = {
   },
   en: {
     demoH: 'Try it <em>now.</em>', demoP: 'These are our own tools with sample data. Use them right here, no sign-up.', demoK: 'Demo · sample data',
-    faqH: 'Common <em>questions.</em>', relH: 'Related <em>solutions.</em>', relAbout: 'Our <em>solutions.</em>', visitar: 'Visit', todosProy: 'See the projects in detail',
+    faqH: 'Common <em>questions.</em>', relH: 'Related <em>solutions.</em>', relAbout: 'Our <em>solutions.</em>', relNegocio: 'For other <em>businesses.</em>', visitar: 'Visit', todosProy: 'See the projects in detail',
     chH: 'Tell us <em>your case.</em>', chP: 'Tell us what you need and we’ll reply on the channel you leave us.', directo: 'Or reach us directly',
     problema: 'What do you want to solve?', empresa: 'Company', contacto: 'Phone, WhatsApp or email', contactoPh: '305 555 0100 or ana@mail.com', empresaPh: 'Your company name', ayuda: 'This is where we’ll reply.',
     enviar: 'Send', priv: 'We use these answers to handle your request.', privA: 'Privacy policy', trampa: 'Leave this field empty',
@@ -77,7 +78,7 @@ const DEMO = {
   },
 }
 // la llamada ya suena dentro de las páginas de agentes, Miami y Cartagena: allí las demostraciones son las otras
-const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], clinicas: ['wa', 'crm', 'flow'], contratistas: ['quote', 'crm', 'flow'], cotizaciones: ['quote', 'crm', 'flow'], empresas: ['crm', 'flow', 'doc'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
+const DEMOS = { voice: ['wa', 'flow', 'crm'], operations: ['crm', 'quote', 'doc'], growth: ['crm', 'flow'], miami: ['quote', 'crm', 'flow'], cartagena: ['wa', 'flow', 'crm'], cali: ['wa', 'crm', 'quote'], contratistas: ['quote', 'crm', 'flow'], cotizaciones: ['quote', 'crm', 'flow'], empresas: ['crm', 'flow', 'doc'], index: ['llamada', 'wa', 'quote'], projects: ['wa', 'quote', 'doc'] }
 const ancla = (d) => (d === 'llamada' ? '#llamada' : `#demo-${d}`)
 
 const FOTO = {
@@ -86,8 +87,6 @@ const FOTO = {
 }
 /** las pantallas de ejemplo por tipo de negocio (tools/v19/sectores): lo que muestra cada una */
 const SECTOR = {
-  clinica: { es: 'Agenda de ejemplo de una clínica: citas por cabina, un espacio libre y nueve confirmadas por WhatsApp.', en: 'Sample clinic calendar: visits by room, one open slot and nine confirmed by message.' },
-  'clinica-chat': { es: 'Conversación de ejemplo a las 10:47 de la noche: la paciente pide cita y el asistente la deja en la agenda.', en: 'Sample chat at 10:47 at night: a patient asks for a visit and the assistant puts it on the calendar.' },
   contratista: { es: 'Web de ejemplo de una empresa de aire acondicionado, con el botón de llamar y el número de licencia a la vista.', en: 'Sample website for an air conditioning company, with the call button and the license number in sight.' },
   'contratista-reporte': { es: 'Reporte de ejemplo: de dónde llegaron las llamadas y solicitudes del mes.', en: 'Sample report: where the month’s calls and requests came from.' },
   cotizaciones: { es: 'Tablero de ejemplo con las cotizaciones abiertas, su responsable y el próximo paso. Una lleva nueve días sin respuesta.', en: 'Sample board with open quotes, their owner and the next step. One has gone nine days without a reply.' },
@@ -104,7 +103,6 @@ const VISTA = {
   miami: [['lab', 'llamada', 'en'], ['lab', 'quote']],
   cartagena: [['foto', 'telefono'], ['lab', 'wa']],
   cali: [['foto', 'portatil'], ['obra', 'naidiko']],
-  clinicas: [['sector', 'clinica'], ['sector', 'clinica-chat']],
   contratistas: [['sector', 'contratista'], ['sector', 'contratista-reporte']],
   cotizaciones: [['sector', 'cotizaciones'], ['sector', 'cotizaciones-aviso']],
   empresas: [['sector', 'empresa'], ['sector', 'empresa-aprobacion']],
@@ -129,6 +127,7 @@ const junto = (h) => h.replace(/ (IA|AI)\b/g, '\u00a0$1')
 /** los archivos de la imagen principal de cada página (también van al mapa del sitio) */
 export function imagenesDe(r, obra) {
   if (r.about) return ['/v17/equipo/juan-cuero-orbe-720.webp']
+  if (r.problema) return imagenesDeProducto(r.market, r.lang)
   if (r.proyectos) return r.casos.map((c) => `/v17/trabajo/${obra(c.id).img}.webp`)
   return (VISTA[r.market] || []).map(([tipo, id, forzar]) => (tipo === 'foto' ? `/v17/fotos/${id}-3d-${r.lang}-1600.webp` : tipo === 'lab' ? `/v17/lab/${id}-${forzar || r.lang}.webp` : tipo === 'sector' ? `/v17/sectores/${id}-${r.lang}.webp` : `/v17/trabajo/${obra(id).img}.webp`))
 }
@@ -156,6 +155,8 @@ export function pagina(r, ctx) {
   const v = VISTA[r.market]
   const vista = r.about
     ? `<figure class="ln-vis ln-vis--retrato"><img src="/v17/equipo/juan-cuero-orbe-720.webp" srcset="/v17/equipo/juan-cuero-orbe-440.webp 440w, /v17/equipo/juan-cuero-orbe-720.webp 720w" sizes="(max-width: 900px) 70vw, 32vw" width="720" height="887" fetchpriority="high" decoding="async" alt="${l === 'es' ? 'Juan Manuel Cuero Bravo, fundador de OCEAN.' : 'Juan Manuel Cuero Bravo, founder of OCEAN.'}" /></figure>`
+    : r.problema
+      ? vistaDeProducto(r.market, l)
     : v
       ? `<figure class="ln-vis${v[0][0] === 'foto' ? '' : ' ln-vis--pantalla'}"><span class="ln-vis__base">${una(v[0], '(max-width: 900px) 92vw, 46vw', true)}</span><span class="ln-vis__sobre">${una(v[1], '(max-width: 900px) 56vw, 26vw')}</span></figure>`
       : ''
@@ -220,7 +221,7 @@ export function pagina(r, ctx) {
 `
   const relacionadas =
     !r.noindex && ctx.topics.length
-      ? `      <section class="ln-sec ln-rel" aria-labelledby="h-related"><h2 id="h-related">${r.topic && !r.about && !r.proyectos ? t.relH : t.relAbout}</h2><ul class="ln-related">${ctx.topics.map(([x, n]) => `<li><a href="${x}">${esc(n)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul></section>
+      ? `      <section class="ln-sec ln-rel" aria-labelledby="h-related"><h2 id="h-related">${r.problema ? t.relNegocio : r.topic && !r.about && !r.proyectos ? t.relH : t.relAbout}</h2><ul class="ln-related">${ctx.topics.map(([x, n]) => `<li><a href="${x}">${esc(n)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul></section>
 `
       : ''
   const pasos = r.steps ? lista('pasos', r.stepsH || r.pasosH, r.steps, 'ln-pasos', 'ol', ' ln-steps') : ''
@@ -231,7 +232,11 @@ export function pagina(r, ctx) {
       ? casos(r, l, ctx.obra, (o, sizes, primera) => imgObra(o.img, sizes, t.portada + o.nombre, primera) + clipHtml(o.clip)) + casa(r, ctx.productos) + pruebas
       : r.guia_
         ? guia(r, l) + pasos
-        : datos(r.datos) +
+        : r.problema
+          ? // clínicas, hoteles e inmobiliarias: del problema a la demostración, qué se recibe y qué va aparte
+            datos(r.datos) + problema(r.problema) + recorrido(r.recorrido, r.market, l) + demostracion(r.demo, x, botonDemo(x)) +
+            lista('incluye', r.servicesH, r.services, 'ln-lista') + lista('limites', r.limitesH, r.limites, 'ln-lista') + pasos + tabla(r.tabla, l) + precio(r) + fuentes(r, l)
+          : datos(r.datos) +
           lista('incluye', r.servicesH, r.services, 'ln-lista') +
           (r.fundador ? fundador(r.fundador) : '') +
           (r.uses ? lista('usos', r.usesH, r.uses, 'ln-usos') : '') +

@@ -1,8 +1,11 @@
 /**
  * Por tipo de negocio: clínicas estéticas, contratistas y empresas que venden por cotización. Reglas en ./index.mjs
- * Son los públicos de la oferta 2027; el cuarto (operar con hojas de cálculo) es /software-empresarial. Cada página explica
- * un solo problema y su mensaje de WhatsApp empieza por la palabra con que el equipo reconoce el caso (tools/v18/pagina.mjs).
- * No hay clientes de estos sectores publicados: los ejemplos son usos y las pantallas, datos inventados.
+ * Hoteles e inmobiliarias están en ./hoteles.mjs e ./inmobiliarias.mjs; operar con hojas de cálculo es /software-empresarial. Cada página
+ * explica un solo problema y su mensaje de WhatsApp empieza por la palabra con que el equipo reconoce el caso.
+ * No hay clientes de estos sectores publicados: los ejemplos son usos y los datos, inventados.
+ *
+ * Las páginas de producto (clínicas, hoteles e inmobiliarias) llevan `problema`, `recorrido`, `demo` y `limites`, y su demo en ./demos.mjs.
+ * Lo que prometen es lo que la demo hace: si la demo cambia, se cambia aquí el mismo día.
  */
 import { FCC_SALIENTES, FUENTE, H, NOTA_SECTORES, REVISADO_SECTORES, WHATSAPP_COBRA } from './comun.mjs'
 
@@ -30,26 +33,59 @@ export const SECTORES = [
     title: 'CRM con IA para clínicas estéticas | Ocean Industries',
     description: 'CRM, agenda y asistente de WhatsApp con IA para clínicas estéticas y spas. Qué incluye, qué responde siempre una persona y cómo se cuidan los datos.',
     h1: 'CRM y agenda con IA para <em>clínicas estéticas.</em>',
-    lede: 'OCEAN arma un CRM con inteligencia artificial para clínicas estéticas, spas y centros de belleza. El asistente contesta WhatsApp a cualquier hora, ofrece los espacios libres y deja la cita pedida. Tu equipo ve la agenda, la ficha de cada paciente y el seguimiento en una sola pantalla.',
+    lede: 'OCEAN arma un CRM con inteligencia artificial para clínicas estéticas, spas y centros de belleza. El asistente contesta WhatsApp a cualquier hora, ofrece los espacios libres y deja la cita pedida. Tu equipo la confirma y ve la agenda, la ficha de cada paciente y a quién falta llamar.',
     datos: [
       ['Para', 'Clínicas estéticas, spas y centros de belleza'],
       ['Atiende', 'WhatsApp, a cualquier hora'],
       ['Organiza', 'Agenda, pacientes, servicios y recordatorios'],
       ['Lo médico', 'Siempre lo responde una persona'],
     ],
-    servicesH: H.es.incluye,
+    servicesH: 'Qué <em>recibes.</em>',
     services: [
       ['Agenda y recordatorios', 'Citas por día, servicio y profesional. El recordatorio sale solo, y la paciente confirma o cambia la hora por el mismo chat.'],
       ['Asistente de WhatsApp con IA', 'Responde con tus servicios, horarios y preguntas frecuentes, propone espacios libres y deja la solicitud registrada.'],
       ['Ficha de cada paciente', 'Contacto, citas, conversaciones y servicios de interés, con permisos para que cada persona vea lo que le corresponde.'],
       ['Seguimiento comercial', 'Quién preguntó y no agendó, quién faltó y a quién le toca volver, con una tarea para tu equipo.'],
+      ['Capacitación', 'Una sesión con recepción y una guía corta para quien cubre un turno por primera vez.'],
     ],
-    usesH: H.es.usos,
-    uses: [
-      ['Clínicas estéticas', 'Valoraciones, procedimientos por sesiones y controles, cada uno con su duración y su profesional.'],
-      ['Spas y bienestar', 'Cabinas, paquetes y reservas de pareja o de grupo sin cruces de horario.'],
-      ['Centros de belleza', 'Varios servicios en una misma visita, con el tiempo que toma cada uno.'],
-      ['Más de una sede', 'Agenda y mensajes por sede, con una vista general para quien dirige.'],
+    problema: {
+      h: '¿Qué pasa cuando una paciente <em>pide el precio?</em>',
+      p: 'El caso es inventado. Pregunta en tu recepción cuántos parecidos hubo el mes pasado.',
+      filas: [
+        ['Martes, 9:40 p. m.', 'Escribe al WhatsApp de la clínica: «hola, ¿precio de la limpieza facial?». La recepción cerró a las siete.'],
+        ['Miércoles, 8:50 a. m.', 'Le contestan con el valor. Ella lo lee y no responde. Nadie le preguntó para qué día la quería.'],
+        ['Miércoles, 11:20 a. m.', 'Cancelan la cita de las tres. El espacio queda vacío y nadie se acuerda de la que escribió anoche.'],
+        ['Tres semanas después', 'Ella sube una historia con la cara recién hecha. La etiqueta es de otra clínica.'],
+      ],
+    },
+    recorrido: {
+      h: 'La misma noche, <em>con la agenda abierta.</em>',
+      p: 'Es lo que hace la demostración, con una clínica ficticia.',
+      pasos: [
+        ['Le contestan con precio y hora', 'El valor y la duración salen de tu lista de servicios. El asistente pregunta si le queda mejor en la mañana o en la tarde y le ofrece un espacio concreto: el jueves a las 3:10, con Martina.'],
+        ['La cita queda por confirmar', 'Aparece en la agenda con el servicio, la profesional y por dónde llegó. Si otra paciente pide esa misma hora, recibe las más cercanas.'],
+        ['Una persona la confirma', 'La asesora la aprueba o propone otra hora, y en ese momento se programa el recordatorio. Si la paciente cancela, el recordatorio se anula y el espacio vuelve a quedar libre.'],
+      ],
+    },
+    demo: {
+      h: 'Escribe como paciente, <em>confirma como asesora.</em>',
+      p: 'Clínica Nácar no existe y sus pacientes tampoco. Es una clínica completa de mentira, para que hagas de los dos lados en el computador o en el celular.',
+      probarH: 'Qué probar',
+      probar: [
+        'Pide una limpieza facial para la otra semana.',
+        'Búscala en «Por confirmar» y confírmala.',
+        'Cámbiale la hora y mira qué pasa con el recordatorio.',
+        'Pide esa misma hora con otra paciente.',
+        'Pregunta si te la puedes hacer embarazada. Eso lo contesta una persona.',
+      ],
+      nota: ['Lo que pidas ahí no le llega a nadie. Si la quieres para tu clínica,', 'habla con OCEAN'],
+    },
+    limitesH: 'Lo que <em>no hace.</em>',
+    limites: [
+      ['Dar consejo médico', 'Embarazo, alergias, medicamentos o dolor pasan de una vez a una persona. El asistente no recomienda procedimientos.'],
+      ['Llevar la historia clínica', 'Guarda contacto, citas y servicios. La historia clínica sigue donde la llevas hoy.'],
+      ['Confirmar sin nadie', 'Cada cita espera a que alguien de tu equipo la apruebe.'],
+      ['Conectarse sin revisar', 'WhatsApp, los pagos y el programa de agenda que ya tengas se conectan aparte. Los cotizamos según lo que cada uno permita.'],
     ],
     stepsH: H.es.pasos,
     steps: [
@@ -93,7 +129,8 @@ export const SECTORES = [
       ['¿Sirve si ya uso otro programa de agenda?', 'Sí, cuando ese programa permite conectarse. Revisamos su API y te decimos si conviene integrarlo, reemplazarlo o dejarlo como está.'],
       ['¿Qué pasa con las fotos y los datos de las pacientes?', 'Se guardan con permisos por persona y con la autorización de cada paciente. En nuestras demostraciones los datos son ficticios: nunca mostramos información de una clínica real.'],
       ['¿Cuánto cuesta un CRM para una clínica estética?', 'Depende de los profesionales, las sedes, los mensajes y los datos que se migran. Lo cotizamos por escrito después de una reunión corta.'],
-      ['¿Puedo verlo antes de decidir?', 'Sí. Escríbenos por WhatsApp la palabra AGENDA y te mostramos una demostración con servicios y citas de ejemplo.'],
+      ['¿Sirve si tengo más de una sede?', 'Sí. Cada sede lleva su agenda y sus mensajes, y quien dirige las ve todas.'],
+      ['¿Puedo verlo antes de decidir?', 'Sí. La demostración es una clínica ficticia con servicios, citas y pacientes inventados. Escríbenos por WhatsApp la palabra AGENDA y la recorremos contigo.'],
     ],
     primary: ['demo'],
     secondary: ['hablar'],
@@ -109,26 +146,59 @@ export const SECTORES = [
     title: 'AI CRM for med spas & aesthetic clinics | Ocean Industries',
     description: 'CRM, calendar and an AI assistant for med spas and aesthetic clinics. What it includes, what a person always answers and how patient data is handled.',
     h1: 'CRM and AI booking for <em>med spas and aesthetic clinics.</em>',
-    lede: 'OCEAN builds a CRM with artificial intelligence for med spas, aesthetic clinics and beauty centers. The assistant answers calls and messages at any hour in English and Spanish, offers open slots and leaves the appointment requested. Your team sees the calendar, each patient record and the follow-up on one screen.',
+    lede: 'OCEAN builds a CRM with artificial intelligence for med spas, aesthetic clinics and beauty centers. The assistant answers calls and messages at any hour in English and Spanish, offers open slots and leaves the appointment requested. Your team confirms it and sees the calendar, each patient record and who still needs a call.',
     datos: [
       ['For', 'Med spas, aesthetic clinics and beauty centers'],
       ['Answers', 'Calls, WhatsApp and web chat, at any hour'],
       ['Organizes', 'Calendar, patients, services and reminders'],
       ['Medical questions', 'Always answered by a person'],
     ],
-    servicesH: H.en.incluye,
+    servicesH: 'What you <em>get.</em>',
     services: [
       ['Calendar and reminders', 'Appointments by day, service and provider. The reminder goes out on its own, and the patient confirms or changes the time by replying.'],
       ['Bilingual AI assistant', 'It answers with your services, hours and common questions, offers open slots and records the request.'],
       ['A record for each patient', 'Contact, appointments, conversations and services of interest, with permissions so each person sees only what they need.'],
       ['Follow-up', 'Who asked and did not book, who missed a visit and who is due to come back, with a task for your team.'],
+      ['Training', 'One session with the front desk and a short guide for whoever covers a shift for the first time.'],
     ],
-    usesH: H.en.usos,
-    uses: [
-      ['Med spas and aesthetic clinics', 'Consultations, treatments in several sessions and check-ups, each with its own length and provider.'],
-      ['Day spas and wellness', 'Rooms, packages and couple or group bookings without overlaps.'],
-      ['Beauty centers', 'Several services in one visit, with the time each one takes.'],
-      ['More than one location', 'Calendar and messages by location, with one overall view for the owner.'],
+    problema: {
+      h: 'What happens when a patient <em>asks for the price?</em>',
+      p: 'This one is made up. Ask your front desk how many looked like it last month.',
+      filas: [
+        ['Tuesday, 9:40 p.m.', 'She messages the clinic: “hi! how much is a facial?” The front desk closed at seven.'],
+        ['Wednesday, 8:50 a.m.', 'Someone replies with the price. She reads it and doesn’t answer. Nobody asked which day she had in mind.'],
+        ['Wednesday, 11:20 a.m.', 'The three o’clock cancels. The slot sits empty, and nobody remembers the woman who wrote last night.'],
+        ['Three weeks later', 'She posts her skin, fresh from a facial. The tag is another clinic’s.'],
+      ],
+    },
+    recorrido: {
+      h: 'The same night, <em>with the calendar open.</em>',
+      p: 'This is what the demo does, with a fictional clinic.',
+      pasos: [
+        ['She gets a price and a time', 'The price and the length come from your service list. The assistant asks whether mornings or afternoons work better and offers a specific slot: Thursday at 3:10, with Martina.'],
+        ['The visit waits to be confirmed', 'It shows up on the calendar with the service, the provider and where it came from. If another patient asks for that same time, she gets the closest ones.'],
+        ['A person confirms it', 'Your coordinator approves it or suggests another time, and that is when the reminder gets scheduled. If the patient cancels, the reminder goes away and the slot opens up again.'],
+      ],
+    },
+    demo: {
+      h: 'Write as the patient, <em>confirm as the front desk.</em>',
+      p: 'Clínica Nácar doesn’t exist, and neither do its patients. It’s a whole pretend clinic, so you can play both sides on a computer or a phone. The demo is in Spanish, and we can walk you through it in English.',
+      probarH: 'What to try',
+      probar: [
+        'Ask for a facial next week.',
+        'Find it under “Por confirmar” and confirm it.',
+        'Change the time and see what happens to the reminder.',
+        'Ask for that same time as another patient.',
+        'Ask whether it’s safe while pregnant. A person answers that one.',
+      ],
+      nota: ['Nothing you ask for there reaches anyone. If you want it for your clinic,', 'talk to OCEAN'],
+    },
+    limitesH: 'What it <em>doesn’t do.</em>',
+    limites: [
+      ['Give medical advice', 'Pregnancy, allergies, medication or pain go straight to a person. The assistant doesn’t recommend treatments.'],
+      ['Keep medical records', 'It stores contact details, visits and services. Charts stay in the system you use today.'],
+      ['Confirm without anyone', 'Every visit waits for someone on your team to approve it.'],
+      ['Connect without a review', 'Phone, WhatsApp, payments and the scheduling software you already have are connected separately. We quote them for what each one allows.'],
     ],
     stepsH: H.en.pasos,
     steps: [
@@ -172,7 +242,8 @@ export const SECTORES = [
       ['Is it HIPAA compliant?', 'Compliance depends on how the whole practice handles health information, not on one tool. Before connecting anything we review with you which data it needs, where it is stored and which agreements each vendor must sign.'],
       ['Does it speak Spanish?', 'Yes. The assistant is set up and tested in English and Spanish.'],
       ['How much does a CRM for a med spa cost?', 'It depends on providers, locations, call and message volume and the data to migrate. We quote it in writing after a short meeting.'],
-      ['Can I see it before I decide?', 'Yes. We show you a demo with sample services and appointments, and we use made-up data, never a real clinic’s.'],
+      ['Does it work with more than one location?', 'Yes. Each location keeps its own calendar and messages, and the owner sees all of them.'],
+      ['Can I see it before I decide?', 'Yes. The demo is a fictional clinic with made-up services, visits and patients. Send the word AGENDA on WhatsApp or book a call, and we’ll walk you through it.'],
     ],
     primary: ['demo'],
     secondary: ['hablar'],

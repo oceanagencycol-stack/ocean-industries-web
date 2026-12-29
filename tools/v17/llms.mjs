@@ -78,6 +78,9 @@ function texto(p, actualizado, obra) {
   const items = (xs) => xs.forEach(([a, b]) => t.push(`- ${a}: ${b}`))
   t.push(`## ${limpio(p.h1)}`, `${S}/${p.slug} · ${es ? 'actualizada el' : 'updated'} ${actualizado}`, '', p.lede)
   if (p.datos) (t.push(''), items(p.datos))
+  if (p.problema) (h(p.problema.h), t.push(p.problema.p), items(p.problema.filas))
+  if (p.recorrido) (h(p.recorrido.h), t.push(p.recorrido.p), p.recorrido.pasos.forEach(([a, b], i) => t.push(`${i + 1}. ${a}: ${b}`)))
+  if (p.demo) (h(p.demo.h), t.push(p.demo.p, ...p.demo.probar.map((x) => `- ${x}`)))
   if (p.elegir) (h(p.elegirH), p.elegir.forEach(([a, b, href]) => t.push(`- ${a} → ${b} ${abs(href)}`)))
   if (p.sectores) (h(p.sectoresH), p.sectores.forEach(([href, a, b]) => t.push(`- ${a}: ${b} ${abs(href)}`)))
   if (p.tarjetas) (h(p.tarjetasH), p.tarjetas.forEach(([slug, d]) => t.push(`- ${S}/${slug}: ${d}`)))
@@ -89,6 +92,7 @@ function texto(p, actualizado, obra) {
     }
   if (p.grupos) for (const [g, xs] of p.grupos) (h(g), xs.forEach(([haz, debe]) => t.push(`- ${haz} → ${debe}`)))
   if (p.services) (h(p.servicesH), items(p.services))
+  if (p.limites) (h(p.limitesH), items(p.limites))
   if (p.fundador) (h(`${p.fundador.nombre}, ${p.fundador.cargo}`), t.push(...p.fundador.p), items(p.fundador.hechos))
   if (p.uses) (h(p.usesH), items(p.uses))
   if (p.ejemplo) {
