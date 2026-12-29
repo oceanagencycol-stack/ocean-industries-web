@@ -744,7 +744,7 @@ const zh: Textos = {
     cotizaDescuento: '折扣是百分之多少？',
     mucho: '很高兴认识你。需要什么？',
     sinNombre: '你还没告诉我。你叫什么名字？',
-    defAgente: 'AI 智能体会按你的规则自己接待和办事。OCEAN 按需定制。',
+    defAgente: 'AI 智能体可以按你的规则自行接待和办事。OCEAN 按需定制。',
     defIa: '就是能听懂你说的话、并完成以前只有人能做的事的软件。',
     noPuedo: '这个我在这里做不了。我会报价、安排日程、记录和计时。',
     defAutomatiza: '就是让系统去做你现在手动重复的工作。OCEAN 按需定制。',
