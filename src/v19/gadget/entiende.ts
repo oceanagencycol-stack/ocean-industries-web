@@ -1468,8 +1468,10 @@ const SUELTO = /\b(?:dej\w*|pon\w*|haz\w*|cobr\w*|que|qued\w*|sea|ser|debe|mejor
 function conTotal(o: Orden, { v, sin, dinero }: Total, lang: Idioma, ahora: Date, ctx: Contexto): Orden {
   const lee = (s: string) => entiende(s, lang, ahora, ctx), moneda = 'moneda' in o ? o.moneda : undefined
   if (o.t === 'cotizar') {
-    let k = lee(sin)
-    if (k.t !== 'cotizar') k = lee(`${{ es: 'cotiza', en: 'quote', zh: '报价' }[lang]} ${sin}`)
+    // es una cotización nueva: lo que haya en pantalla no cuenta
+    const nueva = (s: string) => entiende(s, lang, ahora, {})
+    let k = nueva(sin)
+    if (k.t !== 'cotizar') k = nueva(`${{ es: 'cotiza', en: 'quote', zh: '报价' }[lang]} ${sin}`)
     // «a 50 mil cada una, en total 500 mil»: ya dijo a cuánto, y la cuenta sale sola
     if (k.t !== 'cotizar' || !k.renglones.length) return o
     return k.renglones.some((r) => r.precio) ? { ...k, moneda: moneda ?? k.moneda } : { ...k, total: v, moneda: moneda ?? k.moneda }

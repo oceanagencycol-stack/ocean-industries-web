@@ -329,6 +329,29 @@ test('lo que se le pide significa lo mismo desde cualquier pantalla', () => {
   }
 })
 
+test('y las frases largas dan lo mismo, al centavo, haya lo que haya en pantalla', () => {
+  // con otra cotización abierta, «10 chairs for 500 in total» volvía a multiplicar: se vio en la vista previa, no en las pruebas
+  const antes = {
+    es: ['cotiza 3 sillas a 90.000', 'cotiza 3 sillas a 90.000|sí', 'cotiza 3 sillas', 'cotiza 3 sillas a 90.000 y 2 mesas', 'quiero cotizar', 'cita con Ana mañana a las 10', 'cita con Ana', 'cuenta 2 minutos', 'recuérdame comprar café', 'anota que hay que llamar a Luis', '¿cuánto es 20 por 3?'],
+    en: ['quote 3 chairs at 90', 'quote 3 chairs at 90|yes', 'quote 3 chairs', 'quote 3 chairs at 90 and 2 desks', 'I want a quote', 'meeting with Ana tomorrow at 10', 'meeting with Ana', 'set a 2 minute timer', 'remind me to buy coffee', 'take a note: we need to call Luis', "what's 20 times 3"],
+    zh: ['报价3把椅子，每把90美元', '报价3把椅子，每把90美元|好的', '报价3把椅子', '明天上午十点和Ana开会', '计时2分钟', '提醒我买咖啡', '记笔记：需要给Luis打电话'],
+  }
+  const frases = {
+    es: ['Cotiza 10 lámparas por 500 mil en total', 'Cotiza 10 lámparas y 2 camas por 900 mil en total', 'Cotiza 10 lámparas a 50 mil y 2 camas', 'Cotiza 10 lámparas y 2 camas', 'Cotiza 20 camisetas a 18.500 para Laura y 5 gorras', 'Toma nota: comprar pan, llamar al contador y enviar la factura', 'Anota: enviar la factura'],
+    en: ['Quote 10 lamps for 500 in total', 'Quote 10 lamps and 2 beds for 900 total', 'Quote 10 lamps at 50 and 2 beds', 'Quote twenty shirts at eighteen fifty for Laura', 'Take a note: buy bread, call the accountant and send the invoice'],
+    zh: ['报价10盏灯，一共500美元', '报价10盏灯和2张床，一共900美元', '记笔记：发报价给Pedro，买面包'],
+  }
+  for (const l of LANGS) for (const f of frases[l]) {
+    const dice = (previas) => {
+      const s = crearSistema({ lang: l, enCasa: l === 'es', ahora: () => INICIO })
+      for (const p of previas) s.decir(p)
+      return s.decir(s.mejor([f])).texto
+    }
+    const solo = dice([])
+    for (const p of antes[l]) assert.equal(dice(p.split('|')), solo, `${l}: «${f}» después de «${p}»`)
+  }
+})
+
 test('en voz alta las cifras, las horas y los plazos se leen como se dicen', () => {
   for (const [l, a, b] of [
     ['es', 'Son $ 370.000. ¿La apruebo?', 'Son trescientos setenta mil pesos. ¿La apruebo?'],
