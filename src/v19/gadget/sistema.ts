@@ -381,7 +381,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     c.ejemplo = false
     c.fecha = ahora()
     falta = undefined
-    return r('cotiza_aprobada', 'cotizaAprobada', (entrega.archivo === 'no' ? T.aprobadaSin : T.aprobadaP)($(cuentas(c).total, c.moneda)), { tono: 'listo' })
+    return r('cotiza_aprobada', entrega.archivo === 'no' ? 'cotizaAprobadaSin' : 'cotizaAprobada', (entrega.archivo === 'no' ? T.aprobadaSin : T.aprobadaP)($(cuentas(c).total, c.moneda)), { tono: 'listo' })
   }
 
   // ---- agendar ----
