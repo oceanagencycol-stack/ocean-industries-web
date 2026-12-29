@@ -149,8 +149,12 @@ test('el sonido pasa de una velocidad a otra sin cortes entre pedazos y sin deja
 test('una frase termina cuando la persona se calla, no antes ni mucho después', () => {
   const base = { abrio: 0, texto: '', palabras: 0, primera: 0, voz: 0, sono: 0, pausa: 0 }
   const habla = { ...base, texto: 'cotiza 20 camisetas a 18.500', primera: 1200, palabras: 3000, voz: 2900, sono: 1500, pausa: 1100 }
-  assert.equal(turno({ ...habla, t: 3900 }), 'sigue')
-  assert.equal(turno({ ...habla, t: 4101 }), 'fin')
+  assert.equal(turno({ ...habla, t: 3700 }), 'sigue')
+  assert.equal(turno({ ...habla, t: 3730 }), 'fin')
+  // las palabras siguen cambiando, o llegan mucho después de la última voz que se oyó (habla muy bajito): se espera más
+  assert.equal(turno({ ...habla, t: 3730, palabras: 3600 }), 'sigue')
+  assert.equal(turno({ ...habla, t: 4900, palabras: 4300 }), 'sigue')
+  assert.equal(turno({ ...habla, t: 5401, palabras: 4300 }), 'fin')
   // el servicio está casi seguro: no se hace esperar. Si le falta algo, sí
   assert.equal(turno({ ...habla, t: 3500, seguro: 0.93 }), 'fin')
   assert.equal(turno({ ...habla, t: 3500, seguro: 0.93, texto: 'cotiza', pausa: 2400 }), 'sigue')

@@ -25,6 +25,7 @@ const DICTADO = 18_000
 /** después de terminar, lo que se espera la versión final; si no llega, vale lo último que se oyó */
 const FINAL = 1400
 
+const soloLetras = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
 const enTexto = (y: Int16Array): string => {
   const b = new Uint8Array(y.buffer, y.byteOffset, y.byteLength)
   let s = ''
@@ -147,9 +148,10 @@ export class OidoVivo {
     }
     const oyo = (t: string) => {
       const s = t.trim()
-      if (!s || s === texto) return
+      if (!soloLetras(s) || s === texto) return
+      // un punto o un espacio que cambia de lugar no son palabras nuevas: no alargan la espera
+      if (soloLetras(s) !== soloLetras(texto)) palabras = performance.now()
       texto = s
-      palabras = performance.now()
       primera ||= palabras
       this.apunta(`va oyendo «${s}»`)
       o.parcial(`${antes} ${s}`.trim())

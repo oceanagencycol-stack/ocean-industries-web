@@ -35,10 +35,12 @@ export function turno(o: Oigo): Paso {
     return o.t - o.abrio > (suena ? SUENA : CALLADA) ? 'nada' : 'sigue'
   }
   if (o.t - o.primera > LARGA) return 'fin'
-  const callada = o.t - Math.max(o.palabras, o.voz)
   // el servicio está casi seguro y la frase tiene sentido: no se le hace esperar
   const espera = o.seguro !== undefined && o.seguro > 0.85 && o.pausa < 1500 ? Math.min(o.pausa, 420) : o.pausa
-  if (callada >= espera) return 'fin'
+  // El micrófono sabe antes que el texto cuándo se calló: las palabras llegan medio segundo tarde. Con la orden completa y una voz que
+  // se oye bien, se cuenta ese silencio y basta con que las palabras hayan dejado de cambiar. Si no, manda lo último que pasó
+  const seOye = o.pausa < 1500 && o.sono > 400 && o.palabras - o.voz < 900
+  if (seOye ? o.t - o.voz >= espera * 0.75 && o.t - o.palabras >= Math.min(espera, 380) : o.t - Math.max(o.palabras, o.voz) >= espera) return 'fin'
   // con ruido parejo (un ventilador, la calle) parece que siguiera hablando, pero ya no llegan palabras
   return o.t - o.palabras >= Math.max(1700, o.pausa + 900) ? 'fin' : 'sigue'
 }
