@@ -311,11 +311,27 @@ página en una ventana normal.
 El servicio escribe con mayúscula, punto final, «$18.500» y «3:00 p. m.». El punto final ya no cambia nada. «El martes 5 de enero» y «el martes 5» van a ese día, y si la
 fecha cae en otro año lo dice («20 de diciembre de 2027»).
 
+El 29-dic se dijeron en voz alta 80 frases (las 38 de ejemplo de la página y 42 más, como se habla en un negocio) y se leyó lo que el servicio escribe de verdad.
+Están en `qa/gadget-sistema.test.mjs`. De ahí salió esto (`precio.ts`):
+
+| Lo que se dice | Lo que escribe el servicio | Lo que se entiende |
+|---|---|---|
+| «twenty shirts at eighteen fifty» | `Quote 20 shirts at 1850.` | US$ 18.50. Solo con cinco unidades o más: «3 laptops at 1250» se queda como está |
+| «five caps at twelve» | `Add five caps at 12:00.` | US$ 12, no el mediodía |
+| «trescientos mil en total» | `por 300 000 en total.` | El precio de todo junto: se reparte entre las unidades. Antes se multiplicaba |
+| «十八块五» | `18块5` | 18.50 |
+
+- «Déjala en 450 mil en total» lleva la cotización a ese valor, con su descuento y su IVA. Varias cosas por un solo precio van en un renglón.
+- «Toma nota: llamar al contador y enviar la factura» es una nota con dos tareas. Antes, por decir «factura», pedía un precio.
+- La comilla curva de los teléfonos («What’s the total?») vale igual que la recta.
+
 ### Pruebas
 - `qa/gadget-voz.test.mjs`: topes, privacidad, sonido y final de frase. Corre en cada build.
 - `qa/gadget-voz.cjs`: el micrófono en Chrome de computador, con cada causa de la tabla. `qa/voces.cjs` anota qué grabación suena.
 - `qa/gadget-viva.cjs`: la voz en vivo, con el servicio imitado (`?viva`, solo en `localhost`).
 - **Falta hablarle con un micrófono de verdad**, y probarla en un iPhone y un Android.
+- Las pruebas no salen a internet: `qa/lead.mjs` quita `LEAD_WEBHOOK_URL` y cierra la red. Mientras no lo hacía, cada publicación en Vercel mandaba una solicitud falsa
+  («Hotel Ejemplo») al flujo de verdad.
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).

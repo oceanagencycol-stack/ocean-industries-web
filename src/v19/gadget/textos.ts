@@ -337,7 +337,7 @@ const es = {
     reuniones: ['Toma nota: hay que enviar la propuesta el viernes', 'Cita con Laura el martes a las 3'],
   },
   // para sacar tareas de una nota
-  tareaEn: /\b(?:hay que|tenemos que|tengo que|tiene que|debemos|debo|debe|falta|queda(?:mos)? en|pendiente|me toca|se encarga de|nos toca|va a|voy a|vamos a|recuerd\w+|envi\w+|mand\w+|llam\w+|prepar\w+|revis\w+)\b/i,
+  tareaEn: /\b(?:hay que|tenemos que|tengo que|tiene que|debemos|debo|debe|falta|qued[\wó]+ (?:de|en)|acord(?:amos|aron)|pendiente|me toca|se encarga de|nos toca|va a|voy a|vamos a|recuerd\w+|envi\w+|mand\w+|llam(?!ad)\w+|prepar\w+|revis(?!i)\w+)\b/i,
   // el documento
   doc: {
     cotizacion: 'Cotización', acta: 'Acta de reunión', demo: 'Demostración del Ocean Gadget', para: 'Para', fecha: 'Fecha', numero: 'Número',
@@ -655,7 +655,7 @@ const en: Textos = {
     lista: ['Remind me to call Ana', 'Meeting with Laura Tuesday at 3', 'Quote 20 shirts at 18.50'],
     reuniones: ['Take a note: we need to send the proposal on Friday', 'Meeting with Laura Tuesday at 3'],
   },
-  tareaEn: /\b(?:have to|has to|need to|needs to|must|should|will|going to|pending|to-?do|in charge of|send|call|prepare|review|follow up|agreed to)\b/i,
+  tareaEn: /\b(?:have to|has to|need to|needs to|must|should|will|going to|pending|to-?do|in charge of|(?<!\b(?:an?|the|this|that|his|her|our|your|my|last|next) )(?:send|call|prepare|review)(?! of\b)|follow up|agreed to)\b/i,
   doc: {
     cotizacion: 'Quote', acta: 'Meeting minutes', demo: 'Ocean Gadget demo', para: 'For', fecha: 'Date', numero: 'Number',
     que: 'Description', cant: 'Quantity', precio: 'Price', subtotal: 'Subtotal', total: 'Total', tareas: 'Tasks', fechas: 'Dates', texto: 'What was dictated',

@@ -9,6 +9,7 @@ import { enPlural, entender, type Contexto, type Idioma, type Moneda, type Orden
 import type { Cuando } from './fechas.ts'
 import { cuando } from './fechas.ts'
 import { llano } from './numeros.ts'
+import { conCentavos, horaEsPrecio, pideCotizar, precioIngles } from './precio.ts'
 import { TEXTOS, type Textos, type Voz } from './textos.ts'
 import { nombrado } from './trato.ts'
 
@@ -194,14 +195,23 @@ export const cronometro = (s: number) => {
   return `${h ? `${h}:` : ''}${h ? String(m).padStart(2, '0') : m}:${String(x % 60).padStart(2, '0')}`
 }
 
+/** «comprar café, llamar al contador y enviar la factura»: cada verbo es una tarea */
+const ACCION: Record<Idioma, RegExp> = {
+  es: /(?:compr|llam|envi|mand|pag|cobr|revis|prepar|reserv|confirm|busc|entreg|cotiz|factur|firm|contest|actualiz|public|organiz|termin|contrat|habl|visit|program|agend|cancel|renov|arregl|averigu|cambi|llev|dej|cre|diseñ|coordin|solicit|consign|deposit|cuadr|pas|verific|inform|avis)ar|(?:hac|recog|respond|tra|resolv|v)er|(?:escrib|ped|imprim|sub|defin|reun|consegu|transfer|ir a)(?:ir)?/,
+  en: /buy|call|send|pay|review|check|email|text|prepare|order|book|schedule|confirm|finish|write|ask|pick up|print|sign|update|follow up|invoice|quote|post|hire|renew|fix|clean|cancel|bring|get|talk to|meet|visit|deliver|collect|make/,
+  zh: /买|打电话|给[^，。]{1,10}(?:打电话|发)|发|付|交|寄|订|预约|确认|检查|修改|更新|安排/,
+}
 /** qué tareas y qué fechas hay en lo que se dictó */
 export function leerNota(texto: string, lang: Idioma, ahora: Date): Pick<Nota, 'tareas' | 'fechas'> {
   const T = TEXTOS[lang], F = formatos(lang)
+  const verbo = lang === 'es' ? `(?:${ACCION.es.source})(?:l[aeo]s?|me|nos|se)?(?!\\p{L})` : lang === 'en' ? `(?:${ACCION.en.source})\\b(?! (?:of|was|is|went|has|had)\\b)` : ACCION.zh.source
+  const empieza = new RegExp(`^(?:${verbo})`, 'iu'), otra = new RegExp(`\\s*,\\s*(?:(?:y|e|and)\\s+)?(?=${verbo})|\\s+(?:y|e|and)\\s+(?=${verbo})`, 'iu')
   const frases = texto
-    .split(lang === 'zh' ? /[。！？；;，,\n]+\s*/ : /(?<=[.!?。！？;；])\s*|\n+|,\s+(?=(?:y|e|and)\s)|\s+(?:y (?:luego|después|también)|and then|and also)\s+|\s+(?:y|and)\s+(?=(?:hay que|tenemos que|tengo que|falta|debemos|we (?:have|need)|I (?:have|need)|\p{Lu}\p{Ll}+ (?:va|will|is going to|needs to|has to|must|tiene que|debe|queda))\b)/iu)
+    .split(lang === 'zh' ? /[。！？；;，,\n]+\s*/ : /(?<=[.!?。！？;；])\s*|\n+|,\s+(?=(?:y|e|and)\s)|\s+(?:y (?:luego|después|también)|and then|and also)\s+|(?:,?\s+(?:y|and)|,)\s+(?=(?:hay que|tenemos que|tengo que|falta|debemos|we (?:have|need)|I (?:have|need)|\p{L}\p{Ll}+ (?:va a|will|is going to|needs to|has to|must|tiene que|debe|queda de))\b)/iu)
     .map((s) => s.trim().replace(/[.;,。；]+$/, '').replace(/^(?:y|e|and)\s+/i, ''))
     .filter((s) => s.length > (lang === 'zh' ? 2 : 5))
-  const tareas = frases.filter((s) => T.tareaEn.test(s)).map((s) => s[0].toLocaleUpperCase() + s.slice(1)).slice(0, 6)
+    .flatMap((s) => (lang !== 'zh' && (empieza.test(s) || T.tareaEn.test(s)) ? s.split(otra) : [s]))
+  const tareas = frases.filter((s) => empieza.test(s) || T.tareaEn.test(s)).map((s) => s[0].toLocaleUpperCase() + s.slice(1)).slice(0, 6)
   const fechas = [...new Set(frases.map((s) => cuando(llano(s), lang, ahora)).filter((c): c is Cuando => Boolean(c?.dia)).map((c) => F.dia(c.fecha) + (c.hora ? `, ${F.hora(c.fecha)}` : '')))].slice(0, 4)
   return { tareas, fechas }
 }
@@ -320,8 +330,14 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   /** en Colombia, «camisetas a 18» y «sillas a 120» van en miles. «500 volantes a 300» no: de a muchos y baratos, son pesos */
   const enMiles = (p: number, m: Moneda | undefined, cuantos = 1, rs: Renglon[] = []) =>
     enCasa && lang === 'es' && !m && p > 0 && (p < 100 || (p < 1000 && cuantos < 50 && !rs.some((x) => x.precio > 0 && x.precio < 1000))) ? p * 1000 : p
+  /** «10 sillas por 500 mil en total»: cada una vale la décima parte. Varias cosas por un solo precio van juntas en un renglón */
+  function reparte(rs: Renglon[], total: number): Renglon[] {
+    if (rs.length === 1) return [rs[0].supuesta ? { ...rs[0], precio: total, juntos: true } : { ...rs[0], precio: total / rs[0].cantidad }]
+    return [{ que: mayus(new Intl.ListFormat(TEXTOS[lang].locale).format(rs.map((x) => (lang === 'zh' ? `${x.que} ×${x.cantidad}` : `${x.cantidad} ${minus(x.que)}`)))), cantidad: 1, precio: total }]
+  }
   function cotizar(o: Extract<Orden, { t: 'cotizar' }>): Respuesta {
-    const c: Cotizacion = { id: nuevo(), renglones: o.renglones.slice(0, 12).map((x) => ({ ...x, precio: enMiles(x.precio, o.moneda, x.cantidad) })), cliente: o.cliente, moneda: monedaDe(o.moneda, o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
+    const rs = o.total ? reparte(o.renglones, enMiles(o.total, o.moneda)) : o.renglones.slice(0, 12).map((x) => ({ ...x, precio: enMiles(x.precio, o.moneda, x.cantidad) }))
+    const c: Cotizacion = { id: nuevo(), renglones: rs, cliente: o.cliente, moneda: monedaDe(o.moneda, o.total ? [{ que: '', cantidad: 1, precio: o.total }] : o.renglones), desc: Math.min(100, o.desc ?? 0), iva: Math.min(100, o.iva ?? 0), estado: 'borrador', fecha: ahora() }
     M.cotizaciones = M.cotizaciones.filter((x) => !x.ejemplo && x.renglones.length)
     M.cotizaciones.push(c)
     activo = 0
@@ -331,8 +347,10 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   function ajustar(o: Extract<Orden, { t: 'ajustar' }>): Respuesta {
     const c = cot()!
     const era = cuentas(c).total
-    if (o.agrega) o.agrega = o.agrega.map((k) => ({ ...k, precio: enMiles(k.precio, o.moneda, k.cantidad, c.renglones) }))
-    if (o.precio !== undefined) o.precio = enMiles(o.precio, o.moneda ?? (c.moneda === 'USD' && c.renglones.some((y) => y.precio) ? 'USD' : undefined), o.cantidad ?? c.renglones[o.cual ?? activo]?.cantidad, c.renglones)
+    const yaEn = o.moneda ?? (c.moneda === 'USD' && c.renglones.some((y) => y.precio) ? 'USD' : undefined)
+    const total = o.total && enMiles(o.total, yaEn)
+    if (o.agrega) o.agrega = total ? reparte(o.agrega, total) : o.agrega.map((k) => ({ ...k, precio: enMiles(k.precio, o.moneda, k.cantidad, c.renglones) }))
+    if (o.precio !== undefined) o.precio = enMiles(o.precio, yaEn, o.cantidad ?? c.renglones[o.cual ?? activo]?.cantidad, c.renglones)
     // lo que se dicta después de aprobar es otra cotización; un cambio con todas sus letras va en una copia
     if (c.estado === 'aprobada' && o.agrega && o.quita === undefined && !o.suma) return cotizar({ t: 'cotizar', renglones: o.agrega, cliente: o.cliente, moneda: o.moneda, desc: o.desc, iva: o.iva })
     // una cotización aprobada no se toca: el cambio va en una copia nueva
@@ -360,7 +378,9 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     const k = x.renglones[activo]
     if (k && o.cantidad !== undefined) {
       k.cantidad = Math.min(999_999, Math.max(1, o.cantidad))
+      if (k.juntos) k.precio /= k.cantidad
       delete k.supuesta
+      delete k.juntos
     }
     if (o.sube) for (const y of o.cual !== undefined ? [x.renglones[activo]] : x.renglones) y.precio = redondo(y.precio * (1 + o.sube / 100))
     if (k && o.precio !== undefined) {
@@ -372,6 +392,21 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     if (o.cliente) x.cliente = o.cliente
     if (o.desc !== undefined) x.desc = Math.min(100, o.desc)
     if (o.iva !== undefined) x.iva = Math.min(100, o.iva)
+    if (total && k && !o.agrega) {
+      const va = cuentas(x).total
+      const faltan = x.renglones.filter((y) => !y.precio)
+      if (!faltan.length && va) for (const y of x.renglones) y.precio = (y.precio * total) / va
+      // de varias cosas sin precio no se sabe cuánto vale cada una: van juntas
+      else if (faltan.length === x.renglones.length && faltan.length > 1) {
+        x.moneda = monedaDe(o.moneda, [{ ...k, precio: total }])
+        x.renglones = reparte(x.renglones, total)
+        activo = 0
+      } else if (faltan.length === 1 && total > va && x.renglones.length > 1) faltan[0].precio = (total - va) / faltan[0].cantidad
+      else {
+        if (!x.renglones.some((y) => y.precio)) x.moneda = monedaDe(o.moneda, [{ ...k, precio: total }])
+        k.precio = total / k.cantidad
+      }
+    }
     x.fecha = ahora()
     // «es para Carlos» no cambia la cuenta: se dice de quién es, no «ahora son»
     return contesta(x, falta !== 'renglones' && falta !== 'precio' && falta !== 'cantidad' && cuentas(x).total !== era)
@@ -1002,6 +1037,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   }
   function decirlo(frase: string): Respuesta {
     const cuandoEs = new Date(ahora())
+    frase = conPrecio(frase, false)
     let o = entender(frase, lang, cuandoEs, contexto())
     // «¿qué hora es?» y después «mejor 30»: se sigue hablando de la cotización
     if ((o.t === 'nose' || o.t === 'clima') && enCurso && vista.v !== enCurso.v && sigue(enCurso)) {
@@ -1296,6 +1332,25 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     return vista.v === 'lista' ? 'lista' : 'inicio'
   }
 
+  /**
+   * En inglés «eighteen fifty» son 18.50. Dicho al micrófono (`oido`) llega escrito «1850»: si son varias unidades se lee igual, y en
+   * «3 laptops at 1250» no se toca. Y «five caps at twelve» llega como «at 12:00», que aquí no es una hora.
+   */
+  function conPrecio(x: string, oido: boolean): string {
+    if (lang !== 'en') return x
+    let y = precioIngles(oido ? horaEsPrecio(x) : x)
+    const p = entender(y, lang, new Date(ahora()), contexto())
+    if (p.t !== 'ajustar' && !(p.t === 'cotizar' && (pideCotizar(x) || p.renglones.some((r) => r.cantidad > 1)))) return x
+    if (!oido) return y
+    const va = p.t === 'cotizar' ? p.renglones : p.t === 'ajustar' ? [...(p.agrega ?? []), { cantidad: cot()?.renglones[p.cual ?? activo]?.cantidad ?? 1, precio: p.precio ?? 0 }] : []
+    const deCentavos = (n: number) => n > 1000 && n < 10_000 && n % 100 > 0
+    for (const r of va) if (r.cantidad >= 5 && deCentavos(r.precio)) y = conCentavos(y, r.precio)
+    // «make it 1999» sobre 20 camisetas a 18.50: son 19.99, no 1.999 camisetas
+    const ahi = cot()?.renglones[(p.t === 'ajustar' ? p.cual : undefined) ?? activo]
+    if (p.t === 'ajustar' && p.cantidad && deCentavos(p.cantidad) && ahi && ahi.cantidad >= 5 && ahi.precio > 0 && ahi.precio < 100 && p.cantidad > ahi.cantidad * 10) y = conCentavos(y, p.cantidad)
+    return y
+  }
+
   /** una sugerencia que no cambiaría nada («con IVA», si ya lo tiene) no se ofrece */
   function sobra(frase: string): boolean {
     const c = cot()
@@ -1316,7 +1371,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
       const xs = versiones.map((x) => ({ x, o: entender(x, lang, new Date(ahora()), contexto()) }))
       const a = xs.find(({ o }) => o.t !== 'nose' && !(o.t === 'clima' && o.vaga)) ?? xs[0]
       const entera = (o: Orden) => (o.t === 'cotizar' ? o.renglones.length > 0 && o.renglones.every((y) => y.precio && !y.supuesta) : o.t === 'cita' ? Boolean(o.cuando?.hora) : true)
-      return (entera(a.o) ? a : (xs.find(({ o }) => o.t === a.o.t && entera(o)) ?? a)).x
+      return conPrecio((entera(a.o) ? a : (xs.find(({ o }) => o.t === a.o.t && entera(o)) ?? a)).x, true)
     },
     /** cuánto silencio esperar después de lo que va diciendo, en milisegundos: poco si ya está completo, más si le falta algo */
     pausa: (frase: string) => {

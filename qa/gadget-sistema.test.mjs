@@ -628,3 +628,140 @@ test('un aviso para mañana dice que es mañana', () => {
   assert.match(s('zh', '提醒我明天上午十点给王先生打电话'), /明天.*提醒你/)
   assert.doesNotMatch(s('es', 'recuérdame llamar a Carlos hoy a las 4 de la tarde'), /mañana/)
 })
+
+test('en inglés «eighteen fifty» son 18.50, y el micrófono lo escribe de varias maneras', () => {
+  const S = () => crearSistema({ lang: 'en', ahora: () => new Date(2026, 11, 29, 12, 0).getTime() })
+  const oye = (...frases) => {
+    const s = S()
+    return frases.map((f) => s.decir(s.mejor([f])).texto).at(-1)
+  }
+  for (const [f, total] of [
+    ['Quote 20 shirts at 1850 for Laura.', '$370 for Laura'],
+    ['Quote 20 shirts at 18 50.', '$370.'],
+    ['Quote 20 shirts at eighteen fifty.', '$370.'],
+    ['Quote twenty shirts at twelve ninety-nine each.', '$259.80'],
+    ['Quote 150 invitations at three twenty-five.', '$487.50'],
+    ['Quote 20 shirts at nine oh five.', '$181.'],
+    // lo que sí es así: con coma, cerrado en cientos, pocas unidades, o un número normal
+    ['Quote 20 shirts at 1,850.', '$37,000'],
+    ['Quote 20 shirts at 1800.', '$36,000'],
+    ['Quote 3 laptops at 1250.', '$3,750'],
+    ['Quote 20 shirts at twenty five.', '$500.'],
+  ]) assert.ok(oye(f).includes(total), `${f} → ${oye(f)}`)
+  assert.match(oye('Quote 20 shirts.', '1850.'), /\$370\./)
+  assert.match(oye('Quote 20 shirts at 18.50.', 'Make it nineteen ninety-nine.'), /\$399\.80/)
+  assert.match(oye('Quote 20 shirts at 18.50.', 'Make it 30.'), /\$555/)
+  // una hora no es un precio
+  assert.match(oye('Meeting with Laura Tuesday at seven thirty.'), /7:30/)
+  // escrito a mano, 1850 es 1850
+  assert.match(S().decir('Quote 20 shirts at 1850').texto, /\$37,000/)
+})
+
+test('en chino «十八块五» son 18.5', () => {
+  const di = (f) => crearSistema({ lang: 'zh', ahora: () => new Date(2026, 11, 29, 12, 0).getTime() }).decir(f).texto
+  for (const f of ['报价20件T恤，每件18块5。', '报价20件T恤，每件十八块五。', '报价20件T恤，每件十八块五毛。']) assert.match(di(f), /370/, f)
+  assert.match(di('报价20件T恤，每件三块二毛五。'), /65/)
+  assert.match(di('报价20件T恤，每件18块。'), /360/)
+})
+
+// Esto escribió el servicio de voz el 29-dic-2026 al oír en voz alta las frases que la página ofrece de ejemplo. No es lo que está
+// escrito en los botones: pone puntos, comas y espacios donde quiere, y cambia precios por horas
+test('las frases de ejemplo, como las escribe de verdad el servicio de voz', () => {
+  const oye = (lang, frases) => {
+    const s = crearSistema({ lang, ahora: () => new Date(2026, 11, 29, 12, 0).getTime() })
+    return frases.map(([f, debe]) => {
+      const r = s.decir(s.mejor([f])).texto
+      assert.ok(r.includes(debe), `«${f}» → ${r}`)
+    })
+  }
+  oye('es', [['Cotiza veinte camisetas a dieciocho mil quinientos.', '370.000'], ['Mejor treinta.', '555.000'], ['Agrega cinco gorras a 12 000.', '615.000'], ['Diez por ciento de descuento.', '553.500'], ['Con IVA.', '658.665']])
+  oye('es', [['Tres sillas a 90 000 para Laura.', '270.000 para Laura']])
+  oye('es', [['Cotiza dos pares de zapatos por 300 000 en total.', '$ 300.000'], ['15% De descuento y súmale el IVA.', '$ 303.450']])
+  oye('es', [['Cotiza una nevera a 2,5 millones.', '$ 2.500.000'], ['Cotiza 40 empanadas a 2 500.', '$ 100.000'], ['Cotiza un corte a 25 000 para Andrés Felipe.', '$ 25.000 para Andrés Felipe']])
+  oye('es', [['Cita con Laura el martes a las 3:00 p.m.', '5 de enero, 3:00'], ['Mejor el miércoles.', '6 de enero'], ['Que dure una hora.', '1 h']])
+  oye('es', [['Toma nota. Hay que enviar la propuesta el viernes.', '1 tarea']])
+  oye('en', [['Quote 20 shirts at 1850.', '$370.'], ['Make it 30.', '$555.'], ['Add five caps at 12:00.', '$615.'], ['10% Off.', '$553.50'], ['Plus tax.', '$592']])
+  oye('en', [['Quote 20 shirts at 12:50 for Laura.', '$250 for Laura'], ['Add a meeting with Laura at 4:00.', '4:00 PM']])
+  oye('en', [['Three chairs at 90 for Laura.', '$270 for Laura']])
+  oye('en', [['Meeting with Laura, Tuesday at 3:00.', 'January 5, 3:00'], ['At 4:00.', '4:00 PM'], ['Wednesday instead.', 'January 6'], ['For one hour.', '1 h']])
+  oye('en', [['Set a five-minute timer.', '5 min'], ['How much is left?', '5 min']])
+  oye('en', [['Take a note. We need to send a proposal on Friday.', '1 task']])
+  oye('zh', [['报价20件 T 恤，每件 18美元。', '360'], ['30件。', '540'], ['九折？', '486'], ['加税7%。', '520.02']])
+  oye('zh', [['周二下午3点和 Laura 开会。', '1月5日'], ['计时五分钟。', '5'], ['还有多久？', '5'], ['提醒我给 Anna 打电话。', 'Anna'], ['我有什么待办？', '1']])
+})
+
+// «10 sillas por 500 mil en total» llegó a cotizarse en cinco millones: el número era de todo y se tomó por el de cada una
+test('un precio dado por el total se reparte, y no se multiplica', () => {
+  const dice = (lang, frases) => {
+    const s = crearSistema({ lang, enCasa: lang === 'es', ahora: () => new Date(2026, 11, 29, 12, 0).getTime() })
+    for (const [f, debe] of frases) {
+      const r = s.decir(s.mejor([f])).texto
+      assert.ok(r.includes(debe), `«${f}» → ${r}`)
+    }
+  }
+  const camisetas = ['Cotiza 20 camisetas a 18.500.', '$ 370.000'], shirts = ['Quote 20 shirts at 18.50.', '$370'], zh = ['报价20件T恤，每件18美元。', 'US$360']
+  dice('es', [['Cotiza dos pares de zapatos por trescientos mil en total.', '$ 300.000']])
+  dice('es', [['Cotiza 10 sillas por un total de 500 mil.', '$ 500.000'], ['Déjala en 450 mil en total.', '$ 450.000'], ['Con IVA.', '$ 535.500'], ['Déjalo todo en 500 mil.', '$ 500.000']])
+  dice('es', [['Cotiza 10 sillas y 2 mesas por 900 mil en total.', '$ 900.000']])
+  dice('es', [['Cotiza 5 chicles por 2.000 en total.', '$ 2.000']])
+  dice('es', [['Cotiza diez almuerzos.', '¿A qué precio'], ['150 mil en total.', '$ 150.000']])
+  dice('es', [['Cotiza camisetas por 500 mil en total.', '¿Cuántas'], ['Son 25.', '$ 500.000']])
+  dice('es', [camisetas, ['Agrega 5 gorras por 60 mil en total.', '$ 430.000'], ['El total debe ser 400 mil.', '$ 400.000']])
+  dice('en', [['Quote 10 chairs, 500 total, for Laura.', '$500 for Laura'], ['Make it 450 total.', '$450'], ['What’s the total?', '$450']])
+  dice('en', [shirts, ['Add 5 caps for 60 total.', '$430']])
+  dice('zh', [['报价10把椅子，一共500美元。', 'US$500'], ['总共改成450美元。', 'US$450'], ['一共多少钱？', 'US$450']])
+  // y lo que no es el precio de todo se queda como estaba
+  dice('es', [camisetas, ['Mejor 30 en total.', '$ 555.000'], ['10% de descuento sobre el total.', '$ 499.500'], ['Recuérdame pagar 500 mil en total a Carlos.', 'Anotado']])
+  dice('es', [['Cotiza 10 sillas a 50 mil cada una, en total 500 mil.', '$ 500.000']])
+  dice('es', [['Cotiza 5 estaciones totales a 8 millones.', '$ 40.000.000']])
+  dice('en', [shirts, ['Make it 25 total.', '$462.50'], ['10% off the total.', '$416.25']])
+  dice('zh', [zh, ['一共30件。', 'US$540']])
+})
+
+test('una nota es una nota aunque hable de facturas, y cada cosa por hacer sale aparte', () => {
+  const hoy = new Date(2026, 11, 29, 15, 0), nueva = (lang) => crearSistema({ lang, enCasa: lang === 'es', ahora: () => hoy.getTime() })
+  const que = (lang, f) => {
+    const s = nueva(lang), r = s.decir(s.mejor([f]))
+    return [r.vista, r.texto]
+  }
+  // «factura» y «cotización» son palabras de oficina: no toda frase que las diga pide una cotización
+  for (const [l, f] of [
+    ['es', 'Toma nota: comprar café, llamar al contador y enviar la factura.'], ['es', 'Toma nota de esto: la factura de enero vale 300 mil.'], ['es', 'Nota: revisar presupuesto.'], ['es', 'Escribe esto: el cliente quiere la factura a nombre de la empresa.'], ['es', 'Pon en mis notas: cotización aprobada por Ana.'], ['es', 'Toma nota: enviar la cotización a Pedro mañana.'],
+    ['en', 'Take a note: buy coffee, call the accountant and send the invoice.'], ['en', 'Write this down: the client wants the invoice by Monday.'], ['zh', '记笔记：发报价给Pedro，买咖啡。'],
+  ]) assert.match(que(l, f)[1], /nota|note|记录/, `«${f}» → ${que(l, f)[1]}`)
+  for (const [l, f, debe] of [['es', 'Anota: enviar la factura.', 'Anotado: enviar la factura'], ['es', 'Apunta: cotizar las sillas con el proveedor.', 'Anotado: cotizar las sillas'], ['zh', '提醒我发报价给Pedro。', '发报价给Pedro'], ['es', 'Hazme una factura de 20 camisetas a 18 mil.', '$ 360.000'], ['es', 'Toma nota y cotiza 20 camisetas a 18.500.', '$ 370.000']])
+    assert.ok(que(l, f)[1].includes(debe), `«${f}» → ${que(l, f)[1]}`)
+  const tareas = (lang, f) => leerNota(f, lang, hoy).tareas
+  assert.deepEqual(tareas('es', 'Comprar café, llamar al contador y enviar la factura.'), ['Comprar café', 'Llamar al contador', 'Enviar la factura'])
+  assert.deepEqual(tareas('es', 'Pedro va a mandar las fotos y Ana queda de escribir el texto.'), ['Pedro va a mandar las fotos', 'Ana queda de escribir el texto'])
+  assert.deepEqual(tareas('es', 'Pagar la luz, el agua y el gas.'), ['Pagar la luz, el agua y el gas'])
+  assert.deepEqual(tareas('es', 'Tuvimos una llamada y revisión del plan con Ana.'), [])
+  assert.deepEqual(tareas('en', 'We need to call Pedro on Monday and send him the contract.'), ['We need to call Pedro on Monday', 'Send him the contract'])
+  assert.deepEqual(tareas('en', 'We had a call and review of the plan with Ana.'), [])
+  assert.deepEqual(tareas('zh', '买咖啡，给会计打电话，发发票。'), ['买咖啡', '给会计打电话', '发发票'])
+  assert.equal(leerNota('Hay que enviar la propuesta el viernes y llamar a Pedro el lunes.', 'es', hoy).fechas.length, 2)
+})
+
+test('varias cosas en una frase son varios renglones, y ninguna se pierde', () => {
+  const queda = (lang, frases) => {
+    const s = crearSistema({ lang, enCasa: lang === 'es', ahora: () => new Date(2026, 11, 29, 12, 0).getTime() })
+    const dice = frases.map((f) => s.decir(s.mejor([f])).texto), c = s.memoria().cotizaciones.at(-1)
+    return [c.renglones.map((r) => `${r.cantidad} ${r.que} ${Math.round(r.precio * 100) / 100}`).join(' | '), dice.at(-1), c.cliente ?? '']
+  }
+  // «10 sillas a 50 mil y 2 mesas» se quedaba en las sillas, sin decir nada de las mesas
+  assert.deepEqual(queda('es', ['Cotiza 10 sillas a 50 mil y 2 mesas.', 'A 200 mil.']).slice(0, 2), ['10 Sillas 50000 | 2 Mesas 200000', 'Son $ 900.000. ¿La apruebo?'])
+  assert.equal(queda('es', ['Cotiza 10 sillas y 2 mesas.', 'A 50 mil.', 'A 200 mil.'])[0], '10 Sillas 50000 | 2 Mesas 200000')
+  assert.equal(queda('es', ['Cotiza una mesa y 4 sillas.', 'Las sillas a 80 mil.', 'A 300 mil.'])[0], '1 Mesa 300000 | 4 Sillas 80000')
+  assert.equal(queda('es', ['Cotiza 20 camisetas a 18.500.', 'Agrega 5 gorras y 3 medias.'])[0], '20 Camisetas 18500 | 5 Gorras 0 | 3 Medias 0')
+  assert.deepEqual(queda('es', ['Cotiza 20 camisetas a 18.500 para Laura y 5 gorras.', '12 mil.']), ['20 Camisetas 18500 | 5 Gorras 12000', 'Son $ 430.000 para Laura. ¿La apruebo?', 'Laura'])
+  assert.equal(queda('es', ['Cotiza una cena para dos y una botella de vino.'])[2], '')
+  assert.equal(queda('es', ['Cotiza 10 sillas a 50 mil y 2 mesas.', '900 mil en total.'])[0], '10 Sillas 50000 | 2 Mesas 200000')
+  assert.equal(queda('es', ['Cotiza 10 sillas y 2 mesas.', '900 mil por todo.'])[0], '1 10 sillas y 2 mesas 900000')
+  assert.equal(queda('en', ['Quote 20 shirts at 18.50, 5 caps at 12, and 3 mugs.', '9.'])[0], '20 Shirts 18.5 | 5 Caps 12 | 3 Mugs 9')
+  assert.equal(queda('zh', ['报价10把椅子和2张桌子。', '50美元。', '200美元。'])[0], '10 椅子 50 | 2 桌子 200')
+  // y lo que es una sola cosa no se parte
+  for (const [l, f, debe] of [
+    ['es', 'Cotiza una página web con 5 secciones y 2 idiomas.', '1 Página web con 5 secciones y 2 idiomas 0'], ['es', 'Cotiza 20 camisetas a 18.500 y 2 días de entrega.', '20 Camisetas 18500'], ['es', 'Cotiza 20 camisetas a 18.500 y 3 cuotas.', '20 Camisetas 18500'],
+    ['es', 'Cotiza 5 camisetas talla 12.', '5 Camisetas talla 12 0'], ['es', 'Cotiza 3 combos de 2 hamburguesas.', '3 Combos de 2 hamburguesas 0'], ['en', 'Quote a website with 5 pages and 2 languages.', '1 Website with 5 pages and 2 languages 0'],
+  ]) assert.equal(queda(l, [f])[0], debe, f)
+})
