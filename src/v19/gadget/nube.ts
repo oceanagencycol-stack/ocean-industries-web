@@ -19,6 +19,10 @@ export const nube = {
   get si(): boolean {
     return PUESTA && performance.now() >= hasta && navigator.onLine !== false
   },
+  /** ya no vuelve en esta visita */
+  get apagada(): boolean {
+    return !PUESTA || hasta === Infinity
+  },
   /** el sitio la tiene, aunque en este momento no responda: es lo que dice la nota de privacidad */
   puesta: PUESTA,
   bien() {

@@ -1,10 +1,13 @@
-// La voz del Ocean Gadget en Chrome de computador, imitado como lo hace su código (content/browser/speech):
+// La voz del Ocean Gadget en un computador. Primero con el reconocimiento de Chrome, imitado como lo hace su código
+// (content/browser/speech):
 //  - sin `continuous`, cierra a la media segunda de silencio y lo que la persona siga diciendo se pierde;
 //  - con `continuous`, cierra cada pedazo como «terminado» y sigue abierto; al pararlo entrega lo que falte y avisa que acabó;
 //  - otra pestaña o una extensión pueden hacer que termine sin haber abierto; el servicio puede no responder; el idioma puede no estar.
-// Aquí se prueba lo que le pasa a una persona de verdad: piensa a mitad de frase, se demora en dar el permiso, tiene el micrófono apagado.
+// Aquí se prueba lo que le pasa a una persona de verdad: piensa a mitad de frase, se demora en dar el permiso, tiene el micrófono
+// apagado, o algo se lo retiene. Al final, lo mismo con la voz en vivo (`?viva`): el servicio se imita, el sonido es de verdad.
 // Uso: node qa/gadget-voz.cjs http://localhost:4175/ [caso] — termina en «la voz en verde».
 const { chromium } = require('playwright')
+const { mapa, OYE } = require('./voces.cjs')
 const base = (process.argv[2] || 'http://localhost:4175/').replace(/\/?$/, '/')
 const solo = process.argv[3]
 let mal = 0
@@ -13,16 +16,26 @@ const ok = (n, si, x) => {
   console.log(`  ${si ? '✓' : '✗'} ${n}${si ? '' : `  → ${JSON.stringify(x)}`}`)
 }
 
-const CHROME = ({ permiso, sonido, idiomas }) => {
-  Object.assign(window, { __cola: [], __voces: [], __abre: [], __ultima: 0, __permiso: permiso ?? 'granted', __fallas: [], __cortadas: 0 })
+const CHROME = ({ permiso, sonido, idiomas, micro, otros }) => {
+  Object.assign(window, { __cola: [], __abre: [], __ultima: 0, __permiso: permiso ?? 'granted', __fallas: [], __cortadas: 0 })
   const oyentes = []
   const estado = { get state() { return window.__permiso }, addEventListener: (_, f) => oyentes.push(f) }
   window.__cambiaPermiso = (p) => ((window.__permiso = p), oyentes.forEach((f) => f()))
   navigator.permissions.query = async () => estado
   if (idiomas) Object.defineProperty(navigator, 'languages', { get: () => idiomas })
   // el micrófono que se mide: en silencio, con ruido de cuarto o con voz
-  navigator.mediaDevices.getUserMedia = async () => {
-    if (window.__permiso !== 'granted') throw new DOMException('no', 'NotAllowedError')
+  window.__pide = []
+  navigator.mediaDevices.enumerateDevices = async () => ['Micrófono de prueba', ...(otros ?? [])].map((label, i) => ({ kind: 'audioinput', deviceId: `m${i}`, groupId: '', label }))
+  const pideMicro = async ({ audio }) => {
+    window.__pide.push(audio?.deviceId?.exact ?? '')
+    // como Chrome: mientras la persona no contesta, espera
+    while (window.__permiso === 'prompt') await new Promise((ok) => setTimeout(ok, 40))
+    const falla = { sistema: ['Permission denied by system', 'NotAllowedError'], cerrado: ['Permission dismissed', 'NotAllowedError'], ocupado: ['Could not start audio source', 'NotReadableError'], ninguno: ['Requested device not found', 'NotFoundError'] }[window.__micro ?? micro]
+    if (falla) throw new DOMException(...falla)
+    if ((window.__micro ?? micro) === 'colgado') return new Promise(() => {})
+    if (window.__permiso !== 'granted') throw new DOMException('Permission denied', 'NotAllowedError')
+    const cual = Number((audio?.deviceId?.exact ?? 'm0').slice(1))
+    if (cual > 0) sonido = 'voz'
     const c = new AudioContext(), d = c.createMediaStreamDestination(), g = c.createGain(), o = c.createOscillator()
     g.gain.value = { apagado: 0, cuarto: 0.0006, voz: 0.2 }[sonido ?? 'cuarto']
     // la voz sube y baja: no es un pito parejo
@@ -30,12 +43,18 @@ const CHROME = ({ permiso, sonido, idiomas }) => {
     o.connect(g).connect(d)
     o.start()
     const t = d.stream.getAudioTracks()[0]
-    Object.defineProperty(t, 'label', { value: 'Default - Micrófono de prueba (046d:0825)' })
+    Object.defineProperty(t, 'label', { value: cual ? otros[cual - 1] : 'Default - Micrófono de prueba (046d:0825)' })
     return d.stream
   }
+  // una extensión que se mete en el medio deja otra función en su lugar
+  navigator.mediaDevices.getUserMedia = micro === 'colgado' ? pideMicro : Object.assign(pideMicro, { toString: () => 'function getUserMedia() { [native code] }' })
+  const texto = Function.prototype.toString
+  Function.prototype.toString = function () { return this === pideMicro && micro !== 'colgado' ? 'function getUserMedia() { [native code] }' : texto.call(this) }
   class R {
     continuous = false
-    start() {
+    start(pista) {
+      window.__pista = pista?.label
+      if (window.__micro ?? micro) return (window.__abre.push('x'), (this.vivo = true), (window.__micro ?? micro) === 'colgado' ? undefined : setTimeout(() => (this.onerror?.({ error: 'not-allowed' }), this.onend?.()), 60))
       const falla = window.__fallas.shift()
       window.__abre.push(`${this.lang}${this.continuous ? '+' : ''}`)
       this.vivo = true
@@ -118,17 +137,15 @@ const CHROME = ({ permiso, sonido, idiomas }) => {
   }
   window.webkitSpeechRecognition = R
   delete window.SpeechRecognition
-  Object.defineProperty(window, 'speechSynthesis', {
-    configurable: true,
-    value: { speaking: false, pending: false, getVoices: () => [], addEventListener() {}, cancel() {}, speak(u) { if (u.text.trim()) window.__voces.push(u.text), setTimeout(() => u.onend?.(), 200) } },
-  })
 }
 
 ;(async () => {
+  const frases = await mapa()
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] })
   const abre = async (o = {}, ruta = '?nointro=1') => {
     const c = await b.newContext({ viewport: { width: 1440, height: 812 }, locale: 'es-CO', timezoneId: 'America/Bogota', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36' })
     const p = await c.newPage()
+    await p.addInitScript(OYE, frases)
     await p.addInitScript(CHROME, o)
     p.on('pageerror', (e) => ok('sin errores', false, e.message))
     await p.goto(base + ruta, { waitUntil: 'load' })
@@ -218,15 +235,52 @@ const CHROME = ({ permiso, sonido, idiomas }) => {
     const r = await hasta(p, (r) => r.aro === 'tiempo')
     ok('lo suelta y lo vuelve a pedir', r.tardo > 0 && r.abre.length === 2, r)
   })
-  await caso('Algo bloquea el micrófono siempre', {}, async (p) => {
+  await caso('El micrófono abre, pero el servicio del navegador no contesta nunca', {}, async (p) => {
     await p.evaluate(() => window.__fallas.push(...Array(12).fill('muerta')))
     await mic(p)
-    let r = await hasta(p, (r) => /no abrió/i.test(r.dice), 9000)
-    ok('dice que no abrió, y no que «no te oí»', r.tardo > 0 && r.mic, r)
+    let r = await hasta(p, (r) => /servicio de voz no respondió/i.test(r.dice), 9000)
+    ok('dice que falló el servicio, no el micrófono', r.tardo > 0 && r.mic, r)
     await mic(p)
     await p.waitForTimeout(600)
     r = await hasta(p, (r) => /escríbeme/i.test(r.dice), 9000)
-    ok('la segunda vez ofrece escribir, sin esconder el micrófono', r.tardo >= 0 && r.mic, r)
+    ok('y ofrece escribir, sin esconder el micrófono', r.tardo >= 0 && r.mic, r)
+  })
+  await caso('Una extensión o un asistente retiene el micrófono', { micro: 'colgado' }, async (p) => {
+    await mic(p)
+    const r = await hasta(p, (r) => /otra ventana/i.test(r.dice), 12_000)
+    ok(`lo descubre y dice cómo salir (${r.tardo} ms)`, r.tardo > 0 && r.tardo < 6000 && /extensión o un asistente/.test(r.dice) && r.mic, r)
+    await p.locator('.og__campo').fill('cuenta 5 minutos')
+    await p.keyboard.press('Enter')
+    ok('y escribirle sigue funcionando', (await hasta(p, (r) => r.aro === 'tiempo', 3000)).tardo >= 0)
+  })
+  for (const [micro, que, n] of [
+    ['sistema', /tu Mac no le deja usar el micrófono.*Privacidad y seguridad/i, 'El navegador tiene permiso y el Mac se lo niega'],
+    ['ocupado', /otra aplicación está usando el micrófono/i, 'Otra aplicación tiene el micrófono'],
+    ['cerrado', /elige «Permitir»/i, 'Cerró el aviso sin contestar'],
+    ['ninguno', /no encontré un micrófono/i, 'No hay micrófono conectado'],
+  ])
+    await caso(n, { micro }, async (p) => {
+      await mic(p)
+      const r = await hasta(p, (r) => que.test(r.dice), 6000)
+      ok('lo dice con sus palabras y enseguida', r.tardo > 0 && r.tardo < 3500 && r.mic, r)
+    })
+  await caso('El micrófono de siempre está mudo y hay otro conectado', { sonido: 'apagado', otros: ['AirPods de Ana', 'Cámara Logitech'] }, async (p) => {
+    await mic(p)
+    let r = await hasta(p, (r) => /no me llega sonido/i.test(r.dice), 12_000)
+    await p.waitForTimeout(200)
+    const bs = p.locator('.og__micros button')
+    ok('ofrece los otros por su nombre', (await bs.allTextContents()).join('|') === 'AirPods de Ana|Cámara Logitech', await bs.allTextContents())
+    await di(p, ['cuenta cinco minutos'])
+    await bs.first().click()
+    r = await hasta(p, (r) => r.aro === 'tiempo')
+    const s = await p.evaluate(() => ({ pide: window.__pide, pista: window.__pista }))
+    ok('y con un toque oye por ese', r.tardo > 0 && s.pide.at(-1) === 'm1' && s.pista === 'AirPods de Ana', { r, s })
+    ok('ya no los ofrece', !(await p.locator('.og__micros').isVisible()))
+    await di(p, ['cuánto falta'])
+    await p.waitForTimeout(3500)
+    await mic(p)
+    await hasta(p, (r) => /faltan/i.test(r.dice), 9000)
+    ok('la próxima vez usa el mismo', (await p.evaluate(() => window.__pide.at(-1))) === 'm1')
   })
   await caso('El idioma del equipo no está en la lista', { idiomas: ['es-419', 'es'] }, async (p) => {
     await p.evaluate(() => window.__fallas.push('language-not-supported'))

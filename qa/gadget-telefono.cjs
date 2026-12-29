@@ -6,6 +6,7 @@
 //  - Firefox de computador: oye con un paquete que baja la primera vez y mientras tanto no avisa nada.
 // Uso: node qa/gadget-telefono.cjs http://localhost:4175/ — termina en «los teléfonos en verde».
 const { chromium } = require('playwright')
+const { mapa, OYE } = require('./voces.cjs')
 const base = (process.argv[2] || 'http://localhost:4175/').replace(/\/?$/, '/')
 const solo = process.argv[3]
 let mal = 0
@@ -24,15 +25,17 @@ const UA = {
 
 /** la voz del equipo y su reconocimiento, con las mañas de cada uno */
 const EQUIPO = ({ cual, modo }) => {
-  Object.assign(window, { __cola: [], __voces: [], __abre: 0, __sordas: 0, __encima: 0, __cortes: 0, __compartido: [], __bajadas: [], __abiertos: [] })
-  let sesiones = 0, cortada = false, finHabla = -1e9, vivas = 0
+  Object.assign(window, { __cola: [], __abre: 0, __sordas: 0, __encima: 0, __cortes: 0, __compartido: [], __bajadas: [], __abiertos: [] })
+  let sesiones = 0, cortada = false, vivas = 0
+  // si habla con el micrófono todavía abierto, se cuenta
+  window.__alHablar = () => vivas > 0 && window.__encima++
   const res = (xs) => ({ length: xs.length, ...xs.map(([t, isFinal, confidence = 0.9]) => ({ isFinal, length: 1, 0: { transcript: t, confidence } })) })
   class R {
     continuous = false
     start() {
       window.__abre++
       window.__seguido = this.continuous
-      const n = ++sesiones, recien = performance.now() - finHabla < 700
+      const n = ++sesiones, recien = performance.now() - window.__finHabla < 900
       this.vivo = true
       vivas++
       if (cual === 'firefox') {
@@ -102,16 +105,6 @@ const EQUIPO = ({ cual, modo }) => {
   window.webkitSpeechRecognition = R
   if (cual !== 'app' && cual !== 'iphone') window.SpeechRecognition = R
   else delete window.SpeechRecognition
-  const s = {
-    speaking: false, pending: false, getVoices: () => [], addEventListener() {}, cancel() {},
-    speak(u) {
-      if (!u.text.trim() || u.volume === 0) return
-      window.__voces.push(u.text)
-      if (vivas > 0) window.__encima++
-      setTimeout(() => ((finHabla = performance.now()), u.onend?.()), 350)
-    },
-  }
-  Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true })
   // el menú de compartir
   const comparte = cual === 'iphone' || cual === 'android' || modo === 'comparte'
   Object.defineProperty(navigator, 'canShare', { value: comparte ? (d) => Boolean(d?.files?.length) : undefined, configurable: true })
@@ -131,10 +124,12 @@ const EQUIPO = ({ cual, modo }) => {
 }
 
 ;(async () => {
+  const frases = await mapa()
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
   const abre = async (ua, cual, modo = '', tel = true) => {
     const c = await b.newContext({ viewport: tel ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: tel, hasTouch: tel, locale: 'es-CO', userAgent: UA[ua] })
     const p = await c.newPage()
+    await p.addInitScript(OYE, frases)
     await p.addInitScript(EQUIPO, { cual, modo })
     p.on('pageerror', (e) => ok('sin errores', false, e.message))
     p.on('console', (m) => m.type() === 'error' && ok('consola limpia', false, m.text()))
@@ -226,7 +221,7 @@ const EQUIPO = ({ cual, modo }) => {
     await p.keyboard.press('Enter')
     r = await hasta(p, (r) => /360\.000/.test(r.dice))
     ok('lo dictado con el teclado lo entiende', r.tardo >= 0, r)
-    r = await hasta(p, (r) => r.voces.some((x) => /360000 pesos/.test(x)), 4000)
+    r = await hasta(p, (r) => r.voces.some((x) => /¿la apruebo\?/i.test(x)), 4000)
     ok('y contesta en voz alta', r.tardo >= 0, r.voces)
     await p.context().close()
   })

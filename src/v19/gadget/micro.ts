@@ -84,6 +84,8 @@ export function tocado(): boolean {
 
 /** con el permiso ya dado, lo más que se demora en abrir un micrófono sano (uno por Bluetooth tarda unos dos segundos) */
 const DADO = 6000
+/** si además una extensión cambió la función, no hay que darle tanto */
+const CAMBIADO = 3200
 /** sin contestar el aviso del navegador */
 const SIN_CONTESTAR = 45_000
 
@@ -113,9 +115,10 @@ export async function abrirMicro({ crudo = false, vive = () => true }: { crudo?:
         const e = await permisoMicro(), t = performance.now()
         if (e === 'granted') dado ||= t
         else dado = 0
-        if (dado && t - dado > DADO) falla('retenido')
-        // con la función cambiada por una extensión el aviso nunca sale: no se hace esperar a la persona
-        else if (t - t0 > (tocado() ? DADO : SIN_CONTESTAR)) falla(tocado() ? 'retenido' : 'cerrado')
+        const otra = tocado()
+        if (dado && t - dado > (otra ? CAMBIADO : DADO)) falla('retenido')
+        // con la función cambiada por una extensión el aviso puede no salir nunca: no se hace esperar a la persona
+        else if (t - t0 > (otra ? DADO * 2 : SIN_CONTESTAR)) falla(otra ? 'retenido' : 'cerrado')
       }, 400)
       p.then((f) => suelta(() => ok(f)), (e) => suelta(() => mal(e)))
     })

@@ -575,8 +575,9 @@ export function encender(o: { og: HTMLElement; caja: HTMLElement; prueba: HTMLEl
     const sordo = f === 'nada' && oido.sordo
     // una falla de paso (la red, otra aplicación con el micrófono) no alcanza para dejar de ofrecerlo: se vuelve a intentar
     const dePaso = /^(?:nada|callado|confuso|baja|cerrado|ocupado)$/.test(f) || ((f === 'red' || f === 'trabado') && oido.van < 2)
-    if (movil && (!dePaso || sordo)) teclado = true
-    else if (f === 'sin') oye = false
+    const nadieOye = !puedeOir()
+    if (movil && (!dePaso || sordo || nadieOye)) teclado = true
+    else if (f === 'sin' || (nadieOye && nube.apagada)) oye = false
     sinPermiso = f === 'permiso' || f === 'sistema' || f === 'cerrado'
     tu.textContent = ''
     track('gadget_micro', { fallo: sordo ? 'sordo' : f, van: oido.van, movil, viva: nube.si })
