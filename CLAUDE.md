@@ -1,6 +1,6 @@
 # CLAUDE.md — ocean-industries-web
 
-## Estado actual: v19 (24 al 27-dic-2026), la v18 con contenido para buscadores e IA, tres trabajos más, el Ocean Gadget en 3D y páginas por tipo de negocio y para empresas grandes
+## Estado actual: v19 (24 al 29-dic-2026), la v18 con contenido para buscadores e IA, tres trabajos más, el Ocean Gadget en 3D (con voz natural) y páginas por tipo de negocio y para empresas grandes
 Lee esto primero; lo que sigue más abajo es la historia (v5–v17) y conserva reglas de marca y de honestidad que siguen vigentes.
 Detalle: `docs/v19/NOTAS.md` (contenido, SEO, AEO y GEO; trabajos, 3D, clips y pie; Ocean Gadget; páginas por tipo de negocio, para empresas y «Cómo trabajamos») y `docs/v18/NOTAS.md` (diseño, contacto, medición).
 La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pedido del 24-dic: se mejora la que ya teníamos, no se rehace).
@@ -16,7 +16,10 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
   teléfono y el portátil en `tools/v19/3d` y `tools/v19/pantallas`; el pie a media agua en `tools/v19/mar.mjs` y `src/v19/`.
 - **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
   `src/v19/gadget/` (`trato.ts` pasa el usted y el vos a una sola forma, `entiende.ts` lee la frase, `charla.ts` la conversación, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
-  `qa/gadget-entiende.test.mjs`, a `qa/gadget-vida.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. La voz se prueba con `qa/gadget-voz.cjs`; `/?voz` muestra qué hace el micrófono. Lo que saldría de la web no se finge. Cada teléfono oye y entrega archivos a su manera
+  `qa/gadget-entiende.test.mjs`, a `qa/gadget-vida.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge.
+  **Habla con una voz natural grabada** (`habla.ts`, `public/v19/voz`), nunca con la del equipo: un texto de `voz` u `otras` que cambie hay que grabarlo otra vez. Con la voz en vivo encendida (clave en Vercel o puente por n8n: `tools/v19/voz/viva.mjs`)
+  dice también los datos y oye mejor (`api/voz.js`, `oidovivo.ts`); apagada no se pide nada. El micrófono dice por qué no abre (`micro.ts`); `/?voz` muestra qué hace. Todo en la séptima parte de `docs/v19/NOTAS.md`; se prueba con
+  `qa/gadget-voz.cjs` y `qa/gadget-viva.cjs`. Cada teléfono oye y entrega archivos a su manera
   (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs` y `qa/gadget-safari.py`; que la pantalla llegue en cualquier tamaño y con la red colgada, con `qa/gadget-llega.cjs`. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.
 - **Páginas por tipo de negocio** en `content/paginas/sectores.mjs`; su palabra de WhatsApp (AGENDA, LOCAL, SEGUIMIENTO, PROCESO) en `TEMA` de
@@ -32,7 +35,7 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
 - **Contacto**: `/api/lead` → `LEAD_WEBHOOK_URL` → CRM. No se rompe el contrato (comentario inicial de `api/lead.js`) y nunca se le dice
   «recibido» a la persona sin entrega confirmada. No se hacen envíos reales de prueba.
 - **Antes de subir**: `npm run build` (corre todas las pruebas y revisa lo que se va a publicar). Con el preview arriba:
-  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`, `qa/gadget-vivo.cjs`, `qa/gadget-telefono.cjs`, `qa/peliculas.cjs`. Si cambia un titular,
+  `qa/formularios.cjs`, `qa/bloques.cjs`, `qa/desborde.cjs`, `qa/dock-choques.cjs`, `qa/cabeceras.cjs`, `qa/clips.cjs`, `qa/gadget-vivo.cjs`, `qa/gadget-voz.cjs`, `qa/gadget-viva.cjs`, `qa/gadget-telefono.cjs`, `qa/peliculas.cjs`. Si cambia un titular,
   `NODE_PATH=$(npm root -g) npm run og` rehace las imágenes para compartir.
 - **Quieto no gasta**: una animación que se repite se detiene fuera de la vista (`src/v19/lejos.ts`) y nada pide cuadros si no se mueve.
 - La CSP solo permite lo que la web usa. Wompi, los reels y el chat de versiones viejas ya no están: si vuelven, hay que abrirla.

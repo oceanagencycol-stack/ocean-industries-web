@@ -4,6 +4,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { entender } from '../src/v19/gadget/entiende.ts'
 
 // viernes 25 de diciembre de 2026, 2:32 p. m.
@@ -430,4 +431,37 @@ test('servicios por horas: la cantidad son horas y el temporizador sigue siendo 
 test('mezcla de idiomas: en la página en español entiende inglés, y al revés', () => {
   corre('es', [['remind me to call Ana', 'tarea | que=Call Ana'], ['what time is it', 'hora'], ['明天下午三点和Laura开会', 'cita | tipo=会议 | con=Laura | 26/12 15:00']])
   corre('en', [['cotiza 20 camisetas a 18.500', 'cotizar | 20×Camisetas@18500'], ['qué hora es', 'hora']])
+})
+
+test('con mayúscula y punto final, como lo escribe el dictado, se entiende igual', () => {
+  const sin = (o) => JSON.stringify(o, (k, v) => (k === 'usa' ? undefined : typeof v === 'string' ? v.toLowerCase().replace(/[.。]+$/, '').trim() : v))
+  const src = ['gadget-entiende', 'gadget-sistema', 'gadget-vida'].map((f) => readFileSync(new URL(`./${f}.test.mjs`, import.meta.url), 'utf8')).join('\n')
+  const frases = [...new Set([...src.matchAll(/\['((?:[^'\\\n]|\\.){2,120})',/g)].map((m) => m[1].replace(/\\'/g, "'")))]
+  assert.ok(frases.length > 900, `${frases.length} frases`)
+  for (const f of frases) {
+    const l = /\p{Script=Han}/u.test(f) ? 'zh' : /[áéíóúñ¿¡]|\b(?:el|la|los|las|de|un|una|para|con|que|me|mi|a|en|sin|cotiza|cita|cuenta|tarea|agrega|mejor|quita)\b/i.test(f) ? 'es' : 'en'
+    const escrita = l === 'zh' ? `${f}。` : `${f[0].toUpperCase()}${f.slice(1)}.`
+    assert.equal(sin(entender(escrita, l, AHORA, {})), sin(entender(f, l, AHORA, {})), `«${escrita}»`)
+  }
+})
+
+test('el día de la semana con su número: manda la fecha, y no queda repetido en el asunto', () => {
+  corre('es', [
+    ['cita con Laura el martes 5 de enero a las 3', 'cita | tipo=Cita | con=Laura | 05/01 15:00'],
+    ['cita el martes 5 a las 3 con Ana', 'cita | tipo=Cita | con=Ana | 05/01 15:00'],
+    ['cita con Ana el martes, 5 de enero, a las 3:00 p. m.', 'cita | tipo=Cita | con=Ana | 05/01 15:00'],
+    ['recuérdame pagar la luz el martes 5 de enero', 'tarea | que=Pagar la luz | 05/01 09:00?'],
+    // si el número no cae ese día, no era una fecha
+    ['cita con Laura el jueves a las 7', 'cita | tipo=Cita | con=Laura | 31/12 07:00'],
+    ['cotiza para el martes 20 camisetas a 18.500', 'cotizar | 20×Camisetas@18500'],
+  ])
+  corre('en', [
+    ['meeting with Laura on Tuesday, January 5 at 3', 'cita | tipo=Meeting | con=Laura | 05/01 15:00'],
+    ['meeting with Laura Tuesday the 5th at 3 pm', 'cita | tipo=Meeting | con=Laura | 05/01 15:00'],
+    ['book a call with Mike on Monday 4 January at 10', 'cita | tipo=Call | con=Mike | 04/01 10:00'],
+  ])
+  corre('zh', [
+    ['1月5日周二下午三点和Laura开会', 'cita | tipo=会议 | con=Laura | 05/01 15:00'],
+    ['周二1月5日下午三点和Laura开会', 'cita | tipo=会议 | con=Laura | 05/01 15:00'],
+  ])
 })

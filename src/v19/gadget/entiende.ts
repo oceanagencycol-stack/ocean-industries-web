@@ -1392,7 +1392,11 @@ function leerZh(frase: string, ahora: Date, ctx: Contexto): Orden {
 const medio = (t: string): 'whatsapp' | 'correo' | '' => (/what?s\s?app|\b(?:wsp|wpp?|whats)\b|\b(?:wasap|guasap)/.test(t) ? 'whatsapp' : /\bcorreo|\be-?mail|\bmail\b|@|邮件|邮箱/.test(t) ? 'correo' : '')
 
 /** entiende la frase en el idioma de la página y, si no, prueba con los otros: en Miami se mezclan */
-export function entender(frase: string, lang: Idioma, ahora: Date, ctx: Contexto = {}): Orden {
+/** el punto final lo ponen el dictado y quien escribe con cuidado, y no cambia nada. El de «3 p. m.» sí es parte de la hora */
+const sinPunto = (s: string) => (/[ap]\.? ?m\.\s*$/i.test(s) ? s : s.replace(/[\s.。．…]+$/, ''))
+
+export function entender(entera: string, lang: Idioma, ahora: Date, ctx: Contexto = {}): Orden {
+  const frase = sinPunto(entera)
   const con = (l: Idioma) => (l === 'zh' ? leerZh(frase, ahora, ctx) : leer(frase, l, ahora, ctx))
   const chinas = /\p{Script=Han}/u.test(frase)
   if (chinas) return con('zh')

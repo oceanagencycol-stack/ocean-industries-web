@@ -3,6 +3,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
+import { VIVA } from './tools/v19/voz/viva.mjs'
 import { obrasHtml, evidenceHtml } from './src/pilotos/c/build/obras'
 import { PAGINAS } from './content/paginas/index.mjs'
 import { E, grafo, ldScript, ORG_ID } from './tools/v17/entidad.mjs'
@@ -387,6 +388,13 @@ function devApiMocks(): Plugin {
           res.end(JSON.stringify({ ...out.json, simulated: true }))
         })
       })
+      // la voz en vivo está apagada aquí: las pruebas la imitan desde el navegador (qa/gadget-voz.cjs)
+      m.use('/api/voz', (_req, res) => {
+        const w = res as unknown as { statusCode: number }
+        w.statusCode = 503
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ ok: false, error: 'apagada', simulated: true }))
+      })
       m.use('/api/reels', (_req, res) => {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify({ source: 'fallback', reels: [] }))
@@ -404,6 +412,8 @@ function devApiMocks(): Plugin {
 }
 
 export default defineConfig({
+  // ¿el gadget oye y habla en vivo? (tools/v19/voz/viva.mjs)
+  define: { __VOZ_EN_VIVO__: JSON.stringify(VIVA) },
   plugins: [devApiMocks(), pilotCall(), pilotObras(), entidad(), oceanBrand(), preloadFonts(), inlineCSS(), bootScriptCSP(), soloAprobados(), flechaDeTexto(), sinComentarios(), devIntroPage()],
   server: { port: 5175 },
   build: {

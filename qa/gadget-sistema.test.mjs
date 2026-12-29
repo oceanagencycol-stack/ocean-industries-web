@@ -4,12 +4,16 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { crearSistema, cuentas, dinero, leerNota, recuerda, enBlanco } from '../src/v19/gadget/sistema.ts'
 import { componer, cuerda, ICONOS, LADO, MISIONES, ORBE, partes, renglones, toque } from '../src/v19/gadget/pantalla.ts'
 import { TEXTOS, VOCES } from '../src/v19/gadget/textos.ts'
-import { junta, paraLeer, unaVez } from '../src/v19/gadget/voz.ts'
+import { junta, unaVez } from '../src/v19/gadget/voz.ts'
+import { enPalabras, huella, paraLeer, recorta } from '../src/v19/gadget/leer.ts'
+import { GRABADAS, TANDA } from '../src/v19/gadget/voces.ts'
+import { donde, frases } from '../tools/v19/voz/frases.mjs'
 
 // `?raw` lo resuelve Vite; aquí, con dos renglones
 registerHooks({
@@ -327,19 +331,49 @@ test('lo que se le pide significa lo mismo desde cualquier pantalla', () => {
 
 test('en voz alta las cifras, las horas y los plazos se leen como se dicen', () => {
   for (const [l, a, b] of [
-    ['es', 'Son $ 370.000. ¿La apruebo?', 'Son 370000 pesos. ¿La apruebo?'],
-    ['es', 'Ahora son $ 1.200.000. ¿La apruebo así?', 'Ahora son 1200000 pesos. ¿La apruebo así?'],
-    ['es', 'Son US$ 802,50. ¿La apruebo?', 'Son 802,50 dólares. ¿La apruebo?'],
-    ['es', 'Martes, 29 de diciembre, 3:00 p. m. ¿La agendo?', 'Martes, 29 de diciembre, 3 de la tarde. ¿La agendo?'],
-    ['es', 'Son las 8:30 p. m.', 'Son las 8:30 de la noche.'],
-    ['es', 'Son las 12:00 p. m.', 'Son las 12 del mediodía.'],
-    ['es', 'Listo, cuento 1 min 30 s.', 'Listo, cuento 1 minuto 30 segundos.'],
-    ['es', 'Salida registrada: 5:15 p. m. Estuviste 1 h 5 min.', 'Salida registrada: 5:15 de la tarde. Estuviste 1 hora 5 minutos.'],
+    ['es', 'Son $ 370.000. ¿La apruebo?', 'Son trescientos setenta mil pesos. ¿La apruebo?'],
+    ['es', 'Ahora son $ 1.200.000. ¿La apruebo así?', 'Ahora son un millón doscientos mil pesos. ¿La apruebo así?'],
+    ['es', 'Son $ 2.000.000 para Laura. ¿La apruebo?', 'Son dos millones de pesos para Laura. ¿La apruebo?'],
+    ['es', 'Son US$ 802,50. ¿La apruebo?', 'Son ochocientos dos dólares con cincuenta centavos. ¿La apruebo?'],
+    ['es', 'El IVA del 19 % son $ 70.300.', 'El iva del diecinueve por ciento son setenta mil trescientos pesos.'],
+    ['es', 'Martes, 29 de diciembre, 3:00 p. m. ¿La agendo?', 'Martes veintinueve de diciembre, a las tres de la tarde. ¿La agendo?'],
+    ['es', 'Agendada: viernes, 1 de enero, 1:15 p. m.', 'Agendada: viernes primero de enero, a la una y cuarto de la tarde.'],
+    ['es', 'Son las 8:30 p. m.', 'Son las ocho y media de la noche.'],
+    ['es', 'Son las 12:00 p. m.', 'Son las doce del mediodía.'],
+    ['es', 'Son las 5:07 a. m.', 'Son las cinco y siete de la mañana.'],
+    ['es', 'Listo, cuento 1 min 30 s.', 'Listo, cuento un minuto y treinta segundos.'],
+    ['es', 'Salida registrada: 5:15 p. m. Estuviste 1 h 5 min.', 'Salida registrada: a las cinco y cuarto de la tarde. Estuviste una hora y cinco minutos.'],
+    ['es', 'Anotado: comprar 21 camisetas, 1 mapa y 200 sillas.', 'Anotado: comprar veintiuna camisetas, un mapa y doscientas sillas.'],
+    ['es', 'Anotado: llamar al +57 300 555 0199.', 'Anotado: llamar al más cincuenta y siete, tres cero cero, cinco cinco cinco, cero uno, nueve nueve.'],
+    ['es', 'Anotado: ir a la Calle 5 # 38-25.', 'Anotado: ir a la Calle cinco número treinta y ocho, veinticinco.'],
+    ['es', 'Da -0,5.', 'Da menos cero coma cinco.'],
+    ['es', 'Anotado: vuelo AV 8421 a las 5.', 'Anotado: vuelo AV ocho mil cuatrocientos veintiuno a las cinco.'],
     ['en', 'That’s $360. Should I approve it?', 'That’s $360. Should I approve it?'],
     ['en', 'Okay, counting 5 min.', 'Okay, counting 5 minutes.'],
     ['zh', '共 US$360。要批准吗？', '共 360美元。要批准吗？'],
   ])
     assert.equal(paraLeer(a, l), b)
+  for (const [n, b] of [[0, 'cero'], [16, 'dieciséis'], [100, 'cien'], [101, 'ciento uno'], [1000, 'mil'], [21_000, 'veintiún mil'], [1_000_000, 'un millón'], [1_234_567, 'un millón doscientos treinta y cuatro mil quinientos sesenta y siete'], [2_000_000_000, 'dos mil millones']]) assert.equal(enPalabras(n), b)
+  // una nota larga se corta donde termina una frase, y nunca pasa del tope de la función
+  assert.equal(recorta('Una frase. '.repeat(60), 100).length <= 100, true)
+  assert.match(recorta('Una frase. '.repeat(60), 100), /frase\.$/)
+  assert.ok(recorta('palabra '.repeat(200), 420).length <= 420)
+})
+
+test('cada frase fija del gadget tiene su grabación, y ninguna sobra', () => {
+  for (const l of LANGS) {
+    const lista = frases(l), hay = new Set(GRABADAS[l].split(' '))
+    assert.equal(new Set(lista.map((f) => f.id)).size, lista.length, `${l}: dos frases con la misma huella`)
+    const faltan = lista.filter((f) => !hay.has(f.id) || !existsSync(donde(l, f.id)))
+    assert.deepEqual(faltan.map((f) => f.dicho), [], `${l}: hay que grabarlas (docs/v19/NOTAS.md, «Séptima parte»)`)
+    assert.equal(hay.size, lista.length, `${l}: hay grabaciones de frases que ya no se usan: corre tools/v19/voz/monta.py`)
+    // lo que contesta a los ejemplos de la página se dice completo, sin depender de ningún servicio
+    assert.ok(hay.has(huella(paraLeer(TEXTOS[l].voz.saludo, l))))
+  }
+  // los navegadores las guardan un año: si una cambia y el sello no, habría quien oyera dos voces distintas
+  const h = createHash('sha1')
+  for (const l of LANGS) for (const id of GRABADAS[l].split(' ')) h.update(readFileSync(donde(l, id)))
+  assert.equal(TANDA, h.digest('hex').slice(0, 8), 'cambió una grabación: corre tools/v19/voz/monta.py')
 })
 
 test('todo lo que dice existe en los tres idiomas y nada queda en blanco', () => {
@@ -573,4 +607,16 @@ test('la cita para el calendario cumple el formato y el nombre del archivo es se
   assert.equal(ini, new Date(2026, 11, 29, 15).toISOString().replace(/[-:]|\.\d{3}/g, ''))
   assert.notEqual(ini, fin)
   assert.equal(A.nombreArchivo('Cotización', 'OG-0001', 'Colegio San José & Cía. / ../x'), 'Cotizacion-OG-0001-Colegio-San-Jose-Cia-x')
+})
+
+test('una fecha que ya pasó este año es la del que viene, y lo dice', () => {
+  const dia = (lang, frase, ctx = new Date(2026, 11, 28, 10, 0)) => {
+    const s = crearSistema({ lang, ahora: () => ctx.getTime() })
+    return s.decir(frase).texto
+  }
+  assert.match(dia('es', 'cita con Laura el 20 de diciembre a las 3'), /20 de diciembre de 2027/)
+  assert.match(dia('en', 'meeting with Laura on December 20 at 3 pm'), /December 20, 2027/)
+  assert.match(dia('zh', '12月20日下午三点和Laura开会'), /2027年12月20日/)
+  // la de dentro de unos días no necesita el año, aunque ya sea otro
+  assert.doesNotMatch(dia('es', 'cita con Laura el 5 de enero a las 3'), /2027/)
 })

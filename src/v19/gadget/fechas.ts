@@ -79,6 +79,15 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
     return f.getDate() === d ? f : undefined
   }
   let m: RegExpMatchArray | null
+  let x: Date | undefined
+  /** un día de la semana con su número, si de verdad coinciden en este mes o en el que viene */
+  const cae = (rx: RegExp): Date | undefined => {
+    const p = r.match(rx)
+    const f = p ? delMes(Number(p[2])) : undefined
+    if (!p || !f || f.getDay() !== DIAS[lang].indexOf(p[1])) return
+    toma(rx)
+    return f
+  }
 
   if (lang === 'zh') {
     const N = '[\\d零〇一二两兩三四五六七八九十]+'
@@ -88,12 +97,12 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
     else if (toma(/明[天早晚日]?/)) h.dia = mas(1)
     else if (toma(/今[天早晚日]/)) h.dia = mas(0)
     else if ((m = toma(new RegExp(`(${N})[天日](?:以?后|之后)`)))) h.dia = mas(chino(m[1]))
+    else if ((m = toma(new RegExp(`(?:周|星期|礼拜)?[一二三四五六日天]?[，, ]?(?:(${N})月)(${N})[日号]?[（(，, ]?(?:(?:周|星期|礼拜)[一二三四五六日天])?[）)]?`)))) h.dia = delMes(chino(m[2]), chino(m[1]) - 1)
     else if ((m = toma(/(下个?|这个?|本)?(?:周|星期|礼拜)([一二三四五六日天])/))) {
       const i = DIAS.zh.findIndex((x) => x.includes(m![2]))
       h.dia = semana(i, m[1]?.startsWith('下'))
       if (!m[1]) h.semana = i
     }
-    else if ((m = toma(new RegExp(`(${N})月(${N})[日号]?`)))) h.dia = delMes(chino(m[2]), chino(m[1]) - 1)
     else if ((m = toma(new RegExp(`(${N})[日号]`)))) h.dia = delMes(chino(m[1]))
     const fr = (s = ''): Franja => (/早|上|凌/.test(s) ? 'am' : /下午|中/.test(s) ? 'pm' : /晚/.test(s) ? 'noche' : '')
     if ((m = toma(new RegExp(`(凌晨|早上|上午|中午|下午|晚上|早|晚)?(?:的)?(${N})(?:点钟?|時|时|:)(半|一刻|三刻|${N})?分?`)))) {
@@ -166,7 +175,9 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
         if (toma(/\bpasado manana\b/)) h.dia = mas(2)
         else if (toma(/\b(?:para )?manana\b/)) h.dia = mas(1)
         else if (toma(/\b(?:para )?hoy(?: mismo)?\b/)) h.dia = mas(0)
-        else if ((m = toma(new RegExp(`\\b(?:(?:para|desde) )?(?:el )?(?:dia )?(\\d{1,2}|primero|[a-z]+(?: y [a-z]+)?) de (${M})(?: del? (\\d{4}))?\\b`)))) h.dia = delMes(m[1] === 'primero' ? 1 : n1(m[1], lang), mes(m[2], 'es'), Number(m[3] || 0))
+        else if ((m = toma(new RegExp(`\\b(?:(?:para|desde) )?(?:(?:el |este )?(?:${D}),? )?(?:el )?(?:dia )?(\\d{1,2}|primero|[a-z]+(?: y [a-z]+)?) de (${M})(?: del? (\\d{4}))?\\b`)))) h.dia = delMes(m[1] === 'primero' ? 1 : n1(m[1], lang), mes(m[2], 'es'), Number(m[3] || 0))
+        // «el martes 5»: cuenta como fecha si ese 5 de verdad cae martes («para el martes 20 camisetas» no es el día 20)
+        else if ((x = cae(new RegExp(`\\b(?:para )?(?:(?:el|este|proximo) )*(${D}),? (?:el )?(?:dia )?(\\d{1,2})\\b`)))) h.dia = x
         else if ((m = toma(new RegExp(`\\b(?:para )?(?:(?:el|este|proximo) )*(${D})( que viene| proximo| de la (?:otra|proxima) semana)?\\b`)))) {
           const i = DIAS.es.indexOf(m[1])
           h.dia = semana(i, Boolean(m[2] && /semana/.test(m[2])))
@@ -179,8 +190,9 @@ export function cuando(t: string, lang: Idioma, ahora: Date): Cuando | null {
         if (toma(/\b(?:the )?day after tomorrow\b/)) h.dia = mas(2)
         else if (toma(/\b(?:for )?tomorrow\b/)) h.dia = mas(1)
         else if (toma(/\b(?:for )?today\b/)) h.dia = mas(0)
-        else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:the )?(${M})\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?\\b`)))) h.dia = delMes(Number(m[2]), mes(m[1], 'en'), Number(m[3] || 0))
-        else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${M})\\b`)))) h.dia = delMes(Number(m[1]), mes(m[2], 'en'))
+        else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:(?:${D}),? )?(?:the )?(${M})\\.? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?\\b`)))) h.dia = delMes(Number(m[2]), mes(m[1], 'en'), Number(m[3] || 0))
+        else if ((m = toma(new RegExp(`\\b(?:on |for )?(?:(?:${D}),? )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${M})\\b`)))) h.dia = delMes(Number(m[1]), mes(m[2], 'en'))
+        else if ((x = cae(new RegExp(`\\b(?:(?:on|for|this|next) )*(${D}),? (?:the )?(\\d{1,2})(?:st|nd|rd|th)?\\b`)))) h.dia = x
         else if ((m = toma(new RegExp(`\\b(?:(?:on|for|this|coming) )*(next )?(${D})(?: next week)?\\b`)))) {
           const i = DIAS.en.indexOf(m[2])
           h.dia = semana(i, /next week/.test(m[0]))

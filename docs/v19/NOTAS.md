@@ -150,10 +150,10 @@ desarrollo · carcasa conceptual».
 - La conversación tiene memoria: después de preguntar la hora, «mejor 40» sigue hablando de la cotización.
 - El reloj late en un trabajador (`reloj.worker.ts`): con la pestaña atrás la alarma suena a tiempo y el nombre de la pestaña lo dice.
 - `documentos.ts` arma el PDF y el .ics sin librerías; solo se descarga cuando alguien pide un archivo.
-- **La voz** usa el reconocimiento del navegador (`voz.ts`): Chrome, Edge, Safari y, desde la 160, Firefox de computador (ver la quinta parte).
-  El micrófono se abre con un toque, se cierra solo y se apaga al salir de la sección. Para eso `vercel.json` permite `microphone=(self)`.
-- Contesta con la voz del equipo de la persona. Si algún día se graban las frases (`TEXTOS[idioma].voz`, sin cifras a propósito), van en
-  `public/v17/gadget/voz/<idioma>/<clave>.mp3` y se anotan en `voces.ts`; las que falten las sigue diciendo el equipo.
+- **Oye** con el reconocimiento del navegador (`voz.ts`): Chrome, Edge, Safari y, desde la 160, Firefox de computador (ver la quinta parte), o con la voz
+  en vivo si está encendida (séptima parte). El micrófono se abre con un toque, se cierra solo y se apaga al salir de la sección. Para eso `vercel.json`
+  permite `microphone=(self)`.
+- **Contesta con una voz natural grabada.** Nunca usa la del equipo de la persona (séptima parte).
 - Lo que la persona pide vive en `sessionStorage` y se borra al cerrar la pestaña. A la medición solo va qué se usó (`gadget_uso`,
   `gadget_archivo`, `gadget_micro`), nunca lo que se dijo. La política de privacidad lo explica.
 - Si el programa no carga o no hay JavaScript, la prueba no se muestra. Si la película no llega, la sección se encoge sin mover a la persona de sitio.
@@ -231,7 +231,7 @@ Rama `mejora/pulido-dic26`.
 - **El botón de contacto** ya no tapa la pantalla del gadget: `dock-cede.ts` la cuenta como si fuera texto.
 - **La orbe** tiene luz propia y sin borde duro, y los textos de la película ya no se pisan al bajar.
 - Para mirar un micrófono que no responde: `/?voz#innovacion` muestra en pantalla lo que va pasando, sin mandar nada a ninguna parte.
-- Prueba nueva: `qa/gadget-voz.cjs` imita a Chrome de computador. **Falta oírlo con voces y micrófonos de verdad.**
+- Prueba nueva: `qa/gadget-voz.cjs` imita a Chrome de computador.
 
 ### Empresas medianas y grandes, y «Cómo trabajamos» (`content/paginas/empresas.mjs`)
 - `/empresas` y `/mid-size-companies`: software a la medida por etapas. `/como-trabajamos` y `/how-we-work`: contrato, cuentas, datos, accesos, pagos y salida; lo
@@ -247,6 +247,73 @@ Rama `mejora/pulido-dic26`.
 canales y el chat a 320, y las cifras del fundador, que se montaban en monitores grandes.
 
 `qa/dist.test.mjs` ahora también revisa que cada imagen lleve el sello (`?v=`) de su contenido.
+
+## Séptima parte: una voz natural, y un micrófono que dice qué le pasa (28-dic)
+Rama `mejora/pulido-dic26`. Pedido de Juan Diego: la voz sonaba falsa y el micrófono no se conectaba.
+
+### La voz (`habla.ts`)
+La de antes era la que trae el equipo de cada persona, y en muchos suena a robot. Ahora hay una sola por idioma, y es natural: Kate en español (la misma del
+aparato), Olivia en inglés y Yating Lin en chino.
+
+| Qué dice | De dónde sale | ¿Necesita la clave? |
+|---|---|---|
+| Lo que no lleva datos, y lo que contesta a los ejemplos de la página | 446 grabaciones: `public/v19/voz/<idioma>/<huella>.mp3` | No |
+| Lo que lleva datos: «Son trescientos setenta mil pesos para Laura» | La voz en vivo: `/api/voz` la pide a ElevenLabs y la va entregando mientras se genera | Sí |
+| Lo mismo, sin clave o si el servicio se demora más de 2,6 s | La frase general grabada («Lista. Revisa el total en la pantalla»). Los datos se leen en la pantalla | No |
+
+- `leer.ts` convierte lo escrito en lo que se dice: «$ 370.000», «3:00 p. m.» o un teléfono van en palabras. Sin eso, la voz leía pesos como dólares.
+- **El nombre de cada grabación sale de su frase.** Si cambias un texto de `voz` u `otras` en `textos.ts`, hay que grabarlo otra vez: las pruebas fallan y dicen
+  cuál falta (`node tools/v19/voz/frases.mjs --faltan`). `voces.ts` no se edita a mano.
+
+**Para grabar frases:**
+1. `node tools/v19/voz/frases.mjs > tools/v19/voz/frases.json` y se sube en una rama de paso. Ese archivo no va en la rama de trabajo.
+2. El flujo de n8n «OCEAN · Voz del gadget (grabar frases, a mano)» lee la lista de esa rama, graba de a dos y devuelve cada una junto con lo que se le entiende
+   al oírla. Va despacio a propósito: el cupo de ElevenLabs es uno solo para toda la cuenta, y de ahí también hablan los agentes de los clientes.
+3. `python3 tools/v19/voz/monta.py <carpeta>` les quita el silencio de los bordes, las empareja en volumen, borra las que sobran y escribe `voces.ts`.
+4. **Se compara lo entendido con la frase, una por una.** Así se vio que «Done, I deleted…» salía como un nombre propio.
+
+### La voz en vivo (hecha y apagada)
+Hay dos maneras de encenderla. Si están las dos, se usa la primera:
+1. **Con clave propia:** poner `ELEVENLABS_API_KEY` en Vercel y volver a publicar. Es la más rápida, porque la voz suena mientras se genera. La clave solo necesita *Text to
+   Speech* y *Speech to Text*, y conviene ponerle un tope mensual en ElevenLabs. **La variable existe desde el 10-dic, pero está vacía.**
+2. **Por n8n:** publicar el flujo «OCEAN · Voz del gadget (web)», que usa la credencial de ElevenLabs que ya tiene, poner `PUENTE = true` en `tools/v19/voz/viva.mjs` y publicar. La
+   función se presenta con un token calculado a partir de `BAJA_WEBHOOK_URL`, y el flujo solo guarda su huella (patrón «puente con huella» del brain). Si esa variable
+   cambia, `{ que: 'huella', lang: 'es' }` a `/api/voz` en la vista previa da la huella nueva para el flujo.
+
+Cómo funciona:
+- Con ella el gadget también **oye** con ElevenLabs (`oidovivo.ts`): abre el micrófono de frente, funciona igual en todos los navegadores y, si el servicio no
+  contesta, sigue con el del navegador sin que la persona haga nada.
+- El sitio lo sabe al armarse (`tools/v19/voz/viva.mjs`), y con eso cambian solas la nota de debajo del gadget y la política de privacidad. El día que se
+  encienda se pone esa fecha en `tools/v18/legales.mjs`.
+- `VOZ_APAGADA=1` y volver a publicar la apaga. Topes (`api/voz.js`): por persona, 70 frases y 50 escuchas cada 10 minutos; por día, 120.000 letras y 1.500 escuchas
+  por cada copia de la función. Por n8n hay además un tope diario para todos juntos, en el nodo «¿Cabe hoy?». Al llegar al tope el gadget sigue con sus grabaciones.
+  En el registro no queda nunca lo que se dijo, y el flujo de n8n no guarda sus ejecuciones.
+- La clave no sale del servidor: el navegador recibe una ficha de un solo uso. La CSP permite `wss://api.elevenlabs.io` y nada más nuevo.
+
+### El micrófono (`micro.ts`)
+El reconocimiento del navegador solo dice «no se pudo». Abriéndolo de frente se sabe la causa, y cada una se arregla distinto:
+
+| Qué pasa | Qué le dice a la persona |
+|---|---|
+| Una extensión, o un asistente que controla la pestaña, lo retiene: el navegador se queda esperando sin avisar | Que abra la página en otra ventana (a los 4 s, no se queda «abriendo») |
+| El navegador tiene permiso y el computador no se lo da | Dónde se activa en su equipo |
+| Otra aplicación lo está usando | Que la cierre |
+| La persona no ha contestado el aviso, lo cerró o dijo que no | Dónde está el aviso y cómo se cambia |
+| Está conectado y no manda sonido | Cómo se llama ese micrófono, con botones para probar los otros que tenga (se recuerda el que sirva) |
+| El micrófono está bien y el que no contesta es el servicio de voz del navegador | Que siga por escrito |
+
+**En una pestaña que controla Claude in Chrome el micrófono no abre nunca**, aunque haya permiso: la extensión cambia esa función. Para probarlo hay que abrir la
+página en una ventana normal.
+
+### Lo que se entiende al dictar
+El servicio escribe con mayúscula, punto final, «$18.500» y «3:00 p. m.». El punto final ya no cambia nada. «El martes 5 de enero» y «el martes 5» van a ese día, y si la
+fecha cae en otro año lo dice («20 de diciembre de 2027»).
+
+### Pruebas
+- `qa/gadget-voz.test.mjs`: topes, privacidad, sonido y final de frase. Corre en cada build.
+- `qa/gadget-voz.cjs`: el micrófono en Chrome de computador, con cada causa de la tabla. `qa/voces.cjs` anota qué grabación suena.
+- `qa/gadget-viva.cjs`: la voz en vivo, con el servicio imitado (`?viva`, solo en `localhost`).
+- **Falta oírla y hablarle de verdad:** la voz en vivo con una clave, y un iPhone y un Android.
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).

@@ -259,6 +259,8 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
   const $ = (n: number, m: Moneda) => dinero(n, m, lang)
   /** «mar 3:30 p. m.» esta semana; más adelante, «5 ene 3:30 p. m.» */
   const pronta = (f: number) => (f - ahora() < 6 * DIA ? F.semana(f) : F.fechaCorta(f)) + ' ' + F.hora(f)
+  /** «el 29 de diciembre» dicho un 30 es el del otro año: se dice cuál, para que nadie agende sin querer con un año de más */
+  const elDe = (f: number, bajo = true) => (f - ahora() > 250 * DIA ? T.deAnio((bajo ? F.diaBajo : F.dia)(f), new Date(f).getFullYear()) : (bajo ? F.diaBajo : F.dia)(f))
   const nuevo = () => ++M.n
   const mayus = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s)
   const minus = (s: string) => (/^\p{Lu}[\p{Ll}\s]/u.test(s) && !/^I\s/.test(s) ? s[0].toLocaleLowerCase() + s.slice(1) : s)
@@ -381,7 +383,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     c.ejemplo = false
     c.fecha = ahora()
     falta = undefined
-    return r('cotiza_aprobada', 'cotizaAprobada', (entrega.archivo === 'no' ? T.aprobadaSin : T.aprobadaP)($(cuentas(c).total, c.moneda)), { tono: 'listo' })
+    return r('cotiza_aprobada', entrega.archivo === 'no' ? 'cotizaAprobadaSin' : 'cotizaAprobada', (entrega.archivo === 'no' ? T.aprobadaSin : T.aprobadaP)($(cuentas(c).total, c.moneda)), { tono: 'listo' })
   }
 
   // ---- agendar ----
@@ -396,14 +398,14 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     const x = cruce(c)
     if (x) return r('cita_cruce', 'citaCruce', T.cruce(quien(x)), { espera: true, tono: 'pregunta' })
     const con = c.con || c.motivo || c.tipo !== T.cita ? [quien(c)] : []
-    return r('cita', 'citaLista', T.propone([...con, con.length ? F.diaBajo(c.fecha) : F.dia(c.fecha), F.hora(c.fecha), ...(c.min !== 30 ? [T.dura(c.min)] : []), ...(c.lugar ? [minus(c.lugar)] : [])]), { espera: true, tono: 'pregunta' })
+    return r('cita', 'citaLista', T.propone([...con, elDe(c.fecha, con.length > 0), F.hora(c.fecha), ...(c.min !== 30 ? [T.dura(c.min)] : []), ...(c.lugar ? [minus(c.lugar)] : [])]), { espera: true, tono: 'pregunta' })
   }
   function agendar(c: Cita): Respuesta {
     if (c.estado === 'agendada') return r('ics', 'aqui', undefined, { efecto: { t: 'ics', de: c } })
     c.estado = 'agendada'
     c.hora = true
     falta = undefined
-    return r('cita_agendada', 'citaAgendada', T.agendadaP(F.diaBajo(c.fecha), F.hora(c.fecha)), { tono: 'listo' })
+    return r('cita_agendada', 'citaAgendada', T.agendadaP(elDe(c.fecha), F.hora(c.fecha)), { tono: 'listo' })
   }
   function mueve(k: Cita, o: Extract<Orden, { t: 'mover' }>): Respuesta {
     if (o.cuando) {
@@ -465,7 +467,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     M.tareas = M.tareas.slice(-30)
     vista = { v: 'lista', de: 'tareas' }
     // que se oiga para cuándo quedó: así se nota si entendió otro día
-    const dia = f === undefined ? '' : mismoDia(f, new Date(ahora())) ? T.hoy : mismoDia(f, new Date(ahora() + DIA)) ? T.manana : T.elDia(F.diaBajo(f))
+    const dia = f === undefined ? '' : mismoDia(f, new Date(ahora())) ? T.hoy : mismoDia(f, new Date(ahora() + DIA)) ? T.manana : T.elDia(elDe(f))
     return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), T.alas(F.hora(f))), { tono: 'listo' }) : r('tarea', 'tareaLista', dia ? T.anotadoPara(minus(que), minus(dia), c?.hora ? T.alas(F.hora(f!)) : undefined) : T.anotado(minus(que)), { tono: 'listo' })
   }
   function completa(t: Tarea): Respuesta {
@@ -1111,7 +1113,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
             if (f > ahora()) k.fecha = Math.round(f / 1_800_000) * 1_800_000
             k.hora = true
             falta = undefined
-            return r('cita_toque', 'citaLista', T.propone([F.dia(k.fecha), F.hora(k.fecha)]), { calla: true })
+            return r('cita_toque', 'citaLista', T.propone([elDe(k.fecha, false), F.hora(k.fecha)]), { calla: true })
           }
           if (vista.v === 'tiempo' && M.reloj?.resta != null) {
             M.reloj.resta = Math.max(60, Math.min(10_800, Math.round(M.reloj.resta / 60) * 60 + s * 60))
@@ -1216,7 +1218,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           mision: 'memory',
           aro: lista ? 'listo' : 'pregunta',
           estado: lista ? T.agendada : c.hora ? T.esperaSi : T.sinFecha,
-          rotulo: F.dia(c.fecha),
+          rotulo: elDe(c.fecha, false),
           grande: lista ? F.hora(c.fecha) : undefined,
           texto: c.lugar || (c.con && c.motivo) ? `${quien(c)}\n${[c.con ? c.motivo : '', c.lugar ? minus(c.lugar) : '', junto(T.dura(c.min))].filter(Boolean).join(' · ')}` : `${quien(c)}${quien(c).length > 17 ? '\n' : ' · '}${junto(T.dura(c.min))}`,
           paso: lista ? undefined : { valor: F.hora(c.fecha), menos: 'menos', mas: 'mas', cifra: true },

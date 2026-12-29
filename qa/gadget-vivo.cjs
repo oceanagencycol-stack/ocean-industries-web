@@ -3,6 +3,7 @@
 // Uso: node qa/gadget-vivo.cjs http://localhost:4175/ — termina en «el gadget en verde». Lo que entiende se prueba aparte
 // (gadget-entiende.test.mjs y gadget-sistema.test.mjs, que corren en cada build).
 const { chromium } = require('playwright')
+const { mapa, OYE } = require('./voces.cjs')
 const base = (process.argv[2] || 'http://localhost:4175/').replace(/\/?$/, '/')
 let mal = 0
 const ok = (n, si, x) => {
@@ -13,7 +14,6 @@ const ok = (n, si, x) => {
 /** una cola de frases: cada vez que se abre el micrófono, «oye» la siguiente. `{ error }` falla; sin nada, silencio */
 const VOZ = () => {
   window.__cola = []
-  window.__voces = []
   window.__abre = 0
   class R {
     continuous = false
@@ -47,17 +47,17 @@ const VOZ = () => {
     }
   }
   window.SpeechRecognition = window.webkitSpeechRecognition = R
-  const s = { speaking: false, pending: false, getVoices: () => [], addEventListener() {}, cancel() {}, speak(u) { if (u.text.trim()) window.__voces.push(u.text), setTimeout(() => u.onend?.(), 350) } }
-  Object.defineProperty(window, 'speechSynthesis', { value: s, configurable: true })
 }
 
 ;(async () => {
   const { crearSistema } = await import('../src/v19/gadget/sistema.ts')
   const { componer } = await import('../src/v19/gadget/pantalla.ts')
+  const frases = await mapa()
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
   const abre = async (tel, voz = true) => {
     const c = await b.newContext({ viewport: tel ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: tel, hasTouch: tel, acceptDownloads: true, locale: 'es-CO', ...(tel ? { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36' } : {}) })
     const p = await c.newPage()
+    await p.addInitScript(OYE, frases)
     if (voz) await p.addInitScript(VOZ)
     else await p.addInitScript(() => (delete window.SpeechRecognition, delete window.webkitSpeechRecognition))
     p.on('pageerror', (e) => ok('sin errores', false, e.message))
@@ -111,10 +111,11 @@ const VOZ = () => {
   await mic(p)
   await p.waitForTimeout(350)
   ok('el anillo escucha', (await lee(p)).aro === 'escucha')
-  await p.waitForTimeout(4000)
+  // la voz es una grabación de verdad y dura lo que dura
+  await p.waitForFunction(() => /PDF/.test(document.querySelector('.og__acc').textContent), null, { timeout: 14_000 }).catch(() => {})
   r = await lee(p)
   ok('pregunta, vuelve a escuchar y aprueba sin tocar nada', r.veces === 2 && /PDF/.test(r.acc), r)
-  ok('contesta en voz alta, con la cifra como se dice', /370000 pesos/.test(r.voces[0] || ''), r.voces)
+  ok('contesta en voz alta, con la cifra como se dice', /trescientos setenta mil pesos/.test(r.voces[0] || ''), r.voces)
   await mic(p)
   await p.waitForTimeout(400)
   await p.keyboard.press('Escape')

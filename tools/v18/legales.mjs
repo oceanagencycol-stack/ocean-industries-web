@@ -4,11 +4,19 @@
  * empresa (razón social exacta, NIT y dirección para notificaciones) los pone Juan en `RESPONSABLE`.
  */
 import { E, grafo } from '../v17/entidad.mjs'
+import { VIVA } from '../v19/voz/viva.mjs'
 import { barra, cabeza, ICONO, pie, U, wa } from './cascara.mjs'
 
-const FECHA = { es: '27 de diciembre de 2026', en: 'December 27, 2026' }
+/** con la voz en vivo encendida cambia lo que se dice del gadget: al encenderla, aquí va ese día */
+const FECHA = VIVA ? { es: '29 de diciembre de 2026', en: 'December 29, 2026' } : { es: '27 de diciembre de 2026', en: 'December 27, 2026' }
 /** PENDIENTE de Juan: razón social, NIT y dirección. Vacío = no se muestra; nunca se inventa. */
 const RESPONSABLE = { razonSocial: '', nit: '', direccion: '' }
+
+/** lo que pasa con la voz cuando la oye y la dice ElevenLabs */
+const VOZ = {
+  es: 'Cuando le hablas, el sonido va directo de tu navegador a ElevenLabs, que lo pasa a texto. Si tiene el sonido encendido, el texto de la respuesta pasa por nuestro servidor hacia ElevenLabs, que la dice en voz alta. Nuestro servidor no guarda ese texto y no recibe tu audio; ElevenLabs los trata según sus condiciones y puede conservarlos un tiempo. Si ese servicio no responde, te oye el de tu navegador. Si prefieres que nada de eso salga, escríbele con el sonido apagado.',
+  en: 'When you talk to it, the sound goes straight from your browser to ElevenLabs, which turns it into text. If its sound is on, the text of the reply goes through our server to ElevenLabs, which says it out loud. Our server does not store that text and does not receive your audio; ElevenLabs handles both under its own terms and may keep them for a time. If that service does not answer, your browser’s own service listens instead. If you prefer none of this to leave your browser, type to it with the sound off.',
+}
 
 const mail = `<a href="mailto:${E.email}">${E.email}</a>`
 const legal = {
@@ -22,12 +30,12 @@ const legal = {
         ['Agenda', 'Las citas se reservan en Cal.com. Recibimos tu nombre, tu correo, el horario que elijas y las notas que lleves del formulario.'],
         ['WhatsApp, llamadas, SMS y correo', 'Si nos escribes o nos llamas, recibimos tu número o tu correo y lo que nos cuentes, como en cualquier conversación.'],
         ['Medición', 'En el dominio oficial usamos Google Analytics 4 para saber qué secciones se leen y qué botones se usan. No incluye lo que escribes ni sirve para mostrarte anuncios. Si tu navegador pide no ser rastreado, no se carga. En el Espacio Económico Europeo, el Reino Unido y Suiza funciona sin cookies.'],
-        ['El Ocean Gadget de la portada', 'Lo que le pides (cotizaciones, citas, tareas o notas) y los archivos que te da se hacen en tu navegador y se borran al cerrar la pestaña: no nos llegan. Si tocas compartir, WhatsApp, correo o Google Calendar, esos datos pasan a la aplicación que escogiste y los envías tú. El micrófono solo se abre si lo tocas. La voz la convierte en texto el servicio de tu propio navegador (el de Google en Chrome o el de Apple en Safari, por ejemplo) o el dictado de tu teclado, con sus condiciones, y OCEAN no recibe el audio.'],
+        ['El Ocean Gadget de la portada', 'Lo que le pides (cotizaciones, citas, tareas o notas) y los archivos que te da se hacen en tu navegador y se borran al cerrar la pestaña: no nos llegan. Si tocas compartir, WhatsApp, correo o Google Calendar, esos datos pasan a la aplicación que escogiste y los envías tú. El micrófono solo se abre si lo tocas. ' + (VIVA ? VOZ.es : 'La voz la convierte en texto el servicio de tu propio navegador (el de Google en Chrome o el de Apple en Safari, por ejemplo) o el dictado de tu teclado, con sus condiciones, y OCEAN no recibe el audio.')],
         ['Tu navegador', 'Si eliges un idioma, lo guardamos en una cookie durante un año. También se anota, solo mientras la pestaña está abierta, que ya viste la introducción y desde dónde llegaste a la web. Lo que marques en la guía de pruebas y si apagaste el sonido del Ocean Gadget se guarda en tu navegador y no nos llega.'],
       ]],
       ['Para qué y con quién', [
         ['Para qué', 'Para responderte, preparar la llamada, la demostración o la propuesta que pediste, y mejorar la web.'],
-        ['Con quién', 'Los datos pasan por nuestro sistema de gestión de clientes y por los proveedores que lo hacen posible: Vercel (la web), Cal.com (la agenda), Google (correo y medición) y Meta (WhatsApp). Algunos están fuera de Colombia, sobre todo en Estados Unidos.'],
+        ['Con quién', 'Los datos pasan por nuestro sistema de gestión de clientes y por los proveedores que lo hacen posible: Vercel (la web), Cal.com (la agenda), Google (correo y medición)' + (VIVA ? ', ElevenLabs (la voz del Ocean Gadget)' : '') + ' y Meta (WhatsApp). Algunos están fuera de Colombia, sobre todo en Estados Unidos.'],
         ['Cuánto tiempo', 'Mientras haya una conversación o un servicio activo, o el tiempo que exija la ley.'],
         ['Si te escribimos primero', 'Nuestros correos de presentación a empresas traen un enlace para no recibir más. Si lo usas, lo respetamos.'],
       ]],
@@ -48,12 +56,12 @@ const legal = {
         ['Calendar', 'Calls are booked on Cal.com. We receive your name, your email, the time you pick and any notes carried over from the form.'],
         ['WhatsApp, calls, texts and email', 'If you write or call, we receive your number or email and what you tell us, as in any conversation.'],
         ['Analytics', 'On the official domain we use Google Analytics 4 to learn which sections are read and which buttons are used. It does not include what you type and is not used to show you ads. If your browser asks not to be tracked, it does not load. In the European Economic Area, the United Kingdom and Switzerland it runs without cookies.'],
-        ['The Ocean Gadget on the home page', 'What you ask it (quotes, appointments, tasks or notes) and the files it gives you are made in your browser and erased when you close the tab: they never reach us. If you tap share, WhatsApp, email or Google Calendar, that information goes to the app you chose, and you are the one who sends it. The microphone only opens if you tap it. Your own browser’s service (Google’s in Chrome or Apple’s in Safari, for example) or your keyboard’s dictation turns speech into text under its own terms, and OCEAN does not receive the audio.'],
+        ['The Ocean Gadget on the home page', 'What you ask it (quotes, appointments, tasks or notes) and the files it gives you are made in your browser and erased when you close the tab: they never reach us. If you tap share, WhatsApp, email or Google Calendar, that information goes to the app you chose, and you are the one who sends it. The microphone only opens if you tap it. ' + (VIVA ? VOZ.en : 'Your own browser’s service (Google’s in Chrome or Apple’s in Safari, for example) or your keyboard’s dictation turns speech into text under its own terms, and OCEAN does not receive the audio.')],
         ['Your browser', 'If you choose a language, we remember it in a cookie for one year. We also note, only while the tab is open, that you already saw the intro and how you reached the site. What you check in the testing guide, and whether you muted the Ocean Gadget, is saved in your browser and never reaches us.'],
       ]],
       ['Why, and with whom', [
         ['Why', 'To reply, prepare the call, demo or proposal you asked for, and improve the site.'],
-        ['With whom', 'Data goes through our customer management system and the providers that make it work: Vercel (the website), Cal.com (the calendar), Google (email and analytics) and Meta (WhatsApp). Some are outside Colombia, mostly in the United States.'],
+        ['With whom', 'Data goes through our customer management system and the providers that make it work: Vercel (the website), Cal.com (the calendar), Google (email and analytics)' + (VIVA ? ', ElevenLabs (the Ocean Gadget’s voice)' : '') + ' and Meta (WhatsApp). Some are outside Colombia, mostly in the United States.'],
         ['How long', 'While there is an active conversation or service, or as long as the law requires.'],
         ['If we write first', 'Our introduction emails to companies include a link to stop receiving them. If you use it, we respect it.'],
       ]],
