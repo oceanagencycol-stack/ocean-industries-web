@@ -1,5 +1,5 @@
 /**
- * La voz en vivo: lo que va y viene de `/api/voz`. Está encendida cuando el sitio se armó con la clave del servicio; si no, el gadget
+ * La voz en vivo: lo que va y viene de `/api/voz`. Está encendida cuando el sitio se armó con ella (`tools/v19/voz/viva.mjs`); si no, el gadget
  * habla con sus grabaciones y oye con el navegador, y nada de esto se llega a pedir.
  *
  * Si falla estando encendida, no se insiste: a la segunda se deja quieta un rato, y si se acabó el cupo, por el resto de la visita.
@@ -7,9 +7,9 @@
 import type { Idioma } from './numeros.ts'
 
 declare const __VOZ_EN_VIVO__: boolean
-/** en la máquina de quien prueba, `?viva` la enciende sin clave: las respuestas las imita la prueba */
-const ENSAYO = typeof location !== 'undefined' && location.hostname === 'localhost' && new URLSearchParams(location.search).has('viva')
-const PUESTA = ENSAYO || (typeof __VOZ_EN_VIVO__ !== 'undefined' && __VOZ_EN_VIVO__)
+/** en la máquina de quien prueba no hay servicio: está apagada, y con `?viva` se enciende para que la prueba lo imite */
+const AQUI = typeof location !== 'undefined' && location.hostname === 'localhost'
+const PUESTA = AQUI ? new URLSearchParams(location.search).has('viva') : typeof __VOZ_EN_VIVO__ !== 'undefined' && __VOZ_EN_VIVO__
 const DESCANSO = 120_000
 
 let fallas = 0

@@ -17,8 +17,8 @@ La rama `v20-azul` es una propuesta de rediseño archivada: **no es la web** (pe
 - **Ocean Gadget** (`#innovacion`): funciona de verdad en el navegador (cotiza, agenda, tareas, tiempo, notas; por voz, texto o toque). Código en
   `src/v19/gadget/` (`trato.ts` pasa el usted y el vos a una sola forma, `entiende.ts` lee la frase, `charla.ts` la conversación, `sistema.ts` la ejecuta, `textos.ts` todo lo que dice); una frase que falle va primero a
   `qa/gadget-entiende.test.mjs`, a `qa/gadget-vida.test.mjs` o a `CHARLAS` en `qa/gadget-sistema.test.mjs`. Lo que saldría de la web no se finge.
-  **Habla con una voz natural grabada** (`habla.ts`, `public/v19/voz`), nunca con la del equipo: un texto de `voz` u `otras` que cambie hay que grabarlo otra vez. Con la voz en vivo encendida (clave en Vercel o puente por n8n: `tools/v19/voz/viva.mjs`)
-  dice también los datos y oye mejor (`api/voz.js`, `oidovivo.ts`); apagada no se pide nada. El micrófono dice por qué no abre (`micro.ts`); `/?voz` muestra qué hace. Todo en la séptima parte de `docs/v19/NOTAS.md`; se prueba con
+  **Habla con una voz natural grabada** (`habla.ts`, `public/v19/voz`), nunca con la del equipo: un texto de `voz` u `otras` que cambie hay que grabarlo otra vez. La voz en vivo (encendida por n8n el 29-dic: `tools/v19/voz/viva.mjs`)
+  dice los datos de la persona y la oye igual en todos los navegadores (`api/voz.js`, `oidovivo.ts`); si falla, sigue con las grabaciones y el oído del navegador. El micrófono dice por qué no abre (`micro.ts`); `/?voz` muestra qué hace. Todo en la séptima parte de `docs/v19/NOTAS.md`; se prueba con
   `qa/gadget-voz.cjs` y `qa/gadget-viva.cjs`. Cada teléfono oye y entrega archivos a su manera
   (`equipo.ts`; quinta parte de `docs/v19/NOTAS.md`): lo que cambie ahí se prueba con `qa/gadget-telefono.cjs` y `qa/gadget-safari.py`; que la pantalla llegue en cualquier tamaño y con la red colgada, con `qa/gadget-llega.cjs`. La película en
   `tools/v19/gadget` (Blender; escribe `public/v17/gadget` y `src/v19/gadget/datos.ts`, que no se editan a mano). Es un prototipo: siempre se dice.

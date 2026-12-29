@@ -255,11 +255,11 @@ Rama `mejora/pulido-dic26`. Pedido de Juan Diego: la voz sonaba falsa y el micr�
 La de antes era la que trae el equipo de cada persona, y en muchos suena a robot. Ahora hay una sola por idioma, y es natural: Kate en español (la misma del
 aparato), Olivia en inglés y Yating Lin en chino.
 
-| Qué dice | De dónde sale | ¿Necesita la clave? |
+| Qué dice | De dónde sale | ¿Gasta créditos? |
 |---|---|---|
 | Lo que no lleva datos, y lo que contesta a los ejemplos de la página | 446 grabaciones: `public/v19/voz/<idioma>/<huella>.mp3` | No |
-| Lo que lleva datos: «Son trescientos setenta mil pesos para Laura» | La voz en vivo: `/api/voz` la pide a ElevenLabs y la va entregando mientras se genera | Sí |
-| Lo mismo, sin clave o si el servicio se demora más de 2,6 s | La frase general grabada («Lista. Revisa el total en la pantalla»). Los datos se leen en la pantalla | No |
+| Lo que lleva datos: «Son trescientos setenta mil pesos para Laura» | La voz en vivo: `/api/voz` la pide a ElevenLabs | Sí |
+| Lo mismo, si el servicio está apagado o se demora más de 2,6 s | La frase general grabada («Lista. Revisa el total en la pantalla»). Los datos se leen en la pantalla | No |
 
 - `leer.ts` convierte lo escrito en lo que se dice: «$ 370.000», «3:00 p. m.» o un teléfono van en palabras. Sin eso, la voz leía pesos como dólares.
 - **El nombre de cada grabación sale de su frase.** Si cambias un texto de `voz` u `otras` en `textos.ts`, hay que grabarlo otra vez: las pruebas fallan y dicen
@@ -272,19 +272,21 @@ aparato), Olivia en inglés y Yating Lin en chino.
 3. `python3 tools/v19/voz/monta.py <carpeta>` les quita el silencio de los bordes, las empareja en volumen, borra las que sobran y escribe `voces.ts`.
 4. **Se compara lo entendido con la frase, una por una.** Así se vio que «Done, I deleted…» salía como un nombre propio.
 
-### La voz en vivo (hecha y apagada)
-Hay dos maneras de encenderla. Si están las dos, se usa la primera:
-1. **Con clave propia:** poner `ELEVENLABS_API_KEY` en Vercel y volver a publicar. Es la más rápida, porque la voz suena mientras se genera. La clave solo necesita *Text to
-   Speech* y *Speech to Text*, y conviene ponerle un tope mensual en ElevenLabs. **La variable existe desde el 10-dic, pero está vacía.**
-2. **Por n8n:** publicar el flujo «OCEAN · Voz del gadget (web)», que usa la credencial de ElevenLabs que ya tiene, poner `PUENTE = true` en `tools/v19/voz/viva.mjs` y publicar. La
-   función se presenta con un token calculado a partir de `BAJA_WEBHOOK_URL`, y el flujo solo guarda su huella (patrón «puente con huella» del brain). Si esa variable
-   cambia, `{ que: 'huella', lang: 'es' }` a `/api/voz` en la vista previa da la huella nueva para el flujo.
+### La voz en vivo (encendida el 29-dic por n8n)
+Llega a ElevenLabs de una de dos maneras. Si están las dos, se usa la primera:
+1. **Con clave propia:** `ELEVENLABS_API_KEY` en Vercel. Es la más rápida, porque la voz suena mientras se genera. La clave solo necesita *Text to Speech* y *Speech to Text*, y
+   conviene ponerle un tope mensual en ElevenLabs. **La variable existe desde el 10-dic, pero está vacía**, así que hoy no se usa.
+2. **Por n8n, la que está en uso:** el flujo «OCEAN · Voz del gadget (web)», con la credencial de ElevenLabs que ya tiene y `PUENTE = true` en `tools/v19/voz/viva.mjs`. La función se presenta
+   con un token calculado a partir de `BAJA_WEBHOOK_URL`, y el flujo solo guarda su huella (patrón «puente con huella» del brain). **Si esa variable cambia, la voz en vivo
+   se cae** y el gadget sigue con sus grabaciones: `{ que: 'huella', lang: 'es' }` a `/api/voz` en la vista previa da la huella nueva para el flujo.
+
+Medido en la vista previa: la ficha para oír llega en 0,3 s, y una frase con datos empieza a sonar entre 1 y 1,5 s después de pedirla.
 
 Cómo funciona:
-- Con ella el gadget también **oye** con ElevenLabs (`oidovivo.ts`): abre el micrófono de frente, funciona igual en todos los navegadores y, si el servicio no
+- El gadget también **oye** con ElevenLabs (`oidovivo.ts`): abre el micrófono de frente, funciona igual en todos los navegadores y, si el servicio no
   contesta, sigue con el del navegador sin que la persona haga nada.
-- El sitio lo sabe al armarse (`tools/v19/voz/viva.mjs`), y con eso cambian solas la nota de debajo del gadget y la política de privacidad. El día que se
-  encienda se pone esa fecha en `tools/v18/legales.mjs`.
+- El sitio lo sabe al armarse (`tools/v19/voz/viva.mjs`), y con eso cambian solas la nota de debajo del gadget y la política de privacidad (su fecha, en
+  `tools/v18/legales.mjs`). En `localhost` está apagada: `?viva` la enciende para que la prueba imite el servicio.
 - `VOZ_APAGADA=1` y volver a publicar la apaga. Topes (`api/voz.js`): por persona, 70 frases y 50 escuchas cada 10 minutos; por día, 120.000 letras y 1.500 escuchas
   por cada copia de la función. Por n8n hay además un tope diario para todos juntos, en el nodo «¿Cabe hoy?». Al llegar al tope el gadget sigue con sus grabaciones.
   En el registro no queda nunca lo que se dijo, y el flujo de n8n no guarda sus ejecuciones.
@@ -313,7 +315,7 @@ fecha cae en otro año lo dice («20 de diciembre de 2027»).
 - `qa/gadget-voz.test.mjs`: topes, privacidad, sonido y final de frase. Corre en cada build.
 - `qa/gadget-voz.cjs`: el micrófono en Chrome de computador, con cada causa de la tabla. `qa/voces.cjs` anota qué grabación suena.
 - `qa/gadget-viva.cjs`: la voz en vivo, con el servicio imitado (`?viva`, solo en `localhost`).
-- **Falta oírla y hablarle de verdad:** la voz en vivo con una clave, y un iPhone y un Android.
+- **Falta hablarle con un micrófono de verdad**, y probarla en un iPhone y un Android.
 
 ## Pendiente en el código (sin apuro)
 - `public/` guarda 123 MB de medios de la v3 a la v16 que ninguna página pide (`v3/`, `v6/`, `assets/hero`, `v17/pilotos`, `trabajo/`, `america/`…).
