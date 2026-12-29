@@ -209,6 +209,11 @@
       "statusCode": 301
     },
     {
+      "source": "/estetica",
+      "destination": "/clinicas-esteticas",
+      "permanent": true
+    },
+    {
       "source": "/contacto",
       "destination": "/#contacto",
       "statusCode": 301

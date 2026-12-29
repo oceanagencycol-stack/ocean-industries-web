@@ -57,7 +57,8 @@ export const enlace = (href, txt, extra = '') => `<a href="${esc(href)}"${/^http
 
 /**
  * @param {{ lang: 'es'|'en', path: string, title: string, description?: string, robots?: string, alternates?: string,
- *   og?: string, ld?: object, grupo: string }} p
+ *   og?: string, ld?: object, grupo: string, identidad?: { sector: string, producto: string, origen: string } | null }} p
+ *   `identidad` (content/paginas/demos.mjs) queda en <html>: de ahí la toman la medición y el formulario
  */
 export function cabeza(p) {
   if (p.title.length > 60) throw new Error(`[paginas] título largo (${p.title.length}): ${p.title}`)
@@ -65,7 +66,7 @@ export function cabeza(p) {
   const og = p.og || (p.lang === 'es' ? 'inicio-es' : 'inicio-en')
   return `<!doctype html>
 <!-- generado por tools/v17/seo.mjs (plantilla en tools/v18): no editar a mano -->
-<html lang="${p.lang}" data-pagina="${p.grupo}">
+<html lang="${p.lang}" data-pagina="${p.grupo}"${p.identidad ? ` data-sector="${p.identidad.sector}" data-producto="${p.identidad.producto}" data-origen="${p.identidad.origen}"` : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -93,7 +94,7 @@ export function cabeza(p) {
 `
 }
 
-export function barra({ lang, path, langNav, contacto = true }) {
+export function barra({ lang, path, langNav, contacto = true, reserva = E.booking }) {
   const u = U[lang]
   const a = ([href, t]) => `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${t}</a>`
   const extra = u.menuExtra.filter(([h]) => contacto || h !== '#contacto')
@@ -103,17 +104,17 @@ export function barra({ lang, path, langNav, contacto = true }) {
       <div class="ln-nav__end">
         <nav class="ln-nav__links" aria-label="${u.secciones}">${u.barra.map(a).join('')}</nav>
         <nav class="ln-langs" aria-label="${u.langs}">${langNav}</nav>
-        <a class="ln-nav__cta" href="${E.booking}"${fuera}>${u.reservar}</a>
-        <details class="ln-menu" data-menu><summary aria-label="${u.menu}">${ICONO.menu}</summary><nav aria-label="${u.menu}">${[...u.barra, ...extra].map(a).join('')}<a class="mn__cta" href="${E.booking}"${fuera}>${u.reservar}</a></nav></details>
+        <a class="ln-nav__cta" href="${esc(reserva)}"${fuera}>${u.reservar}</a>
+        <details class="ln-menu" data-menu><summary aria-label="${u.menu}">${ICONO.menu}</summary><nav aria-label="${u.menu}">${[...u.barra, ...extra].map(a).join('')}<a class="mn__cta" href="${esc(reserva)}"${fuera}>${u.reservar}</a></nav></details>
       </div>
     </header>
 `
 }
 
 /** el canal principal del idioma, siempre a un toque; cede el paso al texto igual que en la portada */
-export function dock(lang, mensaje) {
+export function dock(lang, mensaje, reserva = E.booking) {
   const u = U[lang]
-  const [href, icono] = lang === 'es' ? [wa(mensaje), ICONO.wa] : [E.booking, ICONO.cal]
+  const [href, icono] = lang === 'es' ? [wa(mensaje), ICONO.wa] : [reserva, ICONO.cal]
   return `    <aside class="dock" data-dock-bar aria-label="${u.contacto}"><a class="dock__cal" href="${esc(href)}"${fuera} aria-label="${u.escribir}">${icono}<span>${u.escribir}</span></a></aside>
 `
 }
@@ -124,7 +125,7 @@ export const deLaCasa = (lang, whatsapp, linea) => (lang === 'es' ? [whatsapp, l
 /** 2026-12-24 → «24 de diciembre de 2026» o «December 24, 2026» */
 export const fechaLarga = (iso, lang) => new Intl.DateTimeFormat(lang === 'es' ? 'es-CO' : 'en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`))
 
-export function pie({ lang, langNav, mensaje, actualizado }) {
+export function pie({ lang, langNav, mensaje, actualizado, correo = `mailto:${E.email}` }) {
   const u = U[lang]
   return `    <footer class="ln-foot">
       <p class="ln-sea" aria-hidden="true">${u.mar}</p>
@@ -132,7 +133,7 @@ export function pie({ lang, langNav, mensaje, actualizado }) {
         ${u.pie.map(([h, l]) => `<nav aria-label="${h}, ${u.enPie}"><p class="ln-foot__h">${h}</p><ul>${l.map(([x, t]) => `<li>${enlace(x, t)}</li>`).join('')}</ul></nav>`).join('\n        ')}
         <div><p class="ln-foot__h">${u.contacto}</p><ul>
           ${deLaCasa(lang, `<li>${enlace(wa(mensaje), `WhatsApp <span class="nw">${E.whatsappText}</span>`)}</li>`, `<li>${enlace(`tel:${E.phoneUSHref}`, `${u.llamada} <span class="nw">${E.phoneUSText}</span>`)}</li>`)}
-          <li>${enlace(`mailto:${E.email}`, E.email)}</li>
+          <li>${enlace(correo, E.email)}</li>
         </ul></div>
       </div>
       <!--MAR:logo-sin-r-->

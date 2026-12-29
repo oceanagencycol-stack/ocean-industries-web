@@ -38,6 +38,14 @@ test('Cada página antigua redirige con 301 a su equivalente', () => {
   }
 })
 
+test('/estetica es el enlace corto de /clinicas-esteticas: 308, en un salto, y no compite en el buscador', () => {
+  const r = ir('/estetica')
+  assert.equal(r.destination, '/clinicas-esteticas')
+  assert.equal(r.permanent, true, 'permanent es un 308 en Vercel')
+  assert.equal(r.statusCode, undefined)
+  assert.ok(!existsSync('estetica.html') && !sitemap.includes(`${SITE}/estetica<`))
+})
+
 test('El dominio técnico de Vercel lleva al oficial con la misma ruta, y solo ese dominio', () => {
   const [r, ...otras] = TODAS.filter((x) => x.has)
   assert.equal(otras.length, 0)

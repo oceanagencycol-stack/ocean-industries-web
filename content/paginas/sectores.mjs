@@ -95,8 +95,8 @@ export const SECTORES = [
       ['¿Cuánto cuesta un CRM para una clínica estética?', 'Depende de los profesionales, las sedes, los mensajes y los datos que se migran. Lo cotizamos por escrito después de una reunión corta.'],
       ['¿Puedo verlo antes de decidir?', 'Sí. Escríbenos por WhatsApp la palabra AGENDA y te mostramos una demostración con servicios y citas de ejemplo.'],
     ],
-    primary: ['wa', 'Ver la demostración'],
-    secondary: ['cal', 'Reservar cita'],
+    primary: ['demo'],
+    secondary: ['hablar'],
   },
   {
     ...base,
@@ -174,8 +174,8 @@ export const SECTORES = [
       ['How much does a CRM for a med spa cost?', 'It depends on providers, locations, call and message volume and the data to migrate. We quote it in writing after a short meeting.'],
       ['Can I see it before I decide?', 'Yes. We show you a demo with sample services and appointments, and we use made-up data, never a real clinic’s.'],
     ],
-    primary: ['cal', 'Book a demo'],
-    secondary: ['tel', 'Call Ocean'],
+    primary: ['demo'],
+    secondary: ['hablar'],
   },
   // ------------------------------------------------------------------------------------------------ contratistas
   {

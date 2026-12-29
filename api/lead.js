@@ -13,6 +13,9 @@ import { leerContacto } from '../src/v18/contacto-valida.js'
 //   empresa, cargo*, problema, horizonte*, contacto, intencion, servicio, lang, pagina, pais, origen, referencia, recibido
 //   + correo, telefono (E.164 cuando se puede deducir), tipo_contacto, utm_source, utm_medium, utm_campaign, referente
 //   + tamano* (cuántas personas trabajan en la empresa) y entrada (la primera página de la visita), desde el 27-dic-2026
+//   + sector, producto y palabra, desde el 29-dic-2026, solo en las páginas de clínicas, hoteles e inmobiliarias
+//     (estetica|hoteleria|inmobiliario · beauty|hospitality|real-estate · AGENDA|HOTEL|PROYECTO). `palabra` es la de origen: va aparte
+//     porque `origen` ya existía y dice de qué versión de la web llegó
 //   (*) opcionales desde la v18: si la persona no los llena llegan como «Sin indicar», nunca vacíos.
 
 const MAX_BYTES = 8192
@@ -26,7 +29,7 @@ const LIMITS = {
 }
 const OPCIONALES = { cargo: 120, tamano: 40, horizonte: 60 }
 const SIN_INDICAR = 'Sin indicar'
-const CAMPANA = ['utm_source', 'utm_medium', 'utm_campaign', 'referente', 'entrada']
+const CAMPANA = ['utm_source', 'utm_medium', 'utm_campaign', 'referente', 'entrada', 'sector', 'producto', 'palabra']
 const INTENTOS = 2
 const ESPERA_MS = 5000 // por intento
 const LANGS = new Set(['es', 'en', 'zh'])

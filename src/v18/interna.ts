@@ -16,6 +16,8 @@ import { ponerAnio } from '../v19/anio'
 
 const root = document.documentElement
 const lang = root.lang.startsWith('en') ? 'en' : 'es'
+/** la palabra con que el equipo reconoce el sector (AGENDA, HOTEL, PROYECTO); solo en las páginas de producto */
+const palabra = root.dataset.origen
 const TX = {
   es: { problema: 'Cuéntanos en una frase qué quieres resolver.', nombre: 'Escribe el nombre de tu empresa.', revisa: 'Revisa los campos marcados.', corto: 'Cuéntanos un poco más (al menos 10 caracteres).', contacto: 'Déjanos un WhatsApp o un correo válido para poder responderte.', red: 'No pudimos registrar tus respuestas; siguen aquí escritas.', wa: 'Envíalas por WhatsApp', ref: 'Tu referencia', hola: 'Hola OCEAN. Quiero una cotización.', resolver: 'Quiero resolver', empresa: 'Empresa' },
   en: { problema: 'Tell us in one sentence what you want to solve.', nombre: 'Enter your company name.', revisa: 'Please check the highlighted fields.', corto: 'Tell us a bit more (at least 10 characters).', contacto: 'Leave a valid phone number or email so we can reply.', red: 'We could not register your answers; they are still here.', wa: 'Send them on WhatsApp', ref: 'Your reference', hola: 'Hi OCEAN. I would like a quote.', resolver: 'I want to solve', empresa: 'Company' },
@@ -52,7 +54,8 @@ if (guia) void import('./guia').then((m) => m.initGuia(guia)).catch(() => undefi
 // ---- las entradas: un gesto corto cuando cada bloque llega; quien pide quietud no ve ninguna ----
 const con = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(con?.saveData)
-if (!quieto && 'IntersectionObserver' in window) {
+// las páginas de producto se quedan quietas: ahí solo se mueve lo que la persona toca
+if (!quieto && !palabra && 'IntersectionObserver' in window) {
   const piezas = [...document.querySelectorAll<HTMLElement>('.ln-sec > h2, .ln-sec__cab, .ln-grid > li, .ln-work, .ln-related li, .ln-elegir li, .ln-ciudades li, .ln-caso > *, .ln-tabla tr, .ln-hechos > div, .ln-form, .ln-sea')]
   for (const el of piezas) {
     el.setAttribute('data-pieza', '')
@@ -143,7 +146,7 @@ if (form) {
     if (!r.ok) {
       // nunca se dice «recibido» sin serlo: lo escrito se queda y se ofrece otra forma de enviarlo
       const a = document.createElement('a')
-      a.href = `https://wa.me/573122766853?text=${encodeURIComponent(`${TX.hola}\n${TX.resolver}: ${val('problema')}\n${TX.empresa}: ${val('empresa')}`)}`
+      a.href = `https://wa.me/573122766853?text=${encodeURIComponent(`${palabra ? `${palabra}. ` : ''}${TX.hola}\n${TX.resolver}: ${val('problema')}\n${TX.empresa}: ${val('empresa')}`)}`
       a.target = '_blank'
       a.rel = 'noopener'
       a.textContent = TX.wa

@@ -91,6 +91,11 @@ assert.equal(r.status, 422); assert.deepEqual(r.json.fields, ['cargo'])
 // la campaña llega limpia y corta; lo que no se conoce no pasa
 r = await handleLead(req({ ...ok, utm_source: ' google ', referente: 'x'.repeat(200), otra: 'cosa' }), env, fakeFetch)
 assert.equal(sent.body.utm_source, 'google'); assert.equal(sent.body.referente.length, 80); assert.equal('otra' in sent.body, false); assert.equal('utm_medium' in sent.body, false)
+// de qué producto viene (clínicas, hoteles, inmobiliarias): tres campos nuevos, y `origen` sigue diciendo lo de siempre
+r = await handleLead(req({ ...ok, pagina: '/hoteles', sector: 'hoteleria', producto: 'hospitality', palabra: 'HOTEL', origen: 'HOTEL' }), env, fakeFetch)
+assert.equal(r.json.queued, true); assert.deepEqual([sent.body.sector, sent.body.producto, sent.body.palabra, sent.body.lang, sent.body.origen], ['hoteleria', 'hospitality', 'HOTEL', 'es', 'web-v17'])
+r = await handleLead(req(ok), env, fakeFetch)
+for (const k of ['sector', 'producto', 'palabra']) assert.equal(k in sent.body, false, `${k}: las demás páginas no lo mandan`)
 // un tropiezo del webhook se reintenta una vez con la misma referencia; un 4xx no se repite
 let veces = []
 const cojo = async (_u, init) => { veces.push(JSON.parse(init.body).referencia); return veces.length === 1 ? { ok: false, status: 502 } : { ok: true, status: 200 } }

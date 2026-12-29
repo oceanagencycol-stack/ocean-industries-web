@@ -9,6 +9,9 @@
  *  - Nunca lleva datos personales: ni el contacto, ni la empresa, ni lo que la persona escribe.
  * Los nombres de los eventos siguen los de las versiones anteriores (section_view, contact_interaction,
  * booking_interaction, cta_click), para que los reportes continúen; generate_lead es la conversión.
+ *
+ * En las páginas de clínicas, hoteles e inmobiliarias cada evento lleva además `sector`, `producto` y `origen` (de <html data-sector>).
+ * Los cinco pasos de esas páginas, sus nombres y quién manda cada uno: content/paginas/demos.mjs y docs/v21/MEDICION.md.
  */
 const GA_ID = 'G-X204J5B0PQ'
 const HOSTS = /^(www\.)?oceanindustries\.com\.co$/
@@ -29,9 +32,13 @@ const lang = document.documentElement.lang.slice(0, 2)
 /** a qué grupo pertenece la página: la portada, una solución, una ciudad… (sale de <html data-pagina>) */
 const grupo = document.documentElement.dataset.pagina || (/^\/(en|zh)?\/?$/.test(location.pathname) ? 'inicio' : 'otra')
 
+/** de qué producto es la página: palabras fijas del sitio, nunca algo que la persona escribió */
+const { sector, producto, origen } = document.documentElement.dataset
+const DEL_PRODUCTO: Datos = sector ? { sector, producto, origen } : {}
+
 export function track(evento: string, datos: Datos = {}): void {
   if (!mide || !w.gtag) return
-  w.gtag('event', evento, { ...datos, idioma: lang })
+  w.gtag('event', evento, { ...DEL_PRODUCTO, ...datos, idioma: lang })
 }
 
 const EEE = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']
@@ -57,7 +64,9 @@ export function initMedir(): void {
   w.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: EEE })
   w.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' })
   w.gtag('js', new Date())
-  w.gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, content_group: grupo, content_language: lang })
+  w.gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, content_group: grupo, content_language: lang, ...DEL_PRODUCTO, ...(sector && { send_page_view: false }) })
+  // en esas páginas la visita se manda aquí, una sola vez, para que traiga los mismos datos que los pasos que siguen
+  if (sector) track('page_view', { resultado: 'vista' })
 
   // la etiqueta entra con la primera acción de la persona o a los 3,5 s: nunca compite con la primera pantalla
   let pedido = false
@@ -102,7 +111,9 @@ export function initMedir(): void {
       const href = a.getAttribute('href') || ''
       const donde = lugar(a)
       if (a.dataset.lang && a.closest('nav')) return track('language_change', { destino: a.dataset.lang, lugar: donde })
-      if (/^https:\/\/(wa\.me|api\.whatsapp\.com)/.test(href)) return track('contact_interaction', { channel: 'whatsapp', location: donde })
+      // abrir la demo es probarla: ni contacto ni solicitud. Pedirla por WhatsApp sí es un contacto, y dice para qué
+      if (a.dataset.demo !== undefined) return track('demo_open', { lugar: donde, resultado: 'abierta' })
+      if (/^https:\/\/(wa\.me|api\.whatsapp\.com)/.test(href)) return track('contact_interaction', { channel: 'whatsapp', location: donde, motivo: a.dataset.motivo })
       if (href.startsWith('tel:')) return track('contact_interaction', { channel: 'phone', location: donde })
       if (href.startsWith('sms:')) return track('contact_interaction', { channel: 'sms', location: donde })
       if (href.startsWith('mailto:')) return track('contact_interaction', { channel: 'email', location: donde })

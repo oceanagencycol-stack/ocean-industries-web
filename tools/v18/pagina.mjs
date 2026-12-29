@@ -6,6 +6,7 @@
  */
 import { sello } from '../v19/sello.mjs'
 import { E } from '../v17/entidad.mjs'
+import { enlacesDe } from '../v21/enlaces.mjs'
 import { clipHtml } from '../../src/pilotos/c/build/obras.ts'
 import { casa, casos, ciudades, datos, elegir, fundador, guia, llamada, migas, perfiles, precio, saber, sectores, tabla, tarjetas, TX } from './bloques.mjs'
 import { barra, cabeza, deLaCasa, dock, enlace, esc, fechaLarga, ICONO, pie, U, wa } from './cascara.mjs'
@@ -43,9 +44,10 @@ const TEMA = {
   projects: { servicio: 'explore', ej: { es: 'Ej.: quiero una tienda como la de Naidikó para mi negocio', en: 'E.g., I want a store like Naidikó’s for my business' }, wa: { es: 'Hola OCEAN, vi sus proyectos y quiero algo así.', en: 'Hi OCEAN, I saw your projects and I would like something similar.' } },
   guide: { servicio: 'ai', ej: { es: 'Ej.: nuestro agente se inventa los precios', en: 'E.g., our agent makes up prices' }, wa: { es: 'Hola OCEAN, leí la guía de pruebas y quiero que revisen mi agente.', en: 'Hi OCEAN, I read the checklist and I would like you to review my agent.' } },
 }
-// por tipo de negocio: el mensaje empieza por la palabra con que el equipo reconoce el caso
+// por tipo de negocio: el mensaje empieza por la palabra con que el equipo reconoce el caso. Los de clínicas, hoteles e inmobiliarias están
+// en content/paginas/demos.mjs, junto a su demo
 Object.assign(TEMA, {
-  clinicas: { servicio: 'ai', ej: { es: 'Ej.: nos escriben de noche y nadie alcanza a dar la cita', en: 'E.g., people write at night and nobody books them' }, wa: { es: 'AGENDA. Hola OCEAN, tengo una clínica estética y quiero ver la demostración.', en: 'Hi OCEAN, I run an aesthetic clinic and I would like to see the demo.' } },
+  clinicas: { servicio: 'ai', ej: { es: 'Ej.: nos escriben de noche y nadie alcanza a dar la cita', en: 'E.g., people write at night and nobody books them' } },
   contratistas: { servicio: 'web', ej: { es: 'Ej.: mi web no trae llamadas', en: 'E.g., my website does not bring calls' }, wa: { es: 'LOCAL. Hola OCEAN, soy contratista y quiero que revisen mi web.', en: 'LOCAL. Hi OCEAN, I am a contractor and I would like a website review.' } },
   cotizaciones: { servicio: 'automation', ej: { es: 'Ej.: enviamos cotizaciones y nadie les hace seguimiento', en: 'E.g., we send quotes and nobody follows up' }, wa: { es: 'SEGUIMIENTO. Hola OCEAN, queremos ordenar el seguimiento de nuestras cotizaciones.', en: 'Hi OCEAN, we would like to organize our quote follow-up.' } },
 })
@@ -134,13 +136,15 @@ export function imagenesDe(r, obra) {
 /**
  * @param {any} r una página de content/paginas
  * @param {{ obra: (id: string) => any, productos: any[], ruta: [string, string][], ld: object, alternates: string, langNav: string,
- *   topics: [string, string][], nombre: (slug: string) => string, actualizado: string }} ctx
+ *   topics: [string, string][], nombre: (slug: string) => string, actualizado: string, demos?: Record<string, string|null> }} ctx
  */
 export function pagina(r, ctx) {
   const l = r.lang, t = T[l], u = U[l], tema = temaDe(r), path = `/${r.slug}`
   const inicio = l === 'es' ? '/?lang=es' : '/en'
-  const mensaje = tema.wa[l]
-  const canal = { tel: `tel:${E.phoneUSHref}`, cal: E.booking, wa: wa(mensaje), home: u.home }
+  // clínicas, hoteles e inmobiliarias: su demo y su palabra de origen van en cada enlace (tools/v21/enlaces.mjs)
+  const x = enlacesDe(r.market, l, ctx.demos)
+  const mensaje = x ? x.mensaje : tema.wa[l]
+  const canal = { tel: `tel:${E.phoneUSHref}`, cal: x ? x.reserva : E.booking, wa: wa(mensaje), home: u.home, hablar: x?.hablar.href }
   const nombreDemo = (d) => DEMO[l][d][0]
 
   const una = ([tipo, id, forzar], sizes, primera) => {
@@ -165,7 +169,7 @@ export function pagina(r, ctx) {
         <${etiqueta} class="ln-grid${extra}">${items.map(([n, d, href]) => `<li><h3>${href ? `<a href="${href}">${esc(n)}</a><i aria-hidden="true">${ICONO.flecha}</i>` : esc(n)}</h3><p>${esc(d)}</p></li>`).join('')}</${etiqueta}>
       </section>
 `
-  const accion = ([k, txt], clase) => `<a class="${clase}" href="${esc(canal[k])}"${/^https:/.test(canal[k]) ? ' target="_blank" rel="noopener"' : ''}>${txt}${clase === 'btn' ? ` <i aria-hidden="true">${ICONO.flecha}</i>` : ''}</a>`
+  const accion = ([k, txt = x?.[k]?.texto], clase) => (k === 'demo' ? botonDemo(x) : `<a class="${clase}" href="${esc(canal[k])}"${/^https:/.test(canal[k]) ? ' target="_blank" rel="noopener"' : ''}>${txt}${clase === 'btn' ? ` <i aria-hidden="true">${ICONO.flecha}</i>` : ''}</a>`)
   /** para las tarjetas del índice: la imagen principal de cada solución */
   const tarjeta = (slug) => {
     const m = { 'agentes-ia': 'voice', 'ai-agents': 'voice', 'software-empresarial': 'operations', 'business-software': 'operations', 'desarrollo-web': 'web', 'web-development': 'web', 'marketing-crecimiento': 'growth', 'growth-marketing': 'growth' }[slug]
@@ -241,24 +245,27 @@ export function pagina(r, ctx) {
           perfiles(r)
 
   return (
-    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about || r.proceso ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.sector ? 'sector' : r.topic ? 'solucion' : 'ciudad' }) +
+    cabeza({ lang: l, path, title: r.title, description: r.description, robots: r.noindex ? 'noindex, follow' : undefined, alternates: r.noindex ? '' : ctx.alternates, og: r.noindex ? undefined : r.slug, ld: ctx.ld, grupo: r.about || r.proceso ? 'empresa' : r.proyectos ? 'proyectos' : r.guia_ ? 'guia' : r.indice ? 'indice' : r.sector ? 'sector' : r.topic ? 'solucion' : 'ciudad', identidad: x }) +
     `  <body class="in">
-${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex })}    <main id="main" tabindex="-1">
+${barra({ lang: l, path, langNav: ctx.langNav, contacto: !r.noindex, reserva: x?.reserva })}    <main id="main" tabindex="-1">
 ` +
     portada +
     cuerpo +
     preguntas +
-    (r.noindex ? '' : contacto(l, tema, mensaje)) +
+    (r.noindex ? '' : contacto(l, tema, mensaje, x)) +
     relacionadas +
     `    </main>
-${r.noindex ? '' : dock(l, mensaje)}${pie({ lang: l, langNav: ctx.langNav, mensaje, actualizado: r.noindex || r.guia_ ? '' : ctx.actualizado })}  </body>
+${r.noindex ? '' : dock(l, mensaje, x?.reserva)}${pie({ lang: l, langNav: ctx.langNav, mensaje, actualizado: r.noindex || r.guia_ ? '' : ctx.actualizado, correo: x?.correo })}  </body>
 </html>
 `
   )
 }
 
+/** abre la demo en otra pestaña o, mientras no esté publicada, la pide por WhatsApp. Son dos cosas distintas y se miden aparte */
+export const botonDemo = (x) => `<a class="btn btn--llana" href="${esc(x.demo.href)}" target="_blank" rel="${x.demo.publicada ? 'noopener nofollow" data-demo' : 'noopener" data-motivo="demo"'}>${esc(x.demo.texto)}</a>`
+
 /** el formulario corto: tres respuestas, a /api/lead con la solución de la página ya marcada */
-function contacto(l, tema, mensaje) {
+function contacto(l, tema, mensaje, x) {
   const t = T[l], u = U[l]
   return `      <section class="ln-sec ln-contacto" id="contacto" aria-labelledby="h-ch">
         <div class="ln-contacto__txt">
@@ -267,11 +274,11 @@ function contacto(l, tema, mensaje) {
           <p class="ln-contacto__h" id="h-directo">${t.directo}</p>
           <ul class="ln-ch" aria-labelledby="h-directo">
             ${deLaCasa(l, `<li>${enlace(wa(mensaje), `<b>WhatsApp</b><span>${E.whatsappText}</span>`, ' data-lead-wa')}</li>`, `<li>${enlace(`tel:${E.phoneUSHref}`, `<b>${u.llamada}</b><span>${E.phoneUSText}</span>`)}</li>`)}
-            <li>${enlace(`mailto:${E.email}`, `<b>${u.correo}</b><span>${E.email}</span>`)}</li>
+            <li>${enlace(x?.correo || `mailto:${E.email}`, `<b>${u.correo}</b><span>${E.email}</span>`)}</li>
           </ul>
         </div>
         <form class="ln-form" data-lead data-lead-corto data-servicio="${tema.servicio}" method="get" action="${E.booking}" target="_blank" aria-labelledby="h-ch" aria-describedby="f-priv">
-          <div class="ln-form__campos" data-campos>
+          ${x ? `<input type="hidden" name="notes" value="${esc(mensaje)}" />\n          ` : ''}<div class="ln-form__campos" data-campos>
             <label class="ln-f"><span>${t.problema}</span><textarea name="problema" required minlength="10" maxlength="1000" rows="4" placeholder="${esc(tema.ej[l])}"></textarea></label>
             <label class="ln-f"><span>${t.empresa}</span><input name="empresa" autocomplete="organization" required minlength="2" maxlength="120" placeholder="${t.empresaPh}" /></label>
             <label class="ln-f" data-lead-contact hidden><span>${t.contacto}</span><input name="contacto" type="text" inputmode="email" autocomplete="email" maxlength="160" disabled placeholder="${esc(t.contactoPh)}" /><small>${t.ayuda}</small></label>
@@ -284,7 +291,7 @@ function contacto(l, tema, mensaje) {
             <p class="ln-form__h" tabindex="-1">${t.listo}</p>
             <p>${t.listoP}</p>
             <p class="ln-form__ref" data-lead-ref hidden></p>
-            <a class="btn" href="${E.booking}" target="_blank" rel="noopener">${t.agenda} <i aria-hidden="true">${ICONO.flecha}</i></a>
+            <a class="btn" href="${esc(x?.reserva || E.booking)}" target="_blank" rel="noopener">${t.agenda} <i aria-hidden="true">${ICONO.flecha}</i></a>
           </div>
         </form>
       </section>

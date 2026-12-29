@@ -340,6 +340,11 @@ main:focus {
   width: 14px;
   height: 14px;
 }
+/* solo la palabra: abre la demo o la pide */
+.btn--llana {
+  justify-content: center;
+  padding: 8px 30px;
+}
 .btn:active {
   transform: scale(0.98);
 }
