@@ -7,6 +7,10 @@
 import handler, { handleLead } from '../api/lead.js'
 import { aE164, leerContacto } from '../src/v18/contacto-valida.js'
 import assert from 'node:assert/strict'
+// estas pruebas corren también en Vercel, donde la variable de verdad está puesta: sin esto, cada publicación mandaba un cliente
+// inventado a n8n (pasó el 29-dic-2026)
+delete process.env.LEAD_WEBHOOK_URL
+globalThis.fetch = () => Promise.reject(new Error('las pruebas no salen a internet'))
 // las respuestas de error dejan el registro en el log a propósito: aquí no ensucian la salida
 console.log = ((f) => (...a) => (String(a[0]).startsWith('[lead]') ? undefined : f(...a)))(console.log)
 console.error = console.info = () => {}

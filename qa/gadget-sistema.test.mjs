@@ -620,3 +620,11 @@ test('una fecha que ya pasó este año es la del que viene, y lo dice', () => {
   // la de dentro de unos días no necesita el año, aunque ya sea otro
   assert.doesNotMatch(dia('es', 'cita con Laura el 5 de enero a las 3'), /2027/)
 })
+
+test('un aviso para mañana dice que es mañana', () => {
+  const s = (lang, frase) => crearSistema({ lang, ahora: () => new Date(2026, 11, 29, 12, 0).getTime() }).decir(frase).texto
+  assert.match(s('es', 'recuérdame llamar a Carlos mañana a las 10 de la mañana'), /Te aviso mañana a las 10:00/)
+  assert.match(s('en', 'remind me to call Carlos tomorrow at 10 am'), /let you know tomorrow at 10:00/)
+  assert.match(s('zh', '提醒我明天上午十点给王先生打电话'), /明天.*提醒你/)
+  assert.doesNotMatch(s('es', 'recuérdame llamar a Carlos hoy a las 4 de la tarde'), /mañana/)
+})

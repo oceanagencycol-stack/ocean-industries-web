@@ -468,7 +468,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     vista = { v: 'lista', de: 'tareas' }
     // que se oiga para cuándo quedó: así se nota si entendió otro día
     const dia = f === undefined ? '' : mismoDia(f, new Date(ahora())) ? T.hoy : mismoDia(f, new Date(ahora() + DIA)) ? T.manana : T.elDia(elDe(f))
-    return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), T.alas(F.hora(f))), { tono: 'listo' }) : r('tarea', 'tareaLista', dia ? T.anotadoPara(minus(que), minus(dia), c?.hora ? T.alas(F.hora(f!)) : undefined) : T.anotado(minus(que)), { tono: 'listo' })
+    return avisa ? r('tarea_aviso', 'tareaAviso', T.aviso(minus(que), `${dia === T.hoy ? '' : `${minus(dia)} `}${T.alas(F.hora(f))}`), { tono: 'listo' }) : r('tarea', 'tareaLista', dia ? T.anotadoPara(minus(que), minus(dia), c?.hora ? T.alas(F.hora(f!)) : undefined) : T.anotado(minus(que)), { tono: 'listo' })
   }
   function completa(t: Tarea): Respuesta {
     t.hecha = !t.hecha
