@@ -72,7 +72,11 @@ export async function atiende(req, env, pide = globalThis.fetch, ahora = Date.no
     }
   }
   if (!b || typeof b !== 'object' || Array.isArray(b) || !Object.hasOwn(VOCES, b.lang)) return no(422, 'fields')
-  if (env.VOZ_APAGADA === '1' || !env.ELEVENLABS_API_KEY) return no(503, 'apagada')
+  if (env.VOZ_APAGADA === '1' || !env.ELEVENLABS_API_KEY) {
+    // PRUEBA (esta rama nada más): ¿la variable existe y viene vacía, o ni siquiera llega? Solo sí o no, nunca el valor
+    const hay = (k) => (env[k] === undefined ? 'no llega' : env[k] === '' ? 'vacía' : /^\s|\s$/.test(env[k]) ? 'con espacios' : 'con valor')
+    return no(503, 'apagada', env.VERCEL_ENV === 'preview' ? { hay: Object.fromEntries(['ELEVENLABS_API_KEY', 'LEAD_WEBHOOK_URL', 'BAJA_WEBHOOK_URL', 'N8N_WEBHOOK_URL', 'VOZ_APAGADA'].map((k) => [k, hay(k)])) } : {})
+  }
   const clave = { 'xi-api-key': env.ELEVENLABS_API_KEY }
   const ensayo = env.VERCEL_ENV !== 'production'
 
