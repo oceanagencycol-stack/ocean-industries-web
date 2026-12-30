@@ -1,3 +1,4 @@
+import { alDia } from './_n8n.js'
 // /api/unsubscribe.js — Vercel Function (Node, sin dependencias)
 // La baja de los correos de prospección de OCEAN, en el dominio de OCEAN (20-dic-2026, pedido de Juan: «que el correo
 // no se vea poco profesional»). Antes, el pie de cada correo y la cabecera List-Unsubscribe enlazaban directo al webhook
@@ -111,7 +112,7 @@ export async function handleUnsubscribe(req, env, fetchImpl = globalThis.fetch, 
   if (!token) return wantsHtml ? { status: 400, type: 'html', body: PAGES.invalid() } : { status: 400, type: 'text', body: 'Invalid link' }
   if (limited(req.ip || 'sin-ip', now)) return { status: 429, type: 'text', body: 'Too many requests' }
 
-  const hook = String(env.BAJA_WEBHOOK_URL || '').trim()
+  const hook = alDia(env.BAJA_WEBHOOK_URL).trim()
   if (!/^https:\/\/[^\s?#]+$/.test(hook)) {
     console.error('[unsubscribe] falta BAJA_WEBHOOK_URL; token para procesar a mano:', token)
     return wantsHtml ? { status: 200, type: 'html', body: PAGES.received() } : { status: 200, type: 'text', body: 'Request received' }

@@ -1,3 +1,4 @@
+import { alDia } from './_n8n.js'
 import { randomUUID } from 'node:crypto'
 import { leerContacto } from '../src/v18/contacto-valida.js'
 // /api/lead.js — Vercel Function (Node, sin dependencias)
@@ -132,7 +133,7 @@ export async function handleLead(req, env, fetchImpl = globalThis.fetch, now = D
     if (v) payload[k] = v
   }
 
-  const hook = env.LEAD_WEBHOOK_URL
+  const hook = alDia(env.LEAD_WEBHOOK_URL)
   if (!hook) {
     console.log('[lead] sin LEAD_WEBHOOK_URL: registro solo en el log', JSON.stringify(payload))
     return { status: 202, json: { ok: true, queued: false, mensaje: MENSAJE[lang] } }

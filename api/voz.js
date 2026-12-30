@@ -15,6 +15,7 @@
 //
 // El núcleo (`atiende`) es puro: lo usan esta función, la respuesta simulada de `vite preview` y las pruebas.
 
+import { alDia } from './_n8n.js'
 import { createHash, createHmac } from 'node:crypto'
 import { PUENTE } from '../tools/v19/voz/viva.mjs'
 
@@ -70,7 +71,8 @@ export function puente(env) {
   if (!URL.canParse(secreto)) return null
   const token = createHmac('sha256', secreto).update('ocean-web/voz/v1').digest('hex')
   const huella = createHash('sha256').update(token).digest('hex')
-  return { url: new URL(`/webhook/voz-${huella.slice(0, 24)}`, secreto).href, token, huella }
+  // el secreto es la dirección de siempre (de ella sale la huella); lo que cambia es a dónde se llama
+  return { url: new URL(`/webhook/voz-${huella.slice(0, 24)}`, alDia(secreto)).href, token, huella }
 }
 
 /**

@@ -1,3 +1,4 @@
+import { alDia } from './_n8n.js'
 // /api/agente.js — Vercel Serverless Function
 // Proxy seguro entre el chat de la web y tu workflow de n8n.
 // El frontend llama a /api/agente; esta función reenvía el mensaje al webhook de n8n.
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
 
     // URL del WEBHOOK de tu workflow de n8n (NO la API key del panel).
     // Se configura en Vercel como variable de entorno N8N_WEBHOOK_URL.
-    const webhook = process.env.N8N_WEBHOOK_URL;
+    const webhook = alDia(process.env.N8N_WEBHOOK_URL);
     if (!webhook) {
       return res.status(200).json({
         reply:
