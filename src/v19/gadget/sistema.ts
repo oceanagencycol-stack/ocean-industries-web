@@ -1370,7 +1370,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
     mejor: (versiones: string[]) => {
       const xs = versiones.map((x) => ({ x, o: entender(x, lang, new Date(ahora()), contexto()) }))
       const a = xs.find(({ o }) => o.t !== 'nose' && !(o.t === 'clima' && o.vaga)) ?? xs[0]
-      const entera = (o: Orden) => (o.t === 'cotizar' ? o.renglones.length > 0 && o.renglones.every((y) => y.precio && !y.supuesta) : o.t === 'cita' ? Boolean(o.cuando?.hora) : true)
+      const entera = (o: Orden) => (o.t === 'cotizar' ? o.renglones.length > 0 && o.renglones.every((y) => (y.precio || o.total) && !y.supuesta) : o.t === 'cita' ? Boolean(o.cuando?.hora) : true)
       return conPrecio((entera(a.o) ? a : (xs.find(({ o }) => o.t === a.o.t && entera(o)) ?? a)).x, true)
     },
     /** cuánto silencio esperar después de lo que va diciendo, en milisegundos: poco si ya está completo, más si le falta algo */
@@ -1395,7 +1395,7 @@ export function crearSistema({ lang, ahora, memoria, oye = () => true, entrega =
           return 750
         case 'cotizar':
           // «…a 18» puede seguir en «quinientos»
-          return !o.renglones.length || o.renglones.some((x) => !x.precio) ? 2400 : /(?:\d|[零一二三四五六七八九十百千万])$/.test(p) ? 1400 : 1100
+          return !o.renglones.length || (!o.total && o.renglones.some((x) => !x.precio)) ? 2400 : /(?:\d|[零一二三四五六七八九十百千万])$/.test(p) ? 1400 : 1100
         case 'cita':
           return o.cuando?.hora || (falta === 'cuando' && o.cuando) ? 1100 : 2200
         case 'tarea':

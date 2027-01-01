@@ -739,6 +739,8 @@ test('un precio dado por el total se reparte, y no se multiplica', () => {
   dice('es', [['Cotiza 5 estaciones totales a 8 millones.', '$ 40.000.000']])
   dice('en', [shirts, ['Make it 25 total.', '$462.50'], ['10% off the total.', '$416.25']])
   dice('zh', [zh, ['一共30件。', 'US$540']])
+  // y contesta igual de rápido: ya está completa, no hay que esperar a que siga
+  for (const [l, f] of [['es', 'Cotiza dos pares de zapatos por 300 000 en total para Laura.'], ['en', 'Quote 10 chairs for 500 in total.']]) assert.equal(crearSistema({ lang: l, ahora: () => 0 }).pausa(f), 1100, f)
 })
 
 test('una nota es una nota aunque hable de facturas, y cada cosa por hacer sale aparte', () => {
