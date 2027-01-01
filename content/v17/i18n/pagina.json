@@ -542,7 +542,12 @@
   "Una mano toca el gadget sobre una mesa de madera, junto a un café.": "A hand touches the gadget on a wooden table, next to a coffee.",
   "En la mesa": "At the desk",
   "Pregunta qué quedó pendiente antes de empezar el día.": "Ask what is pending before you start the day.",
-  "Pide insumos con un toque, en pleno servicio.": "Order supplies with one tap, mid-service."
+  "Pide insumos con un toque, en pleno servicio.": "Order supplies with one tap, mid-service.",
+  "Feliz año 2027. Gracias por elegirnos.": "Happy New Year 2027. Thank you for choosing us.",
+  "Feliz año": "Happy",
+  "Gracias por elegirnos.": "Thank you for choosing us.",
+  "Feliz 2027. Gracias por elegirnos. Ver el saludo otra vez": "Happy 2027. Thank you for choosing us. Play the greeting again",
+  "Feliz año. Gracias por elegirnos.": "Happy New Year. Thank you for choosing us."
  },
  "zh": {
   "Desarrollo web": "网站开发",
@@ -1086,6 +1091,11 @@
   "Una mano toca el gadget sobre una mesa de madera, junto a un café.": "木桌上，一只手轻触咖啡旁的设备。",
   "En la mesa": "在桌边",
   "Pregunta qué quedó pendiente antes de empezar el día.": "开始一天之前，问问还有什么待办。",
-  "Pide insumos con un toque, en pleno servicio.": "营业高峰时，轻触即可订购食材。"
+  "Pide insumos con un toque, en pleno servicio.": "营业高峰时，轻触即可订购食材。",
+  "Feliz año 2027. Gracias por elegirnos.": "2027 新年快乐，感谢你选择我们。",
+  "Feliz año": "新年快乐",
+  "Gracias por elegirnos.": "感谢你选择我们。",
+  "Feliz 2027. Gracias por elegirnos. Ver el saludo otra vez": "2027 新年快乐，感谢你选择我们。再看一次祝福",
+  "Feliz año. Gracias por elegirnos.": "新年快乐，感谢你选择我们。"
  }
 }

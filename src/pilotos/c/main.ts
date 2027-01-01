@@ -23,6 +23,7 @@ import './canales.css'
 import './type.css'
 import './editorial.css'
 import '../../v18/pulido.css'
+import '../../v21/ano.css'
 import { mountInno } from './inno'
 import { mountLab } from './lab'
 import { mountEditorialLab } from './editorial-lab'
@@ -39,7 +40,7 @@ import { ponerAnio } from '../../v19/anio'
 import { iniciarMar } from '../../v19/mar'
 import { iniciarLejos } from '../../v19/lejos'
 import { porTurnos } from '../../v19/turnos'
-import { clamp, damp, initScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
+import { clamp, damp, initScroll, lockScroll, loop, onScroll, onTick, lite, reduced, reveals, scrollY, smooth } from '../comun/scroll'
 import { CALL, envAt, mountCall, whoAt, type CallState } from '../comun/call'
 
 const root = document.documentElement
@@ -459,7 +460,14 @@ function placeCues() {
   cueEls.forEach((li, i) => li.style.setProperty('--x', `${(xs[i] - Math.max(0, over) * (i / Math.max(1, xs.length - 1))).toFixed(1)}px`))
 }
 if (!lite) placeCues()
-runIntro(() => { sheetReady = true; loop.wake(3500) })
+const abrirHoja = () => { sheetReady = true; loop.wake(3500) }
+// en los primeros días de enero la primera visita ve el saludo de año nuevo en lugar de la película (src/v21/ano.ts)
+if (root.classList.contains('ano-on')) {
+  document.querySelector('[data-intro]')?.remove()
+  try { localStorage.setItem('oc-2027', '1'); sessionStorage.setItem('oc-c-intro', '1') } catch {}
+  import('../../v21/ano').then((m) => m.saludar(abrirHoja)).catch(() => { root.classList.remove('ano-on'); lockScroll(false); abrirHoja() })
+} else runIntro(abrirHoja)
+document.querySelector('[data-ano-otra]')?.addEventListener('click', () => void import('../../v21/ano').then((m) => m.saludar()).catch(() => undefined))
 // el idioma elegido a mano se respeta siempre (el middleware no vuelve a redirigir)
 // y quien cambia de idioma a mitad de camino sigue en la misma sección (no vuelve a la portada)
 document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((a) =>

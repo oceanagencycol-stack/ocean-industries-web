@@ -162,7 +162,7 @@ test('Intro first paint has no unprepared caption or unpositioned SVG',()=>{
  const css=read('src/pilotos/c/intro.css'),stage=read('src/pilotos/c/c.css'),intro=read('src/pilotos/c/intro.ts'),main=read('src/pilotos/c/main.ts');
  const cap=css.match(/\.intro__cap\s*\{([^}]+)\}/)[1];assert.match(cap,/opacity:\s*0/);assert.match(cap,/visibility:\s*hidden/);
  assert.match(css,/\.intro\.is-playing \.intro__cap\.is-on/);assert.doesNotMatch(intro,/caps\.forEach\(letters\)|function letters\(/);assert.doesNotMatch(css,/\.intro__cap \.ch|\.intro__cap \.w/);assert.doesNotMatch(css,/\.intro__logo\s*\{[^}]*animation:/);
- assert.match(stage,/\.draw__svg:not\(\[data-draw-ready\]\)\s*\{ visibility: hidden/);assert.match(main,/if \(sheetReady\) svg\.setAttribute\('data-draw-ready'/);assert.match(main,/runIntro\(\(\) => \{ sheetReady = true; loop\.wake\(3500\)/);
+ assert.match(stage,/\.draw__svg:not\(\[data-draw-ready\]\)\s*\{ visibility: hidden/);assert.match(main,/if \(sheetReady\) svg\.setAttribute\('data-draw-ready'/);assert.match(main,/const abrirHoja = \(\) => \{ sheetReady = true; loop\.wake\(3500\)/);assert.match(main,/runIntro\(abrirHoja\)/);
 });
 
 test('Hero art and copy occupy disjoint layout cells; Faro entry hides covered copy',()=>{

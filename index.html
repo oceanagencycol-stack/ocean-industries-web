@@ -28,9 +28,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="OCEAN. Crece con tecnología. Sistematiza y automatiza." />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Antes de pintar: qué visita es (teléfono, movimiento reducido, ya vio la intro). Así nadie ve un destello de la
+    <!-- Antes de pintar: qué visita es (teléfono, movimiento reducido, ya vio la intro, temporada de año nuevo). Así nadie ve un destello de la
          intro que no le toca. Va por hash en la CSP (vercel.json); si cambia, el build falla y da el hash nuevo. -->
-    <script data-ocean-boot>(function(w,d){var r=d.documentElement.classList,n=navigator,c=n.connection||{},m=function(q){return w.matchMedia(q).matches},q=location.search,calm=m('(prefers-reduced-motion: reduce)')||!!c.saveData,lite=m('(pointer: coarse)')||w.innerWidth<=760||!!c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')||(n.deviceMemory!==undefined&&n.deviceMemory<=2),seen=false;try{seen=sessionStorage.getItem('oc-c-intro')==='1'}catch(e){}r.add('js');if(lite)r.add('lite');if(lite||calm)r.add('rm');if(calm)r.add('calm');r.add(/[?&]nointro/.test(q)||(!/[?&]intro(=|&|$)/.test(q)&&(lite||calm||seen||location.hash.length>1))?'no-intro':'intro-on');setTimeout(function(){if(!w.oceanReady){r.remove('js','intro-on');r.add('no-intro')}},8000)})(window,document)</script>
+    <script data-ocean-boot>(function(w,d){var r=d.documentElement.classList,n=navigator,c=n.connection||{},m=function(q){return w.matchMedia(q).matches},q=location.search,calm=m('(prefers-reduced-motion: reduce)')||!!c.saveData,lite=m('(pointer: coarse)')||w.innerWidth<=760||!!c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||'')||(n.deviceMemory!==undefined&&n.deviceMemory<=2),seen=false;try{seen=sessionStorage.getItem('oc-c-intro')==='1'}catch(e){}var t=Date.now(),z=/[?&]2027/.test(q),hola=false;if(z||(t>=Date.UTC(2027,0,1,5)&&t<Date.UTC(2027,0,18,5))){r.add('fin-ano');try{hola=localStorage.getItem('oc-2027')!=='1'}catch(e){hola=!seen}hola=z||(hola&&!calm&&!/[?&](nointro|intro)/.test(q)&&location.hash.length<2&&!navigator.webdriver)}r.add('js');if(hola)r.add('ano-on');if(lite)r.add('lite');if(lite||calm)r.add('rm');if(calm)r.add('calm');r.add(/[?&]nointro/.test(q)||(!/[?&]intro(=|&|$)/.test(q)&&(hola||lite||calm||seen||location.hash.length>1))?'no-intro':'intro-on');setTimeout(function(){if(!w.oceanReady){r.remove('js','intro-on','ano-on');r.add('no-intro')}},8000)})(window,document)</script>
     <!-- la página siguiente se va pidiendo cuando el puntero se acerca al enlace -->
     <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
     <!--ENTIDAD-->
@@ -38,6 +38,19 @@
   </head>
   <body class="pc">
     <a class="skip" href="#contenido">Ir al contenido principal</a>
+
+    <!-- el saludo de año nuevo (1 al 17 de enero de 2027): la marea cubre el 2026 y deja el 2027 (src/v21/ano.ts) -->
+    <div class="ano" data-ano role="dialog" aria-modal="true" aria-label="Feliz año 2027. Gracias por elegirnos." tabindex="-1">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="a2" overflow="visible"><path d="M34 230Q40 142 92 77Q144 13 231 -22Q317 -56 426 -56Q530 -56 607 -25Q685 7 728 63Q771 119 771 193Q771 250 740 300Q709 349 643 397Q577 444 470 496L264 599L256 546H792V710H50V566L372 385Q447 342 489 313Q530 283 548 258Q565 233 565 205Q565 174 548 152Q532 129 499 116Q466 103 418 103Q358 103 320 120Q282 138 263 166Q244 195 240 230Z"/></symbol><symbol id="a0" overflow="visible"><path d="M463 726Q335 726 240 678Q145 629 94 541Q42 453 42 335Q42 217 94 129Q145 41 240 -8Q335 -56 463 -56Q590 -56 685 -8Q779 41 831 129Q883 217 883 335Q883 453 831 541Q779 629 685 678Q590 726 463 726ZM463 558Q564 558 620 499Q676 441 676 335Q676 228 620 170Q564 112 463 112Q362 112 305 170Q248 228 248 335Q248 441 305 500Q362 558 463 558Z"/></symbol><symbol id="a6" overflow="visible"><path d="M449 -56Q546 -56 622 -27Q697 3 744 53Q790 104 800 167H608Q594 137 558 116Q522 95 454 95Q381 95 332 122Q284 150 260 201Q237 252 237 327Q237 408 263 463Q289 518 338 546Q387 574 458 574Q507 574 541 560Q574 547 591 523Q608 500 608 472Q608 442 592 419Q576 397 544 385Q512 373 464 373Q400 373 342 401Q284 429 236 484L166 436Q197 374 246 326Q295 277 362 249Q430 221 515 221Q609 221 676 252Q743 283 780 338Q816 392 816 465Q816 541 774 600Q731 659 651 693Q571 726 455 726Q317 726 226 676Q134 626 89 538Q43 450 43 336Q43 222 89 133Q134 44 225 -6Q315 -56 449 -56Z"/></symbol><symbol id="a7" overflow="visible"><path d="M123 710 536 66 536 124H13V-40H725V125L360 710Z"/></symbol></svg>
+      <span class="ano__logo" aria-hidden="true"><!--LOGO:ano__svg--></span>
+      <div class="ano__caja">
+        <p class="ano__feliz">Feliz año</p>
+        <svg class="ano__n ano__n--h" viewBox="0 -57 3260 785" aria-hidden="true"><use href="#a2" x="0" y="0"/><use href="#a0" x="795" y="0"/><use href="#a2" x="1680" y="0"/><use href="#a6" x="2475" y="0" data-a6/><use href="#a7" x="2475" y="0" data-a7/></svg>
+        <svg class="ano__n ano__n--v" viewBox="0 -57 1700 1645" aria-hidden="true"><use href="#a2" x="0" y="0"/><use href="#a0" x="795" y="0"/><use href="#a2" x="0" y="860"/><use href="#a6" x="795" y="860" data-a6/><use href="#a7" x="795" y="860" data-a7/></svg>
+        <p class="ano__gracias">Gracias por elegirnos.</p>
+      </div>
+      <button class="ano__salta" type="button" data-ano-salta>Saltar</button>
+    </div>
 
     <!-- 0 · La intro (Blanco v2): del espacio al fondo del mar, filmada en luz; la luz del fondo se abre y es la hoja -->
     <div class="intro" data-intro role="region" aria-label="Introducción: del espacio al fondo del mar">
@@ -133,6 +146,7 @@
       <section class="hero" data-k="hero" aria-labelledby="h1">
         <div class="hero__body" data-hero-body>
           <div class="hero__copy">
+          <button class="hero__ano" type="button" data-ano-otra aria-label="Feliz 2027. Gracias por elegirnos. Ver el saludo otra vez"><b>2027</b><span>Feliz año. Gracias por elegirnos.</span></button>
           <p class="hero__kick" data-fade>Ingeniería, inteligencia artificial y crecimiento empresarial</p>
           <h1 id="h1" class="hero__title">
             <span class="ln"><span>Crece con tecnología.</span></span>
@@ -674,7 +688,7 @@
       </div>
       <!--MAR:logo-->
       <div class="foot__base">
-        <p>© <span data-anio>2026</span> Ocean Industries</p>
+        <p>© <span data-anio>2027</span> Ocean Industries</p>
         <p>Fundada en 2020 · Cali, Colombia</p>
         <p><a href="/privacidad">Privacidad</a></p>
         <nav class="langs langs--foot" aria-label="Idioma, pie de página"><a href="/?lang=es" hreflang="es" lang="es" data-lang="es" aria-current="true">ES</a><a href="/en" hreflang="en" lang="en" data-lang="en">EN</a><a href="/zh" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>

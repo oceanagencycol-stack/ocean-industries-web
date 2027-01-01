@@ -35,7 +35,7 @@ export const PROYECTOS = [
         hecho: [
           'Un anillo con doce trabajos que gira alrededor de su retrato y se arrastra.',
           'El diafragma de su logo abre el sitio, los títulos y el paso de una página a otra.',
-          '28 piezas con filtros: videoclips, conciertos, moda y marcas.',
+          '32 piezas con filtros: videoclips, conciertos, moda y marcas.',
           'Cuatro servicios, cada uno con una escena que avanza al bajar.',
         ],
         comprobar: 'Arrastra el anillo y baja despacio: la foto pasa de blanco y negro a color y su firma se escribe.',
@@ -141,7 +141,7 @@ export const PROYECTOS = [
         hecho: [
           'A ring of twelve pieces that turns around his portrait and can be dragged.',
           'The iris of his logo opens the site, the headings and the way from one page to the next.',
-          '28 pieces with filters: music videos, concerts, fashion and brands.',
+          '32 pieces with filters: music videos, concerts, fashion and brands.',
           'Four services, each with a scene that moves as you scroll.',
         ],
         comprobar: 'Drag the ring and scroll slowly: the photo goes from black and white to color and his signature is written.',

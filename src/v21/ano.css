@@ -1,0 +1,224 @@
+/* El saludo de año nuevo (1 al 17 de enero de 2027): la marea cubre el 2026 y, al bajar, deja el 2027.
+   Quién lo ve y cuándo lo decide el arranque de index.html (html.fin-ano = temporada, html.ano-on = toca ahora). Cómo está
+   hecho: docs/v21/ANO-NUEVO.md. */
+.ano,
+.hero__ano {
+  display: none;
+}
+html.ano-on .ano {
+  position: fixed;
+  inset: 0;
+  z-index: 91;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  touch-action: none;
+  outline: none;
+  transition: background-color 0.45s linear;
+}
+html.ano-on:not(.ano-sale) :is(.nav, .dock) {
+  opacity: 0;
+}
+html.ano-on:not(.ano-sale) :is(.pc .hero__title .ln > span, .pc .hero__row, .pc .hero__ofer) {
+  animation-play-state: paused !important;
+}
+.ano canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.ano.is-viva canvas {
+  opacity: 1;
+}
+.ano__logo {
+  position: absolute;
+  z-index: 2;
+  top: 32px;
+  left: 50%;
+  width: 112px;
+  translate: -50% 0;
+}
+.ano__logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+}
+.ano__caja {
+  position: relative;
+  width: min(74vw, 122vh);
+}
+.ano__n {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: currentColor;
+}
+.ano__n--v,
+.ano [data-a7] {
+  display: none;
+}
+.ano.is-quieto [data-a7] {
+  display: inline;
+}
+.ano.is-quieto [data-a6] {
+  display: none;
+}
+/* el canvas dibuja los números: el SVG queda para medir */
+.ano.is-viva .ano__n {
+  visibility: hidden;
+}
+.ano__feliz,
+.ano__gracias {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 0.9s var(--calm),
+    translate 1.1s var(--expo);
+}
+.ano__feliz {
+  bottom: calc(100% + clamp(14px, 2.6vh, 30px));
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(34px, 5.4vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.ano__gracias {
+  top: calc(100% + clamp(26px, 5.4vh, 58px));
+  font: 400 clamp(20px, 2.5vw, 38px) / 1.3 var(--sans);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.ano.is-dicho :is(.ano__feliz, .ano__gracias) {
+  opacity: 1;
+  translate: none;
+}
+.ano.is-dicho .ano__gracias {
+  transition-delay: 0.28s;
+}
+.ano__salta {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(17, 19, 22, 0.16);
+  font: 560 14px/1 var(--sans);
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+html.ano-on .ano.is-saliendo {
+  background: transparent;
+  pointer-events: none;
+}
+.ano.is-saliendo :is(.ano__feliz, .ano__gracias, .ano__logo, .ano__salta) {
+  opacity: 0;
+  transition: opacity 0.35s linear;
+  transition-delay: 0s;
+}
+html.ano-on .ano.is-quieto.is-saliendo {
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+.ano.is-quieto .ano__gracias {
+  color: var(--ink-2);
+}
+@media (max-aspect-ratio: 4/5) {
+  .ano__caja {
+    width: min(74vw, 46vh);
+  }
+  .ano__n--h {
+    display: none;
+  }
+  .ano__n--v {
+    display: block;
+  }
+  .ano__feliz {
+    font-size: clamp(36px, 11.5vw, 72px);
+  }
+  .ano__gracias {
+    font-size: clamp(19px, 5vw, 36px);
+  }
+  .ano__salta {
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* ---- lo que queda en la portada toda la temporada: una línea que lo repite ---- */
+html.fin-ano .hero__ano {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0 0 clamp(12px, 2vh, 20px) -4px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(17, 19, 22, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1.3 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.hero__ano b {
+  position: relative;
+  overflow: hidden;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(#1951fc, #0b2cb1);
+  font: 600 12px/1.3 var(--display);
+  letter-spacing: -0.02em;
+}
+@media (hover: hover) {
+  html.fin-ano .hero__ano:hover {
+    border-color: #1951fc;
+  }
+}
+html.fin-ano .hero__ano:focus-visible,
+.ano__salta:focus-visible {
+  outline: 2px solid #1951fc;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  /* la fila de arriba ya lleva el símbolo: aquí la línea no le quita sitio al titular */
+  html.fin-ano .hero__ano {
+    min-height: 44px;
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 350px) {
+  html.fin-ano .hero__ano {
+    gap: 7px;
+    padding-right: 10px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+@media print {
+  .ano,
+  html.fin-ano .hero__ano {
+    display: none !important;
+  }
+}

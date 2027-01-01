@@ -211,7 +211,8 @@ html.js:not(.rm) .pc .hero__title .ln:nth-child(3) > span {
 }
 @keyframes c-line {
   from {
-    transform: translateY(115%);
+    /* los 0,3em guardan las tildes y los puntos de las íes: con una sola línea se asomaban antes de entrar */
+    transform: translateY(calc(115% + 0.3em));
   }
   to {
     transform: none;
